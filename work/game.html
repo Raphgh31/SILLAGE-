@@ -66,15 +66,15 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 <button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
 <footer>
 <div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
-<div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut / mur</div>
+<div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut ×2 / mur</div>
 <div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Attaque ×2</div>
 <div class="hint" id="slideHint"><div class="pair"><kbd>K</kbd><b class="pad">×</b></div>Glissade</div>
 </footer>
 <div id="touch"><div class="row"><button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
-<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="jump" aria-label="Saut et saut mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
+<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="jump" aria-label="Saut, salto et saut mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog id="gallery">
 <div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Source · 594</button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Source · 594</button></div>
 <div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
 <div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
 <div id="tiles"></div>
@@ -300,7 +300,34 @@ function verticalPose(){
 function heldJump(){
  return past[2]||keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('KeyZ')||Array.from(pointers.values()).includes('jump')
 }
+// One fresh press per takeoff. Steering never mirrors the body mid-turn.
+const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
+const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
+let canFlip=false, flipping=false, rollTime=0, rollDir=1
+function doubleJump(input){
+ canFlip=false;flipping=true;rollTime=0
+ rollDir=input||dir;dir=rollDir
+ vy=-550
+ jumpRequest=grace=wallGrace=launchLock=launchRise=airTime=0
+ runningJump=false
+ fx('step')
+}
+function flipFrame(dt){
+ // A short hop or a raised platform can shorten the available flight.
+ // Finish opening the legs before touchdown without rewinding the turn.
+ rollTime+=dt
+ if(vy>=0){
+  let drop=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
+  const left=(Math.sqrt(vy*vy+2*GRAVITY*drop)-vy)/GRAVITY
+  rollTime=Math.max(rollTime,rollDuration-1.42*left)
+ }
+ if(rollTime<rollDuration)return rollPose(rollTime/rollDuration)
+ flipping=false
+ return verticalPose()
+}
 function resetRoom(){
+ canFlip=flipping=false;rollTime=0
  releasedFace=null
  clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
@@ -348,6 +375,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ canFlip=true;flipping=false;rollTime=0
  releasedFace=null
  const wasRunning=ground?mode==='run':!!runSpeed
  runningJump=!!side||(wasRunning&&input!==0&&Math.sign(runSpeed)===input)
@@ -369,12 +397,14 @@ function airStep(dt,input){
  if(!launchLock){
   const desired=input*stride*RUN
   if(input)dir=input
-  if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
+  if(input||!spentWall||rollTime>0||flipping)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
  const hit=moveX(vx*dt,BODY)
  if(hit)vx=0
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=flipping?GRAVITY*(
+   Math.abs(vy)<74&&heldJump() ? .62:vy<0&&!heldJump()&&airTime>.17?1.65:1
+ ):!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -388,6 +418,7 @@ function airStep(dt,input){
   }else{
    lastWall=contact;wallGrace=WALL_GRACE
    if(vy>=-45&&nearbyWall(contact,true)){
+    canFlip=flipping=false
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -404,6 +435,7 @@ function airStep(dt,input){
  if(releasedFace&&face===releasedFace)dir=-contact
  moveY(vy*dt,BODY)
  if(ground){
+  canFlip=flipping=false
   releasedFace=null
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
@@ -411,6 +443,7 @@ function airStep(dt,input){
   landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
+ else if(flipping)pose=flipFrame(dt)
  else if(!runningJump)pose=verticalPose()
  else if(!spentWall)pose=runningPose((vy+645)/1290)
  else {
@@ -435,6 +468,7 @@ function tick(dt){
  if(jumpRequest>0){
   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
   else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
+  else if(!ground&&canFlip&&!wall)doubleJump(input)
   jumpRequest=Math.max(0,jumpRequest-dt)
  }
  if(!ground){
@@ -571,7 +605,7 @@ function render(){
   g.rect(left,top,Math.round((b.r+ox)*scale)-left,Math.round((b.b+oy)*scale)-top)
  }
  g.clip('evenodd')
- g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(dir,1)
+ g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
  g.drawImage(imgs.atlas,pose%7*160,Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
@@ -583,10 +617,10 @@ function pause(){$('detail').style.transform='';playing=false;$('play').textCont
 function toggle(){if(playing)pause();else{playing=true;$('play').textContent='Ⅱ';$('play').ariaLabel='Pause'}}
 function show(j){
  frame=mod(j,Number(seek.max)+1);seek.value=frame
- const i=tab===7?meta.starts.findIndex(n=>n>frame)-1:ids[frame]
- $('meta').textContent=tab===7?'Image '+String(frame).padStart(3,'0')+' / 593  ·  '+(frame/24).toFixed(3).replace('.',',')+' s':'Pose '+(frame+1)+' / '+ids.length+'  ·  '+starts[frame]+' ms'
- $('raw').hidden=tab!==7||location.protocol==='file:'
- if(tab===7){
+ const i=tab===8?meta.starts.findIndex(n=>n>frame)-1:ids[frame]
+ $('meta').textContent=tab===8?'Image '+String(frame).padStart(3,'0')+' / 593  ·  '+(frame/24).toFixed(3).replace('.',',')+' s':'Pose '+(frame+1)+' / '+ids.length+'  ·  '+starts[frame]+' ms'
+ $('raw').hidden=tab!==8||location.protocol==='file:'
+ if(tab===8){
  const n=String(frame).padStart(4,'0')+'.png'
  $('hd').href='hd/'+n;$('hd2').href='arcs/'+n;$('hd2').hidden=![12,13,14,19].includes(i)
  }
@@ -607,7 +641,7 @@ $('solo').onclick=()=>setTab(2,true)
 function setTab(k,single=false){
  solo=single
  $('solo').classList.toggle('on',solo)
- pause();tab=k;active=-1;ids=k===7?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ pause();tab=k;active=-1;ids=k===8?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
  // The gallery demonstrates a single cycle of the extended glide.
  if(solo)ids=[...meta.clips.attaques.slice(0,19),...meta.return_clip]
  if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
@@ -617,20 +651,21 @@ function setTab(k,single=false){
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
+ if(k===7)durations=meta.salto_ms
  if(k===6)durations=[...meta.vertical.flight_ms,...meta.vertical.landing_ms]
  let total=0;starts=durations.map(ms=>{const start=total;total+=ms;return start})
- tabs.forEach((b,j)=>b.classList.toggle('on',!solo&&k===j));seek.max=k===7?593:ids.length-1
+ tabs.forEach((b,j)=>b.classList.toggle('on',!solo&&k===j));seek.max=k===8?593:ids.length-1
  tiles.replaceChildren()
  ids.forEach((i,j)=>{
  let b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('small');c.width=160;c.height=112;stamp(c.getContext('2d'),i)
- b.dataset.id=i;s.textContent=String(k===7?meta.starts[i]:j+1).padStart(k===7?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===7?meta.starts[i]:j)};tiles.append(b)
+ b.dataset.id=i;s.textContent=String(k===8?meta.starts[i]:j+1).padStart(k===8?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===8?meta.starts[i]:j)};tiles.append(b)
  })
- $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','18 poses · Réappuie en vol pour tourner. Maintiens pour gagner de la hauteur.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }
 tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
-$('sheets').onclick=()=>{clear();gallery.showModal();setTab(!ground?(wall?5:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack')&&ids.includes(pose))show(ids.indexOf(pose))}
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(!ground?(wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack')&&ids.includes(pose))show(ids.indexOf(pose))}
 $('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
 $('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 seek.oninput=()=>{pause();show(+seek.value)}
@@ -656,7 +691,7 @@ function loop(now){
  if(gallery.open){
  if(playing){
  elapsed+=dt*Number($('rate').value)*100
- let duration=()=>tab===7?1000/240:durations[frame]
+ let duration=()=>tab===8?1000/240:durations[frame]
  while(elapsed>=duration()){elapsed-=duration();show(frame+1)}
  if(tab===3){
   const h=floatHeight((frame*meta.idle_ms+elapsed)/1000)

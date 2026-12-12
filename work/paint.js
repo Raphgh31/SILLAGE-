@@ -62,7 +62,7 @@ function render(){
   g.rect(left,top,Math.round((b.r+ox)*scale)-left,Math.round((b.b+oy)*scale)-top)
  }
  g.clip('evenodd')
- g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(dir,1)
+ g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
  g.drawImage(imgs.atlas,pose%7*160,Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)

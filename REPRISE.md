@@ -1,9 +1,11 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V16 du 12 décembre 2026**
+**Salle grise · V17 du 12 décembre 2026**
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14 et la V15 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15 et la V16 restent jouables dans les sous-dossiers de `versions`.
 
+- V17 · Après un saut depuis le sol ou un rebond mural, relâcher puis réappuyer en vol pour faire un salto avant. La prise murale et son délai de grâce restent prioritaires. Une chute depuis une corniche seule ne donne pas de salto. Tant que le salto est disponible, un appui tardif le déclenche. Une fois dépensé, l’anticipation de réception de 75 ms reste active.
+- `work/salto.py` définit 18 poses (154 à 171) sur 571 ms, avec le visage de la pose 30, des articulations et des courbes de cape et de cheveux propres au tour. La rotation garde son sens initial pendant les corrections au stick. P ouvre le lecteur sur la pose courante. `work/room.js` remplace la vitesse verticale par −550 px/s. Après 170 ms, relâcher en montée multiplie la gravité par 1,65. Maintenir sous 74 px/s de vitesse verticale absolue réduit la gravité à 62 %. Gain mesuré de 85 à 97 px. L’ouverture des jambes est anticipée si la plateforme approche.
 - Saut vertical depuis le repos, avec Triangle ou L1. Les poses 4 à 10 de la V2 ont été retirées selon la numérotation du lecteur. Les 3 premières puis les poses 11 à 24 sont conservées au pixel près. Les 11 poses en vol occupent les indices 113 à 123 de l’atlas et les 6 poses de réception les indices 124 à 129. La réception reste interruptible pendant ses 160 ms.
 - Saut en course à 316 px/s. Les 12 dessins restent identiques. Les poses 3 à 7 du lecteur occupent 198 ms sur 828 ms pour un saut long de référence. Les poses plus ramassées gagnent du temps avant et après l’extension. Les rebonds muraux gardent les 12 poses et le rythme uniforme de la salle validée.
 - Les durées de référence dans `work/vertical.py` et `work/publish.py` alimentent le lecteur, la planche et le jeu. En jeu, la vitesse verticale détermine la progression. Appuyer sur P en vol ouvre le lecteur sur l’image affichée.
@@ -16,7 +18,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 154 dessins de la V16 comme référence. Le repère Git `v16` identifie cette version. La V15 reste jouable dans `versions/v15/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 172 dessins de la V17 comme référence. Le repère Git `v17` identifie cette version. La V16 reste jouable dans `versions/v16/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.
@@ -40,6 +42,7 @@ Le joueur cherche une sensation de vitesse immédiate, des appuis lisibles et un
 | Action | DualSense | Clavier |
 | --- | --- | --- |
 | Courir | Stick gauche ou croix directionnelle | ← → ou Q D |
+| Salto en vol | Réappuyer sur Triangle ou L1 | Réappuyer sur Espace ou ↑ |
 | Saut et rebond | Triangle ou L1 | Espace ou ↑ |
 | Attaque et enchaînement | Carré ou Rond | J ou O |
 | Glissade | Croix ou R1 maintenu | K ou Maj |
@@ -51,7 +54,7 @@ Le jeu comprend des commandes tactiles. Les essais ont couvert le clavier, le ta
 
 Les deux MOV fournis par le joueur sont inclus dans `references`. Le premier, `01-original.mov`, contient 594 images à 24 i/s au ralenti ×0,1. Le second, `02-arcs.mov`, fournit le cadrage large qui complète les arcs blancs des attaques. Le jeu utilise des poses de 40 ms pour retrouver la vitesse naturelle. Le lecteur Source conserve le minutage original et permet la lecture ×10. La compression vidéo limite l’exactitude des couleurs retrouvées.
 
-`work/atlas.png` contient 154 cellules utilisées ou conservées, indexées de 0 à 153, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
+`work/atlas.png` contient 172 cellules utilisées ou conservées, indexées de 0 à 171, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
 
 Les 40 PNG du second cadrage sont dans `output/arcs`. Pour retrouver les 594 PNG HD du premier cadrage et activer les liens HD du serveur, exécuter `python restaurer_hd.py` depuis la racine avec FFmpeg et Pillow installés. Prévoir environ 520 Mo d’espace libre pour `output/hd` et `output/Images.zip`. Ce traitement est facultatif pour jouer ou modifier le jeu.
 

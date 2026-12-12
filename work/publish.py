@@ -1,4 +1,5 @@
 from air import *
+from salto import somersault, MS
 from follow import hold,finish
 from vertical import vertical_jump, FLIGHT_MS, SOURCES
 from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
@@ -23,7 +24,8 @@ verticalposes=vertical_jump()
 verticalids=list(range(113,113+len(verticalposes)))
 restids=list(range(130,138))+list(range(143,154))
 returnids=list(range(138,143))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)]])
+flipids=list(range(154,154+len(MS)))
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault()])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -37,6 +39,8 @@ meta['wall_rest']=restids
 meta['wall_motion']={'entry':7,'entry_ms':48,'loop_ms':100}
 meta['return_clip']=returnids
 meta['clips']['vertical']=verticalids
+meta['clips']['salto']=flipids
+meta['salto_ms']=MS
 assert len(SOURCES)==len(verticalids)
 # Durées de référence pour une impulsion maintenue. Les rebonds conservent
 # la répartition uniforme des 12 poses de la salle validée.
@@ -67,6 +71,8 @@ Saut vertical   113 à 129   /   11 poses en vol puis 6 poses de réception à l
 
 Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms conserve la suite 19 à 25 de l’enchaînement. Maintenir le bouton donne un seul coup.
 
+Salto avant   154 à 171   /   Appuyer à nouveau sur le bouton de saut en plein vol. Le maintien prolonge la montée. Un seul salto par saut, le rebond mural reste prioritaire.
+
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 
 Les numéros du présent fichier correspondent aux indices de l’atlas à partir de zéro. Dans la planche illustrée, la numérotation commence à 1 pour chaque mouvement.
@@ -91,5 +97,6 @@ with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w
  put(sheet(list(range(19))+returnids,6),'attaque-simple.png')
  put(sheet(restids,4),'appui-mural.png')
  put(sheet(verticalids,6),'saut-vertical.png')
- for i in idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
+ put(sheet(flipids,6),'salto.png')
+ for i in flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
 subprocess.run([sys.executable,'build.py'],check=True)

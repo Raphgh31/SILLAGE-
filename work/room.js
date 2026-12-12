@@ -103,7 +103,34 @@ function verticalPose(){
 function heldJump(){
  return past[2]||keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('KeyZ')||Array.from(pointers.values()).includes('jump')
 }
+// One fresh press per takeoff. Steering never mirrors the body mid-turn.
+const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
+const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
+let canFlip=false, flipping=false, rollTime=0, rollDir=1
+function doubleJump(input){
+ canFlip=false;flipping=true;rollTime=0
+ rollDir=input||dir;dir=rollDir
+ vy=-550
+ jumpRequest=grace=wallGrace=launchLock=launchRise=airTime=0
+ runningJump=false
+ fx('step')
+}
+function flipFrame(dt){
+ // A short hop or a raised platform can shorten the available flight.
+ // Finish opening the legs before touchdown without rewinding the turn.
+ rollTime+=dt
+ if(vy>=0){
+  let drop=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
+  const left=(Math.sqrt(vy*vy+2*GRAVITY*drop)-vy)/GRAVITY
+  rollTime=Math.max(rollTime,rollDuration-1.42*left)
+ }
+ if(rollTime<rollDuration)return rollPose(rollTime/rollDuration)
+ flipping=false
+ return verticalPose()
+}
 function resetRoom(){
+ canFlip=flipping=false;rollTime=0
  releasedFace=null
  clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
@@ -151,6 +178,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ canFlip=true;flipping=false;rollTime=0
  releasedFace=null
  const wasRunning=ground?mode==='run':!!runSpeed
  runningJump=!!side||(wasRunning&&input!==0&&Math.sign(runSpeed)===input)
@@ -172,12 +200,14 @@ function airStep(dt,input){
  if(!launchLock){
   const desired=input*stride*RUN
   if(input)dir=input
-  if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
+  if(input||!spentWall||rollTime>0||flipping)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
  const hit=moveX(vx*dt,BODY)
  if(hit)vx=0
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=flipping?GRAVITY*(
+   Math.abs(vy)<74&&heldJump() ? .62:vy<0&&!heldJump()&&airTime>.17?1.65:1
+ ):!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -191,6 +221,7 @@ function airStep(dt,input){
   }else{
    lastWall=contact;wallGrace=WALL_GRACE
    if(vy>=-45&&nearbyWall(contact,true)){
+    canFlip=flipping=false
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -207,6 +238,7 @@ function airStep(dt,input){
  if(releasedFace&&face===releasedFace)dir=-contact
  moveY(vy*dt,BODY)
  if(ground){
+  canFlip=flipping=false
   releasedFace=null
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
@@ -214,6 +246,7 @@ function airStep(dt,input){
   landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
+ else if(flipping)pose=flipFrame(dt)
  else if(!runningJump)pose=verticalPose()
  else if(!spentWall)pose=runningPose((vy+645)/1290)
  else {
@@ -238,6 +271,7 @@ function tick(dt){
  if(jumpRequest>0){
   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
   else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
+  else if(!ground&&canFlip&&!wall)doubleJump(input)
   jumpRequest=Math.max(0,jumpRequest-dt)
  }
  if(!ground){
