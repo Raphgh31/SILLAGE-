@@ -1,9 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V17 du 12 décembre 2026**
+**Salle grise · V18 du 12 décembre 2026**
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15 et la V16 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16 et la V17 restent jouables dans les sous-dossiers de `versions`.
 
+- V18 · Sur les 18 poses du salto, une seule mèche arrondie suit la rotation avec un retard progressif. Les paramètres FLOW de `work/salto.py` pilotent la courbure et la longueur, en conservant les deux roses de la V17. Durées et physique inchangées.
 - V17 · Après un saut depuis le sol ou un rebond mural, relâcher puis réappuyer en vol pour faire un salto avant. La prise murale et son délai de grâce restent prioritaires. Une chute depuis une corniche seule ne donne pas de salto. Tant que le salto est disponible, un appui tardif le déclenche. Une fois dépensé, l’anticipation de réception de 75 ms reste active.
 - `work/salto.py` définit 18 poses (154 à 171) sur 571 ms, avec le visage de la pose 30, des articulations et des courbes de cape et de cheveux propres au tour. La rotation garde son sens initial pendant les corrections au stick. P ouvre le lecteur sur la pose courante. `work/room.js` remplace la vitesse verticale par −550 px/s. Après 170 ms, relâcher en montée multiplie la gravité par 1,65. Maintenir sous 74 px/s de vitesse verticale absolue réduit la gravité à 62 %. Gain mesuré de 85 à 97 px. L’ouverture des jambes est anticipée si la plateforme approche.
 - Saut vertical depuis le repos, avec Triangle ou L1. Les poses 4 à 10 de la V2 ont été retirées selon la numérotation du lecteur. Les 3 premières puis les poses 11 à 24 sont conservées au pixel près. Les 11 poses en vol occupent les indices 113 à 123 de l’atlas et les 6 poses de réception les indices 124 à 129. La réception reste interruptible pendant ses 160 ms.
@@ -18,7 +19,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 172 dessins de la V17 comme référence. Le repère Git `v17` identifie cette version. La V16 reste jouable dans `versions/v16/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 172 dessins de la V18 comme référence. Le repère Git `v18` identifie cette version. La V17 reste jouable dans `versions/v17/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.

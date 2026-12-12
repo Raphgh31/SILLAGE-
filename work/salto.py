@@ -2,7 +2,7 @@
 Toss, fold, spin and reach each have their own spacing. No runtime rotation.
 """
 from hover import src, np, Image, ImageDraw
-from math import cos,sin,radians,hypot
+from math import cos,sin,radians,hypot,pi
 
 # Lean, hip offset, lead knee/ankle, far knee/ankle, elbow/wrist, chin tilt,
 # angle of hair and of cloth relative to the spine (positive trails upward).
@@ -27,6 +27,15 @@ KEYS = [
  (363,-1, 4, ( 8,10, 0,24),( 2,12, -8,23),(-9,-9,-17,-5),-3, 34,  9),
 ]
 MS=[36,34,32,31,30,29,28,28,28,28,28,29,30,32,34,36,38,40]
+
+# Absolute tangent controls in degrees (unwrapped) and length in pixels.
+FLOW = [
+    (18,143,22), (-17,111,24), (-14, 86,26), ( 10, 50,27),
+    (41, 28,27), ( 69, 13,26), ( 95, 14,25), (120, 43,25),
+    (150,73,25), (180,112,26), (212,151,26), (246,195,27),
+    (281,239,27),(310,282,27), (328,348,26), (346,408,25),
+    (367,464,23),(393,526,21),
+]
 
 def draw(key):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
@@ -84,10 +93,38 @@ def draw(key):
     # Fringe and facial highlights sampled from the run, pose 30.
     cx,cy=1+nod*.09,-21+nod*.09
     limb(8,(0,-13),(cx,cy),2.7,3)
-    root=(cx-3,cy-1)
-    trail(root,hair-12*fold,6,(2,-5),(-6,-4),(-15,0),(-23,2),(-30,1),(-25,6),(-18,8),(-9,7),(-3,6),(2,3))
-    trail(root,hair-12*fold,7,(1,-6),(-6,-5),(-14,-2),(-21,0),(-27,-1),(-23,2),(-14,2),(-7,1),(-14,4),(-22,5),(-27,4),(-21,6),(-14,6),(-7,4),(1,3))
-    trail(root,hair-12*fold,7,(-8,-3),(-18,-3),(-24,-5),(-19,-2),(-13,-1))
+    # The roots turn with the skull. The middle and ends follow on
+    # different arcs, curling back up as the character opens out.
+    root=at(cx-3,cy-1)
+    bend,tip,length=FLOW[KEYS.index(key)]
+    x,y=root
+    samples=[]
+    for i in range(81):
+        t=i/80
+        theta=(angle+hair+9*sin(pi*t))*(1-t)**2+2*t*(1-t)*bend+t*t*tip
+        theta+=(17+15*t+6*sin(2*pi*t))*sin(pi*angle/360)**2
+        u,v=turn(-1,0,theta)
+        if i:
+            x+=u*length/80
+            y+=v*length/80
+        radius=6.7-2.5*t-2.9*t**4
+        samples.append((x,y,v,-u,radius))
+    # Distance to the lock centreline in native pixels. The curl
+    # narrows to a soft tip while the underside stays in shadow.
+    yy,xx=np.mgrid[:112,:160]
+    depth=np.full(xx.shape,-100.)
+    shade=np.zeros_like(xx)
+    for i,(x,y,nx,ny,r) in enumerate(samples):
+        t=i/80
+        dist=r-np.hypot(xx-x,yy-y)
+        side=((xx-x)*nx+(yy-y)*ny)/r
+        inside=(dist>=0)&(dist>depth)
+        strand=-.12+.27*sin(t*pi)
+        dark=(side>.47+.2*t)|((t>.19)&(t<.83)&(abs(side-strand)<.105*sin((t-.19)*pi/.64)))
+        shade[inside]=np.where(dark[inside],6,7)
+        depth[inside]=dist[inside]
+    mask=Image.fromarray(shade.astype('uint8'))
+    im.paste(mask,mask=mask.point(lambda c:255 if c else 0))
     # Inverse sample the face only, avoiding holes at diagonal angles.
     X,Y=at(cx,cy)
     for y in range(Y-12,Y+13):
@@ -100,5 +137,5 @@ def draw(key):
     return np.array(im)
 
 def somersault():
-    assert len(KEYS)==len(MS)
+    assert len(KEYS)==len(MS)==len(FLOW)
     return [draw(k) for k in KEYS]
