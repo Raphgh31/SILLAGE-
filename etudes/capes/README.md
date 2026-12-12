@@ -2,7 +2,29 @@
 
 Ouvrir `index.html` dans Chrome ou Edge, ou servir ce dossier depuis la racine avec `python -m http.server 3000 --directory etudes/capes`. Choisir une vignette, comparer deux dessins, puis jouer avec celui de droite. Le bouton Capes ramène au comparateur. La pose 00 conserve le dessin V12. Les exports de la galerie d’origine restent ceux de la V12.
 
-![Comparatif des capes](Capes.png)
+## Raccords 28 à 33
+
+![Chaque pose source et son adaptation murale](Raccords.png)
+
+Les poses d’origine sont fixes à gauche de chaque vignette. Le maintien mural s’anime à droite. Cliquer sur « Maintien seul » pour inclure la prise. Cliquer sur une vignette pour ouvrir le face-à-face avec la V12, puis sur Jouer pour essayer le dessin de droite. Le bouton Archives donne accès aux essais 00 à 27.
+
+| Essai | Origine dans l’atlas | Dernière ligne de tissu au maintien |
+| --- | --- | --- |
+| 00 | Mural V12 | 79 |
+| 28 | Repos 8 | 72 |
+| 29 | Course 30 | 74 |
+| 30 | Course 34 | 74 |
+| 31 | Fin de frappe 25 | 73 |
+| 32 | Retournement 15 | 74 |
+| 33 | Départ 26 | 74 |
+
+La semelle s’arrête à la ligne 73. Les extraits de 18 à 24 colonnes sont tournés de 90° sans mise à l’échelle. Les 31 et 33 sont aussi réfléchis. Les autres couleurs que les deux violets du pan sont exclues. Le raccord sous la mèche et la cheville auparavant cachée sont adaptés au dessin mural. Les pixels visibles du personnage hors tissu restent ceux de la V12. Les 12 temps du maintien comprennent des poses répétées. La pointe se décale horizontalement d’un pixel au maximum sur les quatre dernières lignes, progressivement.
+
+## Archives
+
+[Études 01 à 15](Capes.png) · [Études 16 à 27 et première série](Envol.png)
+
+Les hypothèses ci-dessous concernent la première série.
 
 ## Ce que montrent les autres mouvements
 

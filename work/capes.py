@@ -31,6 +31,8 @@ cuts=[
 ('Contrepli',12,1.8,[(52,69,79),(60,69,81),(67,71,82),(72,72,81),(78,69,78),(81,66,74),(83,64,68),(84,63,64)])]
 from envol import models,flight
 cuts.extend(models)
+from raccord import panels,adapt
+cuts.extend(panels)
 def costume(n,j):
     k=min(7,j)
     a=hold(k,max(0,j-7))
@@ -45,6 +47,7 @@ def costume(n,j):
     cloth=np.isin(a,[4,5,12])
     cloth[:49+dy]=False
     b[cloth]=np.array(boot)[cloth]
+    if n>=28:return adapt(n,j,a,cloth,boot,hip,dy)
     if n>=16:return flight(n,j,a,cloth,boot,hip,dy)
     phase=(j-7)*math.pi/6
     end=curve[-1][0]
@@ -119,5 +122,5 @@ def url(im):
 game=Path('../output/index.html').read_text()
 assert game.count('if(gallery.open){')>=1
 game=game.replace('if(gallery.open){\n if(playing)', 'if(document.getElementById("studio").open){}else if(gallery.open){\n if(playing)')
-ui=Path('capes.html').read_text().replace('@cloth@',url(strip)).replace('@names@',json.dumps([r[0] for r in cuts]))
+ui=Path('capes.html').read_text().replace('@sources@',json.dumps([r[1] for r in panels])).replace('@cloth@',url(strip)).replace('@names@',json.dumps([r[0] for r in cuts]))
 (out/'index.html').write_text(game.replace('</body>',ui+'</body>'))

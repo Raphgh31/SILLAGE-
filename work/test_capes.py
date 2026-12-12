@@ -13,15 +13,19 @@ with sync_playwright() as pw:
     print(errors,p.evaluate('[studio.open,document.querySelectorAll(".tile").length]'))
     p.set_default_timeout(2500)
     p.evaluate("""()=>{clothTime.value=7;clothTime.dispatchEvent(new Event('input'));studio.classList.add('print')}""")
-    assert p.locator('.tile').count()==28
-    p.locator('#desk').screenshot(path=root/'Envol.png')
+    assert p.locator('.tile').count()==34
+    p.locator('#desk').screenshot(path=root/'Raccords.png')
     p.evaluate("studio.classList.remove('print')")
-    p.locator('.tile').nth(2).click()
+    p.click('#archiveCloth')
+    assert p.locator('.tile:visible').count()==28
+    p.click('#archiveCloth')
+    assert p.locator('.tile:visible').count()==6
+    p.locator('.tile').nth(29).click()
     p.click('#flipCloth')
     p.click('#nextCloth')
     p.click('#prevCloth')
     p.set_viewport_size({'width':1366,'height':768})
-    for n in range(28):
+    for n in range(34):
         p.select_option('#rightCloth',str(n))
         p.click('#tryCloth')
         p.wait_for_function('last>0')
