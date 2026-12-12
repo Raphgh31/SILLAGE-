@@ -23,7 +23,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Commencer
 
-1. Ouvrir la branche `main` du dépôt Sillage. Pour jouer tout de suite, ouvrir `output/index.html` dans Chrome ou Edge. Les graphismes et les planches sont intégrés au fichier.
+1. Ouvrir la branche `main` du [dépôt privé Raphgh31/SILLAGE-](https://github.com/Raphgh31/SILLAGE-). Pour jouer tout de suite, ouvrir `output/index.html` dans Chrome ou Edge. Les graphismes et les planches sont intégrés au fichier.
 2. Pour travailler avec la manette, servir le dossier `output` depuis la racine du projet avec `python -m http.server 3000 --directory output`. Ouvrir http://localhost:3000/ et appuyer sur un bouton de la manette, onglet actif. En environnement Cloud, utiliser l’aperçu du port 3000 de la nouvelle session.
 3. Lire `work/lire.txt` pour retrouver le découpage des vidéos et les timings. Voir `references/Salle-grise.png` pour contrôler l’apparence au départ. Le bouton Planches ou la touche P ouvre le lecteur image par image.
 
