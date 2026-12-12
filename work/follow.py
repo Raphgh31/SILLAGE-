@@ -98,7 +98,19 @@ def hold(k,cycle=0):
             xx=hip-8+70-x-round(tail*twist)
             row=yy-20+dy+round(tail*twist*.85)
             if xx<=81:a[row,xx]=c
-    return rest_panel(a,hip,dy,k+cycle)
+    return soft_lining(rest_panel(a,hip,dy,k+cycle),dy)
+
+
+def soft_lining(panel,dy):
+    """Study 35 with a narrower centre. Keep the original shoulder contact."""
+    widths=(6,5,5,4,4, 4,4,4,4,4,3,3,3,3,3,3, 3,2,2,1,1,1)
+    for row,width in enumerate(widths):
+        y=49+dy+row
+        shadow=np.flatnonzero(panel[y]==4)
+        panel[y,shadow]=5
+        panel[y,shadow[:width]]=12
+        panel[y,shadow[:max(0,4-row)]]=4
+    return panel
 
 
 def rest_panel(a,hip,dy,j):
