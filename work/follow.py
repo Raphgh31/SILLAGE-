@@ -1,9 +1,8 @@
 """Direct wall contact and single-cut follow-through, in indexed sprite pixels."""
 from air import src,np,Image,ImageDraw
 
-from math import sin,pi
 
-def hold(k,cycle=0):
+def figure(k):
     # Wall at x=83. Both contacts stay fixed through the compression.
     f=Image.fromarray(np.zeros_like(src[0],dtype='uint8'));d=ImageDraw.Draw(f)
     def p(c,*v):d.polygon(v,c)
@@ -45,42 +44,30 @@ def hold(k,cycle=0):
             if c=='x':f.putpixel((79+col,42+row),8)
     p(4,hip-5,36+dy,hip+2,37+dy,hip+4,y,hip-6,y+1,hip-8,43+dy)
     p(5,hip-5,36+dy,hip+1,37+dy,hip+2,y-9,hip-5,y-11)
-    # Use the long panel's ink from the run. Keep the V8 leg boundary.
-    ink=int(src[30,57,51])
-    tip=[75,77,79,81,81,80,79,79][k]
-    low=[74,76,79,81,82,82,81,81][k]
-    top=Image.new('L',f.size)
-    ImageDraw.Draw(top).polygon((hip-2,45+dy,hip+3,46+dy,80,53,81,63,82,67,82,low-4,tip,low,tip-3,low-6,tip-5,low-4,hip-4,y+6,hip-5,y),ink)
-    # Soft folds below the shoulder and in the lee of the hair.
-    shade=12
-    folds=ImageDraw.Draw(top)
-    folds.polygon((hip-3,49+dy,hip,48+dy,hip-3,56+dy,hip-4,59+dy),shade)
-    folds.polygon((hip+1,51+dy,hip+3,56+dy,hip+5,64+dy,hip+4,69+dy,hip+3,64+dy,hip+2,60+dy),shade)
-    folds.polygon((hip+2,56+dy,hip+4,62+dy,hip+4,66+dy,hip+3,61+dy),4)
-    # Slight return at the wall side of the cloth.
-    folds.polygon((81,60,81,66,79,71,79,68),shade)
-    top=top.crop((0,0,f.width,71))
-    f.paste(top,(0,0),top.point(lambda i:255 if i else 0))
-    # A small travelling wave trails down the hem. The first seven
-    # drawings absorb the landing once, then only the hem moves.
-    length=[8,9,10,12,13,13,12,12][k]
-    start=[69,70,71,72,72,71,71,71][k]
-    for j in range(3,length):
-        u=(j+1)/length
-        phase=2*pi*cycle/12
-        shift=sin(phase-3*u+3)*1.75*u if k==7 else [0,-1,0,1,1,0,-.4,0][k]*u
-        left=round(start+(71-start)*u+4.0*sin(u*pi)+shift)
-        if j==3:left=round((left+start+1)/2)
-        if j==4:left-=1
-        right=82 if j<6 else min(82,round(82-9*((j-5)/(length-6))**1.65+shift))
-        right=max(left,right)
-        d.line((left,68+j,right,68+j),ink)
-        # Let the shadow follow the curl at the hem.
-        if u>=.5:
-            width=1 if u<.68 else 2
-            d.line((left,68+j,min(left+width-1,right),68+j),shade)
-        if j>=length-3:
-            d.point((left,68+j),4)
+    # Recover the waist visible in the original run and hover.
+    # Work locally at the hip. The pale seam is a separate layer from the train.
+    H=hip
+    for j,line in enumerate((
+        '  445555554 ',
+        '  445555555 ',
+        '  455555555 ',
+        '  45555555  ',
+        '  55555555  ',
+        '  555555AA  ',
+        '  55AAAAAA  ',
+        '  AAAAAAAA  ',
+        '  AAAAAAA   ',
+        '  AAAAAAA   ',
+        '   AAAAA    ',
+        '     AA     ')):
+        for i,c in enumerate(line):
+            x=H-9+i
+            yy=46+j+dy
+            if c!=' ':f.putpixel((x,yy),int(c,16))
+            elif f.getpixel((x,yy)) in (4,5):f.putpixel((x,yy),0)
+    for yy in range(46+dy,57+dy):
+        for x in range(H+3,83):
+            if f.getpixel((x,yy)) in (4,5):f.putpixel((x,yy),0)
     # Free arm folds in as the shoulder absorbs contact.
     e=hip-12
     p(8,hip-6,38+dy,hip-3,41+dy,e+3,49+dy,e-1,47+dy)
@@ -98,69 +85,71 @@ def hold(k,cycle=0):
             xx=hip-8+70-x-round(tail*twist)
             row=yy-20+dy+round(tail*twist*.85)
             if xx<=81:a[row,xx]=c
-    return soft_lining(rest_panel(a,hip,dy,k+cycle),dy)
+    return a,hip,dy
 
 
-def soft_lining(panel,dy):
-    """Study 35 with a narrower centre. Keep the original shoulder contact."""
-    widths=(6,5,5,4,4, 4,4,4,4,4,3,3,3,3,3,3, 3,2,2,1,1,1)
-    for row,width in enumerate(widths):
-        y=49+dy+row
-        shadow=np.flatnonzero(panel[y]==4)
-        panel[y,shadow]=5
-        panel[y,shadow[:width]]=12
-        panel[y,shadow[:max(0,4-row)]]=4
-    return panel
+# Model 59. Each character represents one pixel, starting at (65,45).
+INKS = dict(zip("xsmvp", range(13,18)))
+TWO_PANELS = """
+...sssssss
+..xppppppp
+..xssssssss
+.sxvssssssss
+.sxvmsssssss
+.spxvmsssssss
+.spxvmsssssss
+...xvvmsssssss
+...pxvvmssssss
+...pxvvmssssss
+...pxvvvmssssss
+...pmxvvmssssss
+...pmxvvvmsssss
+...pmxvvvmsssss
+...pmxvvvvmssss
+...pmxvvvvvmssss
+...pmxvvvvvmsssss
+...pmxvvvvvmssssx
+...pmxvvvvvmssssx
+...px.vvvvvmssssx
+...x..vvvvvmssxxx
+......vvvvvmxx
+......vvvvvx
+......vvvvx
+......vvxx
+......xx
+""".strip().splitlines()
 
 
-def rest_panel(a,hip,dy,j):
-    """Study 28. Use the V12 cloth as a mask to retain every contact pixel."""
-    cloth=np.isin(a,[4,5,12])
-    cloth[:49+dy]=False
-    boot=Image.new('L',(a.shape[1],a.shape[0]))
-    ImageDraw.Draw(boot).polygon((hip-3,65+dy,hip,64+dy,79,67,82,66,82,73,80,73,hip,68+dy),2)
-    piece=np.rot90(src[8,43:55,41:59]).copy()
-    piece[4,11]=0  # Exclude a bodice pixel beyond the forearm.
-    ox,oy,w=69,55,len(piece)
-    b=a.copy()
-    b[cloth]=np.array(boot)[cloth]
-    k=min(7,j)
-    # The upper seam follows the torso. At contact the hem catches up
-    # one drawing later. In suspension it only moves one pixel.
-    lift=(-2,-1,0,1,1,0,0,0)[k]
-    tip=(-1,-1,0,0,1,1,0,0)[k]
-    moving_rows=4 if j<7 else (0,0,0,0,1,2,4,4,4,3,1,0)[j-7]
-    top=oy+lift
-    panel=np.zeros_like(a)
-    for m,line in enumerate(piece):
-        yy=top+m
-        xx=ox+round((hip-73)*max(0,1-m/16))
-        if m>=w-moving_rows:xx+=tip if j<7 else -1
-        keep=np.where(np.isin(line,[4,5]))[0]
-        if len(keep):
-            assert xx+max(keep)<83
-            panel[yy,xx+keep]=line[keep]
-    # Complete the hidden ankle where the shorter panel reveals it.
-    for yy in range(64+dy,69+dy):
-        b[yy,hip-3:hip+2]=np.where(cloth[yy,hip-3:hip+2],2,b[yy,hip-3:hip+2])
-    for yy in range(49+dy,65+dy):
-        seam=np.flatnonzero(cloth[yy])
-        if not len(seam):continue
-        row=np.flatnonzero(panel[yy])
-        start=seam[0]
-        end=row[0]-1 if len(row) else seam[-1]
-        if yy<=61+dy:
-            end=max(end,min(seam[-1],hip+5+min(1,(yy-49-dy)//3)))
-        if yy>=62+dy:
-            end=max(end,hip-1)
-        if yy>=58+dy:start+=min(2,(yy-57-dy)//2)
-        for xx in range(start,end+1):
-            if not panel[yy,xx] and cloth[yy,xx]:
-                panel[yy,xx]=4 if xx<hip-2+(yy-49-dy)//4 else 5
-    use=(panel>0)&(cloth|(a==0))
-    b[use]=panel[use]
-    assert not b[:,83:].any() and np.array_equal(a[~cloth&(a>0)],b[~cloth&(a>0)])
-    return b
+def hold(k,cycle=0):
+    a,hip,dy=figure(k)
+    a[a==10]=8
+    a[52+dy,hip-7:hip-5]=8
+    collar=a[42+dy:45+dy]
+    collar[collar==5]=INKS['v']
+    shoulder=a[45+dy:52+dy]
+    shoulder[shoulder==5]=INKS['s']
+    # Preserve the selected seven landing frames. The short flap leads
+    # the long panel by two frames, with a one-pixel maximum excursion.
+    lift=(-3,-2,-1,0,1,1,0,0)[k]
+    drift=(-2,-2,-1,0,1,1,0,0)[k]
+    long=(0,1,3,5,7,8,7,5,3,2,1,0)[cycle] if k==7 else 0
+    short=(0,1,2,3,3,3,2,1,0,0,0,0)[cycle] if k==7 else 0
+    start=45+dy
+    end=len(TWO_PANELS)-1
+    bottom=45+end+lift
+    for y in range(start,bottom+1):
+        u=(y-start)/(bottom-start)
+        r=round(u*end)
+        shift=round((hip-73)*(1-u)+drift*u*u)
+        for col,c in enumerate(TWO_PANELS[r]):
+            if c=='.':continue
+            move=(20-r<short if r>=18 and col<5 else end-r<long)
+            x=65+col+shift-int(move)
+            if x>=82 or a[y,x] in (6,7):continue
+            if y<start+4 and a[y,x] in (2,3,8):continue
+            a[y,x]=INKS[c]
+    return a
+
 
 def finish():
     # The first slash ends facing back. Fold the grip and turn through
