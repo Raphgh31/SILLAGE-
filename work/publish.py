@@ -1,7 +1,7 @@
 from air import *
 from follow import hold,finish
 from vertical import vertical_jump, FLIGHT_MS, SOURCES
-from zipfile import ZipFile,ZIP_DEFLATED
+from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
 import json,io,subprocess,sys
 def glide(j):
  f=src[54].copy()
@@ -74,12 +74,17 @@ Les numéros du présent fichier correspondent aux indices de l’atlas à parti
 Path('lire.txt').write_text(s)
 subprocess.run([sys.executable,'plate.py'],check=True)
 with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w',ZIP_DEFLATED) as z:
+ # Keep the exported archive and embedded HTML stable between identical builds.
+ def add(name,data):
+  info=ZipInfo(name)
+  info.create_system=3
+  z.writestr(info,data,compress_type=ZIP_DEFLATED)
  for name in old.namelist():
-  if name not in ['atlas.png','data.json','lire.txt','Planche.png']:z.writestr(name,old.read(name))
- for name in ['atlas.png','data.json','lire.txt']:z.write(name)
- z.write('../output/Planche.png','Planche.png')
+  if name not in ['atlas.png','data.json','lire.txt','Planche.png']:add(name,old.read(name))
+ for name in ['atlas.png','data.json','lire.txt']:add(name,Path(name).read_bytes())
+ add('Planche.png',Path('../output/Planche.png').read_bytes())
  def put(im,name):
-  b=io.BytesIO();im.save(b,format='PNG');z.writestr(name,b.getvalue())
+  b=io.BytesIO();im.save(b,format='PNG');add(name,b.getvalue())
  put(sheet(idleids,6),'repos.png')
  put(sheet(holdids,4),'maintien.png')
  put(sheet(jumpids,6),'saut.png')

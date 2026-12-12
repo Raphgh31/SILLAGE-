@@ -1,3 +1,5 @@
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Décompresse le ZIP, lis REPRISE.md et ouvre output/index.html. Repars de la salle grise validée. Je veux garder la silhouette fine et sportive, les animations fidèles aux deux vidéos, la lévitation très basse et la course rapide sans patinage. Je joue à la DualSense. Garde l’ancien décor en réserve et donne-moi une version jouable pour tester chaque modification.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre le dépôt Sillage sur la branche main, lis REPRISE.md et lance output/index.html. La V12 en salle grise est notre référence.
 
-Ma prochaine demande est la suivante…
+Cette conversation sera consacrée au personnage et à ses animations. Appuie-toi sur les deux vidéos et les poses d’origine. Préserve sa silhouette fine, la netteté des pixels, la fluidité des transitions et la réactivité à la DualSense. Pour les retouches de silhouette, montre-moi des variantes numérotées à taille de jeu et en gros plan. Après chaque modification, teste le résultat, conserve la version précédente et donne-moi un lien directement jouable.
+
+Ma prochaine demande…

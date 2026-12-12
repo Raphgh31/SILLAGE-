@@ -1,0 +1,54 @@
+# Sillage
+
+Jeu de plateforme 2D en pixel art. La salle grise de la **V12** sert à régler le personnage, les animations et les déplacements à la DualSense.
+
+![La salle grise de Sillage](references/Salle-grise.png)
+
+## Jouer
+
+Ouvrir `output/index.html` dans Chrome ou Edge. Pour jouer à la manette, lancer la commande suivante à la racine du dépôt puis ouvrir [la salle grise](http://localhost:3000/) et appuyer sur un bouton.
+
+```sh
+python -m http.server 3000 --directory output
+```
+
+| Action | DualSense | Clavier |
+| --- | --- | --- |
+| Déplacement | Stick gauche ou croix directionnelle | ← → ou Q D |
+| Saut et rebond mural | Triangle ou L1 | Espace ou ↑ |
+| Attaque, puis deuxième coup sur un nouvel appui | Carré ou Rond | J ou O |
+| Glissade | Croix ou R1 | K ou Maj |
+| Recommencer | Options | R |
+
+Appuyer sur **P** pour examiner les poses. En vol, le lecteur se cale sur le dessin affiché. La prise murale dure jusqu’à 1,4 s. Pousser vers le vide permet de lâcher plus tôt.
+
+## Continuer le développement
+
+Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les valeurs de déplacement et les tests. [MESSAGE.txt](MESSAGE.txt) contient le message à copier dans une nouvelle conversation.
+
+| Besoin | Fichiers |
+| --- | --- |
+| Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
+| Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [appui et attaque](work/follow.py) |
+| Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
+| Comparer les versions | [Salle validée et V1 à V11](versions/), [ancien décor](work/sunset/index.html) |
+
+Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
+
+```sh
+python -m pip install -r requirements.txt
+python reconstruire.py --animations
+```
+
+Pour une modification du code sans changement de sprites, `python reconstruire.py` suffit. Les exports HD facultatifs se régénèrent avec `python restaurer_hd.py` et FFmpeg.
+
+## Vérifier une modification
+
+Sous Linux avec Chromium, lancer les commandes suivantes. Le programme ouvre un serveur local temporaire sur un port libre et le ferme après les tests.
+
+```sh
+python -m pip install playwright
+python verifier.py
+```
+
+La branche de travail est `main`. Le repère Git `v12` conserve le jeu importé avant la préparation du dépôt. Les versions antérieures sont des sauvegardes jouables, avec les sources disponibles pour chacune.

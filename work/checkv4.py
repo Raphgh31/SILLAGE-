@@ -1,11 +1,12 @@
+import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
- br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  p=br.new_page(viewport={'width':1366,'height':768})
  p.add_init_script("window.pad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})")
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
- p.goto('http://127.0.0.1:3000/')
+ p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/')
  p.wait_for_function('last>0')
  print(p.evaluate("""()=>{
  const step=(x=0,buttons=[],n=1)=>{

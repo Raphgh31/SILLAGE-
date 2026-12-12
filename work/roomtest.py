@@ -1,15 +1,16 @@
+import os
 from playwright.sync_api import sync_playwright
 from PIL import Image
 from io import BytesIO
 import base64
 from pathlib import Path
 with sync_playwright() as pw:
- br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+ br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
  p=br.new_page(viewport={'width':1366,'height':768})
  errors=[]
  p.on('pageerror',lambda e: (print('ERROR',e),errors.append(str(e))))
  p.add_init_script('''window.pad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})''')
- p.goto('http://127.0.0.1:3000');p.wait_for_timeout(450)
+ p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000'));p.wait_for_timeout(450)
  p.screenshot(path='room.png')
  print(p.evaluate('''()=>{
  const snaps={},logs=[]

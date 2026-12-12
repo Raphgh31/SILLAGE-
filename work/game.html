@@ -641,7 +641,15 @@ detail.onpointermove=e=>{
  $('pixel').hidden=false;$('pixel').textContent='x '+x+'  y '+y+'  '+(a[3]?'#'+[...a].slice(0,3).map(u=>u.toString(16).padStart(2,'0')).join('').toUpperCase():'transparent')
 }
 detail.onpointerleave=()=>$('pixel').hidden=true
-if(location.protocol==='file:'){$('offline').hidden=true;$('images').hidden=true}
+$('images').hidden=$('hd').hidden=true
+if(location.protocol==='file:')$('offline').hidden=true
+else {
+ const optional=(id,path)=>fetch(path,{method:'HEAD'}).then(r=>{
+  if(r.ok&&!r.headers.get('content-type')?.includes('text/html'))$(id).hidden=false
+ }).catch(()=>{})
+ optional('images','Images.zip')
+ optional('hd','hd/0000.png')
+}
 for(let a of $('exports').children)a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>')
 function loop(now){
  let dt=last?Math.min(.08,(now-last)/1000):0;last=now

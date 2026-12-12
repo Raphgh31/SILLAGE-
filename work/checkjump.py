@@ -1,4 +1,5 @@
 """Contrôles du choix de saut. Serveur local requis, voir REPRISE.md."""
+import os
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
@@ -64,12 +65,12 @@ def wall_trace(page):
     }""")
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
     p=browser.new_page(viewport={'width':1366,'height':768})
     p.add_init_script("""Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})""")
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
-    p.goto('http://127.0.0.1:3000/')
+    p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/')
     p.wait_for_function('imgs.atlas?.complete && last>0')
     results=trace(p)
     walls=wall_trace(p)
@@ -108,7 +109,7 @@ with sync_playwright() as pw:
     if len(sys.argv)>1:
         old=Path(sys.argv[1]).resolve()
         p.route('**/reference.html',lambda route:route.fulfill(path=old))
-        p.goto('http://127.0.0.1:3000/reference.html')
+        p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/reference.html')
         baseline=trace(p)
         reference=wall_trace(p)
         for path,ref in zip(walls,reference):

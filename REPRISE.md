@@ -14,9 +14,16 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 - L’appui au sol dépend des pieds (6 px de chaque côté), la prise murale de la présence du mur entre la paume et le pied. Le personnage reste immobile 1,4 s au maximum. Il peut rebondir ou lâcher plus tôt en poussant vers le vide. La chute utilise les poses compactes et la paroi lâchée ne peut pas être reprise avant un rebond ou un atterrissage. Le saut peut être anticipé de 75 ms ou déclenché dans les 62,5 ms après le bord et les 50 ms après la perte du mur.
 - Une pression donne un seul coup de 960 ms, avec cinq poses de retour (138 à 142). Une seconde pression dans les 760 premières ms enchaîne les deux coups. Maintenir le bouton ne répète pas la frappe.
 
+## Prochaine étape · Personnage et animations
+
+- Préserver les 154 dessins de la V12 comme référence. Le repère Git `v12` permet de retrouver la version jouable de départ. Conserver les changements de chaque étape dans Git.
+- Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
+- Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Garder la prise murale fixe et la jambe de la V8 sans autre demande.
+- Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.
+
 ## Commencer
 
-1. Décompresser le dossier complet. Pour jouer tout de suite, ouvrir `output/index.html` dans Chrome ou Edge. Les graphismes et les planches sont intégrés au fichier.
+1. Ouvrir la branche `main` du dépôt Sillage. Pour jouer tout de suite, ouvrir `output/index.html` dans Chrome ou Edge. Les graphismes et les planches sont intégrés au fichier.
 2. Pour travailler avec la manette, servir le dossier `output` depuis la racine du projet avec `python -m http.server 3000 --directory output`. Ouvrir http://localhost:3000/ et appuyer sur un bouton de la manette, onglet actif. En environnement Cloud, utiliser l’aperçu du port 3000 de la nouvelle session.
 3. Lire `work/lire.txt` pour retrouver le découpage des vidéos et les timings. Voir `references/Salle-grise.png` pour contrôler l’apparence au départ. Le bouton Planches ou la touche P ouvre le lecteur image par image.
 
@@ -56,6 +63,6 @@ Le jeu utilise JavaScript et Canvas 2D. Pour reconstruire, utiliser Python 3 ave
 - `work/paint.js` dessine la salle et le personnage. `work/room.css` règle l’interface. `work/assemble.py` reprend le modèle `work/sunset/game.html` et applique les changements de commandes, d’interface et de galerie. Toute modification directe de `work/game.html` ou de `output/index.html` sera écrasée lors de la reconstruction.
 - `work/hover.py` anime le repos. `work/air.py` définit le saut et l’impact mural. `work/follow.py` produit l’appui mural direct et le retour du premier coup. `work/publish.py` produit le maintien de glissade, l’atlas et les exports. `work/plate.py` dessine la planche et `work/build.py` intègre les ressources dans le HTML.
 - À la racine, lancer `python -m pip install -r requirements.txt` si nécessaire. Puis `python reconstruire.py` pour les modifications du jeu, ou `python reconstruire.py --animations` pour régénérer aussi les sprites et les planches.
-- Pour les essais automatisés sous Linux, servir cette copie sur le port 3000, installer Playwright pour Python et disposer de Chromium dans `/usr/bin/chromium`. Depuis `work`, lancer `python roomtest.py` puis `python checksroom.py` et `python checkv4.py`. Pour comparer les trajectoires des neuf scénarios et les 113 poses à la référence, lancer aussi `python checkjump.py ../versions/salle-validee/index.html ../versions/salle-validee/atlas.png`. Vérifier notamment les deux montées, les glissades courtes et longues, les arcs blancs, la stabilité de la main et le retour au départ.
+- Pour tous les essais sous Linux, utiliser `python verifier.py` après installation de Playwright et Chromium. Pour lancer les tests individuellement, servir cette copie sur le port 3000, installer Playwright pour Python et disposer de Chromium dans `/usr/bin/chromium`. Depuis `work`, lancer `python roomtest.py` puis `python checksroom.py` et `python checkv4.py`. Pour comparer les trajectoires des neuf scénarios et les 113 poses à la référence, lancer aussi `python checkjump.py ../versions/salle-validee/index.html ../versions/salle-validee/atlas.png`. Vérifier notamment les deux montées, les glissades courtes et longues, les arcs blancs, la stabilité de la main et le retour au départ.
 
-Pour reprendre dans une autre conversation, joindre l’archive et compléter le texte de `MESSAGE.txt` avec la prochaine demande.
+Pour reprendre dans une autre conversation, donner accès au dépôt, sélectionner la branche `main` et compléter le texte de `MESSAGE.txt` avec la prochaine demande. Une copie Git autonome se restaure avec `git clone Sillage.bundle Sillage`.

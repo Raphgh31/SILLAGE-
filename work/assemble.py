@@ -65,4 +65,14 @@ s=s.replace("toggle('on',k===j)","toggle('on',!solo&&k===j)")
 s=s.replace(' tiles.scrollLeft=0;show(0)', """ if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)""")
 s=s.replace("mode==='idle'?3:0);if(!ground&&ids.includes(pose))","mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack')&&ids.includes(pose))")
+# The optional HD frames are restored separately in a Git checkout.
+s=s.replace("if(location.protocol==='file:'){$('offline').hidden=true;$('images').hidden=true}", """$('images').hidden=$('hd').hidden=true
+if(location.protocol==='file:')$('offline').hidden=true
+else {
+ const optional=(id,path)=>fetch(path,{method:'HEAD'}).then(r=>{
+  if(r.ok&&!r.headers.get('content-type')?.includes('text/html'))$(id).hidden=false
+ }).catch(()=>{})
+ optional('images','Images.zip')
+ optional('hd','hd/0000.png')
+}""")
 Path('game.html').write_text(s)

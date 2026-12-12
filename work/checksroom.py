@@ -1,5 +1,6 @@
 from hover import *
 from zipfile import ZipFile
+import os
 from playwright.sync_api import sync_playwright
 for i in range(24):
  f=np.roll(idle(i),round(lift(i*2*pi/24)),axis=0)
@@ -16,12 +17,12 @@ for z in ('Planches','Images'):
   assert not ar.testzip()
   print(z,len(ar.namelist()))
 with sync_playwright() as pw:
- br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+ br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
  p=br.new_page(viewport={'width':1366,'height':768},has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.add_init_script('''window.pad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})''')
- p.goto('http://127.0.0.1:3000');p.wait_for_timeout(300)
+ p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000'));p.wait_for_timeout(300)
  print(p.evaluate('''()=>{
  const logs=[]
  function padtest(axis,btn,frames,expected){
