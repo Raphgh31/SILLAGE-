@@ -1,0 +1,21 @@
+from PIL import Image,ImageDraw
+from pathlib import Path
+import base64,json
+im=Image.new('RGBA',(100,17));d=ImageDraw.Draw(im)
+for y,row in enumerate(['       pp       ','      pppp      ','     pppppp     ','  pp pppppp pp  ',' pppp pppp pppp ','pppppp pp pppppp','ppppppp  ppppppp',' ppppp yy ppppp ','   pp yyyy pp   ','     p yy p     ','   pppp  pppp   ','  ppppp  ppppp  ','  ppppp  ppppp  ','  pppp    pppp  ','   pp      pp   ']):
+ for x,c in enumerate(row):
+  if c!=' ':d.point((x,y+1),'#ffe3ae' if c=='y' else ('#ffbfbb' if y<7 else '#f68da2'))
+letters=[[15,16,16,14,1,1,30],[7,2,2,2,2,2,7],[16,16,16,16,16,16,31],[16,16,16,16,16,16,31],[14,17,17,31,17,17,17],[15,16,16,19,17,17,15],[31,16,16,30,16,16,31]]
+x=22
+for l in letters:
+ w=max(l).bit_length()
+ for y,r in enumerate(l):
+  for i in range(w):
+   if r&(1<<i):
+    a=x+(w-i-1)*2;d.rectangle((a,y*2+2,a+1,y*2+3),'#fff4e2')
+ x+=w*2+2
+im.save('logo.png')
+def url(f):return 'data:'+('application/zip' if f.endswith('.zip') else 'image/png')+';base64,'+base64.b64encode(Path(f).read_bytes()).decode()
+s=Path('game.html').read_text()
+s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps({k:url(k+'.png') for k in 'sky clouds far mid island tree lamps road atlas'.split()})).replace('@json@',Path('data.json').read_text())
+Path('../output/index.html').write_text(s)

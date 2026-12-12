@@ -1,0 +1,42 @@
+from PIL import Image,ImageDraw,ImageFont
+import json
+a=Image.open('atlas.png')
+meta=json.load(open('data.json'));ix=meta['starts']
+W=3120;H=4550
+im=Image.new('RGB',(W,H),'#1c182c');d=ImageDraw.Draw(im)
+def text(x,y,t,k,c='#fff3e7',font='-Bold',anchor='lm'):
+ f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans'+font+'.ttf',k)
+ d.text((x,y),t,c,font=f,anchor=anchor)
+def mono(x,y,t,k=28,c='#d9cbe1',anchor='lm'):text(x,y,t,k,c,'Mono',anchor)
+logo=Image.open('logo.png').resize((500,85),0)
+im.paste(logo,(84,70),logo)
+text(87,252,'Planche d’animation',78)
+mono(W-90,121,'47 POSES     /     3 MOUVEMENTS',37,'#ffb3b0','rm')
+mono(W-90,251,'25 poses/s    ·    40 ms par pose    ·    échelle ×3',33,'#f1deec','rm')
+def section(n,y,title,frames):
+ line='#574562';accent='#ffb3b4'
+ d.line((90,y,3030,y),line,3)
+ mono(90,y+72,'0'+str(n),35,accent)
+ text(182,y+71,title,50)
+ mono(3025,y+72,('%02d poses    /    %.2f s'%(len(frames),len(frames)*.04)).replace('.',','),33,accent,'rm')
+ y+=145
+ for j,i in enumerate(frames):
+  x=90+(j%6)*492;v=y+(j//6)*382
+  d.rounded_rectangle((x,v,x+479,v+368),radius=15,fill='#5a627e' if j%2==0 else '#555d78')
+  d.line((x,v+294,x+479,v+294),'#717993',2)
+  d.rectangle((x+195,v+292,x+201,v+296),'#ffa9b1')
+  q=a.crop((160*(i%7),112*(i//7),160*(i%7+1),112*(i//7+1))).resize((480,336),0)
+  im.paste(q,(x,v+12),q)
+  mono(x+20,v+336,'%02d'%(j+1),29,'#fff1e0')
+  mono(x+459,v+336,'F %03d–%03d'%(ix[i],ix[i+1]-1),25,'#f2ebff','rm')
+ return y+((len(frames)+5)//6)*382+54
+y=section(1,345,'Course',range(26,38))
+y=section(2,y,'Glissade',range(50,59))
+def notes(x,y,title,body):
+ mono(x,y,title,32,'#ffb3b4')
+ for j,l in enumerate(body):text(x,y+64+j*51,l,33,'#e1d6e5','')
+notes(1620,y-315,'LECTURE',['Les nombres à gauche indiquent l’ordre des poses.','À droite, F donne les images du premier film, à partir de 0.','Le trait rose repère le point d’ancrage au sol.'])
+y=section(3,y,'Enchaînement d’attaques',range(26))
+notes(1120,y-315,'DEUX CADRAGES',['Le second film complète les arcs blancs des poses 13, 14 et 20.','Le premier film fournit le personnage et les deux autres mouvements.','Les couleurs sont estimées à partir des vidéos compressées.'])
+print(y)
+im=im.crop((0,0,W,y+26));im.save('../output/Planche.png')

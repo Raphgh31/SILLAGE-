@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+/output/hd/
+/output/Images.zip
+/output/Sillage-Reprise.zip
+/output/*.bundle
+/output/reprise/
+/work/room.png
+/work/pocket.png
+/work/galleryroom.png
+/work/test_*.png

@@ -1,0 +1,17 @@
+body{background:#56585a;color:#fff}
+header{background:linear-gradient(#25262755,transparent);padding:clamp(12px,3.2vh,28px) 2.8vw}
+#brand{filter:grayscale(1) brightness(1.2) drop-shadow(0 2px 0 #25252555);width:clamp(110px,13vw,160px)}
+header button{border:1px solid #ffffff3b;background:#242628c9;color:#fff;box-shadow:none;border-radius:8px}
+header button:hover{background:#242628}
+footer{bottom:4.7vh;gap:clamp(12px,3.8vw,60px);padding:9px 16px}
+.hint{gap:9px;text-shadow:0 1px 3px #151515;font-size:clamp(12px,1vw,16px)}
+kbd,.pad{background:#333538;border-color:#aaa;color:#fff;box-shadow:0 2px #242526}
+.live kbd,.live .pad,#touch .live{background:#fafafa;color:#252525}
+#touch button{border:1px solid #ffffff92;background:#262829d4;color:white}
+#touch{inset:auto 3vw 4vh}#touch .row{gap:6px}
+#touch button{width:clamp(43px,12vw,68px);height:clamp(44px,9vh,64px)}
+#touch button[data-act=jump]{width:clamp(53px,14vw,76px)}
+body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;transform:translateX(-50%);border-radius:10px}
+@media(max-width:620px),(max-height:535px){#brand{width:104px}header{padding:12px 3vw}header button{width:34px;height:34px}.hint{gap:5px;font-size:11px}footer{gap:10px;bottom:2vh}}
+@media(max-width:620px){body.padMode .hint{font-size:0;gap:0}body.padMode footer{gap:20px}}
+@media(min-width:621px){#tabs button{padding:0 9px;font-size:13px}}

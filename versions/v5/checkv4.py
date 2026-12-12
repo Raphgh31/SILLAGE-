@@ -1,0 +1,73 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=br.new_page(viewport={'width':1366,'height':768})
+ p.add_init_script("window.pad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})")
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.goto('http://127.0.0.1:3000/')
+ p.wait_for_function('last>0')
+ print(p.evaluate("""()=>{
+ const step=(x=0,buttons=[],n=1)=>{
+  window.pad={connected:true,mapping:'standard',id:'DualSense',axes:[x],buttons:Array.from({length:16},(_,i)=>({pressed:buttons.includes(i)}))}
+  for(let i=0;i<n;i++){gamepad();tick(1/240)}
+ }
+ const reset=()=>{resetRoom();step()}
+ const check=(v,msg)=>{if(!v)throw Error(msg+' '+[px,py,mode,pose,wall,age])}
+ const log=[]
+ let prior=0
+ check(stickCurve(.15)===0&&stickCurve(.151)>.779&&stickCurve(1)===1,'stick limits')
+ for(const x of [.151,.2,.4,.6,.8,.95,1]){
+  reset();px=630;step(x,[],48)
+  const speed=(px-630)*5
+  check(speed>prior&&Math.abs(speed-316*stickCurve(x))<.01,'speed')
+  check(Math.abs(age-47/240*stickCurve(x))<.001,'stride')
+  prior=speed
+  px=590
+  const frames=[]
+  for(let i=0;i<196;i++){step(x,[3]);frames.push(pose)}
+  check(frames[0]===95&&frames.includes(98)&&frames.includes(104),'jump')
+  log.push([x,Math.round(speed),frames.filter(i=>i>=97&&i<=101).length])
+ }
+ for(const second of [-1,24,150]){
+  reset();px=590
+  const frames=[]
+  for(let i=0;i<270;i++){
+   step(0,second<0?[2]:i===0||i===second?[2]:[])
+   frames.push(pose)
+  }
+  check(frames.includes(12)&&frames.includes(19)===(second>=0),'combo')
+  check(frames.includes(142)===(second<0),'recovery')
+  check(mode==='idle','end')
+ }
+ for(const side of [-1,1]){
+  reset();py=-112;px=side>0?530:388
+  step(side,[0])
+  for(let i=0;i<30&&ground;i++)step(side,[0])
+  check(!ground&&Math.abs(px-(side>0?538:380))<8,'slide edge')
+ }
+ for(const delay of [10,20]){
+  reset();py=-112;px=543
+  step(1,[],delay);step(1,[3])
+  check((vy<0)===(delay===10),'coyote')
+ }
+ for(const delay of [12,22]){
+  reset();step(0,[3],197-delay);step(0,[],1);step(0,[3],delay+4)
+  check((vy<0)===(delay===12),'buffer')
+ }
+ reset();px=-367;for(let i=0;i<120;i++){step(-1,[3]);if(wall)break}check(wall===-1&&pose===130,'direct contact')
+ step(0,[],150);check(pose===137&&wall===-1,'rest')
+ render();window.freezeWall=W.toDataURL()
+ step(0,[3]);check(vx===345&&pose===95,'kick')
+ reset();px=895;py=-110;ground=false;mode='air';step(1)
+ check(!wall&&vy<20,'edge cling')
+ window.pad=null;gamepad();resetRoom()
+ return log
+ }"""))
+ p.keyboard.press('p')
+ for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',8),('Saut vertical',17),('Source · 594',63)]:
+  p.get_by_text(name,exact=True).click()
+  assert p.evaluate("ids.length")==n
+ assert not errors,errors
+ print('analog, jump, wall, slide, grace, combo, gallery OK')
+ br.close()

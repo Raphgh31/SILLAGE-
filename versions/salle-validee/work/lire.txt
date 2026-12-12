@@ -1,0 +1,26 @@
+SILLAGE   /   Planches d’animation
+
+Le MOV contient 594 images en 2880 × 1966, de 0 à 593. Les PNG haute résolution sont dans l’archive Images.zip. Le fichier timeline.csv associe chaque numéro à la pose affichée dans atlas.png. La pose 0 est en haut à gauche. Chaque ligne compte 7 colonnes de 160 × 112 pixels, sans intervalle. Repère au sol (66, 94) depuis le coin supérieur gauche de chaque cellule. Les PNG par mouvement se lisent de gauche à droite puis de haut en bas. Les deux dernières cellules de la planche d’attaques sont vides.
+
+Attaques   0 à 25   /   images 0 à 247. L’élan initial est déjà en cours au début du film. Les deux grands arcs apparaissent aux poses 12 et 19. Les contours blancs des poses 12, 13, 14 et 19 ont été vérifiés avec le second MOV. Les parties manquantes ont été rétablies à partir de sa grille de 8,145 × 8,147 pixels, sans extrapolation.
+Course   26 à 37 puis 38 à 49   /   images 248 à 479. Deux cycles identiques. Le jeu boucle sur le premier. Le pied passe d’environ x = 76 à x = 39 en trois intervalles d’appui. La vitesse du décor suit cette amplitude.
+Glissade   50 à 58   /   images 480 à 563. Descente, extension au sol puis relance.
+Reprise   59 à 62   /   images 564 à 593. Retour aux quatre premières poses.
+
+Grille estimée par analyse des contours. Le pas est d’environ 20,51 pixels vidéo en largeur et 20,50 en hauteur. Le point (8, 12) de chaque cellule de la planche correspond approximativement à (1, −11,5) dans le premier MOV et à (115,4, 171,1) dans le second. Les couleurs ont été estimées au cœur des cellules, regroupées par luminance et teinte, et le fond a été rendu transparent. Il s’agit d’une reconstruction à partir de la capture compressée. Les pixels originaux du fichier de dessin et les parties hors champ restent inconnus.
+
+Le jeu répartit les poses uniformément à 25 poses/s, soit 40 ms par pose. Cela lisse les maintiens alternés de 8 ou 12 images de la capture au ralenti. L’onglet Source du lecteur conserve ces maintiens à ×1 ou ×10. 
+
+ANIMATIONS DE JEU
+Lévitation   63 à 86   /   24 dessins de 100 ms pour une boucle de 2,4 s. La silhouette reprend la pose 8 de l’atlas, celle de la capture. Les mèches, le pan violet et les jambes suivent le flottement. La main reste solidaire de l’avant-bras. Le point d’ancrage reste au sol. Après un déplacement, les poses 4 à 7 précèdent la boucle. Le fichier repos.png comprend déjà la hauteur de chaque dessin, de 6 à 11 pixels entre la botte et le point d’ancrage au sol. Le jeu adoucit la trajectoire entre les dessins et anime l’ombre séparément.
+
+Maintien de glissade   87 à 94   /   8 variantes de la pose 54 avec les cheveux au vent, à 60 ms par dessin. Après les poses 50 à 53, le jeu passe par la pose 54 puis prolonge la phase au sol en fonction de la durée d’appui. Les poses 55 à 58 assurent le redressement. Les 9 poses de la vidéo sont conservées dans glissade.png.
+
+La glissade dure au minimum 0,48 s et au maximum 1,6 s, dont 0,16 s pour se relever. Maintenir Croix, K, Maj ou la commande tactile de glissade. Relâcher avant le prochain départ.
+
+Saut   95 à 106   /   12 poses adaptées du film. En jeu, la vitesse verticale détermine la pose. La planche montre les poses dans leur ordre de lecture.
+Appui mural   107 à 112   /   6 poses de 80 ms. La main avant et les bottes se calent contre le mur. Le personnage peut se propulser vers le mur opposé.
+
+Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
+
+Les numéros du présent fichier correspondent aux indices de l’atlas à partir de zéro. Dans la planche illustrée, la numérotation commence à 1 pour chaque mouvement.

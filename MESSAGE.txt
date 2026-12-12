@@ -1,0 +1,3 @@
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Décompresse le ZIP, lis REPRISE.md et ouvre output/index.html. Repars de la salle grise validée. Je veux garder la silhouette fine et sportive, les animations fidèles aux deux vidéos, la lévitation très basse et la course rapide sans patinage. Je joue à la DualSense. Garde l’ancien décor en réserve et donne-moi une version jouable pour tester chaque modification.
+
+Ma prochaine demande est la suivante…

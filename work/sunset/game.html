@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Sillage • Terrain d’essai</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4ec;font:500 15px system-ui,sans-serif;background:#1a1428;user-select:none;overflow:hidden}
+canvas{image-rendering:pixelated}#world{display:block;width:100vw;height:100dvh;touch-action:none}
+button,a,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button,select,.dl{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ffdddd38;border-radius:10px;background:#211831aa;padding:0 15px;height:42px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 2px 3px #24183321}
+button:hover,a:hover,select:hover{border-color:#ffcfcd99;background:#54304e}button:active{transform:translateY(1px)}:focus-visible{outline:2px solid #ffc69f;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,3.8vh,40px) 3vw;background:linear-gradient(#1a102947,transparent);pointer-events:none}
+#brand{image-rendering:pixelated;width:clamp(127px,15vw,203px);filter:drop-shadow(0 3px 0 #25173680)}
+nav,.row,.pair,footer,.hint,#touch{display:flex;align-items:center}nav,.row{gap:9px;pointer-events:auto}.icon{width:42px;padding:0}
+footer{position:fixed;bottom:6vh;left:0;width:100%;justify-content:center;gap:clamp(20px,4vw,70px);pointer-events:none}
+.hint{gap:12px;font-size:clamp(13px,1.14vw,18px);font-weight:550;letter-spacing:.015em;text-shadow:0 2px 3px #090719}
+kbd,.pad{font:600 15px system-ui;min-width:32px;height:30px;padding:0 6px;border-radius:7px;display:inline-grid;place-items:center;background:#37243e;box-shadow:0 2px #70536a;border:1px solid #a87b92;color:#ffe4dd}
+.pair{gap:5px}.pair .pad{display:none}.padMode .pad{display:grid}.padMode kbd{display:none}.pad{border-radius:50%;font-size:20px;padding:0 4px;color:#ffb5ce}
+.live kbd,.live .pad,#touch .live{background:#ffb2b2;color:#331e40}
+#touch{display:none;position:fixed;justify-content:space-between;inset:auto 5vw 4vh;pointer-events:none}
+#touch button{background:#241832a6;width:clamp(48px,8vw,75px);height:clamp(45px,9vh,70px);pointer-events:auto;touch-action:none;border-color:#ffc8cc82}
+#touch svg{width:26px;height:26px}
+dialog{background:#211b30;color:#fff4ed;width:min(910px,96vw);max-width:96vw;padding:clamp(13px,2.4vw,28px);border:1px solid #574361;border-radius:18px;max-height:95dvh;box-shadow:0 22px 70px #10081769;overscroll-behavior:contain}
+dialog::backdrop{background:#100d20c9}
+h1{font-size:23px;margin:0;font-weight:650;letter-spacing:-.03em}.apart{justify-content:space-between;display:flex;align-items:center}
+#tabs{display:flex;gap:5px;margin:15px 0;flex-wrap:wrap}
+#tabs button{border-color:transparent;color:#cfbdd3;font-size:14px;padding:0 13px;height:36px}
+#tabs .on,.primary{color:#2c1935;background:#ffb9bc}
+#viewer{width:100%;height:clamp(170px,34dvh,370px);position:relative;background:#637086;border-radius:10px;overflow:hidden;text-align:center}
+#detail{height:100%;max-width:100%;object-fit:contain;touch-action:none}
+#meta,#pixel{font:12px ui-monospace,monospace;position:absolute;left:14px;top:14px;background:#19132795;padding:6px 9px;border-radius:6px;pointer-events:none}
+#pixel{left:auto;top:auto;bottom:10px;right:10px}
+#rail{display:flex;align-items:center;gap:9px;margin:12px 0}
+#rail button{height:34px;width:34px;flex-shrink:0}input{min-width:40px;flex:1;accent-color:#ffbdbe}select{height:34px;font-size:13px;padding:0 7px}
+#tiles{display:flex;gap:5px;overflow:auto;scrollbar-color:#786884 #2a2338;scrollbar-width:thin;padding-bottom:7px}
+#tiles button{position:relative;height:80px;width:104px;flex:none;padding:0;background:#40394f;border:2px solid transparent;overflow:hidden}
+#tiles canvas{width:100%}#tiles small{position:absolute;left:4px;bottom:2px;font:11px monospace;color:#e3cce4}#tiles button.on{border-color:#ffbabb;background:#655069}
+#exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#exports a{font-size:13px;height:36px;padding:0 11px}#exports svg{width:16px}
+#raw{display:flex;flex-wrap:wrap;gap:14px;color:#ffbaba;font-size:13px;margin-top:8px}#raw a{text-decoration:underline;text-underline-offset:3px}#note{font-size:13px;color:#c9bdd3;margin:10px 0 0}
+[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:650px){body:not(.padMode) footer{display:none}body:not(.padMode) #touch{display:flex}}
+@media(max-width:620px),(max-height:535px){.icon,header button{height:36px;width:36px;padding:0}header button span{display:none}nav{gap:6px}header{padding:14px 4vw}#tabs button{font-size:12px;padding:0 6px}#tabs{gap:2px;margin:8px 0}#rail{gap:4px}#brand{width:120px}footer{gap:15px}kbd,.pad{min-width:24px;height:25px}.hint{gap:6px;font-size:12px}#exports a{font-size:12px;padding:0 6px}h1{font-size:19px}}
+</style></head>
+<body>
+<canvas id="world" aria-label="Terrain d’essai en vue de côté"></canvas>
+<header><img id="brand" alt="Sillage" src="@logo@"><nav>
+<button id="sheets" title="Planches d’animation (P)" aria-label="Planches d’animation"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Planches</span></button>
+<button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
+<footer>
+<div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
+<div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Enchaînement</div>
+<div class="hint" id="slideHint"><div class="pair"><kbd>K</kbd><b class="pad">×</b></div>Glissade</div>
+</footer>
+<div id="touch"><div class="row"><button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button></div></div>
+<dialog id="gallery">
+<div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Attaques</button><button>Lévitation</button><button>Source · 594</button></div>
+<div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
+<div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
+<div id="tiles"></div>
+<div id="raw" hidden><a target="_blank" rel="noopener" id="hd">Voir le PNG original</a><a target="_blank" rel="noopener" id="hd2">Voir le second cadrage</a></div><p id="note"></p>
+<div id="exports">
+<a class="dl" href="@plate@" download="Planche.png">Planche PNG</a>
+<a class="dl" href="@atlas@" download="Sillage.png">Atlas PNG</a><a class="dl" href="@zip@" download="Planches.zip">Planches ZIP</a><a class="dl" id="images" href="Images.zip" download>Images HD · 260 Mo</a><a class="dl" id="offline" href="index.html" download="Sillage.html">Jeu hors ligne</a></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W=$('world'),g=W.getContext('2d',{alpha:false}),meta=@json@,assets=@assets@,imgs={},gallery=$('gallery');
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mod=(x,n)=>(x%n+n)%n;
+let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,noise,queued='',ttl=0,look=0;
+function resize(){
+ let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/360;wide=W.width/scale;g.imageSmoothingEnabled=false
+}
+window.addEventListener('resize',resize);resize()
+function soundInit(){
+ if(muted)return
+ try{
+ if(!ctx){ctx=new AudioContext();noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);let q=noise.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
+ if(ctx.state==='suspended')ctx.resume()
+ }catch{}
+}
+function fx(kind){
+ if(!ctx||muted||ctx.state!=='running')return;
+ let n=ctx.createBufferSource(),a=ctx.createGain(),b=ctx.createBiquadFilter(),now=ctx.currentTime;
+ let [dur,freq,end,vol]=kind==='step'?[.068,380,100,.18]:kind==='slide'?[.33,1500,240,.12]:[.185,4600,370,.16]
+ n.buffer=noise;b.type='bandpass';b.frequency.setValueAtTime(freq,now);b.frequency.exponentialRampToValueAtTime(end,now+dur);a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(vol,now+dur*.1);a.gain.exponentialRampToValueAtTime(.0001,now+dur);n.connect(b).connect(a).connect(ctx.destination);n.start();n.stop(now+dur)
+}
+$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14');soundInit();$('sound').blur()}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}$('full').blur()}
+if(!document.fullscreenEnabled)$('full').hidden=true
+const slide=meta.slide
+const releaseMin=(slide.min_ms-slide.exit_ms)/1000,releaseMax=(slide.max_ms-slide.exit_ms)/1000
+let risingAt=Infinity,slideReleased=false,exitTarget=0
+function holdingSlide(){
+ return past[1]||keys.has('KeyK')||keys.has('ShiftLeft')||keys.has('ShiftRight')||Array.from(pointers.values()).includes('slide')
+}
+let keys=new Set(),pointers=new Map(),axis=0,past=[false,false],padMode=false,particles=[];
+function device(pad){if(padMode===pad)return;padMode=pad;document.body.classList.toggle('padMode',pad)}
+function direction(){
+ const v=[...pointers.values()]
+ return (Number(keys.has('ArrowRight')||keys.has('KeyD')||v.includes('right'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')||keys.has('KeyQ')||v.includes('left')))||axis
+}
+function action(m){
+ if(gallery.open)return
+ if(mode==='slide'||mode==='attack'){
+ if(mode==='slide' && m==='attack' && !holdingSlide() && age>=releaseMin-.04){
+   queued=m;ttl=.23
+ }else if(mode==='slide'?age>=Math.min(risingAt,releaseMax):age>1.04-.16){queued=m;ttl=.18}
+ return
+ }
+ dir=direction()||dir;mode=m;age=0;queued='';if(m==='slide'){risingAt=Infinity;slideReleased=false;fx('slide');dust(7)}
+}
+function gamepad(){
+ let gp;try{gp=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected)}catch{}
+ if(!gp){axis=0;past=[false,false];device(false);return}
+ const btn=i=>gp.buttons[i]?.pressed||false
+ const stick=gp.axes[0]||0, lim=axis?.17:.27
+ axis=btn(14)?-1:btn(15)?1:Math.abs(stick)>lim?Math.sign(stick):0
+ const raw=gp.mapping===''&&/dualsense|054c|wireless controller/i.test(gp.id||'')
+ let att=btn(2)||btn(raw?0:1),sl=btn(raw?1:0)||btn(5)
+ if(axis||att||sl)device(true)
+ if(att&&!past[0])action('attack');else if(sl&&!past[1])action('slide')
+ past=[att,sl]
+}
+window.addEventListener('gamepadconnected',()=>device(true))
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ let k=e.code
+ if(gallery.open){
+ if(k==='KeyP'){gallery.close();return}
+ if(e.target.tagName!=='SELECT'&&['ArrowRight','ArrowLeft','Space'].includes(k)){e.preventDefault();if(k==='Space')toggle();else step(k==='ArrowRight'?1:-1)}
+ return
+ }
+ if(k==='KeyP'){$('sheets').click();return}
+ if(k==='KeyF'){$('full').click();return}
+ if(!['KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
+ e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k)
+ if(['KeyJ','KeyO','Space'].includes(k))action('attack');if(['KeyK','ShiftLeft','ShiftRight'].includes(k))action('slide')
+})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+function clear(){keys.clear();pointers.clear();axis=0;queued='';last=0;document.querySelectorAll('#touch button').forEach(b=>b.classList.remove('live'))}
+window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear)
+document.addEventListener('pointerdown',soundInit)
+document.querySelectorAll('#touch button').forEach(b=>{
+ b.onpointerdown=e=>{e.preventDefault();device(false);soundInit();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.act);b.classList.add('live');if(['attack','slide'].includes(b.dataset.act))action(b.dataset.act)}
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{pointers.delete(e.pointerId);b.classList.remove('live')}
+})
+function dust(n){
+ for(let i=0;i<n;i++)particles.push({x:px-dir*(Math.random()*16+4),y:279,v:-dir*(30+Math.random()*66),u:-Math.random()*55-22,a:.12+Math.random()*.17})
+}
+// Position in sprite pixels. All input devices share the same distance curve.
+// The exit reaches the same spot whether it leads to a stop or a new stride.
+function slideTravel(seconds,exitSpeed){
+ const lead=slide.enter_ms/1000,exit=slide.exit_ms/1000
+ const glide=Math.min(seconds,risingAt)
+ if(glide<lead)return glide*(445-50*glide/lead)
+ const speed=345-120*(glide-lead)/(releaseMax-lead)
+ const distance=395*lead+(345+speed)*.5*(glide-lead)
+ if(seconds<=risingAt)return distance
+ const u=clamp((seconds-risingAt)/exit,0,1)
+ return distance+exit*u*(speed*(1+.4*u-.6*u*u)+exitSpeed*u*(u-1))
+}
+// The atlas contains integer offsets. Only the fractional movement between poses
+// is applied during playback, leaving all the drawn pixel contours intact.
+const hoverPeriod=meta.idle_ms*meta.clips.repos.length/1000
+const phaseOf=seconds=>seconds*2*Math.PI/hoverPeriod
+function floatHeight(seconds){
+ const p=phaseOf(seconds)
+ return 7.35-2.45*Math.cos(p)+.32*Math.sin(2*p)
+}
+let entryLeft=0
+function tick(dt){
+ const previousMode=mode
+ t+=dt;ttl-=dt;let input=direction(),old=age;age+=dt
+ if(mode==='slide' && !Number.isFinite(risingAt)){
+   if(!holdingSlide())slideReleased=true
+   if(slideReleased||age>=releaseMax)risingAt=slideReleased?clamp(old,releaseMin,releaseMax):releaseMax
+ }
+ if(mode==='slide'){
+   if(old<=risingAt)exitTarget=input===dir?316:0
+   const target=exitTarget
+   px+=dir*(slideTravel(age,target)-slideTravel(old,target))
+ }
+ if((mode==='attack'&&age>=1.04)||(mode==='slide'&&age>=risingAt+slide.exit_ms/1000)){
+ if(mode==='slide')dt=Math.max(0,age-risingAt-slide.exit_ms/1000)
+   mode='idle';age=0;old=0;if(queued&&ttl>0)action(queued);queued=''
+ }
+ if(mode==='run'||mode==='idle'){
+ if(input){if(mode!=='run'){age=0;old=0}mode='run';dir=input;px+=dir*dt*316;age%=.48;pose=26+Math.floor(age/.04)
+ if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26){dust(3);fx('step')}
+ }else{
+   if(previousMode!=='idle')entryLeft=meta.hover.entry.length*.04
+   mode='idle'
+   if(entryLeft>0){
+    entryLeft=Math.max(0,entryLeft-dt)
+    age=0
+   }
+   if(entryLeft>0){
+    const j=meta.hover.entry.length-Math.ceil(entryLeft/.04)
+    pose=meta.hover.entry[j]
+   }else{
+    age%=hoverPeriod
+    pose=meta.clips.repos[Math.floor(age*1000/meta.idle_ms)%meta.clips.repos.length]
+   }
+  }
+ }else if(mode==='slide'){
+ const first=slide.enter_ms/1000,exit=slide.exit_ms/1000
+ const recovery=clamp((age-risingAt)/exit,0,1)
+ if(age<first+.04)pose=50+Math.floor(age/.04)
+ else if(age<risingAt)pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)*1000/slide.hold_frame_ms))%meta.maintien.length]
+ else pose=55+Math.min(3,Math.floor(recovery*4))
+ if(age<risingAt+.05&&Math.floor(old*42)!==Math.floor(age*42))dust(age<.22?2:1)
+ }else{
+ pose=Math.floor(age/.04)
+ let speed=age<.16?188:age<.4?55:age<.56?370:age<.72?40:age<.88?425:133
+ px+=dir*dt*speed
+ if((old<.44&&age>=.44)||(old<.74&&age>=.74))fx('slash')
+ }
+ let maxShift=Math.min(65,wide*.12)
+ look+=((mode==='idle'?0:dir*maxShift)-look)*(1-Math.exp(-dt*5))
+ cam+=((px+look)-cam)*(1-Math.exp(-dt*11))
+ cam=px+clamp(cam-px,-wide*.22,wide*.22)
+ if(mode==='attack'&&wide<292){let margin=Math.min(wide*.25,Math.max(0,97-wide/2));if((cam-px)*dir<margin)cam=px+dir*margin}
+ for(let p of particles){p.a-=dt;p.x+=p.v*dt;p.y+=p.u*dt;p.u+=dt*175}
+ particles=particles.filter(p=>p.a>0)
+}
+function layer(key,ratio,offset=0){
+ const src=imgs[key],start=wide/2-640-cam*ratio+offset
+ let x=mod(start,1280)-1280
+ for(;x<wide;x+=1280){let a=Math.round(x*scale);g.drawImage(src,a,0,Math.round((x+1280)*scale)-a,W.height)}
+}
+function rect(x,y,w,h,fill){
+ g.fillStyle=fill;g.fillRect(Math.round(x*scale),Math.round(y*scale),Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)))
+}
+function render(){
+ const skyDx=Math.min(0,wide*.25-107);layer('sky',0,skyDx);layer('clouds',.012,-t*1.35);layer('far',.032);layer('mid',.066)
+ for(let i=0;i<42;i++){
+ let x=wide/2+skyDx+107+Math.sin(73*i)*56+9*Math.sin(t*.6+i),y=220+mod(i*13.9,37)
+ if(Math.cos(t*2+i*14)>.22)rect(x,y,3+i%8,.75,'#ffecb995')
+ }
+ for(let i=0;i<6;i++){
+ let x=mod(8*t+13*i-cam*.03+wide*.46,wide+120)-60,y=121+Math.sin(t*.84+i)*3-12*Math.sin(i*1.6)+i*2
+ let u=Math.sin(t*5+i)>.1?1:-1;rect(x,y,2,1,'#6c4263');rect(x-2,y-u,2,1,'#6c4263');rect(x+2,y-u,2,1,'#6c4263')
+ }
+ layer('island',.15);layer('tree',.48);layer('lamps',.83);layer('road',1)
+ const x=wide/2+px-cam,sy=280
+ const floating=mode==='idle'&&pose>=63&&pose<=86
+ const takingOff=mode==='idle'&&entryLeft>0
+ const height=floating?floatHeight(age):0
+ const progress=takingOff?1-entryLeft/.16:1
+ let rise=0,drift=0
+ if(floating){
+  rise=height-meta.hover.offsets[pose-63]
+  drift=.62*Math.sin(phaseOf(age))
+ }else if(takingOff){
+  rise=-5+10*(progress*progress*(3-2*progress))
+ }
+ if(floating||takingOff){
+  const level=floating?clamp((height-4.8)/5.1,0,1):0
+  const spread=floating?16-2.4*level:22-6*progress
+  const center=x+dir*2.5
+  g.save();g.globalAlpha=(.84-.26*level)*(takingOff?1-.32*Math.sin(progress*Math.PI):1)
+  rect(center-spread-2,sy-1,spread*2+4,2,'#29173880')
+  rect(center-spread+2,sy-2,spread*2-4,4,'#27153790')
+  rect(center-spread+6,sy-1,spread*2-12,2,'#21152f80')
+  g.restore()
+ }else{
+  const sw=mode==='slide'?31:24
+  rect(x-sw,sy-1,sw*2,2,'#24183188');rect(x-sw+6,sy-2,sw*2-12,4,'#24183170')
+ }
+ for(let p of particles){rect(wide/2+p.x-cam,p.y,p.a*14,1.3,'#ffccb698')}
+ g.save()
+ g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(dir,1)
+ g.drawImage(imgs.atlas,pose%7*160,Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale));g.restore()
+ for(let i=1;i<=Math.ceil(wide*.085);i++){
+ let z=i%3,dx=mod(194.7*i-(10+z*6)*t-cam*(.35+z*.37)+Math.sin(t*1.2+i)*6,wide+8)-4
+ let y=mod(i*99.14+t*(8+i%6*2)+4*Math.cos(t*2+i),302)-12
+ if(Math.abs(x-dx)<42&&y>195)continue
+ let size=1+z*.44+Math.sin(t*4+i)*.6
+ rect(dx,y,size,1,['#ffa4b19a','#ffbbbac4','#ffd4cb'][z]);if(z===2)rect(dx+1,y-1,size*.64,1,'#ff98a9')
+ }
+ for(let k of ['run','attack','slide'])$(k+'Hint').classList.toggle('live',mode===k)
+}
+let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
+const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true}),tiles=$('tiles'),seek=$('seek'),tabs=[...$('tabs').children]
+function stamp(c,i){c.clearRect(0,0,160,112);c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)}
+function pause(){$('detail').style.transform='';playing=false;$('play').textContent='▶︎';$('play').ariaLabel='Lecture';elapsed=0}
+function toggle(){if(playing)pause();else{playing=true;$('play').textContent='Ⅱ';$('play').ariaLabel='Pause'}}
+function show(j){
+ frame=mod(j,Number(seek.max)+1);seek.value=frame
+ const i=tab===4?meta.starts.findIndex(n=>n>frame)-1:ids[frame]
+ $('meta').textContent=tab===4?'Image '+String(frame).padStart(3,'0')+' / 593  ·  '+(frame/24).toFixed(3).replace('.',',')+' s':'Pose '+(frame+1)+' / '+ids.length+'  ·  '+starts[frame]+' ms'
+ $('raw').hidden=tab!==4||location.protocol==='file:'
+ if(tab===4){
+ const n=String(frame).padStart(4,'0')+'.png'
+ $('hd').href='hd/'+n;$('hd2').href='arcs/'+n;$('hd2').hidden=![12,13,14,19].includes(i)
+ }
+ if(active===i)return
+ active=i;stamp(dc,i);$('pixel').hidden=true
+ for(let b of tiles.children)b.classList.toggle('on',+b.dataset.id===i)
+ let el=tiles.querySelector('.on')
+ if(el.offsetLeft+el.offsetWidth-tiles.offsetLeft>tiles.scrollLeft+tiles.clientWidth||el.offsetLeft-tiles.offsetLeft<tiles.scrollLeft)tiles.scrollLeft=el.offsetLeft-tiles.offsetLeft-tiles.clientWidth/2+50
+}
+function step(n){pause();show(frame+n)}
+function setTab(k){
+ pause();tab=k;active=-1;ids=k===4?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ // The gallery demonstrates a single cycle of the extended glide.
+ if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
+ durations=ids.map(id=>id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms)
+ let total=0;starts=durations.map(ms=>{const start=total;total+=ms;return start})
+ tabs.forEach((b,j)=>b.classList.toggle('on',k===j));seek.max=k===4?593:ids.length-1
+ tiles.replaceChildren()
+ ids.forEach((i,j)=>{
+ let b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('small');c.width=160;c.height=112;stamp(c.getContext('2d'),i)
+ b.dataset.id=i;s.textContent=String(k===4?meta.starts[i]:j+1).padStart(k===4?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===4?meta.starts[i]:j)};tiles.append(b)
+ })
+ $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,6 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ tiles.scrollLeft=0;show(0)
+}
+tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0)}
+$('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
+$('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+seek.oninput=()=>{pause();show(+seek.value)}
+detail.onpointermove=e=>{
+ const b=detail.getBoundingClientRect(),s=Math.min(b.width/160,b.height/112),x=Math.floor((e.clientX-b.left-b.width/2)/s+80),y=Math.floor((e.clientY-b.top-b.height/2)/s+56)
+ if(playing||x<0||x>=160||y<0||y>=112){$('pixel').hidden=true;return}
+ const a=dc.getImageData(x,y,1,1).data
+ $('pixel').hidden=false;$('pixel').textContent='x '+x+'  y '+y+'  '+(a[3]?'#'+[...a].slice(0,3).map(u=>u.toString(16).padStart(2,'0')).join('').toUpperCase():'transparent')
+}
+detail.onpointerleave=()=>$('pixel').hidden=true
+if(location.protocol==='file:'){$('offline').hidden=true;$('images').hidden=true}
+for(let a of $('exports').children)a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>')
+function loop(now){
+ let dt=last?Math.min(.08,(now-last)/1000):0;last=now
+ if(gallery.open){
+ if(playing){
+ elapsed+=dt*Number($('rate').value)*100
+ let duration=()=>tab===4?1000/240:durations[frame]
+ while(elapsed>=duration()){elapsed-=duration();show(frame+1)}
+ if(tab===3){
+  const h=floatHeight((frame*meta.idle_ms+elapsed)/1000)
+  $('detail').style.transform='translateY('+((meta.hover.offsets[frame]-h)*100/112)+'%)'
+ }
+ }
+ }else{
+ gamepad();while(dt>0){let d=Math.min(dt,1/240);tick(d);dt-=d}render()
+ }
+ requestAnimationFrame(loop)
+}
+Promise.all(Object.entries(assets).map(async([k,v])=>{let im=imgs[k]=new Image();im.src=v;await im.decode()})).then(()=>requestAnimationFrame(loop))
+</script></body></html>
