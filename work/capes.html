@@ -25,13 +25,13 @@
 </style>
 <button id="backCloth">Capes · 00</button>
 <dialog id="studio"><div id="desk">
-<div class="bar"><div><small>SILLAGE　 /　 ÉTUDE DE MOUVEMENT　 01</small><h2>La cape à l’appui mural</h2></div>
-<div class="bar"><button id="goBack" hidden>Les 16 capes</button><button id="tryCloth">Jouer · 00</button></div></div>
-<div class="bar"><p>00　Version 12　 ·　 01 – 15　Variantes　　/　　Prise en 7 poses　 ·　 Maintien en 12 poses</p><small>ATLAS　 ×1　 /　 ×4</small></div>
+<div class="bar"><div><small>SILLAGE　 /　 ÉTUDE DE MOUVEMENT　 02</small><h2>La cape à l’appui mural</h2></div>
+<div class="bar"><button id="goBack" hidden>Toutes les capes</button><button id="tryCloth">Jouer · 00</button></div></div>
+<div class="bar"><p>00　Version 12　 ·　 16 – 27　Envol　 ·　 01 – 15　Tombé　　/　　Prise en 7 poses　 ·　 Maintien en 12 poses</p><small>VUE NATIVE　 /　 DÉTAIL</small></div>
 <div id="clothTools"><button id="stopCloth">Pause</button><button id="prevCloth" aria-label="Pose précédente">‹</button><input id="clothTime" type="range" min="0" max="18" value="7" aria-label="Pose"><button id="nextCloth" aria-label="Pose suivante">›</button><small id="clothFrame"></small>
 <select id="speedCloth" aria-label="Vitesse"><option value="1">×1</option><option value=".5">×0,5</option><option value=".25">×0,25</option></select>
 <button id="flipCloth">Mur à droite</button><button id="loopCloth">Prise + maintien</button></div>
-<p id="hintCloth">Choisis une cape pour la comparer à la V12 et l’essayer dans la salle. Le jeu d’origine reste intact.</p>
+<p id="hintCloth">Les 12 nouvelles capes sont en tête. Choisis une vignette pour la comparer à la V12 et jouer avec celle de droite.</p>
 <div id="clothGrid"></div>
 <div id="clothPair" hidden><div><select id="leftCloth" aria-label="Référence"></select><canvas width="600" height="576"></canvas></div><div><select id="rightCloth" aria-label="Cape à essayer"></select><canvas width="600" height="576"></canvas></div></div>
 </div></dialog>
@@ -51,11 +51,11 @@ function draw(c,n,big){
   g.fillStyle='#848689';g.fillRect(x,y,q,72*q)
   g.drawImage(cloth,frameId*64,n*72,57,72,x-57*q,y,57*q,72*q)
  }
- sprite(big?458:246,0,s)
+ if(big)sprite(524,0,s)
  if(!big){
-  g.fillStyle='#97999c';g.fillRect(0,0,66,h)
-  sprite(52,108,1)
-  sprite(246,0,s)
+  g.fillStyle='#97999c';g.fillRect(0,0,72,h)
+  sprite(58,108,1)
+  sprite(296,0,s)
  }
  g.restore()
 }
@@ -74,9 +74,11 @@ names.forEach((name,n)=>{
  const label=fmt(n)+'  '+name
  for(let box of [left,right])box.add(new Option(label,n))
  const b=document.createElement('button')
- b.className='tile';b.innerHTML='<canvas width="291" height="288"></canvas><span><b>'+fmt(n)+'</b>'+name+'</span>'
+ b.className='tile';b.innerHTML='<canvas width="320" height="288"></canvas><span><b>'+fmt(n)+'</b>'+name+'</span>'
  b.onclick=()=>select(n);grid.appendChild(b);tiles.push(b.firstChild)
 })
+// New drawings first. Keep 00–15 available by their original numbers.
+for(const tile of tiles.slice(0,16))grid.appendChild(tile.parentNode)
 el('goBack').onclick=()=>{
  grid.hidden=false;pair.hidden=true;el('goBack').hidden=true
  el('hintCloth').textContent='Choisis une cape pour la comparer ou l’essayer dans la salle.'

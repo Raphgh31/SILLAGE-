@@ -29,12 +29,14 @@ cuts=[
 ('Chute libre',11,1.6,[(52,69,79),(60,69,80),(66,71,81),(72,72,81),(79,71,80),(85,73,79),(88,76,78)]),
 ('Vague basse',6,2.7,[(52,69,79),(60,69,80),(68,71,81),(74,72,81),(78,70,79),(81,66,76),(83,61,71),(84,64,68)]),
 ('Contrepli',12,1.8,[(52,69,79),(60,69,81),(67,71,82),(72,72,81),(78,69,78),(81,66,74),(83,64,68),(84,63,64)])]
+from envol import models,flight
+cuts.extend(models)
 def costume(n,j):
     k=min(7,j)
     a=hold(k,max(0,j-7))
     assert np.array_equal(pal[a],np.array(cell(ids[j])))
     if not n:return a
-    name,fold,amp,curve=cuts[n]
+    if n<16:name,fold,amp,curve=cuts[n]
     b=a.copy()
     dy=[0,1,2,2,1,0,0,0][k]
     hip=[71,72,73,73,73,73,73,73][k]
@@ -43,6 +45,7 @@ def costume(n,j):
     cloth=np.isin(a,[4,5,12])
     cloth[:49+dy]=False
     b[cloth]=np.array(boot)[cloth]
+    if n>=16:return flight(n,j,a,cloth,boot,hip,dy)
     phase=(j-7)*math.pi/6
     end=curve[-1][0]
     lift=[-6,-4,-1,1,2,1,0,0][k]
@@ -105,8 +108,8 @@ def costume(n,j):
             if np.count_nonzero(b[y-1:y+2,x-1:x+2])==1:b[y,x]=0
     assert np.all(a[~cloth & (a!=0)]==b[~cloth & (a!=0)]) and not b[:,83:].any()
     return b
-strip=Image.new('RGBA',(19*64,16*72))
-for n in range(16):
+strip=Image.new('RGBA',(19*64,len(cuts)*72))
+for n in range(len(cuts)):
     for j in range(19):
         strip.paste(Image.fromarray(pal[costume(n,j)]).crop((26,21,90,93)),(j*64,n*72))
 def url(im):

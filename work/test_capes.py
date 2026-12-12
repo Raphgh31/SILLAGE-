@@ -5,7 +5,7 @@ import io
 root=Path('../etudes/capes').resolve()
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-    p=br.new_page(viewport={'width':1248,'height':1620})
+    p=br.new_page(viewport={'width':1248,'height':2700})
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.goto('http://127.0.0.1:3000/')
@@ -13,14 +13,15 @@ with sync_playwright() as pw:
     print(errors,p.evaluate('[studio.open,document.querySelectorAll(".tile").length]'))
     p.set_default_timeout(2500)
     p.evaluate("""()=>{clothTime.value=7;clothTime.dispatchEvent(new Event('input'));studio.classList.add('print')}""")
-    p.locator('#desk').screenshot(path=root/'Capes.png')
+    assert p.locator('.tile').count()==28
+    p.locator('#desk').screenshot(path=root/'Envol.png')
     p.evaluate("studio.classList.remove('print')")
     p.locator('.tile').nth(2).click()
     p.click('#flipCloth')
     p.click('#nextCloth')
     p.click('#prevCloth')
     p.set_viewport_size({'width':1366,'height':768})
-    for n in range(16):
+    for n in range(28):
         p.select_option('#rightCloth',str(n))
         p.click('#tryCloth')
         p.wait_for_function('last>0')
