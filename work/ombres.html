@@ -1,0 +1,129 @@
+<style>
+#studio{background:#191720;color:#fff4ea;width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;padding:0;border:0;border-radius:0;margin:0}
+#desk{max-width:1248px;margin:auto;padding:20px 24px 36px}
+#studio .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#studio h2{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:4px 0 12px}
+#studio small,#studio b{font: bold 13px monospace;letter-spacing:.09em;color:#ffb7bd}
+#studio p{color:#c6bdcf;margin:8px 0 14px;line-height:1.55;font-size:14px}
+#clothGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#studio button,#studio select,#backCloth{background:#322d40;border:1px solid #554b65;padding:8px 14px;height:auto;min-height:38px;border-radius:7px}
+#studio button:hover,#studio select:hover{border-color:#ffb7bd}
+#studio #tryCloth{color:#261824;background:#ffb7bd;font-weight:700}
+#studio .tile{display:block;width:100%;padding:0;overflow:hidden;text-align:left;background:#282532;border:0}
+#studio .tile:hover,#studio .chosen{outline:2px solid #ffb7bd}
+#studio canvas{display:block;width:100%;background:#aaacae}
+#studio .tile span{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:16px;font-weight:600}
+#backCloth{position:fixed;z-index:6;left:15px;top:15%;font-size:13px}
+#clothTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+#clothTime{accent-color:#ffb7bd;width:min(180px,36vw)}
+#clothPair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#clothPair canvas{margin-top:10px;border-radius:8px;max-height:65vh;object-fit:contain}
+#studio [hidden]{display:none}
+#studio.print #clothTools,#studio.print #goBack,#studio.print #tryCloth,#studio.print #hintCloth{display:none}
+#studio.print .chosen{outline:0}
+@media(max-width:750px){#desk{padding:14px}#clothGrid{grid-template-columns:repeat(2,1fr);gap:8px}#studio .tile span{font-size:13px;padding:9px 5px;gap:5px}#studio select{font-size:13px;max-width:40vw}#clothPair{gap:6px}}
+#clothGrid{grid-template-columns:repeat(3,1fr)}
+#studio .tile span{justify-content:flex-start}
+#studio .tile em{font:13px monospace;color:#c5b8d5}
+@media(max-width:900px){#clothGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:630px){#clothGrid{grid-template-columns:1fr}}
+</style>
+<button id="backCloth">Capes · 28</button>
+<dialog id="studio"><div id="desk">
+<div class="bar"><div><small>SILLAGE　 /　 ÉTUDE DE COULEUR　 04</small><h2>L’ombre de la cape</h2></div>
+<div class="bar"><button id="goBack" hidden>Toutes les capes</button><button id="tryCloth">Jouer · 28</button></div></div>
+<div class="bar"><p>Même coupe, même mouvement. Seule l’ombre change.</p><small>7 POSES DE PRISE　 /　 12 DE MAINTIEN</small></div>
+<div id="clothTools"><button id="stopCloth">Pause</button><button id="prevCloth" aria-label="Pose précédente">‹</button><input id="clothTime" type="range" min="0" max="18" value="7" aria-label="Pose"><button id="nextCloth" aria-label="Pose suivante">›</button><small id="clothFrame"></small>
+<select id="speedCloth" aria-label="Vitesse"><option value="1">×1</option><option value=".5">×0,5</option><option value=".25">×0,25</option></select>
+<button id="flipCloth">Mur à droite</button><button id="loopCloth">Maintien seul</button></div>
+<p id="hintCloth">Choisis une vignette pour la comparer à la V13 et jouer avec la cape de droite.</p>
+<div id="clothGrid"></div>
+<div id="clothPair" hidden><div><select id="leftCloth" aria-label="Référence"></select><canvas width="600" height="576"></canvas></div><div><select id="rightCloth" aria-label="Cape à essayer"></select><canvas width="600" height="576"></canvas></div></div>
+</div></dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), modal=el('studio'), grid=el('clothGrid'), pair=el('clothPair'), left=el('leftCloth'), right=el('rightCloth'), num=n=>Number(n)===0?28:Number(n)+33, fmt=n=>String(n).padStart(2,'0')
+const names=@names@, cloth=new Image(), tiles=[], twins=pair.querySelectorAll('canvas')
+let mirror=false, live=true, rest=true, frameId=7, acc=0, prev=0, original
+cloth.src='@cloth@'
+function draw(c,n,big){
+ const g=c.getContext('2d'), w=c.width,h=c.height,s=big?8:4
+ g.save();g.imageSmoothingEnabled=false
+ if(mirror){g.translate(w,0);g.scale(-1,1)}
+ g.fillStyle='#aaacae';g.fillRect(0,0,w,h)
+ function sprite(x,y,q){
+  g.fillStyle='#5f6164';g.fillRect(x,y,(q===1?14:w-x),72*q)
+  g.fillStyle='#848689';g.fillRect(x,y,q,72*q)
+  g.drawImage(cloth,frameId*64,n*72,57,72,x-57*q,y,57*q,72*q)
+ }
+ if(big)sprite(435,0,s)
+ if(!big){
+  g.fillStyle='#97999c';g.fillRect(0,0,72,h)
+  sprite(58,126,1)
+  sprite(307,-9,5)
+ }
+ g.restore()
+}
+function repaint(){
+ if(pair.hidden)tiles.forEach((c,n)=>{if(!c.parentNode.hidden)draw(c,n,false)})
+ else {draw(twins[0],+left.value,true);draw(twins[1],+right.value,true)}
+ el('clothFrame').textContent=fmt(frameId+1)+' / 19';el('clothTime').value=frameId
+ el('tryCloth').textContent='Jouer · '+num(right.value)
+}
+function select(n){
+ right.value=n;grid.hidden=true;
+ document.querySelector('#desk .bar p').textContent='Deux poses murales synchronisées · 28 correspond à la V13.'
+ pair.hidden=false;el('goBack').hidden=false
+ el('hintCloth').textContent='Compare deux capes. Le bouton Jouer utilise celle de droite. Dans la salle, le bouton Capes ramène ici.'
+ modal.scrollTop=0;repaint()
+}
+names.forEach((name,n)=>{
+ const label=num(n)+'  '+name
+ for(let box of [left,right])box.add(new Option(label,n))
+ const b=document.createElement('button')
+ b.className='tile';b.innerHTML='<canvas width="392" height="324"></canvas><span><b>'+num(n)+'</b>'+name+'</span>'
+ b.onclick=()=>select(n);grid.appendChild(b);tiles.push(b.firstChild)
+})
+el('goBack').onclick=()=>{
+ grid.hidden=false;pair.hidden=true;document.querySelector('#desk .bar p').textContent='Même coupe, même mouvement. Seule l’ombre change.';el('goBack').hidden=true
+ el('hintCloth').textContent='Choisis une cape pour la comparer ou l’essayer dans la salle.'
+ tiles.forEach((c,n)=>c.parentNode.classList.toggle('chosen',n===+right.value));repaint()
+}
+left.onchange=right.onchange=repaint
+function run(v){live=v;el('stopCloth').textContent=v?'Pause':'Lecture'}
+function seek(i){run(false);frameId=(i+19)%19;acc=0;repaint()}
+el('stopCloth').onclick=()=>run(!live)
+el('clothTime').oninput=e=>seek(+e.target.value)
+el('prevCloth').onclick=()=>seek(frameId-1)
+el('nextCloth').onclick=()=>seek(frameId+1)
+el('flipCloth').onclick=e=>{mirror=!mirror;e.target.textContent=mirror?'Mur à gauche':'Mur à droite';repaint()}
+el('loopCloth').onclick=e=>{rest=!rest;e.target.textContent=rest?'Maintien seul':'Prise + maintien';frameId=rest?7:0;acc=0;repaint()}
+function animate(now){
+ if(!modal.open)return
+ if(live){
+  acc+=Math.min(80,now-prev)*Number(el('speedCloth').value)
+  if(acc>=(frameId<7?48:100)){
+   acc-=frameId<7?48:100;frameId=frameId===18?(rest?7:0):frameId+1;repaint()
+  }
+ }
+ prev=now;requestAnimationFrame(animate)
+}
+function enter(){clear();modal.showModal();prev=performance.now();repaint();requestAnimationFrame(animate)}
+el('backCloth').onclick=enter
+modal.oncancel=e=>e.preventDefault()
+el('tryCloth').onclick=()=>{
+ const n=+right.value
+ original ||= imgs.atlas
+ const a=document.createElement('canvas');a.width=original.width;a.height=original.height
+ const g=a.getContext('2d');g.drawImage(original,0,0)
+ meta.wall_rest.forEach((id,j)=>{
+  const x=id%7*160+26,y=Math.floor(id/7)*112+21
+  g.clearRect(x,y,64,72);g.drawImage(cloth,j*64,n*72,64,72,x,y,64,72)
+ })
+ imgs.atlas=n?a:original;el('backCloth').textContent='Capes · '+num(n)
+ modal.close();clear();document.activeElement.blur()
+}
+modal.addEventListener('keydown',e=>e.stopPropagation())
+Promise.all([cloth.decode(),imgs.atlas.decode()]).then(enter)
+})()
+</script>
