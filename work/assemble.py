@@ -36,14 +36,17 @@ s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
 s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+s[s.index('let tab=0'):]
 s=s.replace('tab===4','tab===8').replace('tab!==4','tab!==8').replace('k===4','k===8')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
-s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','18 poses · Réappuie en vol pour tourner. Maintiens pour gagner de la hauteur.','Minutage du premier")
+s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Réappuie en vol pour tourner. Maintiens pour gagner de la hauteur.','Minutage du premier")
 s=s.replace("setTab(mode==='attack'","setTab(!ground?(wall?5:flipping?7:runningJump?4:6):mode==='attack'")
 s=s.replace(' let total=0;starts=', ''' if(k===5){
   const {entry,entry_ms,loop_ms}=meta.wall_motion
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
- if(k===7)durations=meta.salto_ms
+ if(k===7){
+  durations=meta.salto_ms
+  if(flipping&&rollFromRun)ids=meta.salto_run
+ }
  if(k===6)durations=[...meta.vertical.flight_ms,...meta.vertical.landing_ms]
  let total=0;starts=''')
 s=s.replace(' if(active===i)return', """ if(tab===6){

@@ -25,7 +25,7 @@ Saut vertical   113 à 129   /   11 poses en vol puis 6 poses de réception à l
 
 Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms conserve la suite 19 à 25 de l’enchaînement. Maintenir le bouton donne un seul coup.
 
-Salto avant   154 à 171   /   Appuyer à nouveau sur le bouton de saut en plein vol. Le maintien prolonge la montée. Un seul salto par saut, le rebond mural reste prioritaire.
+Salto avant   154 à 184, départ en course 185 à 190   /   Appuyer à nouveau sur le bouton de saut en plein vol. Le maintien prolonge la montée. Un seul salto par saut, le rebond mural reste prioritaire.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 

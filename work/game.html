@@ -302,11 +302,15 @@ function heldJump(){
 }
 // One fresh press per takeoff. Steering never mirrors the body mid-turn.
 const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
+const runningRoll=poseSelector(meta.salto_run,meta.salto_ms)
+let rollFromRun=false
 const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
 let canFlip=false, flipping=false, rollTime=0, rollDir=1
 function doubleJump(input){
  canFlip=false;flipping=true;rollTime=0
- rollDir=input||dir;dir=rollDir
+ rollDir=input||dir
+ rollFromRun=runningJump&&pose>=95&&pose<=102&&rollDir===dir
+ dir=rollDir
  vy=-550
  jumpRequest=grace=wallGrace=launchLock=launchRise=airTime=0
  runningJump=false
@@ -315,14 +319,18 @@ function doubleJump(input){
 function flipFrame(dt){
  // A short hop or a raised platform can shorten the available flight.
  // Finish opening the legs before touchdown without rewinding the turn.
- rollTime+=dt
+ // The legs open sooner on a short second press. At full height
+ // retain the authored rhythm until the end of the turn.
+ const falling=clamp((vy-75)/200,0,1)
+ const early=clamp((.40-airTime+Math.max(0,vy)/GRAVITY)/.105,0,1)
+ rollTime+=dt*(1+.24*falling*early)
  if(vy>=0){
   let drop=Infinity
   for(const b of blocks)if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
   const left=(Math.sqrt(vy*vy+2*GRAVITY*drop)-vy)/GRAVITY
   rollTime=Math.max(rollTime,rollDuration-1.42*left)
  }
- if(rollTime<rollDuration)return rollPose(rollTime/rollDuration)
+ if(rollTime+1e-9<rollDuration)return (rollFromRun?runningRoll:rollPose)((rollTime+1e-9)/rollDuration)
  flipping=false
  return verticalPose()
 }
@@ -651,7 +659,10 @@ function setTab(k,single=false){
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
- if(k===7)durations=meta.salto_ms
+ if(k===7){
+  durations=meta.salto_ms
+  if(flipping&&rollFromRun)ids=meta.salto_run
+ }
  if(k===6)durations=[...meta.vertical.flight_ms,...meta.vertical.landing_ms]
  let total=0;starts=durations.map(ms=>{const start=total;total+=ms;return start})
  tabs.forEach((b,j)=>b.classList.toggle('on',!solo&&k===j));seek.max=k===8?593:ids.length-1
@@ -660,7 +671,7 @@ function setTab(k,single=false){
  let b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('small');c.width=160;c.height=112;stamp(c.getContext('2d'),i)
  b.dataset.id=i;s.textContent=String(k===8?meta.starts[i]:j+1).padStart(k===8?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===8?meta.starts[i]:j)};tiles.append(b)
  })
- $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','18 poses · Réappuie en vol pour tourner. Maintiens pour gagner de la hauteur.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Réappuie en vol pour tourner. Maintiens pour gagner de la hauteur.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }

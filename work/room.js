@@ -105,11 +105,15 @@ function heldJump(){
 }
 // One fresh press per takeoff. Steering never mirrors the body mid-turn.
 const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
+const runningRoll=poseSelector(meta.salto_run,meta.salto_ms)
+let rollFromRun=false
 const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
 let canFlip=false, flipping=false, rollTime=0, rollDir=1
 function doubleJump(input){
  canFlip=false;flipping=true;rollTime=0
- rollDir=input||dir;dir=rollDir
+ rollDir=input||dir
+ rollFromRun=runningJump&&pose>=95&&pose<=102&&rollDir===dir
+ dir=rollDir
  vy=-550
  jumpRequest=grace=wallGrace=launchLock=launchRise=airTime=0
  runningJump=false
@@ -118,14 +122,18 @@ function doubleJump(input){
 function flipFrame(dt){
  // A short hop or a raised platform can shorten the available flight.
  // Finish opening the legs before touchdown without rewinding the turn.
- rollTime+=dt
+ // The legs open sooner on a short second press. At full height
+ // retain the authored rhythm until the end of the turn.
+ const falling=clamp((vy-75)/200,0,1)
+ const early=clamp((.40-airTime+Math.max(0,vy)/GRAVITY)/.105,0,1)
+ rollTime+=dt*(1+.24*falling*early)
  if(vy>=0){
   let drop=Infinity
   for(const b of blocks)if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
   const left=(Math.sqrt(vy*vy+2*GRAVITY*drop)-vy)/GRAVITY
   rollTime=Math.max(rollTime,rollDuration-1.42*left)
  }
- if(rollTime<rollDuration)return rollPose(rollTime/rollDuration)
+ if(rollTime+1e-9<rollDuration)return (rollFromRun?runningRoll:rollPose)((rollTime+1e-9)/rollDuration)
  flipping=false
  return verticalPose()
 }

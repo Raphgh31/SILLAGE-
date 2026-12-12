@@ -84,6 +84,7 @@ with sync_playwright() as pw:
  for(const side of [-1,1]){
   reset();step(side,[],5);step(side,[3],32);step(side);step(side,[3])
   check(flipping&&rollDir===side&&vx===side*316,'carry speed')
+  check(rollFromRun&&pose===meta.salto_run[0],'running entry')
   step(-side,[],36)
   const prior=vy
   step(-side,[3])
@@ -151,9 +152,9 @@ with sync_playwright() as pw:
  p.keyboard.down('Space')
  p.wait_for_function('flipping')
  p.keyboard.press('p')
- assert p.evaluate("tab===7&&active===pose&&durations.reduce((a,b)=>a+b)===571")
+ assert p.evaluate("tab===7&&active===pose&&durations.reduce((a,b)=>a+b)===550")
  p.keyboard.up('Space')
- for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",18),("Source · 594",63)]:
+ for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Source · 594",63)]:
   p.get_by_text(name,exact=True).click()
   assert p.evaluate("ids.length")==n
  assert not errors,errors

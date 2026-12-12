@@ -7,26 +7,30 @@ from math import cos,sin,radians,hypot,pi
 # Lean, hip offset, lead knee/ankle, far knee/ankle, elbow/wrist, chin tilt,
 # angle of hair and of cloth relative to the spine (positive trails upward).
 KEYS = [
- ( 16,-4, 5, (10, 7, 5,21),(-5,11,-14,22),(-6,-4, 3,-2),  5, 15,-25),
- ( 23,-5, 6, (12, 2, 4,16),(-2,12,-13,21),(-3,-3, 7,-3), 10,-12,-43),
- ( 36,-6, 6, (12,-3, 3,10),( 3,11,-10,17),( 2,-3,12,-5), 14,-24,-48),
- ( 54,-7, 5, (12,-5, 3, 8),( 8, 7, -6,11),( 5,-4,14,-9), 18,-16,-36),
- ( 76,-8, 3, (13,-5, 5, 8),(12, 1,  0, 8),( 4,-4,13,-5), 22, -9,-25),
- (101,-8,-1, (13,-5, 5, 8),(12,-4,  1, 6),( 3,-4,12,-4), 23, -5,-16),
- (129,-6,-5, (13,-5, 5, 8),(12, 0, -3, 5),( 3,-4,12,-4), 24,  0,-10),
- (158,-3,-7, (13,-5, 5, 8),(11,-3, -4, 2),( 3,-4,12,-4), 24,  5, -6),
- (188, 1,-8, (13,-5, 5, 8),(11,-3, -4, 2),( 3,-4,12,-4), 24,  8, -4),
- (218, 5,-7, (13,-5, 5, 8),(11,-3, -4, 2),( 3,-4,12,-4), 23, 10, -5),
- (247, 7,-4, (13,-5, 5, 8),(12, 0, -3, 5),( 3,-4,12,-4), 22, 10, -5),
- (274, 8, 0, (13,-5, 5, 8),(12,-2,  0, 7),( 3,-4,12,-4), 18,  8, -8),
- (298, 7, 3, (12,-4, 4, 9),(11, 4, -2,10),( 5,-4,15,-6), 13,  6,-14),
- (319, 5, 5, (12,-3, 5,10),( 8, 9, -5,14),( 2,-4,11,-2),  7,  4,-20),
- (336, 3, 6, (12, 1, 9,15),( 4,12, -6,21),(-3,-4,-1, 5),  2,  3,-23),
- (349, 1, 6, (10, 6,11,20),( 0,13, -7,25),(-6,-5,-9, 4), -2,  6,-20),
- (357, 0, 5, ( 9, 9, 4,23),( 0,13, -9,24),(-8,-7,-15,0), -3, 21, -2),
+ ( 14,-4, 5, (10, 6, 3,20),(-4,11,-14,22),(-6,-5, 2,-4),  4, 15,-25),
+ ( 20,-5, 6, (11, 3, 3,17),(-2,12,-13,21),(-3,-4, 6,-3),  8, -5,-36),
+ ( 29,-6, 6, (12, 0, 3,13),( 2,12,-11,19),( 0,-3,10,-4), 11,-17,-44),
+ ( 47,-7, 5, (13,-3, 4,10),( 7, 9, -8,14),( 3,-3,13,-5), 15,-18,-46),
+ ( 68,-8, 3, (13,-5, 5, 8),(11, 4, -4,10),( 5,-4,14,-6), 19,-12,-39),
+ ( 92,-8, 0, (12,-6, 4, 7),(12, 0, -2, 8),( 5,-5,14,-7), 22, -7,-28),
+ (120,-7,-4, (12,-6, 4, 7),(12,-2, -2, 6),( 4,-6,13,-8), 25, -2,-17),
+ (151,-4,-7, (11,-7, 3, 6),(12,-4, -2, 5),( 3,-6,12,-9), 27,  3,-10),
+ (184, 0,-8, (10,-8, 2, 6),(11,-5, -3, 4),( 2,-6,11,-9), 28,  7, -4),
+ (217, 5,-7, (11,-7, 3, 6),(11,-5, -4, 3),( 2,-6,12,-8), 26, 10,  0),
+ (248, 7,-4, (12,-6, 4, 7),(12,-4, -3, 4),( 3,-5,13,-6), 23, 12,  2),
+ (276, 8, 0, (13,-4, 5, 8),(12,-2, -2, 6),( 4,-4,14,-5), 19, 11,  0),
+ (300, 7, 4, (13,-2, 7,11),(11, 2, -3, 9),( 4,-3,14,-3), 14,  7, -6),
+ (321, 5, 6, (12, 1, 9,14),( 8, 8, -5,14),( 1,-3, 9, 1),  8,  3,-14),
+ (339, 3, 6, (11, 4,10,18),( 4,11, -7,20),(-3,-4,-1, 5),  3,  3,-21),
+ (353, 1, 5, (10, 7, 8,21),( 1,13, -8,24),(-7,-6,-12,2), -1, 10,-15),
+ (359, 0, 5, ( 9, 9, 4,23),( 0,13, -9,24),(-8,-7,-15,0), -3, 21, -2),
  (363,-1, 4, ( 8,10, 0,24),( 2,12, -8,23),(-9,-9,-17,-5),-3, 34,  9),
 ]
-MS=[36,34,32,31,30,29,28,28,28,28,28,29,30,32,34,36,38,40]
+# 33 display intervals at 60 Hz. Hold the two silhouettes at the
+# boundaries and sample every refresh during the fast part of the roll.
+TICKS=[0,2,*range(3,30,2),30,31]
+EXPOSURES=[0,*range(2,32),33]
+MS=[b*1000//60-a*1000//60 for a,b in zip(EXPOSURES,EXPOSURES[1:])]
 
 # Absolute tangent controls in degrees (unwrapped) and length in pixels.
 FLOW = [
@@ -37,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key):
+def draw(key,flow):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -96,7 +100,7 @@ def draw(key):
     # The roots turn with the skull. The middle and ends follow on
     # different arcs, curling back up as the character opens out.
     root=at(cx-3,cy-1)
-    bend,tip,length=FLOW[KEYS.index(key)]
+    bend,tip,length=flow
     x,y=root
     samples=[]
     for i in range(81):
@@ -136,6 +140,34 @@ def draw(key):
                 if c in (6,7,8,9,11) and (j<53 or i>=81):d.point((x,y),int(c))
     return np.array(im)
 
+def middle(values,i):
+    # Cubic Hermite in joint space, before snapping any point to the grid.
+    # Account for the shorter exposure on either side of the main arc.
+    a,b,c,d=values[i-1:i+3]
+    h=TICKS[i+1]-TICKS[i]
+    left=(c-a)*h/(TICKS[i+1]-TICKS[i-1])
+    right=(d-b)*h/(TICKS[i+2]-TICKS[i])
+    return (b+c)/2+(left-right)/8
+
 def somersault():
-    assert len(KEYS)==len(MS)==len(FLOW)
-    return [draw(k) for k in KEYS]
+    assert len(KEYS)==len(TICKS)==len(FLOW)
+    frames=[]
+    for i,(key,flow) in enumerate(zip(KEYS,FLOW)):
+        frames.append(draw(key,flow))
+        if i and i+1<len(KEYS) and TICKS[i+1]-TICKS[i]==2:
+            mid=[middle(np.array(track),i) for track in zip(*KEYS)]
+            frames.append(draw(mid,middle(np.array(FLOW),i)))
+    assert len(frames)==len(MS)
+    return frames
+
+# With a running start the torso is already pitched forward. Draw the
+# arm through and gather the trailing foot before joining the same roll.
+def running_entry():
+    return [draw(key,flow) for key,flow in [
+        ((44,-6,5,(10,2, 4,16),(-4,12,-7,26),(-10,-8,-18,-3),-10,-49,-34),(-10, 4,27)),
+        ((43,-6,5,(11,1, 4,15),(-3,12,-8,24),( -9,-7,-15, 1), -7,-47,-35),(-12,10,27)),
+        ((44,-6,5,(12,0, 4,14),(-1,12,-9,22),( -7,-5,-10, 4), -3,-44,-36),(-10,17,27)),
+        ((47,-7,5,(13,-1,4,12),( 2,12,-9,19),( -4,-4,  1, 5),  2,-39,-37),( -3,23,27)),
+        ((52,-7,5,(13,-3,4,10),( 6,10,-8,15),(  0,-3,  9, 1),  9,-30,-38),(  9,28,27)),
+        ((59,-8,4,(13,-4,5, 9),( 9, 7,-6,12),(  3,-3, 13,-3), 15,-20,-39),( 25,29,27)),
+    ]]
