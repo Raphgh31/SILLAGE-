@@ -69,7 +69,7 @@ def figure(k):
         for x in range(H+3,83):
             if f.getpixel((x,yy)) in (4,5):f.putpixel((x,yy),0)
     # Free arm folds in as the shoulder absorbs contact.
-    e=hip-12
+    e=hip-13
     p(8,hip-6,38+dy,hip-3,41+dy,e+3,49+dy,e-1,47+dy)
     p(3,e,45+dy,e+4,48+dy,e,51+dy,e-8,49+dy,e-8,45+dy)
     p(2,e,50+dy,e-8,48+dy,e-8,49+dy,e,51+dy)
@@ -85,6 +85,10 @@ def figure(k):
             xx=hip-8+70-x-round(tail*twist)
             row=yy-20+dy+round(tail*twist*.85)
             if xx<=81:a[row,xx]=c
+    # Add one row through the crown and one at the neckline.
+    # Anchor the braid below the jaw and keep both wall contacts fixed.
+    a[:41+dy,:79]=a[1:42+dy,:79].copy()
+    a[:30+dy]=a[1:31+dy].copy()
     return a,hip,dy
 
 
@@ -98,11 +102,13 @@ TWO_PANELS = """
 .sxvmsssssss
 .spxvmsssssss
 .spxvmsssssss
+...xvmsssssss
 ...xvvmsssssss
 ...pxvvmssssss
 ...pxvvmssssss
 ...pxvvvmssssss
 ...pmxvvmssssss
+...pmxvvvmsssss
 ...pmxvvvmsssss
 ...pmxvvvmsssss
 ...pmxvvvvmssss
@@ -143,7 +149,7 @@ def hold(k,cycle=0):
         shift=round((hip-73)*(1-u)+drift*u*u)
         for col,c in enumerate(TWO_PANELS[r]):
             if c=='.':continue
-            move=(20-r<short if r>=18 and col<5 else end-r<long)
+            move=(22-r<short if r>=20 and col<5 else end-r<long)
             x=65+col+shift-int(move)
             if x>=82 or a[y,x] in (6,7):continue
             if y<start+4 and a[y,x] in (2,3,8):continue

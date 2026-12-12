@@ -1,6 +1,6 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V15** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V16** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
@@ -31,7 +31,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V14](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V15](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 
@@ -51,4 +51,4 @@ python -m pip install playwright
 python verifier.py
 ```
 
-La branche de travail est `main`. La V15 intègre la cape murale 59 « Deux pans » avec des ombres légèrement éclaircies et un mouvement décalé des deux pans. Le repère Git `v12` conserve le jeu importé avant la préparation du dépôt. Les versions antérieures sont des sauvegardes jouables, avec les sources disponibles pour chacune.
+La branche de travail est `main`. La V16 agrandit légèrement la pose murale et allonge la cape 59 « Deux pans » de deux pixels. Les ombres du tissu et le trait de séparation sont adoucis. Le repère Git `v12` conserve le jeu importé avant la préparation du dépôt. Les versions antérieures sont des sauvegardes jouables, avec les sources disponibles pour chacune.

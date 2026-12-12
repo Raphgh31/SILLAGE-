@@ -5,8 +5,8 @@ from pathlib import Path
 src=np.load('baseline/c.npy')
 pal=np.array([[0,0,0,0]]+[list(i)+[255] for i in [[3,1,10],[36,36,39],[70,71,75],[110,83,133],[179,150,206],[211,142,146],[253,206,209],[251,228,219],[213,175,161],[174,208,238],[250,250,250],[150,122,176]]],dtype='uint8')
 # Separate palette entries keep the lighter wall shadows local to model 59.
-pal=np.vstack((pal,np.array([[103,74,122,255],[122,88,141,255],
-    [147,105,163,255],[166,125,189,255],[135,96,153,255]],dtype='uint8')))
+pal=np.vstack((pal,np.array([[109,80,129,255],[133,100,154,255],
+    [153,113,172,255],[166,125,189,255],[144,106,163,255]],dtype='uint8')))
 def lift(t):
  return 7.35-2.45*cos(t)+.32*sin(2*t)
 def idle(i):
