@@ -1,0 +1,197 @@
+<style>
+#studio{background:#191720;color:#fff4ea;width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;padding:0;border:0;border-radius:0;margin:0}
+#desk{max-width:1248px;margin:auto;padding:20px 24px 36px}
+#studio .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#studio h2{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:4px 0 12px}
+#studio small,#studio b{font: bold 13px monospace;letter-spacing:.09em;color:#ffb7bd}
+#studio p{color:#c6bdcf;margin:8px 0 14px;line-height:1.55;font-size:14px}
+#clothGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#studio button,#studio select,#backCloth{background:#322d40;border:1px solid #554b65;padding:8px 14px;height:auto;min-height:38px;border-radius:7px}
+#studio button:hover,#studio select:hover{border-color:#ffb7bd}
+#studio #tryCloth{color:#261824;background:#ffb7bd;font-weight:700}
+#studio .tile{display:block;width:100%;padding:0;overflow:hidden;text-align:left;background:#282532;border:0}
+#studio .tile:hover,#studio .chosen{outline:2px solid #ffb7bd}
+#studio canvas{display:block;width:100%;background:#aaacae}
+#studio .tile span{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:16px;font-weight:600}
+#backCloth{position:fixed;z-index:6;left:15px;top:15%;font-size:13px}
+#clothTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+#clothTime{accent-color:#ffb7bd;width:min(180px,36vw)}
+#clothPair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#clothPair canvas{margin-top:10px;border-radius:8px;max-height:65vh;object-fit:contain}
+#studio [hidden]{display:none}
+#studio.print #clothTools,#studio.print #goBack,#studio.print #tryCloth,#studio.print #hintCloth{display:none}
+#studio.print .chosen{outline:0}
+@media(max-width:750px){#desk{padding:14px}#clothGrid{grid-template-columns:repeat(2,1fr);gap:8px}#studio .tile span{font-size:13px;padding:9px 5px;gap:5px}#studio select{font-size:13px;max-width:40vw}#clothPair{gap:6px}}
+#clothGrid{grid-template-columns:repeat(3,1fr)}
+#studio .tile span{justify-content:flex-start}
+#studio .tile em{font:13px monospace;color:#c5b8d5}
+@media(max-width:900px){#clothGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:630px){#clothGrid{grid-template-columns:1fr}}
+#origins{display:flex;gap:12px;margin:12px 0}
+#origins div{flex:1;background:#282532;border-radius:6px;overflow:hidden}
+#origins small{display:block;text-align:center;padding:6px 0;font-size:12px}
+#studio #origins canvas{max-height:162px;object-fit:contain}
+#studio.print #origins{display:flex}
+#studio #refSwitch[aria-pressed=true]{border-color:#ffb7bd;color:#ffb7bd}
+#studio .tile em{margin-left:auto;font:500 12px system-ui;letter-spacing:0;color:#d4cadd;text-align:right}
+#studio .marked b{color:#ffda80}
+#studio .marked em{color:#ffda80}
+#studio .tile span{padding:10px 12px;gap:8px}
+@media(max-width:950px){#studio .tile em{font-size:11px}}
+</style>
+<button id="backCloth">Capes · V14</button>
+<dialog id="studio"><div id="desk">
+<div class="bar"><div><small>SILLAGE　 /　 ÉTUDE DE SILHOUETTE　 07</small><h2>Les cinq capes entourées</h2></div>
+<div class="bar"><button id="goBack" hidden>Toutes les capes</button><button id="tryCloth">Jouer · V14</button></div></div>
+<div class="bar"><p>55 à 59 · Les cinq modèles des captures　　 60 à 62 · Trois variantes</p><small>55 — 62　 /　 APPUI MURAL</small></div>
+<div id="clothTools"><button id="stopCloth">Pause</button><button id="prevCloth" aria-label="Pose précédente">‹</button><input id="clothTime" type="range" min="0" max="18" value="7" aria-label="Pose"><button id="nextCloth" aria-label="Pose suivante">›</button><small id="clothFrame"></small>
+<select id="speedCloth" aria-label="Vitesse"><option value="1">×1</option><option value=".5">×0,5</option><option value=".25">×0,25</option></select>
+<button id="flipCloth">Mur à droite</button><select id="loopCloth" aria-label="Séquence"><option value="hold">Maintien</option><option value="contact">Prise + maintien</option><option value="clip">Course → mur → rebond</option></select><button id="refSwitch" aria-pressed="false">Originaux</button></div>
+<div id="origins" hidden><div><canvas width="308" height="162"></canvas><small>REPOS</small></div><div><canvas width="308" height="162"></canvas><small>COURSE</small></div><div><canvas width="308" height="162"></canvas><small>SAUT</small></div></div>
+<p id="hintCloth">Choisis une cape pour la comparer à la V14 et l’essayer en jeu. Les numéros dorés reprennent les modèles entourés en jaune.</p>
+<div id="clothGrid"></div>
+<div id="clothPair" hidden><div><select id="leftCloth" aria-label="Référence"></select><canvas width="600" height="576"></canvas></div><div><select id="rightCloth" aria-label="Cape à essayer"></select><canvas width="600" height="576"></canvas></div></div>
+</div></dialog>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), modal=el('studio'), grid=el('clothGrid'), pair=el('clothPair'), left=el('leftCloth'), right=el('rightCloth'), num=n=>Number(n)===0?'V14':Number(n)+54, fmt=n=>String(n).padStart(2,'0')
+const locations=@locations@, names=@names@, cloth=new Image(), tiles=[], twins=pair.querySelectorAll('canvas')
+const sequence=@clip@;let demo=false, position=0
+let mirror=false, live=true, rest=true, frameId=7, acc=0, prev=0, original
+cloth.src='@cloth@'
+function draw(c,n,big){
+ const g=c.getContext('2d'), w=c.width,h=c.height,s=big?8:4
+ g.save();g.imageSmoothingEnabled=false
+ if(mirror){g.translate(w,0);g.scale(-1,1)}
+ g.fillStyle='#aaacae';g.fillRect(0,0,w,h)
+ function sprite(x,y,q){
+  g.fillStyle='#5f6164';g.fillRect(x,y,(q===1?14:w-x),72*q)
+  g.fillStyle='#848689';g.fillRect(x,y,q,72*q)
+  g.drawImage(cloth,frameId*64,n*72,57,72,x-57*q,y,57*q,72*q)
+ }
+ if(demo){
+  const [dist,alt,id,facing,j]=sequence[position]
+  const z=big?4:2
+  // Follow the character vertically. Camera moves away from the face on approach and exit.
+  const xwall=Math.round(Math.max(w*.73,w*.48+dist*z))
+  const x=xwall-dist*z,y=Math.round(h*.5)+35*z
+  const floor=y-alt*z
+  g.fillStyle='#5f6164';g.fillRect(xwall,0,w,h);g.fillRect(0,floor,w,h)
+  g.fillStyle='#85878b';g.fillRect(xwall,0,z,h);g.fillRect(0,floor,xwall,z)
+  g.fillStyle='#424448'
+  for(let k=0;k<8;k++)g.fillRect(xwall,floor-k*48*z, w,z)
+  g.translate(x,y);g.scale(-facing,1)
+  if(j<0)g.drawImage(original||imgs.atlas,id%7*160,Math.floor(id/7)*112,160,112,-66*z,-94*z,160*z,112*z)
+  else g.drawImage(cloth,j*64,n*72,64,72,-40*z,-69*z,64*z,72*z)
+  g.restore();return
+ }
+ if(big)sprite(442,0,s)
+ if(!big){
+  g.fillStyle='#97999c';g.fillRect(0,0,72,h)
+  sprite(58,126,1)
+  sprite(319,-9,5)
+ }
+ g.restore()
+}
+let refClock=0
+function sources(){
+ if(el('origins').hidden&&!modal.classList.contains('print'))return
+ const frames=[meta.clips.repos[Math.floor(refClock/100)%24],26+Math.floor(refClock/40+1)%12,95+Math.floor(refClock/69+4)%12]
+ el('origins').querySelectorAll('canvas').forEach((canvas,i)=>{
+  const g=canvas.getContext('2d'),id=frames[i];g.imageSmoothingEnabled=false
+  g.clearRect(0,0,308,162);g.save()
+  if(mirror){g.translate(308,0);g.scale(-1,1)}
+  g.drawImage(original||imgs.atlas,id%7*160,Math.floor(id/7)*112,160,112,22,-29,320,224)
+  g.restore()
+ })
+}
+el('refSwitch').onclick=()=>{
+ el('origins').hidden=!el('origins').hidden
+ el('refSwitch').setAttribute('aria-pressed',String(!el('origins').hidden));sources()
+}
+function repaint(){
+ sources()
+ if(pair.hidden)tiles.forEach((c,n)=>{if(!c.parentNode.hidden)draw(c,n,false)})
+ else {draw(twins[0],+left.value,true);draw(twins[1],+right.value,true)}
+ el('clothFrame').textContent=demo?(position+1)+' / '+sequence.length:fmt(frameId+1)+' / 19'
+ el('clothTime').value=demo?position:frameId
+ el('tryCloth').textContent='Jouer · '+num(right.value)
+}
+function select(n){
+ right.value=n;grid.hidden=true;
+ document.querySelector('#desk .bar p').textContent='Les deux capes suivent le même mouvement.'
+ pair.hidden=false;el('goBack').hidden=false
+ el('hintCloth').textContent='Compare deux capes. Le bouton Jouer utilise celle de droite. Dans la salle, le bouton Capes ramène ici.'
+ modal.scrollTop=0;repaint()
+}
+names.forEach((name,n)=>{
+ const label=n?num(n)+'  '+name:'V14 · Référence'
+ for(let box of [left,right])box.add(new Option(label,n))
+ const b=document.createElement('button')
+ b.className='tile';b.innerHTML='<canvas width="392" height="324"></canvas><span><b>'+num(n)+'</b>'+name+'</span>'
+ if(n>0){
+  const tag=document.createElement('em')
+  tag.textContent=(n<6?'Image ':'')+locations[n]
+  b.lastChild.append(tag)
+  if(n<6)b.classList.add('marked')
+ }
+ if(n===0)b.lastChild.innerHTML='<b>V14</b>Référence'
+ b.onclick=()=>select(n);grid.appendChild(b);tiles.push(b.firstChild)
+})
+el('goBack').onclick=()=>{
+ grid.hidden=false;pair.hidden=true;document.querySelector('#desk .bar p').textContent='55 à 59 · Les cinq modèles des captures　　 60 à 62 · Trois variantes';el('goBack').hidden=true
+ el('hintCloth').textContent='Choisis une cape pour la comparer ou l’essayer dans la salle.'
+ tiles.forEach((c,n)=>c.parentNode.classList.toggle('chosen',n===+right.value));repaint()
+}
+left.onchange=right.onchange=repaint
+function run(v){live=v;el('stopCloth').textContent=v?'Pause':'Lecture'}
+function seek(i){run(false);if(demo)position=(i+sequence.length)%sequence.length;else frameId=(i+19)%19;acc=0;repaint()}
+el('stopCloth').onclick=()=>run(!live)
+el('clothTime').oninput=e=>seek(+e.target.value)
+el('prevCloth').onclick=()=>seek((demo?position:frameId)-1)
+el('nextCloth').onclick=()=>seek((demo?position:frameId)+1)
+el('flipCloth').onclick=e=>{mirror=!mirror;e.target.textContent=mirror?'Mur à gauche':'Mur à droite';repaint()}
+el('loopCloth').onchange=e=>{
+ demo=e.target.value==='clip';rest=e.target.value==='hold'
+ el('clothTime').max=demo?sequence.length-1:18;position=0;frameId=rest?7:0;acc=0;run(true);repaint()
+}
+function animate(now){
+ if(!modal.open)return
+ if(live){
+  const advance=Math.min(80,now-prev)*Number(el('speedCloth').value)
+  acc+=advance;refClock+=advance;sources()
+  if(demo){
+   let count=Math.floor(acc*60/1000)
+   if(count){position=(position+count)%sequence.length;acc-=count*1000/60;repaint()}
+  }else if(acc>=(frameId<7?48:100)){
+   acc-=frameId<7?48:100;frameId=frameId===18?(rest?7:0):frameId+1;repaint()
+  }
+ }
+ prev=now;requestAnimationFrame(animate)
+}
+function enter(){clear();modal.showModal();prev=performance.now();repaint();requestAnimationFrame(animate)}
+el('backCloth').onclick=enter
+modal.oncancel=e=>e.preventDefault()
+el('tryCloth').onclick=()=>{
+ const n=+right.value
+ original ||= imgs.atlas
+ const a=document.createElement('canvas');a.width=original.width;a.height=original.height
+ const g=a.getContext('2d');g.drawImage(original,0,0)
+ meta.wall_rest.forEach((id,j)=>{
+  const x=id%7*160+26,y=Math.floor(id/7)*112+21
+  g.clearRect(x,y,64,72);g.drawImage(cloth,j*64,n*72,64,72,x,y,64,72)
+ })
+ imgs.atlas=n?a:original;el('backCloth').textContent='Capes · '+num(n)
+ modal.close();clear();document.activeElement.blur()
+}
+modal.addEventListener('keydown',e=>e.stopPropagation())
+Promise.all([cloth.decode(),imgs.atlas.decode()]).then(()=>{
+ enter()
+ const [choice,compare]=location.hash.slice(1).split('-').map(x=>Number(x)-54)
+ if(Number.isInteger(compare)&&compare>0&&compare<names.length)left.value=compare
+ if(Number.isInteger(choice)&&choice>=1&&choice<names.length){
+  select(choice);el('loopCloth').value=compare?'contact':'clip';el('loopCloth').dispatchEvent(new Event('change'))
+ }
+})
+})()
+</script>
