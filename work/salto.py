@@ -111,7 +111,7 @@ def draw(key,flow):
         if i:
             x+=u*length/80
             y+=v*length/80
-        radius=6.7-2.5*t-2.9*t**4
+        radius=6.55-5.0*t-.65*t**3-.46*sin(pi*t)
         samples.append((x,y,v,-u,radius))
     # Distance to the lock centreline in native pixels. The curl
     # narrows to a soft tip while the underside stays in shadow.
@@ -127,6 +127,31 @@ def draw(key,flow):
         dark=(side>.47+.2*t)|((t>.19)&(t<.83)&(abs(side-strand)<.105*sin((t-.19)*pi/.64)))
         shade[inside]=np.where(dark[inside],6,7)
         depth[inside]=dist[inside]
+    # Two smaller locks share the roots, but leave the main sweep
+    # at different points. The changing bend drives their delayed lift.
+    phase=radians(angle+.23*(bend-tip))
+    for sign,stop,lift,lag in (
+        (-1, .84+.055*cos(phase*2), 1.65+.95*sin(phase*2-.5), .7),
+        ( 1, .73+.07*sin(phase+1), 1.25+.85*cos(phase*2+.6), 2.2)):
+        filament=Image.new("L",im.size)
+        path=[]
+        for i,(x,y,nx,ny,r) in enumerate(samples):
+            t=i/80
+            if t<.14 or t>stop:continue
+            u=(t-.14)/(stop-.14)
+            # Pull away gradually, then turn the ends back into the flow.
+            width=1.22-.68*u
+            offset=sign*(r-.95+lift*sin(pi*u*.72)+1.85*u*u
+                         +.68*sin(phase*2+lag-5*u))
+            sx=x+nx*offset
+            sy=y+ny*offset
+            path.append((round(sx),round(sy)))
+            for py in range(round(sy)-2,round(sy)+3):
+                for px in range(round(sx)-2,round(sx)+3):
+                    if shade[py,px] or hypot(px-sx,py-sy)>width:continue
+                    shade[py,px]=6 if sign>0 and u<.56 else 7
+        ImageDraw.Draw(filament).line(path,7)
+        shade[shade==0]=np.asarray(filament)[shade==0]
     mask=Image.fromarray(shade.astype('uint8'))
     im.paste(mask,mask=mask.point(lambda c:255 if c else 0))
     # Inverse sample the face only, avoiding holes at diagonal angles.

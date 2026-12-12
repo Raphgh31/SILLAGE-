@@ -1,4 +1,4 @@
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre le dépôt privé https://github.com/Raphgh31/SILLAGE- sur la branche main, lis REPRISE.md et lance output/index.html. La V19 en salle grise est notre référence.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre le dépôt privé https://github.com/Raphgh31/SILLAGE- sur la branche main, lis REPRISE.md et lance output/index.html. La V20 en salle grise est notre référence.
 
 Cette conversation sera consacrée au personnage et à ses animations. Appuie-toi sur les deux vidéos et les poses d’origine. Préserve sa silhouette fine, la netteté des pixels, la fluidité des transitions et la réactivité à la DualSense. Pour les retouches de silhouette, montre-moi des variantes numérotées à taille de jeu et en gros plan. Après chaque modification, teste le résultat, conserve la version précédente et donne-moi un lien directement jouable.
 

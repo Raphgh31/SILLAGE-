@@ -1,9 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V19 du 12 décembre 2026**
+**Salle grise · V20 du 12 décembre 2026**
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17 et la V18 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18 et la V19 restent jouables dans les sous-dossiers de `versions`.
 
+- V20 · Les 31 dessins du salto et les 6 départs en course conservent la courbe de la V19 avec une masse centrale affinée. Deux mèches de longueurs différentes se détachent selon la rotation et la courbure. La palette, le minutage et la physique restent identiques.
 - V19 · La rotation du salto utilise 18 poses clés et 13 dessins intermédiaires calculés avant la rastérisation. Le bras ramène les jambes, les genoux se replient puis se déplient en décalé. Si la pose de départ est comprise entre 95 et 102 et que le personnage continue dans le même sens, les dessins 185 à 190 remplacent les six premiers. Les deux séquences se rejoignent au dessin 160. La sortie accélère légèrement lors d’une chute précoce. La trajectoire reste celle de la V18.
 - V18 · Sur les 18 poses du salto, une seule mèche arrondie suit la rotation avec un retard progressif. Les paramètres FLOW de `work/salto.py` pilotent la courbure et la longueur, en conservant les deux roses de la V17. Durées et physique inchangées.
 - V17 · Après un saut depuis le sol ou un rebond mural, relâcher puis réappuyer en vol pour faire un salto avant. La prise murale et son délai de grâce restent prioritaires. Une chute depuis une corniche seule ne donne pas de salto. Tant que le salto est disponible, un appui tardif le déclenche. Une fois dépensé, l’anticipation de réception de 75 ms reste active.
@@ -20,7 +21,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 191 dessins de la V19 comme référence. Le repère Git `v19` identifie cette version. La V18 reste jouable dans `versions/v18/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 191 dessins de la V20 comme référence. Le repère Git `v20` identifie cette version. La V19 reste jouable dans `versions/v19/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.
