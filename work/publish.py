@@ -61,7 +61,7 @@ Maintien de glissade   87 à 94   /   8 variantes de la pose 54 avec les cheveux
 La glissade dure au minimum 0,48 s et au maximum 1,2 s, dont 0,16 s pour se relever. Maintenir Croix, K, Maj ou la commande tactile de glissade. Relâcher avant le prochain départ.
 
 Saut en course   95 à 106   /   12 poses adaptées du film. En jeu, la vitesse verticale détermine la pose. La course varie de 246 à 316 px/s. Les poses 3 à 7 occupent 198 ms sur les 828 ms du lecteur. Le rebond mural garde les mêmes dessins à intervalles uniformes.
-Appui mural   130 à 137 et 143 à 153   /   Regard vers le prochain saut dès le contact. La main reste fixe, la cape retombe sur la jambe arrière. Après 7 images de 48 ms, le bas de la cape ondule sur 12 dessins de 100 ms. La prise reste fixe pendant 1,4 s. Sauter pour rebondir ou pousser le stick vers le vide pour lâcher. À la fin de la prise, la chute reprend.
+Appui mural   130 à 137 et 143 à 153   /   Regard vers le prochain saut dès le contact. La main reste fixe, la cape retombe sur la jambe arrière. Après 7 images de 48 ms, la pointe de la cape issue de la pose 8 se décale d’un pixel sur 12 temps de 100 ms. La prise reste fixe pendant 1,4 s. Sauter pour rebondir ou pousser le stick vers le vide pour lâcher. À la fin de la prise, la chute reprend.
 
 Saut vertical   113 à 129   /   11 poses en vol puis 6 poses de réception à l’arrêt. Cette version conserve les poses 1 à 3 et 11 à 24 de la V2, numérotées à partir de 1 dans le lecteur. Les pixels restent identiques. La réception dure 160 ms, interrompue immédiatement par une commande. Les durées de la planche correspondent au saut maintenu sur terrain plat. En jeu, le rythme suit la vitesse verticale et la distance au sol.
 

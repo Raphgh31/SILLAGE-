@@ -98,7 +98,57 @@ def hold(k,cycle=0):
             xx=hip-8+70-x-round(tail*twist)
             row=yy-20+dy+round(tail*twist*.85)
             if xx<=81:a[row,xx]=c
-    return a
+    return rest_panel(a,hip,dy,k+cycle)
+
+
+def rest_panel(a,hip,dy,j):
+    """Study 28. Use the V12 cloth as a mask to retain every contact pixel."""
+    cloth=np.isin(a,[4,5,12])
+    cloth[:49+dy]=False
+    boot=Image.new('L',(a.shape[1],a.shape[0]))
+    ImageDraw.Draw(boot).polygon((hip-3,65+dy,hip,64+dy,79,67,82,66,82,73,80,73,hip,68+dy),2)
+    piece=np.rot90(src[8,43:55,41:59]).copy()
+    piece[4,11]=0  # Exclude a bodice pixel beyond the forearm.
+    ox,oy,w=69,55,len(piece)
+    b=a.copy()
+    b[cloth]=np.array(boot)[cloth]
+    k=min(7,j)
+    # The upper seam follows the torso. At contact the hem catches up
+    # one drawing later. In suspension it only moves one pixel.
+    lift=(-2,-1,0,1,1,0,0,0)[k]
+    tip=(-1,-1,0,0,1,1,0,0)[k]
+    moving_rows=4 if j<7 else (0,0,0,0,1,2,4,4,4,3,1,0)[j-7]
+    top=oy+lift
+    panel=np.zeros_like(a)
+    for m,line in enumerate(piece):
+        yy=top+m
+        xx=ox+round((hip-73)*max(0,1-m/16))
+        if m>=w-moving_rows:xx+=tip if j<7 else -1
+        keep=np.where(np.isin(line,[4,5]))[0]
+        if len(keep):
+            assert xx+max(keep)<83
+            panel[yy,xx+keep]=line[keep]
+    # Complete the hidden ankle where the shorter panel reveals it.
+    for yy in range(64+dy,69+dy):
+        b[yy,hip-3:hip+2]=np.where(cloth[yy,hip-3:hip+2],2,b[yy,hip-3:hip+2])
+    for yy in range(49+dy,65+dy):
+        seam=np.flatnonzero(cloth[yy])
+        if not len(seam):continue
+        row=np.flatnonzero(panel[yy])
+        start=seam[0]
+        end=row[0]-1 if len(row) else seam[-1]
+        if yy<=61+dy:
+            end=max(end,min(seam[-1],hip+5+min(1,(yy-49-dy)//3)))
+        if yy>=62+dy:
+            end=max(end,hip-1)
+        if yy>=58+dy:start+=min(2,(yy-57-dy)//2)
+        for xx in range(start,end+1):
+            if not panel[yy,xx] and cloth[yy,xx]:
+                panel[yy,xx]=4 if xx<hip-2+(yy-49-dy)//4 else 5
+    use=(panel>0)&(cloth|(a==0))
+    b[use]=panel[use]
+    assert not b[:,83:].any() and np.array_equal(a[~cloth&(a>0)],b[~cloth&(a>0)])
+    return b
 
 def finish():
     # The first slash ends facing back. Fold the grip and turn through
