@@ -27,6 +27,8 @@ Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms co
 
 Salto avant   154 à 184, départ en course 185 à 190   /   Variante visuelle du saut normal, tirée au départ avec une probabilité de 25 %. Même trajectoire sur place et en course que le saut correspondant. Les rebonds muraux conservent leurs poses.
 
+Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms.
+
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 
 Les numéros du présent fichier correspondent aux indices de l’atlas à partir de zéro. Dans la planche illustrée, la numérotation commence à 1 pour chaque mouvement.

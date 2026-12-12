@@ -29,7 +29,12 @@ function render(){
    for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,.7,'#1516183a')
   }
  }
- const x=ox+px,sy=oy+py
+ let x=ox+px,sy=oy+py
+ // Keep the planted hand fixed while the camera tracks smoothly.
+ if(vault&&vault.index>=5&&vault.index<=14){
+  const [dx,dy]=meta.vault.track[vault.index]
+  x=ox+vault.edge+vault.side*dx;sy=oy+vault.top+dy
+ }
  const floating=mode==='idle'&&pose>=63&&pose<=86
  const takingOff=mode==='idle'&&entryLeft>0&&!compactLanding
  const height=floating?floatHeight(age):0

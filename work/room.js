@@ -129,6 +129,7 @@ function flipFrame(dt){
  return runningJump?runningPose((vy+645)/1290):verticalPose()
 }
 function resetRoom(){
+ vault=null
  flipping=false;rollTime=0
  releasedFace=null
  clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
@@ -261,75 +262,123 @@ function wallFrame(time){
  const phase=Math.floor((ms-entry*entry_ms)/loop_ms)
  return rest[entry+phase%(rest.length-entry)]
 }
+// Low ledges only. Reserve a clear landing and the space swept by the body.
+let vault=null
+const vaultMS=meta.vault.ms.reduce((a,b)=>a+b,0)
+const vaultReach=meta.vault.ms.slice(0,5).reduce((a,b)=>a+b,0)
+function tryVault(input){
+ if(!ground||!input||mode!=='run'||dir!==input)return
+ for(const b of blocks){
+  const edge=input>0?b.l:b.r
+  const gap=(edge-px)*input
+  if(gap<HALF-.01||gap>52||py-b.t!==56||b.r-b.l<70)continue
+  const left=edge-(input>0?70:69),right=edge+(input>0?69:70)
+  if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<py))continue
+  vault={edge,top:b.t,side:input,ms:0,index:0,gap}
+  mode='vault';ground=false;flipping=false;releasedFace=null
+  grace=jumpRequest=entryLeft=landing=wall=wallGrace=launchLock=runSpeed=0
+  vx=vy=age=0;queued='';compactLanding=false
+  return
+ }
+}
+function stepVault(dt,input){
+ const v=vault, {track,ms}=meta.vault
+ v.ms+=dt*1000
+ let j=0,local=v.ms
+ while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ v.index=j
+ const [x,y]=track[j], [u,w]=track[j+1]||[52,0]
+ const t=Math.min(1,local/ms[j])
+ // Shorten the approach if the player starts near the corner.
+ const approach=Math.max(0,1-v.ms/vaultReach)
+ const dx=j<5?-26+(26-v.gap)*approach:x+(u-x)*t
+ px=v.edge+v.side*dx;py=v.top+y+(w-y)*t
+ pose=meta.clips.voltige[j]
+ if(v.ms<vaultMS)return
+ vault=null;ground=true;grace=COYOTE;groundLevel=py
+ if(input){
+  dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*RUN
+ }else{
+  mode='idle';entryLeft=.16;age=0;pose=4
+ }
+ fx('step')
+}
 function tick(dt){
  t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
- if(jumpRequest>0){
-  if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
-  else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
+ tryVault(input)
+ if(vault){
+  // A press on the last landing frames may start the next jump.
   jumpRequest=Math.max(0,jumpRequest-dt)
- }
- if(!ground){
-  airStep(dt,input)
+  stepVault(dt,input)
  }else{
-  runSpeed=0
-  let old=age;age+=dt;landing=Math.max(0,landing-dt)
-  if(mode==='slide'){
-   if(!Number.isFinite(risingAt)&&(!holdingSlide()||age>=releaseMax)){
-    risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?RUN*stride:0
+  if(jumpRequest>0){
+   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
+   else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
+   jumpRequest=Math.max(0,jumpRequest-dt)
+  }
+  if(!ground){
+   airStep(dt,input)
+  }else{
+   runSpeed=0
+   let old=age;age+=dt;landing=Math.max(0,landing-dt)
+   if(mode==='slide'){
+    if(!Number.isFinite(risingAt)&&(!holdingSlide()||age>=releaseMax)){
+     risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?RUN*stride:0
+    }
+    const end=risingAt+slide.exit_ms/1000
+    const first=slide.enter_ms/1000
+    slideHeight=age>=first-.04&&(age<risingAt+.04||overhead())
+    const dx=slideTravel(age,exitTarget)-slideTravel(old,exitTarget)
+    const hit=moveX(dir*dx,slideHeight?LOW:BODY)
+    if(hit&&age>=first&&age<risingAt)risingAt=age
+    if(age+1e-9>=end){
+     if(overhead()){mode='low';age=0}
+     else mode='idle'
+    }else if(age<first+.04)pose=50+Math.floor(age/.04)
+    else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
+    else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
+   }else if(mode==='attack'){
+    attackStep(dt,old)
+   }else if(mode==='low'){
+    if(input)dir=input
+    moveX(rawInput*172*dt,LOW);pose=54
+    if(!overhead())mode='idle'
    }
-   const end=risingAt+slide.exit_ms/1000
-   const first=slide.enter_ms/1000
-   slideHeight=age>=first-.04&&(age<risingAt+.04||overhead())
-   const dx=slideTravel(age,exitTarget)-slideTravel(old,exitTarget)
-   const hit=moveX(dir*dx,slideHeight?LOW:BODY)
-   if(hit&&age>=first&&age<risingAt)risingAt=age
-   if(age+1e-9>=end){
-    if(overhead()){mode='low';age=0}
-    else mode='idle'
-   }else if(age<first+.04)pose=50+Math.floor(age/.04)
-   else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
-   else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
-  }else if(mode==='attack'){
-   attackStep(dt,old)
-  }else if(mode==='low'){
-   if(input)dir=input
-   moveX(rawInput*172*dt,LOW);pose=54
-   if(!overhead())mode='idle'
-  }
-  if(mode==='idle'&&before!=='idle'&&before!=='run'){
-   age=old=0;slideHeight=false
-   if(queued&&ttl>0)action(queued)
-   queued=''
-  }
-  if(mode==='run'||mode==='idle'){
-   if(input)dir=input
-   if(input&&!moveX(dir*stride*RUN*dt,BODY)){
-    if(mode!=='run'){age=0;old=0}
-    else age=old+dt*stride
-    mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
-    age%=.48;pose=26+Math.floor(age/.04)
-    if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
-   }else{
-    if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
-    mode='idle'
-    if(entryLeft>0){entryLeft=Math.max(0,entryLeft-dt);age=0}
-    if(entryLeft>0)pose=compactLanding?landingPose(entryLeft):meta.hover.entry[4-Math.ceil(entryLeft/.04)]
-    else{
-     age%=hoverPeriod
-     pose=meta.clips.repos[Math.floor(age*1000/meta.idle_ms)%meta.clips.repos.length]
+   if(mode==='idle'&&before!=='idle'&&before!=='run'){
+    age=old=0;slideHeight=false
+    if(queued&&ttl>0)action(queued)
+    queued=''
+   }
+   if(mode==='run'||mode==='idle'){
+    if(input)dir=input
+    if(input&&!moveX(dir*stride*RUN*dt,BODY)){
+     if(mode!=='run'){age=0;old=0}
+     else age=old+dt*stride
+     mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
+     age%=.48;pose=26+Math.floor(age/.04)
+     if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+    }else{
+     if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
+     mode='idle'
+     if(entryLeft>0){entryLeft=Math.max(0,entryLeft-dt);age=0}
+     if(entryLeft>0)pose=compactLanding?landingPose(entryLeft):meta.hover.entry[4-Math.ceil(entryLeft/.04)]
+     else{
+      age%=hoverPeriod
+      pose=meta.clips.repos[Math.floor(age*1000/meta.idle_ms)%meta.clips.repos.length]
+     }
     }
    }
-  }
-  if(!onFloor()){
-   runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
-   ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
+   if(!onFloor()){
+    runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
+    ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
+   }
   }
  }
  // The camera leaves headroom for a jump and moves up only near the next floor.
- const aim=mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
+ const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
  look+=(aim*Math.min(66,wide*.113)-look)*(1-Math.exp(-dt*5.2))
  const focus=px+look
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))

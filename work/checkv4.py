@@ -16,6 +16,45 @@ with sync_playwright() as pw:
  const reset=()=>{resetRoom();step()}
  const check=(v,msg)=>{if(!v)throw Error(msg+' '+[px,py,mode,pose,wall,age])}
  const log=[]
+ for(const speed of [.25,1]){
+  reset()
+  const climbs=[]
+  for(let i=0;i<650&&px<470;i++){
+   step(speed)
+   if(vault){
+    if(climbs.at(-1)?.edge!==vault.edge)climbs.push({edge:vault.edge,frames:new Set(),ticks:0})
+    const c=climbs.at(-1)
+    c.ticks++;c.frames.add(pose)
+    check(!ground&&!wall&&!flipping,'vault state')
+   }
+  }
+  check(climbs.length===2&&py===-112&&ground,'both stairs')
+  for(const c of climbs)check(c.ticks===111&&[...c.frames].join()===meta.clips.voltige.join(),'full vault')
+ }
+ reset();px=160;step(1,[],2)
+ check(vault&&Math.abs(px-160)<3,'near start')
+ step(0,[],115)
+ check(!vault&&mode==='idle'&&py===-56,'stop on top')
+ reset();px=125;step(1,[],4);step(1,[3])
+ check(vault&&!flipping,'jump near step')
+ step(1,[],100);step(1,[3],16)
+ check(!vault&&vy<0,'landing buffer after vault')
+ reset();px=755;step(1,[],120)
+ check(!vault&&py===0&&px===895,'overhang')
+ reset();px=806
+ blocks.push({l:660,r:760,t:-56,b:0})
+ step(-1,[],32)
+ check(vault&&dir===-1,'left vault')
+ step(-1,[],100)
+ check(!vault&&ground&&py===-56,'left landing')
+ blocks.pop()
+ reset();px=122
+ blocks.push({l:176,r:245,t:-150,b:-104})
+ step(1,[],45)
+ check(!vault&&px===163,'low headroom')
+ blocks.pop()
+ reset()
+
  const random=Math.random
  let picks=0
  for(let i=0;i<100;i++){
@@ -137,7 +176,7 @@ with sync_playwright() as pw:
  p.keyboard.press('p')
  assert p.evaluate("tab===7&&active===pose&&durations.reduce((a,b)=>a+b)===550")
  p.keyboard.up('Space')
- for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Source · 594",63)]:
+ for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Voltige",24),("Source · 594",63)]:
   p.get_by_text(name,exact=True).click()
   assert p.evaluate("ids.length")==n
  assert not errors,errors

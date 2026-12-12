@@ -1,0 +1,342 @@
+// Fixed world coordinates in sprite pixels. py is the bottom of the collision box.
+const VIEW=464, HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
+const blocks=[]
+function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:top+height})}
+// Short practice shaft to the left, steps, sprint, low ceiling, then a taller shaft.
+block(-4100,0,10500,1200)
+block(-4100,-1500,3716,1500)
+block(2280,-1500,4300,1500)
+block(-4100,-1700,10500,940)
+block(-208,-290,68,182)
+block(-136,-396,172,34)
+block(180,-56,152,56)
+block(380,-112,158,112)
+block(912,-124,88,74)
+block(1340,-272,76,166)
+block(1576,-356,114,356)
+block(1752,-226,104,226)
+block(1950,-116,116,116)
+block(1134,-380,108,40)
+block(902,-470,112,40)
+block(666,-392,110,40)
+block(454,-365,108,40)
+block(184,-458,124,36)
+let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
+let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
+let entryLeft=0,landing=0,groundLevel=0
+// A released face cannot catch the same fall again.
+let releasedFace=null
+const WALL_HOLD=1.4
+const FOOT=6, BUFFER=.075, COYOTE=.0625, WALL_GRACE=.050
+let followUp=false, stride=0, takeoff=0
+function stickCurve(stick){
+ const u=clamp((Math.abs(stick)-.15)/.85,0,1)
+ return u?Math.sign(stick)*(.78+.22*u*(.8+.2*u)):0
+}
+function supported(b){
+ return px+FOOT>b.l&&px-FOOT<b.r
+}
+function attackEnd(){return followUp?1.04:.96}
+// The first cut follows through to pose 18. The return is interruptible.
+function attackStep(dt,old){
+ const recovery=!followUp&&age>=.76
+ const speed=recovery?40*clamp(1-(age-.76)/.1,0,1):
+   age<.16?188:age<.4?55:age<.56?370:age<.72||!followUp?40:age<.88?425:133
+ moveX(dir*dt*speed,BODY)
+ pose=recovery?meta.return_clip[Math.min(4,Math.floor((age-.76)/.04))]:Math.min(25,Math.floor(age/.04))
+ if((old<.44&&age>=.44)||(followUp&&old<.74&&age>=.74))fx('slash')
+ if(age>=attackEnd())mode='idle'
+}
+// Latch the animation before startJump assigns horizontal air velocity.
+let runningJump=false,runSpeed=0,compactLanding=false,launchRise=0
+const vertical=meta.clips.vertical
+// Normalize the sheet's exposure times once. Velocity maps the apex to 0.5
+// even after releasing Jump early, without advancing a separate frame clock.
+function poseSelector(ids,durations){
+ const total=durations.reduce((a,b)=>a+b,0)
+ let elapsed=0
+ const ends=durations.map(ms=>(elapsed+=ms)/total)
+ return progress=>{
+  for(let i=0;i<ends.length-1;i++)if(progress<ends[i])return ids[i]
+  return ids[ends.length-1]
+ }
+}
+let runningPose
+function setStride(fraction){
+ takeoff=fraction
+ // Keep full-speed artwork and move exposure from extension to flexion.
+ const weight=(1-fraction)*2
+ const deltas=[34,42,-20,-22,-22,-22,-20,4,10,6,0,-12]
+ const times=meta.run_jump_ms.map((ms,i)=>ms+weight*deltas[i])
+ runningPose=poseSelector(meta.clips.saut,times)
+}
+setStride(1)
+const compactPose=poseSelector(vertical,meta.vertical.flight_ms)
+const landingTime=meta.vertical.landing_ms.reduce((a,b)=>a+b,0)/1000
+function landingPose(left){
+ let elapsed=(landingTime-left)*1000
+ for(const [i,duration] of meta.vertical.landing_ms.entries()){
+  if(elapsed<duration)return vertical[meta.vertical.flight+i]
+  elapsed-=duration
+ }
+ return vertical[vertical.length-1]
+}
+function verticalPose(){
+ // During a short hop gravity changes mid-ascent. Sync the tuck to the
+ // actual apex, then extend the legs in time for the platform below.
+ let phase=vy/645
+ if(vy>=0){
+  let drop=Infinity
+  for(const b of blocks){
+   if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
+  }
+  const impact=Math.sqrt(vy*vy+2*GRAVITY*drop)
+  phase=vy/Math.min(645,Math.max(1,impact))
+ }
+ const next=compactPose((1+phase)/2)
+ // Drifting past a ledge must not reverse the extension of the knees.
+ if(vy>0&&pose>=vertical[0]&&pose<=vertical[meta.vertical.flight-1]){
+  return Math.max(next,pose)
+ }
+ return next
+}
+function heldJump(){
+ return past[2]||keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('KeyZ')||Array.from(pointers.values()).includes('jump')
+}
+// Choose the artwork once per ordinary takeoff. Wall kicks never draw.
+const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
+const runningRoll=poseSelector(meta.salto_run,meta.salto_ms)
+let rollFromRun=false
+const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
+let flipping=false, rollTime=0, rollDir=1
+function chooseSalto(){return Math.random()<.25}
+function flipFrame(dt){
+ // A short hop or a raised platform can shorten the available flight.
+ // Finish opening the legs before touchdown without rewinding the turn.
+ // The legs open sooner on a short press. At full height
+ // retain the authored rhythm until the end of the turn.
+ const falling=clamp((vy-75)/200,0,1)
+ const early=clamp((.40-airTime+Math.max(0,vy)/GRAVITY)/.105,0,1)
+ rollTime+=dt*(1+.24*falling*early)
+ if(vy>=0){
+  let drop=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)drop=Math.min(drop,b.t-py)
+  const left=(Math.sqrt(vy*vy+2*GRAVITY*drop)-vy)/GRAVITY
+  rollTime=Math.max(rollTime,rollDuration-1.42*left)
+ }
+ if(rollTime+1e-9<rollDuration)return (rollFromRun?runningRoll:rollPose)((rollTime+1e-9)/rollDuration)
+ flipping=false
+ return runningJump?runningPose((vy+645)/1290):verticalPose()
+}
+function resetRoom(){
+ flipping=false;rollTime=0
+ releasedFace=null
+ clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
+ ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
+ wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
+ followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
+ $('reset').blur()
+}
+$('reset').onclick=resetRoom
+function jumpPress(){if(!gallery.open)jumpRequest=BUFFER}
+function onFloor(){
+ return blocks.some(b=>Math.abs(py-b.t)<.001&&supported(b))
+}
+function overhead(x=px,margin=0){
+ return blocks.some(b=>x+HALF+margin>b.l&&x-HALF-margin<b.r&&py>b.t&&py-BODY<b.b)
+}
+// The hand must reach above the top edge to slide. Release as soon
+// as the lower support clears the bottom, for both sliding and kicking.
+// Only the existing kick buffer can outlive that contact.
+const WALL_PALM=42, WALL_FOOT=16
+function wallBlock(side,hand=false){
+ if(!side)return false
+ const face=px+side*HALF
+ return blocks.find(b=>Math.abs(face-(side>0?b.l:b.r))<.2 &&
+   (hand?py-WALL_PALM>=b.t:py>b.t+10) && py-WALL_FOOT<b.b)
+}
+function nearbyWall(side,hand=false){return !!wallBlock(side,hand)}
+function moveX(dx,h){
+ if(!dx)return 0
+ let to=px+dx,hit=0
+ for(const b of blocks){
+  if(py<=b.t||py-h>=b.b)continue
+  if(dx>0&&px+FOOT<=b.l+.001&&to+HALF>=b.l){to=Math.max(px,b.l-HALF);hit=1}
+  if(dx<0&&px-FOOT>=b.r-.001&&to-HALF<=b.r){to=Math.min(px,b.r+HALF);hit=-1}
+ }
+ px=to;return hit
+}
+function moveY(dy,h){
+ let to=py+dy
+ ground=false
+ for(const b of blocks){
+  if(px+HALF<=b.l||px-HALF>=b.r)continue
+  if(dy>=0&&supported(b)&&py<=b.t+.001&&to>=b.t){to=b.t;vy=0;ground=true}
+  if(dy<0&&py-h>=b.b-.001&&to-h<=b.b){to=b.b+h;vy=0}
+ }
+ py=to
+}
+function startJump(side,input){
+ flipping=!side&&chooseSalto();rollTime=0
+ releasedFace=null
+ const wasRunning=ground?mode==='run':!!runSpeed
+ runningJump=!!side||(wasRunning&&input!==0&&Math.sign(runSpeed)===input)
+ if(runningJump&&!side)setStride(stride)
+ launchRise=mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0
+ compactLanding=false;runSpeed=0
+ jumpRequest=grace=wallGrace=airTime=wallTime=entryLeft=landing=0
+ wall=0;ground=false;mode='air';age=0;queued='';slideHeight=false
+ if(side){
+  spentWall=side;dir=-side;vx=dir*345;vy=-654;launchLock=.415
+ }else{
+  spentWall=0;vx=input*stride*RUN;vy=-645;launchLock=0
+  if(input)dir=input
+ }
+ rollFromRun=runningJump;rollDir=dir
+ fx('step')
+}
+function airStep(dt,input){
+ airTime+=dt;launchLock=Math.max(0,launchLock-dt)
+ if(!launchLock){
+  const desired=input*stride*RUN
+  if(input)dir=input
+  if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
+ }
+ const hit=moveX(vx*dt,BODY)
+ if(hit)vx=0
+ // A short jump can be cut early. A wall kick always clears the practice shaft.
+ const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ vy=Math.min(785,vy+gravity*dt)
+ const ahead=wallBlock(dir)
+ const face=ahead||wallBlock(-dir)
+ const contact=ahead?dir:face?-dir:0
+ const previous=wall
+ wall=0
+ if(face&&face!==releasedFace&&contact!==spentWall&&(launchLock||input!==-contact)){
+  if(previous===contact&&wallTime>=WALL_HOLD-1e-9){
+   // Gravity takes over immediately. Do not refresh the kick grace.
+   releasedFace=face
+  }else{
+   lastWall=contact;wallGrace=WALL_GRACE
+   if(vy>=-45&&nearbyWall(contact,true)){
+    flipping=false
+    wall=dir=contact
+    wallTime=(previous===contact?wallTime:0)+dt
+    vx=vy=0
+   }
+  }
+ }else if(previous&&input===-previous){
+  releasedFace=wallBlock(previous)
+ }
+ // From a stationary grip, drop in the compact descent pose and
+ // keep looking away from the face while still alongside it.
+ if(previous&&!wall){
+  runningJump=false;spentWall=0;launchLock=0;launchRise=0
+ }
+ if(releasedFace&&face===releasedFace)dir=-contact
+ moveY(vy*dt,BODY)
+ if(ground){
+  flipping=false
+  releasedFace=null
+  wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
+  compactLanding=!runningJump&&!input
+  runSpeed=0;launchRise=0
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  if(!input)entryLeft=compactLanding?landingTime:.16
+ }else if(wall)pose=wallFrame(wallTime)
+ else if(flipping)pose=flipFrame(dt)
+ else if(!runningJump)pose=verticalPose()
+ else if(!spentWall)pose=runningPose((vy+645)/1290)
+ else {
+  // Wall kicks keep the original timing, including the first 45 ms.
+  const phase=clamp((vy+645)/1290,0,.999)
+  pose=95+Math.floor(phase*12)
+  if(airTime<.045&&vy<0)pose=95
+ }
+}
+function wallFrame(time){
+ const rest=meta.wall_rest,{entry,entry_ms,loop_ms}=meta.wall_motion
+ const ms=time*1000
+ if(ms<entry*entry_ms)return rest[Math.floor(ms/entry_ms)]
+ const phase=Math.floor((ms-entry*entry_ms)/loop_ms)
+ return rest[entry+phase%(rest.length-entry)]
+}
+function tick(dt){
+ t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
+ const rawInput=direction(),input=Math.sign(rawInput),before=mode
+ stride=Math.abs(rawInput)
+ if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
+ if(jumpRequest>0){
+  if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
+  else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
+  jumpRequest=Math.max(0,jumpRequest-dt)
+ }
+ if(!ground){
+  airStep(dt,input)
+ }else{
+  runSpeed=0
+  let old=age;age+=dt;landing=Math.max(0,landing-dt)
+  if(mode==='slide'){
+   if(!Number.isFinite(risingAt)&&(!holdingSlide()||age>=releaseMax)){
+    risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?RUN*stride:0
+   }
+   const end=risingAt+slide.exit_ms/1000
+   const first=slide.enter_ms/1000
+   slideHeight=age>=first-.04&&(age<risingAt+.04||overhead())
+   const dx=slideTravel(age,exitTarget)-slideTravel(old,exitTarget)
+   const hit=moveX(dir*dx,slideHeight?LOW:BODY)
+   if(hit&&age>=first&&age<risingAt)risingAt=age
+   if(age+1e-9>=end){
+    if(overhead()){mode='low';age=0}
+    else mode='idle'
+   }else if(age<first+.04)pose=50+Math.floor(age/.04)
+   else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
+   else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
+  }else if(mode==='attack'){
+   attackStep(dt,old)
+  }else if(mode==='low'){
+   if(input)dir=input
+   moveX(rawInput*172*dt,LOW);pose=54
+   if(!overhead())mode='idle'
+  }
+  if(mode==='idle'&&before!=='idle'&&before!=='run'){
+   age=old=0;slideHeight=false
+   if(queued&&ttl>0)action(queued)
+   queued=''
+  }
+  if(mode==='run'||mode==='idle'){
+   if(input)dir=input
+   if(input&&!moveX(dir*stride*RUN*dt,BODY)){
+    if(mode!=='run'){age=0;old=0}
+    else age=old+dt*stride
+    mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
+    age%=.48;pose=26+Math.floor(age/.04)
+    if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+   }else{
+    if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
+    mode='idle'
+    if(entryLeft>0){entryLeft=Math.max(0,entryLeft-dt);age=0}
+    if(entryLeft>0)pose=compactLanding?landingPose(entryLeft):meta.hover.entry[4-Math.ceil(entryLeft/.04)]
+    else{
+     age%=hoverPeriod
+     pose=meta.clips.repos[Math.floor(age*1000/meta.idle_ms)%meta.clips.repos.length]
+    }
+   }
+  }
+  if(!onFloor()){
+   runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
+   ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
+  }
+ }
+ // The camera leaves headroom for a jump and moves up only near the next floor.
+ const aim=mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
+ look+=(aim*Math.min(66,wide*.113)-look)*(1-Math.exp(-dt*5.2))
+ const focus=px+look
+ cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
+ cam=clamp(cam,px-wide*.22,px+wide*.22)
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
+ if(ground)groundLevel=py
+ else groundLevel=clamp(groundLevel,py-32,py+102)
+ base+=(groundLevel-base)*(1-Math.exp(-dt*7))
+ base=clamp(base,py-50,py+164)
+}

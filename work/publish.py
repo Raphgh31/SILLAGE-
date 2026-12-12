@@ -1,4 +1,5 @@
 from air import *
+from vault import vault, TRACK, MS as VAULT_MS
 from salto import somersault, MS, running_entry
 from follow import hold,finish
 from vertical import vertical_jump, FLIGHT_MS, SOURCES
@@ -27,7 +28,8 @@ returnids=list(range(138,143))
 flipids=list(range(154,154+len(MS)))
 entry=running_entry()
 entryids=list(range(154+len(MS),154+len(MS)+len(entry)))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry])
+vaultids=list(range(191,191+len(TRACK)))
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault()])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -43,6 +45,8 @@ meta['return_clip']=returnids
 meta['clips']['vertical']=verticalids
 meta['clips']['salto']=flipids
 meta['salto_ms']=MS
+meta['clips']['voltige']=vaultids
+meta['vault']={'ms':VAULT_MS,'track':TRACK}
 meta['salto_run']=entryids+flipids[len(entryids):]
 assert len(SOURCES)==len(verticalids)
 # Durées de référence pour une impulsion maintenue. Les rebonds conservent
@@ -76,6 +80,8 @@ Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms co
 
 Salto avant   154 à 184, départ en course 185 à 190   /   Variante visuelle du saut normal, tirée au départ avec une probabilité de 25 %. Même trajectoire sur place et en course que le saut correspondant. Les rebonds muraux conservent leurs poses.
 
+Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms.
+
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 
 Les numéros du présent fichier correspondent aux indices de l’atlas à partir de zéro. Dans la planche illustrée, la numérotation commence à 1 pour chaque mouvement.
@@ -102,5 +108,6 @@ with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w
  put(sheet(verticalids,6),'saut-vertical.png')
  put(sheet(flipids,6),'salto.png')
  put(sheet(meta['salto_run'],6),'salto-course.png')
- for i in entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
+ put(sheet(vaultids,6),'voltige.png')
+ for i in vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
 subprocess.run([sys.executable,'build.py'],check=True)

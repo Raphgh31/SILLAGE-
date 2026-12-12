@@ -133,7 +133,9 @@ with sync_playwright() as pw:
             assert [r[first:] for r in log[:end+1]]==[r[first:] for r in baseline[name][:end+1]],name
         print('Trajectoires identiques à la référence.')
         def groups(log):
-            air=[r[0] for r in log if not r[5]]
+            # A subsequent automatic vault is a new move after landing.
+            end=next(i for i,r in enumerate(log) if r[5])
+            air=[r[0] for r in log[:end]]
             assert sorted(set(air))==list(range(95,107))
             return [sum(lo<=i<=hi for i in air) for lo,hi in [(95,96),(97,101),(102,106)]]
         old_times,new_times=groups(baseline['left']),groups(results['left'])
