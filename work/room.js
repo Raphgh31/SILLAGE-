@@ -103,26 +103,17 @@ function verticalPose(){
 function heldJump(){
  return past[2]||keys.has('Space')||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('KeyZ')||Array.from(pointers.values()).includes('jump')
 }
-// One fresh press per takeoff. Steering never mirrors the body mid-turn.
+// Choose the artwork once per ordinary takeoff. Wall kicks never draw.
 const rollPose=poseSelector(meta.clips.salto,meta.salto_ms)
 const runningRoll=poseSelector(meta.salto_run,meta.salto_ms)
 let rollFromRun=false
 const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
-let canFlip=false, flipping=false, rollTime=0, rollDir=1
-function doubleJump(input){
- canFlip=false;flipping=true;rollTime=0
- rollDir=input||dir
- rollFromRun=runningJump&&pose>=95&&pose<=102&&rollDir===dir
- dir=rollDir
- vy=-550
- jumpRequest=grace=wallGrace=launchLock=launchRise=airTime=0
- runningJump=false
- fx('step')
-}
+let flipping=false, rollTime=0, rollDir=1
+function chooseSalto(){return Math.random()<.25}
 function flipFrame(dt){
  // A short hop or a raised platform can shorten the available flight.
  // Finish opening the legs before touchdown without rewinding the turn.
- // The legs open sooner on a short second press. At full height
+ // The legs open sooner on a short press. At full height
  // retain the authored rhythm until the end of the turn.
  const falling=clamp((vy-75)/200,0,1)
  const early=clamp((.40-airTime+Math.max(0,vy)/GRAVITY)/.105,0,1)
@@ -135,10 +126,10 @@ function flipFrame(dt){
  }
  if(rollTime+1e-9<rollDuration)return (rollFromRun?runningRoll:rollPose)((rollTime+1e-9)/rollDuration)
  flipping=false
- return verticalPose()
+ return runningJump?runningPose((vy+645)/1290):verticalPose()
 }
 function resetRoom(){
- canFlip=flipping=false;rollTime=0
+ flipping=false;rollTime=0
  releasedFace=null
  clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
@@ -186,7 +177,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
- canFlip=true;flipping=false;rollTime=0
+ flipping=!side&&chooseSalto();rollTime=0
  releasedFace=null
  const wasRunning=ground?mode==='run':!!runSpeed
  runningJump=!!side||(wasRunning&&input!==0&&Math.sign(runSpeed)===input)
@@ -201,6 +192,7 @@ function startJump(side,input){
   spentWall=0;vx=input*stride*RUN;vy=-645;launchLock=0
   if(input)dir=input
  }
+ rollFromRun=runningJump;rollDir=dir
  fx('step')
 }
 function airStep(dt,input){
@@ -208,14 +200,12 @@ function airStep(dt,input){
  if(!launchLock){
   const desired=input*stride*RUN
   if(input)dir=input
-  if(input||!spentWall||rollTime>0||flipping)vx+=clamp(desired-vx,-2700*dt,2700*dt)
+  if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
  const hit=moveX(vx*dt,BODY)
  if(hit)vx=0
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=flipping?GRAVITY*(
-   Math.abs(vy)<74&&heldJump() ? .62:vy<0&&!heldJump()&&airTime>.17?1.65:1
- ):!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -229,7 +219,7 @@ function airStep(dt,input){
   }else{
    lastWall=contact;wallGrace=WALL_GRACE
    if(vy>=-45&&nearbyWall(contact,true)){
-    canFlip=flipping=false
+    flipping=false
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -246,7 +236,7 @@ function airStep(dt,input){
  if(releasedFace&&face===releasedFace)dir=-contact
  moveY(vy*dt,BODY)
  if(ground){
-  canFlip=flipping=false
+  flipping=false
   releasedFace=null
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
@@ -279,7 +269,6 @@ function tick(dt){
  if(jumpRequest>0){
   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
   else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
-  else if(!ground&&canFlip&&!wall)doubleJump(input)
   jumpRequest=Math.max(0,jumpRequest-dt)
  }
  if(!ground){

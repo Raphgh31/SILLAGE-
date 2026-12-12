@@ -1,14 +1,14 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V20 du 12 décembre 2026**
+**Salle grise · V21 du 12 décembre 2026**
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18 et la V19 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19 et la V20 restent jouables dans les sous-dossiers de `versions`.
 
+- V21 · Le salto remplace visuellement le saut ordinaire avec une probabilité indépendante de 25 % à chaque départ, y compris pendant le délai de grâce au bord. La course utilise ses six poses d’entrée. Le saut classique et le salto partagent la même impulsion, la même gravité, la direction et la réception. Le double saut est retiré. Les rebonds muraux et l’anticipation de réception restent disponibles.
 - V20 · Les 31 dessins du salto et les 6 départs en course conservent la courbe de la V19 avec une masse centrale affinée. Deux mèches de longueurs différentes se détachent selon la rotation et la courbure. La palette, le minutage et la physique restent identiques.
-- V19 · La rotation du salto utilise 18 poses clés et 13 dessins intermédiaires calculés avant la rastérisation. Le bras ramène les jambes, les genoux se replient puis se déplient en décalé. Si la pose de départ est comprise entre 95 et 102 et que le personnage continue dans le même sens, les dessins 185 à 190 remplacent les six premiers. Les deux séquences se rejoignent au dessin 160. La sortie accélère légèrement lors d’une chute précoce. La trajectoire reste celle de la V18.
+- V19 · La rotation du salto utilise 18 poses clés et 13 dessins intermédiaires calculés avant la rastérisation. Le bras ramène les jambes, les genoux se replient puis se déplient en décalé. Pour un saut en course, les dessins 185 à 190 remplacent les six premiers. Les deux séquences se rejoignent au dessin 160. La sortie accélère légèrement lors d’une chute précoce. La trajectoire reste celle de la V18.
 - V18 · Sur les 18 poses du salto, une seule mèche arrondie suit la rotation avec un retard progressif. Les paramètres FLOW de `work/salto.py` pilotent la courbure et la longueur, en conservant les deux roses de la V17. Durées et physique inchangées.
-- V17 · Après un saut depuis le sol ou un rebond mural, relâcher puis réappuyer en vol pour faire un salto avant. La prise murale et son délai de grâce restent prioritaires. Une chute depuis une corniche seule ne donne pas de salto. Tant que le salto est disponible, un appui tardif le déclenche. Une fois dépensé, l’anticipation de réception de 75 ms reste active.
-- `work/salto.py` définit 31 poses (154 à 184) sur 550 ms, avec le visage de la pose 30, des articulations et des courbes de cape et de cheveux propres au tour. La rotation garde son sens initial pendant les corrections au stick. P ouvre le lecteur sur la pose courante. `work/room.js` remplace la vitesse verticale par −550 px/s. Après 170 ms, relâcher en montée multiplie la gravité par 1,65. Maintenir sous 74 px/s de vitesse verticale absolue réduit la gravité à 62 %. Gain mesuré de 85 à 97 px. L’ouverture des jambes est anticipée si la plateforme approche.
+- `work/salto.py` définit 31 poses (154 à 184) sur 550 ms, avec le visage de la pose 30, des articulations et des courbes de cape et de cheveux propres au tour. La rotation garde son sens initial pendant les corrections au stick. P ouvre le lecteur sur la pose courante. L’ouverture des jambes est anticipée si la plateforme approche.
 - Saut vertical depuis le repos, avec Triangle ou L1. Les poses 4 à 10 de la V2 ont été retirées selon la numérotation du lecteur. Les 3 premières puis les poses 11 à 24 sont conservées au pixel près. Les 11 poses en vol occupent les indices 113 à 123 de l’atlas et les 6 poses de réception les indices 124 à 129. La réception reste interruptible pendant ses 160 ms.
 - Saut en course à 316 px/s. Les 12 dessins restent identiques. Les poses 3 à 7 du lecteur occupent 198 ms sur 828 ms pour un saut long de référence. Les poses plus ramassées gagnent du temps avant et après l’extension. Les rebonds muraux gardent les 12 poses et le rythme uniforme de la salle validée.
 - Les durées de référence dans `work/vertical.py` et `work/publish.py` alimentent le lecteur, la planche et le jeu. En jeu, la vitesse verticale détermine la progression. Appuyer sur P en vol ouvre le lecteur sur l’image affichée.
@@ -21,7 +21,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 191 dessins de la V20 comme référence. Le repère Git `v20` identifie cette version. La V19 reste jouable dans `versions/v19/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 191 dessins de la V21 comme référence. Le repère Git `v21` identifie cette version. La V20 reste jouable dans `versions/v20/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.
@@ -45,7 +45,7 @@ Le joueur cherche une sensation de vitesse immédiate, des appuis lisibles et un
 | Action | DualSense | Clavier |
 | --- | --- | --- |
 | Courir | Stick gauche ou croix directionnelle | ← → ou Q D |
-| Salto en vol | Réappuyer sur Triangle ou L1 | Réappuyer sur Espace ou ↑ |
+| Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Saut et rebond | Triangle ou L1 | Espace ou ↑ |
 | Attaque et enchaînement | Carré ou Rond | J ou O |
 | Glissade | Croix ou R1 maintenu | K ou Maj |

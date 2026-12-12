@@ -41,8 +41,8 @@ with sync_playwright() as pw:
  return logs
  }'''))
  p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(120)
+ p.evaluate('chooseSalto=()=>true')
  p.locator('[data-act=jump]').tap();p.wait_for_function('mode==="air" && py<-15',timeout=1500)
- p.locator('[data-act=jump]').tap()
  p.wait_for_function('flipping',timeout=1200)
  p.tap('#reset');p.wait_for_function('mode==="idle" && px===0 && py===0',timeout=1500)
  assert not errors,errors

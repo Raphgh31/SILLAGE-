@@ -16,6 +16,17 @@ with sync_playwright() as pw:
  const reset=()=>{resetRoom();step()}
  const check=(v,msg)=>{if(!v)throw Error(msg+' '+[px,py,mode,pose,wall,age])}
  const log=[]
+ const random=Math.random
+ let picks=0
+ for(let i=0;i<100;i++){
+  Math.random=()=>(i+.5)/100
+  reset();step(0,[3])
+  if(flipping)picks++
+  check(flipping===(i<25),'salto threshold')
+ }
+ Math.random=random
+ check(picks===25,'probability')
+ chooseSalto=()=>false
  let prior=0
  check(stickCurve(.15)===0&&stickCurve(.151)>.779&&stickCurve(1)===1,'stick limits')
  for(const x of [.151,.2,.4,.6,.8,.95,1]){
@@ -52,52 +63,26 @@ with sync_playwright() as pw:
   step(1,[],delay);step(1,[3])
   check((vy<0)===(delay===10),'coyote')
  }
- // Test buffering on the actual descent after a double jump.
- const second=()=>{reset();step(0,[3],88);step();step(0,[3])}
- second()
- let fall=0
- while(!ground&&fall<300){step(0,[3]);fall++}
- for(const delay of [12,22]){
-  second();step(0,[3],fall-delay-1);step();step(0,[3],delay+4)
-  check((vy<0)===(delay===12),'buffer')
- }
- let high=0,low=0
- for(const hold of [true,false]){
-  for(const time of [14,99,178]){
-   reset();step(0,[4],time);step()
-   check(canFlip&&!flipping,'hold cannot retrigger')
-   const origin=py,frames=new Set()
-   let peak=py
-   step(0,[4]);check(flipping&&pose===154&&vy< -540,'instant L1')
-   for(let j=0;j<320&&!ground;j++){
-    if(flipping)frames.add(pose)
-    step(0,hold?[4]:[])
-    peak=Math.min(peak,py)
-   }
-   check(ground&&!flipping&&!canFlip,'land after flip')
-   check([...frames].join()===meta.clips.salto.join(),'ordered poses')
-   if(hold)high=origin-peak;else low=origin-peak
+ for(const roll of [false,true]){
+  let draws=0
+  chooseSalto=()=>{draws++;return roll}
+  reset();step(0,[4],32);step()
+  const prior=vy
+  step(0,[4])
+  check(vy>prior&&draws===1&&flipping===roll,'no double jump or redraw')
+  for(const delay of [12,22]){
+   reset();step(0,[3],197-delay);step();step(0,[3],delay+4)
+   check((vy<0)===(delay===12),'landing buffer')
   }
  }
- check(high>low+6&&high<100,'variable height')
- log.push(['salto',high,low])
  for(const side of [-1,1]){
-  reset();step(side,[],5);step(side,[3],32);step(side);step(side,[3])
-  check(flipping&&rollDir===side&&vx===side*316,'carry speed')
-  check(rollFromRun&&pose===meta.salto_run[0],'running entry')
-  step(-side,[],36)
-  const prior=vy
-  step(-side,[3])
-  check(vy>prior&&flipping&&rollDir===side&&vx*side<0,'steer without triple jump')
+  reset();step(side,[],5);step(side,[3])
+  check(flipping&&rollDir===side&&pose===meta.salto_run[0],'running entry')
+  step(-side,[3],36)
+  check(rollDir===side&&vx*side<0,'steer during roll')
  }
- second();step();step(0,[3],150)
- check(!flipping&&vy>0,'no third jump during descent')
- reset();px=248;py=-458;step(0,[3],98);step();step(0,[3],84)
- check(py>=-684&&vy>=0&&flipping,'ceiling')
  reset();px=-367;step(-1,[3],110);step();step(0,[3])
- check(spentWall===-1&&!flipping&&canFlip,'wall takes priority')
- step();step(0,[3])
- check(flipping&&vx>0,'flip after kick')
+ check(spentWall===-1&&!flipping&&pose===95,'wall kick')
  reset();px=-367;for(let i=0;i<120;i++){step(-1,[3]);if(wall)break}check(wall===-1&&pose===130,'direct contact')
  step(0,[],150);check(meta.wall_rest.slice(7).includes(pose)&&wall===-1,'rest')
  const cycle=meta.wall_rest.slice(7)
@@ -147,8 +132,6 @@ with sync_playwright() as pw:
  window.pad=null;gamepad();resetRoom()
  return log
  }"""))
- p.keyboard.press('Space')
- p.wait_for_function('canFlip')
  p.keyboard.down('Space')
  p.wait_for_function('flipping')
  p.keyboard.press('p')

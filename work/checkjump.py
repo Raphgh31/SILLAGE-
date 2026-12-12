@@ -72,7 +72,14 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/')
     p.wait_for_function('imgs.atlas?.complete && last>0')
+    p.evaluate("chooseSalto=()=>true")
+    rolls=trace(p)
+    p.evaluate("chooseSalto=()=>false")
     results=trace(p)
+    for name,log in results.items():
+        assert rolls[name][0][0] in (154,185)
+        assert [r[1:] for r in rolls[name]]==[r[1:] for r in log],name
+    print('Salto et saut normal identiques à chaque pas sur 9 trajectoires.')
     walls=wall_trace(p)
     for name,log in results.items():
         sprint=name in ('right','left','brake')
