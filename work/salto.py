@@ -73,13 +73,26 @@ def draw(key,flow,*,second_arm=None,point=0):
     def leg(points,far):
         x,y,u,v=points
         knee=(x,y);ankle=(u,v)
+        if second_arm:
+            # Taper the thigh to a distinct knee and leave daylight behind it.
+            segment(9 if far else 8,(0,0),knee,
+                    [(-.06,2.4),(.19,3.55),(.45,3.35),(.68,2.5),(.74,2.15)])
+            segment(2 if far else 3,(0,0),knee,
+                    [(.59,3.12),(.76,2.83),(.98,2.16),(1.12,1.66)])
+            segment(2,knee,ankle,
+                    [(-.1,1.6),(.07,2.05),(.3,2.68),(.48,2.4),(.85,1.48),(1.05,1.38)])
+            if not far:
+                segment(3,knee,ankle,[(-.07,1.6),(.22,2.14),(.42,1.95),(.79,1.05)])
+            trail(ankle,point[int(far)],2,(-1.6,-1.7),(1.3,-1.5),(1.9,.7),
+                  (5.8,2.5),(6,3.7),(3.8,4),(-1.2,2.6),(-1.7,1))
+            return
         limb(9 if far else 8,(0,0),knee,4,3)
         segment(2 if far else 3,(x*.62,y*.62),knee,[(0,3.8),(.65,3.6),(1.18,2.4)])
         segment(2,knee,ankle,[(-.12,2.7),(.26,3.6),(.78,2.1),(1.08,1.9)])
         if not far:segment(3,knee,ankle,[(-.09,2.6),(.25,2.9),(.67,1.8)])
         # Point the toes along the shin when folding.
         t=max(0,min(1,(10-y)/16))
-        trail(ankle,point if second_arm else 26*t,2,(-2,-2),(2,-2),(3,1),(5,3),(5,4),(-1,4),(-2,2))
+        trail(ankle,26*t,2,(-2,-2),(2,-2),(3,1),(5,3),(5,4),(-1,4),(-2,2))
     leg(back,True)
     ex,ey,wx,wy=arm
     reach=max(0,(angle-319)/44)
@@ -163,6 +176,17 @@ def draw(key,flow,*,second_arm=None,point=0):
                     shade[py,px]=6 if sign>0 and u<.56 else 7
         ImageDraw.Draw(filament).line(path,7)
         shade[shade==0]=np.asarray(filament)[shade==0]
+    if second_arm:
+        # A fine wisp releases from the upper contour, then curls back.
+        wisp=Image.new("L",im.size)
+        path=[]
+        for i in range(32,74):
+            x,y,nx,ny,r=samples[i]
+            u=(i-32)/44
+            gap=(3.9+.85*sin(phase+.3))*sin(pi*u*.64)-.6
+            path.append((round(x-nx*(r+gap)),round(y-ny*(r+gap))))
+        ImageDraw.Draw(wisp).line(path,7)
+        shade[shade==0]=np.asarray(wisp)[shade==0]
     mask=Image.fromarray(shade.astype('uint8'))
     im.paste(mask,mask=mask.point(lambda c:255 if c else 0))
     if second_arm:near_arm()

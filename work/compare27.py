@@ -1,0 +1,67 @@
+"""Generate the standalone backflip comparison from the two archived atlases."""
+from pathlib import Path
+from PIL import Image
+from io import BytesIO
+from base64 import b64encode
+
+def strip(path):
+    atlas=Image.open(path)
+    sheet=Image.new('RGBA',(34*160,112))
+    for j in range(34):
+        x,y=(251+j)%7*160,(251+j)//7*112
+        sheet.paste(atlas.crop((x,y,x+160,y+112)),(160*j,0))
+    data=BytesIO()
+    sheet.save(data,format='PNG')
+    return 'data:image/png;base64,'+b64encode(data.getvalue()).decode()
+
+page="""<!doctype html><html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillage · Salto arrière</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191725;color:#fff4ec;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(1100px,94vw);padding:24px 0}header,section,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}b,a{color:#ffbfcb;letter-spacing:.08em}h1{font-size:clamp(23px,4vw,36px);margin:14px 0 20px}
+figure{margin:0;flex:1;min-width:min(360px,100%);background:#676c7a;border-radius:12px;overflow:hidden}
+figcaption{padding:10px 16px;background:#312c43}canvas{width:100%;image-rendering:pixelated;display:block}
+nav{margin:14px 0}button,select{color:inherit;background:#39324b;padding:10px 14px;border:0;border-radius:8px;font:inherit;cursor:pointer}
+button:hover{background:#58496a}#play{background:#ffbfcb;color:#24172a;min-width:104px}
+input{width:100%;accent-color:#ffc2cb;margin:20px 0 0}output{font-variant-numeric:tabular-nums;margin-left:auto}
+@media(max-width:780px){canvas{max-height:28vh;object-fit:contain}nav{gap:7px}button,select{padding:8px}}
+</style>
+<main><header><b>SILLAGE</b><a href="./index.html">Jouer à la V27</a></header>
+<h1>Salto arrière</h1>
+<section><figure><figcaption>01　V26</figcaption><canvas width="248" height="148"></canvas></figure>
+<figure><figcaption>02　<b>V27</b></figcaption><canvas width="248" height="148"></canvas></figure></section>
+<input type="range" min="0" max="33" value="0" aria-label="Pose">
+<nav><button id="play">Pause</button><button id="prev" aria-label="Pose précédente">←</button><button id="next" aria-label="Pose suivante">→</button>
+<select aria-label="Vitesse"><option value="1">× 1</option><option value=".5" selected>× 0,5</option><option value=".25">× 0,25</option></select>
+<button id="flip">Inverser</button><output></output></nav></main>
+<script>
+const q=s=>document.querySelector(s), slider=q('input'), canvases=[...document.querySelectorAll('canvas')]
+const imgs=['OLD_ATLAS','NEW_ATLAS'].map(src=>{let im=new Image();im.src=src;return im})
+let t=0,last=0,playing=true,side=1
+function draw(){
+ const i=Math.min(33,Math.floor(t/20)), u=Math.min(1,Math.max(0,(t-60)/480))
+ slider.value=i;q('output').value='Pose '+String(i+1).padStart(2,'0')+' / 34'
+ canvases.forEach((canvas,j)=>{
+  const c=canvas.getContext('2d')
+  c.setTransform(side,0,0,1,124,0);c.clearRect(-124,0,248,148)
+  c.fillStyle='#504f60';c.fillRect(-124,138,248,10)
+  c.fillStyle='#9997aa';c.fillRect(-124,138,248,1)
+  c.drawImage(imgs[j],i*160,0,160,112,Math.round(56-112*u)-66,44-Math.round(216*u*(1-u)),160,112)
+ })
+}
+function play(on){playing=on;q('#play').textContent=on?'Pause':'Lecture'}
+function seek(i){play(false);t=((i+34)%34)*20;draw()}
+slider.oninput=()=>seek(+slider.value)
+q('#prev').onclick=()=>seek(+slider.value-1)
+q('#next').onclick=()=>seek(+slider.value+1)
+q('#play').onclick=()=>play(!playing)
+q('#flip').onclick=()=>{side*=-1;draw()}
+function frame(now){
+ if(playing){t=(t+(last?now-last:0)*+q('select').value)%960;draw()}
+ last=now;requestAnimationFrame(frame)
+}
+Promise.all(imgs.map(im=>im.decode())).then(()=>requestAnimationFrame(frame))
+</script></html>"""
+Path('../output/salto-v27.html').write_text(page.replace('OLD_ATLAS',strip('../versions/v26/atlas.png')).replace('NEW_ATLAS',strip('atlas.png')))

@@ -1,6 +1,6 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V26 du 13 décembre 2026**
+**Salle grise · V27 du 13 décembre 2026**
 
 ## Début de la prochaine conversation
 
@@ -16,6 +16,12 @@ Le salto avant est déjà intégré. Il varie visuellement un saut ordinaire sur
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V27 · Ligne des jambes du salto arrière
+
+Les 34 poses 251 à 284 utilisent des jambes de 30,5 pixels entre la hanche et la cheville (28 en V26). Les genoux se plient en décalé, les pointes suivent les tibias, les bottes sont affinées et une mèche se détache. Les angles des jambes et les appuis sont réglés dans `work/backflip.py`, les contours dans `work/salto.py`. Les commandes, la durée de 680 ms, la trajectoire et la fenêtre d’esquive restent identiques.
+
+[Comparer les deux mouvements](output/salto-v27.html) ou [rejouer la V26](versions/v26/index.html). Pour recréer le comparateur avec l’atlas de la V27, lancer `python compare27.py` dans `work`.
+
 ## V26 · Esquive arrière
 
 Au sol, presser L2 seul, I ou le bouton tactile d’esquive. L’orientation est conservée. En terrain dégagé, le recul atteint 112 px et le bassin monte d’environ 54 px. La distance diminue devant un obstacle. Le départ est refusé sous un plafond trop bas ou avec moins de 12 px de recul. Une sortie de plateforme se prolonge en chute.
@@ -26,7 +32,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24 et la V25 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25 et la V26 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.
