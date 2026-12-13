@@ -10,11 +10,10 @@ def cell(atlas,i):
     return atlas.crop((x,y,x+160,y+112))
 for i in range(319):
     assert cell(old,i).tobytes()==cell(new,i).tobytes(),i
-for j,rise in enumerate(meta['wall_run']['rise']):
+for j in range(12):
     f=cell(new,319+j)
-    if j in (10,20):continue
-    level=28 if j<10 else 58 if j<20 else 92
-    assert f.getpixel((82,94+rise-level-2))[3],j
+    g=cell(old,26+j).transpose(Image.Transpose.ROTATE_90)
+    assert f.crop(f.getbbox()).tobytes()==g.crop(g.getbbox()).tobytes()
     assert f.getbbox()[2]<=83
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
@@ -30,16 +29,40 @@ with sync_playwright() as pw:
        for(let j=0;j<n;j++)tick(1/240)
      }
      function approachWall(side,dist=129){
-       resetRoom();px=(side>0?1559:-367)-side*dist
-       step(side,Math.ceil(dist/316*240)+1)
+       resetRoom();activateFury();px=(side>0?1559:-367)-side*dist
+       step(side,Math.ceil(dist/395*240)+1)
      }
      check(px===1430,'spawn')
+     resetRoom();step(1,140);check(ground&&px===1559,'normal wall')
+     resetRoom();gp.buttons[7]={pressed:true};step(0,2399)
+     check(furyLeft>0&&pace()===395,'duration')
+     step(0);activateFury();check(!furyLeft&&recharge===12&&pace()===316,'cooldown')
+     step(0,2880);step(0);check(!furyLeft&&!recharge,'held trigger')
+     gp.buttons[7]={pressed:false};step(0);gp.buttons[7]={value:.6};step(0)
+     check(furyLeft>9,'analog trigger');gp.buttons[7]={pressed:false}
+     function jumpRange(boost){
+      resetRoom();px=544;if(boost)activateFury()
+      step(1,10);const start=px
+      step(1,1,true);for(let n=0;n<230&&!ground;n++)step(1,1,true)
+      check(ground,'jump landing');step(0);return px-start
+     }
+     const normal=jumpRange(false),fast=jumpRange(true)
+     check(Math.abs(fast/normal-1.25)<.01,'range '+[normal,fast])
+     resetRoom();px=0;activateFury();step(1,346);check(py===-112&&ground,'steps')
      for(const s of [-1,1]){
        approachWall(s);check(mode==='climb','entry')
        step(s,42);check(py<0&&py>=-72&&mode==='climb','rise')
        $('sheets').click();check(tab===12&&ids[frame]===pose,'reader');gallery.close()
-       step(s,66);check(wall===s&&py===-72,'grip')
+       step(s,42);furyLeft=.01;step(s,4);check(wall===s&&!furyLeft,'expiry grip')
        step(s,550);check(ground&&py===0&&mode==='idle','cannot repeat')
+       approachWall(s)
+       if(s===1){
+        step(s,193);check(vault?.suspended,'ledge')
+        step(0,180);check(ground&&py===-356,'finish')
+       }else{
+        step(s,420);check(wall===s&&py===-684,'ceiling')
+        step(s,650);check(ground&&mode==='idle','no repeat with Fury')
+       }
        approachWall(s);step(s,34);step(s,1,true);step(s,128)
        check(wall===-s,'held approach at opposite face')
        step(0,2);step(s,5);check(!wall&&vy>0,'deliberate release')
@@ -51,14 +74,19 @@ with sync_playwright() as pw:
        approachWall(s);step(s,20);step(-s,10);step(s,50)
        check(!wall&&mode!=='climb','no regrab')
      }
-     resetRoom();step(.8,200);check(ground&&px===1559,'slow')
-     resetRoom();block(1500,-142,76,30);step(1,180)
+     resetRoom();activateFury();step(.8,200);check(ground&&px===1559,'slow')
+     resetRoom();activateFury();block(1500,-142,76,30);step(1,180)
      check(ground&&px===1559,'headroom');blocks.pop()
      resetRoom()
      // A dedicated clear ledge in the open run-up.
-     px=630;block(760,-116,90,116);step(1,200)
-     check(vault?.suspended,'ledge');step(1,120);check(ground&&py===-116,'finish')
+     activateFury();px=630;block(760,-116,90,116);step(1,130)
+     check(vault?.suspended,'ledge');step(0,160);check(ground&&py===-116,'finish')
      blocks.pop();resetRoom();check(ground&&py===0&&px===1430,'reset')
     }""")
+    p.keyboard.press('u')
+    assert p.evaluate('furyLeft>9')
+    p.keyboard.press('r')
+    p.click('#fury')
+    assert p.evaluate('furyLeft>9')
     br.close()
 print('Course murale, contacts, rebond, plafond, rebord et anti-répétition vérifiés.')

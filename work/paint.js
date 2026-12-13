@@ -4,6 +4,12 @@ function rect(x,y,w,h,fill){
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
 function render(){
+ const button=$('fury'),meter=$('meter')
+ const label=furyLeft||recharge?Math.ceil(furyLeft||recharge)+' s':padMode?'R2':'U'
+ if(meter.textContent!==label)meter.textContent=label
+ button.classList.toggle('active',!!furyLeft)
+ button.classList.toggle('cool',!!recharge)
+ button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
  const ox=wide/2-cam,oy=VIEW*.75-base
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')

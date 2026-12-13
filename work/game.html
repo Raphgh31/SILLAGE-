@@ -56,10 +56,18 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 @media(max-width:620px),(max-height:535px){#brand{width:104px}header{padding:12px 3vw}header button{width:34px;height:34px}.hint{gap:5px;font-size:11px}footer{gap:10px;bottom:2vh}}
 @media(max-width:620px){body.padMode .hint{font-size:0;gap:0}body.padMode footer{gap:20px}}
 @media(min-width:621px){#tabs button{padding:0 9px;font-size:13px}}
+#fury{position:relative;width:112px;padding:0;gap:7px;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#fury::after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--fill,100%);background:#ffbb89}
+#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}
+#fury.cool{color:#ddd;background:#292930c9}
+#fury.cool::after{background:#bbc6de}
+#fury small{font-size:11px}
+@media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
+@media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
 </style></head>
 <body>
 <canvas id="world" aria-label="Salle grise de test des mouvements"></canvas>
-<header><img id="brand" alt="Sillage" src="@logo@"><nav>
+<header><img id="brand" alt="Sillage" src="@logo@"><nav><button id="fury" title="Fury · U / R2">FURY <small id="meter">U</small></button>
 <button class="icon" id="reset" title="Retour au départ (R)" aria-label="Retour au départ"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg></button>
 <button id="sheets" title="Planches d’animation (P)" aria-label="Planches d’animation"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Planches</span></button>
 <button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
@@ -151,12 +159,14 @@ function gamepad(){
  let att=btn(2)||btn(raw?0:1),sl=btn(raw?1:0)||btn(5)
  const jump=btn(3)||btn(4),reset=btn(9)
  const dodge=btn(6)||(gp.buttons[6]?.value||0)>(past[6] ? .18 : .35)
+ const fury=btn(7)||(gp.buttons[7]?.value||0)>(past[7] ? .18 : .35)
+ if(fury&&!past[7]&&!reset)activateFury()
  if(dodge&&!past[6]&&!reset)action('dodge')
- if(axis||att||sl||jump||reset||dodge)device(true)
+ if(axis||att||sl||jump||reset||dodge||fury)device(true)
  if(reset&&!past[3])resetRoom()
  if(jump&&!past[2])jumpPress()
  if((btn(2)&&!past[4])||(btn(raw?0:1)&&!past[5]))action('attack');else if(sl&&!past[1])action('slide')
- past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge]
+ past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge,fury]
 }
 window.addEventListener('gamepadconnected',()=>device(true))
 window.addEventListener('keydown',e=>{
@@ -170,8 +180,8 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyP'){$('sheets').click();return}
  if(k==='KeyF'){$('full').click();return}
  if(k==='KeyR'){if(!e.repeat)resetRoom();return}
- if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
- e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyI')action('dodge')
+ if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyU','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
+ e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyU')activateFury();if(k==='KeyI')action('dodge')
  if(['Space','ArrowUp','KeyW','KeyZ'].includes(k))jumpPress();if(['KeyJ','KeyO'].includes(k))action('attack');if(['KeyK','ShiftLeft','ShiftRight'].includes(k))action('slide')
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -344,7 +354,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
- approach=climbIndex=climbBase=climbKick=0
+ furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
@@ -410,7 +420,7 @@ function startJump(side,input){
  if(side){
   spentWall=side;dir=-side;vx=dir*345;vy=-654;launchLock=.415
  }else{
-  spentWall=0;vx=input*stride*RUN;vy=-645;launchLock=0
+  spentWall=0;vx=input*stride*pace();vy=-645;launchLock=0
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
@@ -421,7 +431,7 @@ function airStep(dt,input){
  if(climbKick)input=0
  airTime+=dt;launchLock=Math.max(0,launchLock-dt)
  if(!launchLock){
-  const desired=input*stride*RUN
+  const desired=input*stride*pace()
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
@@ -527,7 +537,7 @@ function beginVault(b,side,gap,ms){
 }
 function stepVault(dt,input){
  const v=vault, {track,ms}=v.suspended?meta.mantle:meta.vault
- v.ms+=dt*1000
+ v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
  v.index=j
@@ -541,7 +551,7 @@ function stepVault(dt,input){
  if(v.ms<(v.suspended?mantleMS:vaultMS))return
  vault=null;ground=true;grace=COYOTE;groundLevel=py
  if(input){
-  dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*RUN
+  dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*pace()
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
@@ -601,19 +611,33 @@ function stepDodge(dt,input){
 
 // Only continuous fast ground travel counts. A kick, fall, pivot or vault
 // cannot refill the approach distance while the player is on a wall.
-const climb=meta.wall_run
-let approach=0,climbIndex=0,climbBase=0,climbKick=0
+const FURY_TIME=10, FURY_REST=12, FURY_SPEED=1.25
+let furyLeft=0,recharge=0,approach=0,climbKick=0,climbTop=0
+function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
+function activateFury(){
+ if(gallery.open||furyLeft||recharge)return
+ furyLeft=FURY_TIME
+ fx('step')
+}
+$('fury').onclick=()=>{activateFury();$('fury').blur()}
 function enterClimb(){
+ if(!furyLeft)return false
  const face=wallBlock(dir,true)
- if(!face||py-face.t<climb.rise.at(-1)+WALL_PALM||face.b<py||!onFloor())return false
- // Reserve the entire ascent under an overhang before leaving the floor.
- if(blocks.some(b=>b!==face&&px+HALF>b.l&&px-HALF<b.r&&
-     b.t<py&&b.b>py-BODY-climb.rise.at(-1)))return false
- climbBase=py;climbKick=0
+ if(!face||py-face.t<114||face.b<py||!onFloor())return false
+ // Sweep the entire rotated sprite and leave space to resume a normal grip.
+ const edge=px+dir*HALF
+ climbTop=face.t+WALL_PALM
+ for(const b of blocks){
+  if(b===face||b.t>=py||b.r<=edge-(dir>0?56:0)||b.l>=edge+(dir<0?56:0))continue
+  climbTop=Math.max(climbTop,b.b+BODY)
+ }
+ if(py-climbTop<72)return false
+ const phase=age%.48
+ climbKick=0
  mode='climb';ground=false;flipping=runningJump=compactLanding=false
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
- wall=lastWall=spentWall=wallGrace=climbIndex=jumpRequest=launchRise=0
- releasedFace=null;queued='';pose=meta.clips.ascension[0]
+ wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
+ releasedFace=null;queued='';age=phase;pose=meta.clips.ascension[Math.floor(age/.04)]
  fx('step')
  return true
 }
@@ -621,6 +645,7 @@ function stepClimb(dt,input){
  const side=dir
  if(jumpRequest>0){
   startJump(side,input)
+  pose=95
   return
  }
  jumpRequest=0
@@ -629,16 +654,13 @@ function stepClimb(dt,input){
   mode='air';age=0;airStep(dt,input)
   return
  }
- age+=dt
- if(input===side&&age<climb.duration/1000){
-  const next=Math.min(climb.rise.length-1,Math.floor(age*1000/climb.ms[0]))
-  if(next!==climbIndex){
-   if(next===11)fx('step')
-   climbIndex=next
-   moveY(climbBase-climb.rise[next]-py,BODY)
-   pose=meta.clips.ascension[next]
-  }
-  return
+ if(furyLeft&&input===side){
+  const previous=pose
+  age=(age+dt*FURY_SPEED)%.48
+  pose=meta.clips.ascension[Math.floor(age/.04)]
+  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  moveY(Math.max(climbTop-py,-pace()*dt),BODY)
+  if(py>climbTop+.001)return
  }
  mode='air';age=0
  const face=wallBlock(side,true)
@@ -652,6 +674,13 @@ function stepClimb(dt,input){
  wallTime=0;pose=wallFrame(0)
 }
 function tick(dt){
+ if(furyLeft){
+  furyLeft-=dt
+  if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
+ }else if(recharge){
+  recharge-=dt
+  if(recharge<1e-8)recharge=0
+ }
  const startX=px,oldDir=dir
  t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
@@ -681,7 +710,7 @@ function tick(dt){
    let old=age;age+=dt;landing=Math.max(0,landing-dt)
    if(mode==='slide'){
     if(!Number.isFinite(risingAt)&&(!holdingSlide()||age>=releaseMax)){
-     risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?RUN*stride:0
+     risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?pace()*stride:0
     }
     const end=risingAt+slide.exit_ms/1000
     const first=slide.enter_ms/1000
@@ -710,10 +739,10 @@ function tick(dt){
    if(mode==='run'||mode==='idle'){
     const reverse=input===-dir&&turnWindow>0
     if(input){if(input!==dir)turnTime=Infinity;dir=input}
-    if(input&&!moveX(dir*stride*RUN*dt,BODY)){
+    if(input&&!moveX(dir*stride*pace()*dt,BODY)){
      if(mode!=='run'){age=0;old=0}
-     else age=old+dt*stride
-     mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
+     else age=old+dt*stride*pace()/RUN
+     mode='run';runSpeed=dir*stride*pace();entryLeft=0;compactLanding=false
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
@@ -741,7 +770,7 @@ function tick(dt){
    }
    if(ground&&!onFloor()){
     runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
-    ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
+    ground=false;mode='air';vx=input*stride*pace();vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
  }
@@ -774,6 +803,12 @@ function rect(x,y,w,h,fill){
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
 function render(){
+ const button=$('fury'),meter=$('meter')
+ const label=furyLeft||recharge?Math.ceil(furyLeft||recharge)+' s':padMode?'R2':'U'
+ if(meter.textContent!==label)meter.textContent=label
+ button.classList.toggle('active',!!furyLeft)
+ button.classList.toggle('cool',!!recharge)
+ button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
  document.body.classList.toggle("high",base< -32)
  const ox=wide/2-cam,oy=VIEW*.75-base
  const bg=g.createLinearGradient(0,0,0,W.height)
@@ -916,7 +951,7 @@ function setTab(k,single=false){
  let b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('small');c.width=160;c.height=112;stamp(c.getContext('2d'),i)
  b.dataset.id=i;s.textContent=String(k===13?meta.starts[i]:j+1).padStart(k===13?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===13?meta.starts[i]:j)};tiles.append(b)
  })
- $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','68 poses · L2 ou I au sol pour esquiver vers l’arrière.','30 poses · Cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','68 poses · L2 ou I au sol pour esquiver vers l’arrière.','12 poses · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }

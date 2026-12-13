@@ -140,7 +140,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
- approach=climbIndex=climbBase=climbKick=0
+ furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
@@ -206,7 +206,7 @@ function startJump(side,input){
  if(side){
   spentWall=side;dir=-side;vx=dir*345;vy=-654;launchLock=.415
  }else{
-  spentWall=0;vx=input*stride*RUN;vy=-645;launchLock=0
+  spentWall=0;vx=input*stride*pace();vy=-645;launchLock=0
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
@@ -217,7 +217,7 @@ function airStep(dt,input){
  if(climbKick)input=0
  airTime+=dt;launchLock=Math.max(0,launchLock-dt)
  if(!launchLock){
-  const desired=input*stride*RUN
+  const desired=input*stride*pace()
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
@@ -323,7 +323,7 @@ function beginVault(b,side,gap,ms){
 }
 function stepVault(dt,input){
  const v=vault, {track,ms}=v.suspended?meta.mantle:meta.vault
- v.ms+=dt*1000
+ v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
  v.index=j
@@ -337,7 +337,7 @@ function stepVault(dt,input){
  if(v.ms<(v.suspended?mantleMS:vaultMS))return
  vault=null;ground=true;grace=COYOTE;groundLevel=py
  if(input){
-  dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*RUN
+  dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*pace()
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
@@ -397,19 +397,33 @@ function stepDodge(dt,input){
 
 // Only continuous fast ground travel counts. A kick, fall, pivot or vault
 // cannot refill the approach distance while the player is on a wall.
-const climb=meta.wall_run
-let approach=0,climbIndex=0,climbBase=0,climbKick=0
+const FURY_TIME=10, FURY_REST=12, FURY_SPEED=1.25
+let furyLeft=0,recharge=0,approach=0,climbKick=0,climbTop=0
+function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
+function activateFury(){
+ if(gallery.open||furyLeft||recharge)return
+ furyLeft=FURY_TIME
+ fx('step')
+}
+$('fury').onclick=()=>{activateFury();$('fury').blur()}
 function enterClimb(){
+ if(!furyLeft)return false
  const face=wallBlock(dir,true)
- if(!face||py-face.t<climb.rise.at(-1)+WALL_PALM||face.b<py||!onFloor())return false
- // Reserve the entire ascent under an overhang before leaving the floor.
- if(blocks.some(b=>b!==face&&px+HALF>b.l&&px-HALF<b.r&&
-     b.t<py&&b.b>py-BODY-climb.rise.at(-1)))return false
- climbBase=py;climbKick=0
+ if(!face||py-face.t<114||face.b<py||!onFloor())return false
+ // Sweep the entire rotated sprite and leave space to resume a normal grip.
+ const edge=px+dir*HALF
+ climbTop=face.t+WALL_PALM
+ for(const b of blocks){
+  if(b===face||b.t>=py||b.r<=edge-(dir>0?56:0)||b.l>=edge+(dir<0?56:0))continue
+  climbTop=Math.max(climbTop,b.b+BODY)
+ }
+ if(py-climbTop<72)return false
+ const phase=age%.48
+ climbKick=0
  mode='climb';ground=false;flipping=runningJump=compactLanding=false
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
- wall=lastWall=spentWall=wallGrace=climbIndex=jumpRequest=launchRise=0
- releasedFace=null;queued='';pose=meta.clips.ascension[0]
+ wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
+ releasedFace=null;queued='';age=phase;pose=meta.clips.ascension[Math.floor(age/.04)]
  fx('step')
  return true
 }
@@ -417,6 +431,7 @@ function stepClimb(dt,input){
  const side=dir
  if(jumpRequest>0){
   startJump(side,input)
+  pose=95
   return
  }
  jumpRequest=0
@@ -425,16 +440,13 @@ function stepClimb(dt,input){
   mode='air';age=0;airStep(dt,input)
   return
  }
- age+=dt
- if(input===side&&age<climb.duration/1000){
-  const next=Math.min(climb.rise.length-1,Math.floor(age*1000/climb.ms[0]))
-  if(next!==climbIndex){
-   if(next===11)fx('step')
-   climbIndex=next
-   moveY(climbBase-climb.rise[next]-py,BODY)
-   pose=meta.clips.ascension[next]
-  }
-  return
+ if(furyLeft&&input===side){
+  const previous=pose
+  age=(age+dt*FURY_SPEED)%.48
+  pose=meta.clips.ascension[Math.floor(age/.04)]
+  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  moveY(Math.max(climbTop-py,-pace()*dt),BODY)
+  if(py>climbTop+.001)return
  }
  mode='air';age=0
  const face=wallBlock(side,true)
@@ -448,6 +460,13 @@ function stepClimb(dt,input){
  wallTime=0;pose=wallFrame(0)
 }
 function tick(dt){
+ if(furyLeft){
+  furyLeft-=dt
+  if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
+ }else if(recharge){
+  recharge-=dt
+  if(recharge<1e-8)recharge=0
+ }
  const startX=px,oldDir=dir
  t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
@@ -477,7 +496,7 @@ function tick(dt){
    let old=age;age+=dt;landing=Math.max(0,landing-dt)
    if(mode==='slide'){
     if(!Number.isFinite(risingAt)&&(!holdingSlide()||age>=releaseMax)){
-     risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?RUN*stride:0
+     risingAt=holdingSlide()?releaseMax:clamp(old,releaseMin,releaseMax);exitTarget=input===dir?pace()*stride:0
     }
     const end=risingAt+slide.exit_ms/1000
     const first=slide.enter_ms/1000
@@ -506,10 +525,10 @@ function tick(dt){
    if(mode==='run'||mode==='idle'){
     const reverse=input===-dir&&turnWindow>0
     if(input){if(input!==dir)turnTime=Infinity;dir=input}
-    if(input&&!moveX(dir*stride*RUN*dt,BODY)){
+    if(input&&!moveX(dir*stride*pace()*dt,BODY)){
      if(mode!=='run'){age=0;old=0}
-     else age=old+dt*stride
-     mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
+     else age=old+dt*stride*pace()/RUN
+     mode='run';runSpeed=dir*stride*pace();entryLeft=0;compactLanding=false
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
@@ -537,7 +556,7 @@ function tick(dt){
    }
    if(ground&&!onFloor()){
     runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
-    ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
+    ground=false;mode='air';vx=input*stride*pace();vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
  }

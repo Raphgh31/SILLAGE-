@@ -1,8 +1,16 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V35** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V36** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V36 · Fury
+
+Appuyer une fois sur R2, U ou le bouton Fury. La jauge orange indique les 10 secondes actives et la jauge grise se remplit pendant les 12 secondes de recharge. La vitesse maximale passe de 316 à 395 px/s. Le saut en course gagne 25 % de portée à pleine vitesse sur terrain libre et les franchissements sont accélérés. La voltige sur les petites marches reste disponible hors Fury.
+
+Seule Fury débloque la course verticale. Maintenir à fond vers un mur haut après 86 px d’élan au sol. Les poses 319 à 330 reprennent les poses 26 à 37 pivotées d’un quart de tour dans `work/wallrun.py`. Le cycle continue depuis la foulée au sol. Relâcher pour s’accrocher ou sauter pour rebondir. La montée se termine par un franchissement si le rebord est libre ou une prise murale sous un plafond ou à la fin de Fury. Les réglages sont dans `work/room.js`.
+
+[Essayer Fury face au mur](output/index.html?mur) · [V35](versions/v35/index.html)
 
 ## V35 · Course murale
 
@@ -71,7 +79,8 @@ python -m http.server 3000 --directory output
 | Action | DualSense | Clavier |
 | --- | --- | --- |
 | Déplacement | Stick gauche ou croix directionnelle | ← → ou Q D |
-| Course murale | Maintenir le stick à fond vers le mur avec élan | Maintenir ← ou → avec élan |
+| Fury | R2 | U |
+| Course murale sous Fury | Maintenir le stick à fond vers le mur avec élan | Maintenir ← ou → avec élan |
 | Salto arrière | L2 au sol | I |
 | Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Voltige | Courir vers la marche | Maintenir la direction vers la marche |

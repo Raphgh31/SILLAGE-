@@ -1,4 +1,4 @@
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre mon dépôt privé https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V35.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre mon dépôt privé https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V36.
 
 Commence par me présenter les mécaniques déjà proposées. Distingue celles qui sont intégrées de celles qui restent à essayer. Pour chacune, décris le geste, la commande et son intérêt en jeu. Si tu ajoutes des idées inédites, présente-les à part. Je choisirai la prochaine mécanique avant qu’on la développe.
 

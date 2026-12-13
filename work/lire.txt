@@ -12,7 +12,7 @@ Grille estimée par analyse des contours. Le pas est d’environ 20,51 pixels vi
 Le jeu répartit les poses uniformément à 25 poses/s, soit 40 ms par pose. Cela lisse les maintiens alternés de 8 ou 12 images de la capture au ralenti. L’onglet Source du lecteur conserve ces maintiens à ×1 ou ×10. 
 
 ANIMATIONS DE JEU
-Course murale   319 à 348   /   86 px de course rapide, puis maintenir vers une grande paroi. Deux appuis sur 420 ms. Saut pour rebondir.
+Course murale   319 à 330   /   Fury (R2 ou U), puis 86 px de course rapide vers une grande paroi. Cycle de course pivoté de 90°. Saut pour rebondir.
 Lévitation   63 à 86   /   24 dessins de 100 ms pour une boucle de 2,4 s. La silhouette reprend la pose 8 de l’atlas, celle de la capture. Les mèches, le pan violet et les jambes suivent le flottement. La main reste solidaire de l’avant-bras. Le point d’ancrage reste au sol. Après un déplacement, les poses 4 à 7 précèdent la boucle. Le fichier repos.png comprend déjà la hauteur de chaque dessin, de 6 à 11 pixels entre la botte et le point d’ancrage au sol. Le jeu adoucit la trajectoire entre les dessins et anime l’ombre séparément.
 
 Maintien de glissade   87 à 94   /   8 variantes de la pose 54 avec les cheveux au vent, à 60 ms par dessin. Après les poses 50 à 53, le jeu passe par la pose 54 puis prolonge la phase au sol en fonction de la durée d’appui. Les poses 55 à 58 assurent le redressement. Les 9 poses de la vidéo sont conservées dans glissade.png.

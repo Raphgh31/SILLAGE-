@@ -1,4 +1,4 @@
-from wallrun import wallrun, TRACK as ASCENT, MS as CLIMB_MS
+from wallrun import wallrun, MS as CLIMB_MS
 from backflip import backflip, TAKEOFF, CONTACT, RISE, MS as BACK_MS
 from mantle import mantle, MS as GRIP_MS, TRACK as GRIP_TRACK
 from turn import turn, MS as TURN_MS
@@ -35,7 +35,7 @@ entryids=list(range(154+len(MS),154+len(MS)+len(entry)))
 vaultids=list(range(191,191+len(TRACK)))
 turnids=list(range(215,215+len(TURN_MS)))
 gripids=list(range(227,227+len(GRIP_MS)))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn(),*mantle(),*backflip(),*wallrun()])
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn(),*mantle(),*backflip(),*wallrun(src)])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -56,9 +56,9 @@ meta['clips']['virage']=turnids
 meta['clips']['suspension']=gripids
 backids=list(range(251,251+len(BACK_MS)))
 meta['clips']['esquive']=backids
-climbids=list(range(319,319+len(ASCENT)))
+climbids=list(range(319,319+len(CLIMB_MS)))
 meta['clips']['ascension']=climbids
-meta['wall_run']={'rise':ASCENT,'ms':CLIMB_MS,'duration':sum(CLIMB_MS)}
+meta['wall_run']={'ms':CLIMB_MS,'duration':sum(CLIMB_MS)}
 meta['back_ms']=BACK_MS
 meta['back_contacts']=[TAKEOFF,CONTACT]
 meta['back_rise']=RISE
@@ -83,7 +83,7 @@ Path('data.json').write_text(json.dumps(meta,indent=2))
 s=Path('baseline/lire.txt').read_text().replace('La pose 10 est figée à l’arrêt en attendant une animation de repos.','')
 s+="""
 ANIMATIONS DE JEU
-Course murale   319 à 348   /   86 px de course rapide, puis maintenir vers une grande paroi. Deux appuis sur 420 ms. Saut pour rebondir.
+Course murale   319 à 330   /   Fury (R2 ou U), puis 86 px de course rapide vers une grande paroi. Cycle de course pivoté de 90°. Saut pour rebondir.
 Lévitation   63 à 86   /   24 dessins de 100 ms pour une boucle de 2,4 s. La silhouette reprend la pose 8 de l’atlas, celle de la capture. Les mèches, le pan violet et les jambes suivent le flottement. La main reste solidaire de l’avant-bras. Le point d’ancrage reste au sol. Après un déplacement, les poses 4 à 7 précèdent la boucle. Le fichier repos.png comprend déjà la hauteur de chaque dessin, de 6 à 11 pixels entre la botte et le point d’ancrage au sol. Le jeu adoucit la trajectoire entre les dessins et anime l’ombre séparément.
 
 Maintien de glissade   87 à 94   /   8 variantes de la pose 54 avec les cheveux au vent, à 60 ms par dessin. Après les poses 50 à 53, le jeu passe par la pose 54 puis prolonge la phase au sol en fonction de la durée d’appui. Les poses 55 à 58 assurent le redressement. Les 9 poses de la vidéo sont conservées dans glissade.png.

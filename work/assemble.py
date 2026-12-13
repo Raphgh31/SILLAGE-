@@ -112,7 +112,7 @@ s=s.replace('<button data-act="slide"', '<button data-act="dodge" aria-label="Sa
 s=s.replace("['jump','attack','slide']", "['jump','attack','slide','dodge']")
 s=s.replace('tab===12','tab===13').replace('tab!==12','tab!==13').replace('k===12','k===13')
 s=s.replace('<button>Source · 594','<button>Course murale</button><button>Source · 594')
-s=s.replace("','Minutage du premier","','30 poses · Cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
+s=s.replace("','Minutage du premier","','12 poses · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
 s=s.replace(' if(k===11)durations',' if(k===12)durations=meta.wall_run.ms\n if(k===11)durations')
 s=s.replace('setTab(meta.clips.esquive','setTab(meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
 s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.clips.ascension.includes(i)){
@@ -120,4 +120,17 @@ s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.cli
   c.fillStyle='#959bb5';c.fillRect(83,0,1,112)
  }
  const suspended=meta.clips.suspension.includes(i)""")
+s=s.replace('</style>',"""#fury{position:relative;width:112px;padding:0;gap:7px;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#fury::after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--fill,100%);background:#ffbb89}
+#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}
+#fury.cool{color:#ddd;background:#292930c9}
+#fury.cool::after{background:#bbc6de}
+#fury small{font-size:11px}
+@media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
+@media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
+</style>""").replace('<nav>', '<nav><button id="fury" title="Fury · U / R2">FURY <small id="meter">U</small></button>')
+s=s.replace(" if(dodge&&!past", """ const fury=btn(7)||(gp.buttons[7]?.value||0)>(past[7] ? .18 : .35)
+ if(fury&&!past[7]&&!reset)activateFury()
+ if(dodge&&!past""").replace('||reset||dodge)','||reset||dodge||fury)').replace(',dodge]',',dodge,fury]')
+s=s.replace("'KeyI','KeyK'", "'KeyU','KeyI','KeyK'").replace("keys.add(k);","keys.add(k);if(k==='KeyU')activateFury();")
 Path('game.html').write_text(s)
