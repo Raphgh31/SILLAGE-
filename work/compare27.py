@@ -144,4 +144,10 @@ v33=v33.replace('  c.fillStyle=', '''  c.imageSmoothingEnabled=false
    return
   }
   c.fillStyle=''',1)
-Path('../output/salto-v33.html').write_text(v33.replace('OLD_ATLAS',strip('../versions/v32/atlas.png',68)).replace('NEW_ATLAS',strip('atlas.png',68)))
+Path('../output/salto-v33.html').write_text(v33.replace('OLD_ATLAS',strip('../versions/v32/atlas.png',68)).replace('NEW_ATLAS',strip('../versions/v33/atlas.png',68)))
+
+# Hold the last upright pose briefly between landings for visual comparison.
+v34=v33.replace('V33','V34').replace('V32','V33')
+v34=v34.replace('Regard et jambes','Réception').replace('Rotation seule','Réception seule')
+v34=v34.replace('times[15]','times[50]').replace('loadOnly?1060','loadOnly?1400')
+Path('../output/salto-v34.html').write_text(v34.replace('OLD_ATLAS',strip('../versions/v33/atlas.png',68)).replace('NEW_ATLAS',strip('atlas.png',68)))

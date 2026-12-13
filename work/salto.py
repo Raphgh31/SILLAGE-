@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0):
+def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -119,7 +119,7 @@ def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0):
         hand=(wx+2,wy-3)
         if second_arm:
             hand=(wx+.33*(wx-ex),wy+.33*(wy-ey))
-        limb(8,(wx,wy),hand,1.9,1.2)
+        limb(8,(wx,wy),palm or hand,1.9,1.2)
     if not second_arm:near_arm()
     # Fringe and facial highlights sampled from the run, pose 30.
     cx,cy=1+nod*.09-arch*2,-21+nod*.09
