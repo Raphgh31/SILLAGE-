@@ -239,19 +239,25 @@ CH = {  # accords (notes de nappe), basse
     'C': (['E3', 'G3', 'C4', 'G4'], 'C2'), 'G': (['D3', 'G3', 'B3', 'D4'], 'G2'),
     'E': (['E3', 'G#3', 'B3', 'E4'], 'E2'), 'Em': (['E3', 'G3', 'B3', 'E4'], 'E2'),
 }
-BARS = ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'E', 'Am', 'F', 'C', 'G', 'Am', 'F', 'G']
+# (accord, temps, section) — 58 temps ; le drop reste sur la mesure 8 (16,0 s)
+BARS = [('Am', 4, 'intro'), ('F', 4, 'intro'), ('C', 4, 'verse'), ('G', 4, 'verse'),
+        ('Am', 4, 'groove'), ('F', 4, 'groove'), ('C', 4, 'groove'), ('E', 4, 'build'),
+        ('Am', 4, 'drop'), ('F', 4, 'drop'), ('G', 4, 'break'), ('G', 2, 'fill'),
+        ('Am', 4, 'outro'), ('F', 4, 'outro'), ('G', 4, 'outro')]
+assert sum(x[1] for x in BARS) * 30 == edl.TOTAL
 DROP = 8 * 4 * BT           # 16,0 s
 
 def main(outdir):
     drums, bass, pad, arp, lead, fx, ui = buf(), buf(), buf(), buf(), buf(), buf(), buf()
     kicks = []
-    for bar, ch in enumerate(BARS):
-        t0 = bar * 4 * BT
+    t0 = 0.0
+    for bar, (ch, nb, section) in enumerate(BARS):
+        if bar: t0 += BARS[bar - 1][1] * BT
         notes, root = CH[ch]
-        section = ('intro' if bar < 2 else 'verse' if bar < 4 else 'groove' if bar < 7 else
-                   'build' if bar == 7 else 'drop' if bar < 11 else 'break' if bar == 11 else 'outro')
+        fill = section == 'fill'
+        if fill: section = 'break'
         # --- batterie
-        for beat in range(4):
+        for beat in range(nb):
             tb = t0 + beat * BT
             if section in ('intro', 'verse', 'groove', 'drop'):
                 add(drums, kick(1.0), tb); kicks.append(tb)
@@ -261,6 +267,10 @@ def main(outdir):
                 add(drums, clap(0.9 if section != 'outro' else 0.6), tb + 0.004, pan=0.05)
             if beat == 3 and section == 'break':
                 add(drums, clap(0.45), tb)
+            if fill:
+                if beat == 0: add(drums, kick(0.7), tb); kicks.append(tb)
+                else:
+                    for q in range(4): add(drums, clap(0.2 + 0.12 * q), tb + q * BT / 4)
             # charleys : 8e en intro/couplet, 16e en groove/drop, avec un léger swing
             sub = 4 if section in ('groove', 'drop') else 2 if section in ('intro', 'verse', 'outro', 'break') else 0
             for s in range(sub):
@@ -271,7 +281,7 @@ def main(outdir):
         # --- basse : croches pompées
         if section != 'break':
             m = nm(root)
-            for e8 in range(8):
+            for e8 in range(2 * nb):
                 ts = t0 + e8 * BT / 2
                 if section == 'build':
                     mm = m + (12 if e8 % 2 else 0)
@@ -280,15 +290,15 @@ def main(outdir):
                     mm = m + (12 if e8 in (3, 7) and section in ('groove', 'drop') else 0)
                     add(bass, bass_note(mm, BT / 2 * 0.92, bright=1.0 if section == 'drop' else 0.4), ts)
         else:
-            add(bass, bass_note(nm(root), 4 * BT * 0.95, bright=0.0) * 0.7, t0)
+            add(bass, bass_note(nm(root), nb * BT * 0.95, bright=0.0) * 0.7, t0)
         # --- nappe
         cut = {'intro': 1500, 'verse': 1100, 'groove': 1700, 'build': 1400, 'drop': 3200, 'break': 1300, 'outro': 1500}[section]
         pg = {'intro': 0.9, 'verse': 0.8, 'groove': 0.9, 'build': 1.0, 'drop': 1.25, 'break': 1.0, 'outro': 0.85}[section]
-        add(pad, pad_chord([nm(n) for n in notes], 4 * BT + 0.3, cutoff=cut) * pg, t0)
+        add(pad, pad_chord([nm(n) for n in notes], nb * BT + 0.3, cutoff=cut) * pg, t0)
         # --- arpège (chiptune) en double-croches
         ms = [nm(n) + 12 for n in notes]
         pat = [0, 1, 2, 3, 2, 1, 2, 3] if section != 'drop' else [0, 2, 1, 3, 0, 2, 3, 1]
-        for s in range(16):
+        for s in range(4 * nb):
             ts = t0 + s * BT / 4
             if section == 'build':
                 c = 900 * (8000 / 900) ** (s / 15); g = 0.6 + 0.6 * s / 15
@@ -318,18 +328,17 @@ def main(outdir):
     # --- drop
     add(drums, crash(1.0), DROP); add(drums, boom(1.0), DROP)
     add(drums, crash(0.6), 0.0); add(drums, boom(0.75), 0.0)          # accroche
-    add(drums, crash(0.45), 12 * 4 * BT)                                  # entrée du vote
+    add(drums, crash(0.45), edl.VOTE_START / edl.FPS)                   # entrée du vote
     # --- mélodie du drop (grille de double-croches : pas, note, durée)
     MEL = [
         (8, [(0, 'A4', 2), (2, 'C5', 2), (4, 'E5', 3), (7, 'D5', 1), (8, 'E5', 2), (10, 'G5', 2), (12, 'A5', 4)]),
         (9, [(0, 'A5', 2), (2, 'G5', 2), (4, 'F5', 3), (7, 'E5', 1), (8, 'F5', 2), (10, 'E5', 2), (12, 'C5', 4)]),
-        (10, [(0, 'E5', 2), (2, 'G5', 2), (4, 'C6', 4), (8, 'B5', 2), (10, 'G5', 2), (12, 'E5', 2), (14, 'D5', 2)]),
-        (11, [(0, 'E5', 10)]),
+        (10, [(0, 'D5', 10)]),
     ]
     for bar, notes in MEL:
         for st, n_, ln in notes:
             ts = bar * 4 * BT + st * BT / 4
-            add(lead, lead_note(nm(n_), ln * BT / 4 * 0.96 + (0.4 if bar == 11 else 0), 0.9 if bar < 11 else 0.6), ts)
+            add(lead, lead_note(nm(n_), ln * BT / 4 * 0.96 + (0.4 if bar == 10 else 0), 0.9 if bar < 10 else 0.6), ts)
     # --- petites notes à l'apparition des vignettes du vote (calées sur les croches)
     v0 = edl.VOTE_START / edl.FPS
     for i, n_ in enumerate(['A5', 'C6', 'D6', 'E6', 'G6', 'A6']):

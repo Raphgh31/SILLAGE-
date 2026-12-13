@@ -1,52 +1,45 @@
-# Sillage · Reel Instagram « Week 1 »
+# Sillage · Reel Instagram « Week 1 » (v2)
 
 | Fichier | Usage |
 | --- | --- |
-| `sillage-week1.mp4` | Version à publier : 1080×1920, 60 i/s, 30,0 s, musique originale et bruitages, −14 LUFS |
-| `sillage-week1-sans-musique.mp4` | Même montage avec les bruitages seuls, pour poser un son tendance d'Instagram par-dessus |
-| `sillage-week1-bande-son.wav` | Musique seule, sans bruitages |
-| `couverture.png` | Première image (« WEEK 1 »), à choisir comme couverture |
+| `sillage-week1.mp4` | Version anglaise à publier : 1080×1920, 60 i/s, 29,0 s, musique et bruitages, −14 LUFS |
+| `sillage-semaine1.mp4` | Version française, même montage et même bande-son |
+| `sillage-week1-sans-musique.mp4` · `sillage-semaine1-sans-musique.mp4` | Bruitages seuls, pour poser un son tendance d'Instagram |
+| `sillage-week1-bande-son.wav` | Musique seule |
+| `couverture-en.png` · `couverture-fr.png` | Première image, à choisir comme couverture |
 | `pipeline/` | Scripts pour refaire ou corriger le montage, et préparer la Week 2 |
 
-Toutes les images viennent de la capture de gameplay du 13 décembre 2026, sauf la séquence de vote, filmée dans le jeu avec `?palette=1` à `?palette=6`. La musique est composée et synthétisée pour cette vidéo, sans échantillon externe : aucun risque de droits d'auteur.
+## Changements de la v2
 
-## Ce que dit la recherche, et ce qui en découle
-
-- **La première seconde décide.** Le spectateur swipe s'il n'accroche pas tout de suite. La vidéo s'ouvre donc en pleine action, sur l'image la plus forte du jeu : Fury lancée contre le mur, en plan serré. Le titre est lisible dès la première image, et un impact sonore tombe sur la première frame.
-- **Signaux de classement cités par Instagram : durée de visionnage, partages en message privé, likes par vue.** D'où un rythme en promesse puis récompense : l'accroche montre la course verticale, la vidéo y revient au drop après une montée de tension. Le format fait 30 s, avec une coupe tous les 1 à 2 temps dans la partie mécaniques.
-- **Beaucoup de vues se font sans le son.** Tout se comprend à l'écrit : phrases courtes, gros corps, ombre nette pour rester lisible sur le gris.
-- **La boucle compte.** La fin enchaîne sur le début : petite aspiration sonore, puis impact à la première image.
-- **Pour les devlogs, l'authenticité marche mieux que le vernis.** Le décor en blocs gris est assumé à l'écran (« the world is still grey boxes. for now. ») et le chiffre réel est montré : 331 images d'animation.
-- **Les commentaires aident la diffusion.** La fin pose une vraie question, déjà en attente dans le projet : le choix de la tenue parmi les six du nuancier. Le résultat est promis pour la Week 2, ce qui donne une raison de s'abonner et l'accroche de l'épisode suivant.
-- **Zones sûres.** Aucun texte au-dessus de y = 230 ni sous y = 1580. Les vignettes s'arrêtent à x = 920 pour laisser la colonne des boutons à droite.
+- **Pixels nets.** La capture d'écran étalait chaque pixel du jeu sur 1,875 px flous : le jeu tournait à 3 px d'appareil par pixel, puis l'enregistrement a réduit l'image de 0,625. Le personnage est désormais reconstruit sur la grille du jeu, recalée à chaque image. Chaque pixel reprend sa couleur exacte dans la palette du jeu (16 couleurs, normale ou Fury), puis il est agrandi au plus proche voisin. La taille des pixels et les cadrages ne changent pas. Le décor, fait d'aplats, reçoit un filtre de contraste qui rend ses arêtes franches. Les tenues du vote sont recapturées à l'échelle entière 2, puis agrandies exactement ×3.
+- **Coupé.** La séquence « then 30 seconds to recharge » (bonds sous Fury et accroche entre deux murs) et la phrase « what she can do so far: ». Le départ de course enchaîne directement sur la première mécanique.
+- **Une seule famille de polices.** Les étiquettes des mouvements et « FURY » passent en Archivo Black, comme le titre.
+- **Temps de lecture.** Chaque phrase reste au moins 2,5 s à l'écran : aparté du titre de 2 à 2,5 s, « every week » de 2 à 3 s, « 10 seconds where she runs up walls » de 1,8 à 2,5 s, aparté du décor gris de 1,25 à 2 s. Les étiquettes « wall jump » et « ledge climb » restent 0,85 et 1,15 s, contre 0,67 et 0,83 s avant.
+- **Durée.** 29,0 s au lieu de 30 s. Le drop tombe toujours à 16,0 s sur l'image de la transformation.
 
 ## Squelette (120 BPM, 1 temps = 0,5 s)
 
-| Temps | Image | Texte | Son |
-| --- | --- | --- | --- |
-| 0–2,5 s | Fury : sprint, paume au mur, ralenti ×0,5 sur la course verticale | **WEEK 1** of making my own video game | Impact + crash, groove déjà lancé |
-| 2,5–4 s | Fury : rebord puis bonds | (ok, I started a month ago) | |
-| 4–6 s | Sauts de plateforme | from now on, a new devlog every week. | Couplet filtré |
-| 6–7 s | Départ de course | what she can do so far: | |
-| 7–14 s | 01 Cat vault · 02 Slide · 03 Wall jump · 04 Ledge climb · 05 Wall grab · 06 Sword combo (ralenti) | Étiquettes pixel numérotées | Groove plein, bruitages du jeu |
-| 14–16 s | Attente, zoom lent de ×1,35 à ×2,3 | but my favorite part is... | Montée : roulement, riser, silence de 1/8 de temps |
-| 16 s | Transformation (image source 33,200 s), flash blanc | **FURY** | **Drop** sur l'image exacte |
-| 16–19 s | Sprint et course verticale | 10 seconds where she runs up walls | Mélodie principale |
-| 19–22 s | Bonds puis accroche au mur (ralenti) | then 30 seconds to recharge. | |
-| 22–24 s | Course dans le décor gris | **331** frames of animation · (the world is still grey boxes. for now.) | Respiration |
-| 24–30 s | Six tenues animées, numérotées | help me pick her colors · comment 1 to 6 · results in week 2 · logo SILLAGE | Une note par vignette, en gamme |
+| Temps | Image | Texte EN · FR |
+| --- | --- | --- |
+| 0–4 s | Fury : sprint, paume au mur, ralenti sur la course verticale, puis bonds | **WEEK 1** of making my own video game · **SEMAINE 1** de la création de mon jeu vidéo ; aparté dès 1,5 s |
+| 4–7 s | Sauts de plateforme, puis départ de course | from now on, a new devlog **every week.** · désormais, un devlog **chaque semaine.** |
+| 7–14 s | 01 voltige · 02 glissade · 03 rebond mural · 04 rétablissement · 05 prise murale · 06 combo à l'épée | étiquettes numérotées |
+| 14–16 s | Attente, zoom lent | but my favorite part is... · mais ma partie préférée, c'est... |
+| 16–20 s | Transformation (drop), sprint, course verticale | **FURY** · 10 seconds where she runs up walls · 10 secondes où elle court sur les murs |
+| 20–23 s | Course dans le décor gris | **331** frames of animation · images d'animation, avec un aparté sur le décor gris |
+| 23–29 s | Les six tenues animées | help me pick her colors · aide-moi à choisir ses couleurs → comment 1 to 6 · commente de 1 à 6 → results in week 2 · résultat en semaine 2 |
 
-## Fabrication
+## Anglais ou français : l'effet sur la visibilité
 
-- **Cadrage.** Le personnage est suivi automatiquement (pixels saturés), avec une caméra lissée et calée sur l'horodatage réel de chaque image. La capture est à cadence variable, environ 42 i/s, et ce calage évite que le décor tremble. Pour garder les pixels nets, l'agrandissement passe par ×4 au plus proche voisin puis une réduction par moyenne.
-- **Ralentis.** Uniquement à ×0,5, pour garder une cadence régulière sans images inventées.
-- **Bruitages.** Mêmes recettes que la fonction `fx()` du jeu : appui, glissade, fendant, en bruit filtré. Ils sont ralentis quand l'image l'est, et posés uniquement sur les actions qui comptent. Pas de bruits de pas, pour ne pas encombrer.
-- **Mixage.** Mesuré plutôt qu'écouté : loudness par piste, équilibre spectral, détection de clics, compression de bus 3,7 dB au maximum, limiteur, **−14,0 LUFS et −1,2 dBTP**. Le niveau des bruitages a été vérifié évènement par évènement.
-- **Typographie.** Archivo Black et Archivo (titres et phrases), Silkscreen (étiquettes, en écho au logo pixel). Les couleurs d'accent sont prises dans le sprite : or miel des cheveux, corail de la cape, prune du contour.
+- **Instagram recommande selon la langue.** Un Reel est d'abord testé auprès de ses abonnés et de personnes aux intérêts proches. La langue des textes et de la légende oriente vers qui il est poussé ensuite.
+- **La traduction automatique de Meta (Meta AI translations) ne change rien ici.** Elle double la voix, et le français est pris en charge depuis juillet 2026. Cette vidéo n'a pas de voix, et le texte incrusté n'est jamais traduit. Seule la légende peut l'être, par l'utilisateur, avec « Voir la traduction ».
+- **L'anglais vise le plus grand public** des devlogs et du pixel art, avec plus de concurrence. Le français vise un public plus petit, plus facile à toucher au départ, et plus proche de toi pour les commentaires.
+- **Conseil d'Adam Mosseri (responsable d'Instagram).** Suivre les pays d'audience dans les statistiques et investir là où l'engagement apparaît vraiment.
+- **Façon de publier.** Ne pas publier les deux versions comme deux Reels normaux sur le même compte : tes abonnés verraient deux fois la même vidéo, et chacune diluerait l'autre. Publier la version de la langue choisie en Reel normal. Tester l'autre en « Trial reel » : elle est montrée uniquement à des non-abonnés, ne s'affiche pas sur ton profil, et tu compares les deux après 24 à 72 h. Ensuite, garder la langue gagnante pour toute la série, avec une légende courte dans l'autre langue en dessous.
 
-## Légende proposée
+## Légendes
 
-**EN (recommandée, pour suivre l'anglais de la vidéo)**
+**EN**
 
 > Week 1 of making my own video game (ok… I'm actually 30 days in).
 > Sillage is a 2D pixel art platformer: parkour, sword combos and Fury, 10 seconds where she runs up walls.
@@ -59,16 +52,17 @@ Toutes les images viennent de la capture de gameplay du 13 décembre 2026, sauf 
 
 > Semaine 1 de la création de mon jeu vidéo (bon… ça fait déjà un mois).
 > Sillage, c'est un jeu de plateforme 2D en pixel art : parkour, combos à l'épée et Fury, 10 secondes où elle court sur les murs.
-> À partir de maintenant, un devlog chaque semaine.
+> Désormais, un devlog chaque semaine.
 > Aide-moi à choisir ses couleurs : commente de 1 à 6. Résultat en semaine 2.
+>
+> #jeuvideo #pixelart #gamedev #devlog #indiedev
 
 ## Conseils de publication
 
-1. Publier le fichier natif, sans filigrane d'une autre application. Choisir la première image comme couverture : le recadrage 3:4 de la grille du profil garde « WEEK 1 ».
-2. Épingler soi-même un premier commentaire (« 1, 2, 3, 4, 5 or 6? ») et répondre aux commentaires dans la première heure.
-3. Pour viser des personnes qui ne te suivent pas encore, l'option « Trial reel » (essai) d'Instagram montre d'abord la vidéo à des non-abonnés.
-4. Pour utiliser un son tendance, publier `sillage-week1-sans-musique.mp4` et ajouter le son dans Instagram, volume du son original vers 60 %. Les accents de montage sont calés sur la musique d'origine : un autre morceau perdra une partie de la synchronisation.
-5. Week 2 : annoncer le vote gagnant en accroche, avec la tenue choisie dès la première image.
+1. Publier le fichier natif, sans filigrane d'une autre application. Couverture : la première image.
+2. Épingler un premier commentaire (« 1, 2, 3, 4, 5 or 6? » ou « 1, 2, 3, 4, 5 ou 6 ? ») et répondre dans la première heure.
+3. Son tendance : publier la version « sans musique » et ajouter le son dans Instagram, volume du son original vers 60 %. Les accents de montage sont calés sur la musique d'origine.
+4. Week 2 : annoncer la tenue gagnante dès la première image.
 
 ## Refaire le montage
 
@@ -78,12 +72,13 @@ mkdir -p travail && cp <capture>.mp4 travail/gameplay.mp4
 python3 track.py travail/gameplay.mp4 track.json                 # suivi du personnage
 ffprobe -v error -select_streams v -show_entries frame=pts_time -of csv=p=0 travail/gameplay.mp4 > pts.txt
 python3 -m http.server 3000 --directory ../../../output &        # puis :
-node shot4.js                                                    # attente du personnage dans les 7 palettes
-python3 render.py travail/video.mp4                              # image (≈ 4 min 30)
+node shot5.js                                                    # attente du personnage dans les 7 palettes, échelle 2
+SILLAGE_LANG=en python3 render.py travail/video_en.mp4           # image (≈ 20 min la 1re fois, cache ensuite)
+SILLAGE_LANG=fr python3 render.py travail/video_fr.mp4
 python3 music.py travail && python3 master.py travail travail/mix.wav
-ffmpeg -i travail/video.mp4 -i travail/mix.wav -c:v copy -c:a aac -b:a 256k sillage-week1.mp4
+ffmpeg -i travail/video_en.mp4 -i travail/mix.wav -c:v copy -c:a aac -b:a 256k sillage-week1.mp4
 ```
 
-Le découpage (plans, vitesses, zooms, textes, bruitages) se règle entièrement dans `edl.py`. Le reste suit. Dépendances : `numpy scipy pillow pyloudnorm`, ffmpeg, Playwright.
+Le découpage, les textes des deux langues et les bruitages se règlent dans `edl.py`, la restauration des pixels dans `restore.py`. Dépendances : `numpy scipy pillow opencv-python-headless pyloudnorm`, ffmpeg, Playwright.
 
-Sources consultées : [Hootsuite, algorithme Instagram 2026](https://blog.hootsuite.com/instagram-algorithm/) · [Creatorflow, signaux cités par Adam Mosseri](https://creatorflow.so/blog/instagram-algorithm/) · [How To Market A Game, conseils TikTok pour jeux indés](https://howtomarketagame.com/seven-great-tips-for-marketing-your-indie-game-on-tiktok/) · [Presskit.gg, TikTok pour développeurs indés](https://presskit.gg/field-guides/tiktok-indie-game-marketing) · [Script2Shorts, stratégie de devlog](https://script2shorts.app/blog/game-devlog-content-strategy) · [Hopper HQ, zones sûres des Reels](https://www.hopperhq.com/blog/instagram-reel-size/)
+Sources : [Hootsuite, algorithme Instagram 2026](https://blog.hootsuite.com/instagram-algorithm/) · [Creatorflow, signaux cités par Adam Mosseri](https://creatorflow.so/blog/instagram-algorithm/) · [Meta, traductions IA des Reels](https://about.fb.com/news/2025/10/discover-reels-around-world-meta-ai-translation/) · [Metricool, cinq nouvelles langues dont le français](https://metricool.com/meta-ai-translations/) · [Kontentino, conseils de Mosseri pour la portée internationale](https://www.kontentino.com/q-and-a/instagram-global-reach/) · [Meta, Trial reels](https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first/) · [How To Market A Game](https://howtomarketagame.com/seven-great-tips-for-marketing-your-indie-game-on-tiktok/) · [Hopper HQ, zones sûres](https://www.hopperhq.com/blog/instagram-reel-size/)
