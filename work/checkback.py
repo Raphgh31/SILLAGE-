@@ -20,42 +20,42 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       function check(ok,label){if(!ok)throw Error(label+' '+[mode,age,px,py,pose])}
       function run(n){for(let i=0;i<n;i++)tick(1/240)}
-      resetRoom();action('dodge')
+      resetRoom();px=790;action('dodge')
       const at=ms=>{while(age+1e-8<ms/1000)tick(Math.min(1/240,ms/1000-age))}
-      at(75);check(ground&&evading()&&px===0,'load')
+      at(75);check(ground&&evading()&&px===790,'load')
       at(120);const launch=-py
-      at(370);const high=-py
-      at(390);check(Math.abs(py+64)<.01&&Math.abs(px+56)<.01,'apex')
-      check(launch>8&&64-high<.31,'spacing')
-      at(660);check(Math.abs(py+launch)<.01,'descent')
-      check(meta.back_ms.length===40&&meta.back_ms.reduce((a,b)=>a+b)===830,'timings')
+      at(400);const high=-py
+      at(420);check(Math.abs(py+120)<.01&&Math.abs(px-686)<.01,'apex')
+      check(launch>14&&120-high<.48,'spacing')
+      at(720);check(Math.abs(py+launch)<.01,'descent')
+      check(meta.back_ms.length===40&&meta.back_ms.reduce((a,b)=>a+b)===890,'timings')
       check(meta.back_ms[19]>meta.back_ms[6]&&meta.back_ms[19]>meta.back_ms[31],'apex exposure')
-      resetRoom();action('dodge')
-      for(let ms=100;ms<=680;ms+=10){
+      resetRoom();px=790;action('dodge')
+      for(let ms=100;ms<=740;ms+=10){
         at(ms)
-        const u=(ms-100)/580
-        check(Math.abs(py+256*u*(1-u))<.001,'arc '+ms)
-        check(Math.abs(px+112*u)<.001,'retreat '+ms)
-        if(ms===390)check(pose===270,'apex frame')
+        const u=(ms-100)/640
+        check(Math.abs(py+480*u*(1-u))<.001,'arc '+ms)
+        check(Math.abs(px-790+208*u)<.001,'retreat '+ms)
+        if(ms===420)check(pose===270,'apex frame')
       }
       for(const side of [-1,1])for(const rate of [30,60,90,120,144,165,240]){
-        resetRoom();dir=side;action('dodge')
-        for(let i=0;i<Math.ceil(.70*rate);i++){
+        resetRoom();const origin=side===1?790:582;px=origin;dir=side;action('dodge')
+        for(let i=0;i<Math.ceil(.76*rate);i++){
           let dt=1/rate
           while(dt>0){const h=Math.min(dt,1/240);tick(h);dt-=h}
         }
-        check(mode==='dodge'&&ground&&Math.abs(px+side*112)<.01&&dir===side,'landing '+rate)
+        check(mode==='dodge'&&ground&&Math.abs(px-origin+side*208)<.01&&dir===side,'landing '+rate)
       }
       resetRoom();pad.buttons[6]={value:.5};gamepad();run(48)
       check(evading(),'L2')
       $('sheets').click();check(tab===11&&ids[frame]===pose,'gallery');gallery.close()
-      run(163);gamepad();check(mode==='idle','held trigger')
+      run(180);gamepad();check(mode==='idle','held trigger')
       pad.buttons[6]={value:0};gamepad()
-      resetRoom();action('dodge');run(148);check(!evading(),'vulnerable')
+      resetRoom();px=790;action('dodge');run(163);check(!evading(),'vulnerable')
       action('attack');run(18);check(mode==='attack'&&dir===1,'counter')
       resetRoom();px=-80;action('dodge');run(180);check(Math.abs(px+123)<.01,'ceiling')
-      resetRoom();px=220;py=-56;action('dodge');run(173);check(mode==='air','edge')
-      resetRoom();px=1100;dir=-1;action('dodge');run(180);check(ground,'flat')
+      resetRoom();px=220;py=-56;action('dodge');run(188);check(mode==='air','edge')
+      resetRoom();px=1100;dir=-1;action('dodge');run(190);check(ground,'flat')
       resetRoom();jumpPress();run(8);action('dodge');check(mode==='air','air')
       resetRoom();window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyI'}))
       check(mode==='dodge','keyboard')

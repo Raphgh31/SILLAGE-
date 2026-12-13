@@ -341,12 +341,14 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
+const roomStart=new URLSearchParams(location.search).has('salto')?790:0
+px=cam=roomStart
 function resetRoom(){
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
  releasedFace=null
- clear();px=py=vx=vy=cam=look=base=age=0;mode='idle';dir=1;pose=63
+ clear();px=cam=roomStart;py=vx=vy=look=base=age=0;mode='idle';dir=1;pose=63
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
@@ -550,7 +552,7 @@ let retreat=0,dodgeFloor=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
  if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
- let distance=112
+ let distance=208
  for(const b of blocks){
   if(b.t>=py||b.b<=py-BODY-dodgeRise)continue
   const gap=dir===1?px-b.r:b.l-px

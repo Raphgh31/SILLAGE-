@@ -90,7 +90,11 @@ function frame(now){''').replace('t=(t+(last?now-last:0)*+q(\'select\').value)%9
 Path('../output/salto-v29.html').write_text(v29.replace('OLD_ATLAS',strip('../versions/v28/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v29/atlas.png',40)))
 
 # Compare at equal elapsed time. The frame controls follow the new timeline.
-from backflip import PLAY, RISE
+from backflip import PLAY as current, RISE as height
+import json
+from itertools import accumulate
+PLAY=list(accumulate([0]+json.loads(Path('../versions/v30/data.json').read_text())['back_ms'][:-1]))
+RISE=64
 v30=v29.replace('V29','V30').replace('V28','V29')
 v30=v30.replace('const times='+str(TIMES),'const oldTimes='+str(TIMES)+', times='+str(PLAY))
 v30=v30.replace('(540-start)','((j?680:540)-start)').replace('const pose=i','const pose=j?i:oldTimes.findLastIndex(ms=>ms<=t)')
@@ -99,4 +103,14 @@ v30=v30.replace('148','160').replace('138,248','150,248').replace('44-Math.round
 v30=v30.replace('value="1"','value="1" selected').replace('value=".5" selected','value=".5"')
 v30=v30.replace('01　V29','V29　54 px · 680 ms').replace('02　<b>V30</b>','<b>V30</b>　64 px · 830 ms')
 v30=v30.replace("'Pose '+String(i+1)","Math.min(830,Math.round(t))+' ms · V30 · '+String(i+1)")
-Path('../output/salto-v30.html').write_text(v30.replace('OLD_ATLAS',strip('../versions/v29/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))
+Path('../output/salto-v30.html').write_text(v30.replace('OLD_ATLAS',strip('../versions/v29/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v30/atlas.png',40)))
+
+# Same scale and takeoff point, with room for the longer arc.
+v31=v30.replace('V30','V31').replace('V29','V30')
+v31=v31.replace('54 px · 680 ms','64 × 112 px · 830 ms').replace('64 px · 830 ms','120 × 208 px · 890 ms')
+v31=v31.replace('oldTimes='+str(TIMES)+', times='+str(PLAY),'oldTimes='+str(PLAY)+', times='+str(current))
+v31=v31.replace('j?680:540','j?740:680').replace('j?256:216',f'j?{4*height}:256')
+v31=v31.replace('56-112*u','104-(j?208:112)*u').replace('56-Math.round','126-Math.round')
+v31=v31.replace('width="248" height="160"','width="336" height="230"').replace('124,0','168,0').replace('248,160','336,230').replace('-124,150,248','-168,220,336')
+v31=v31.replace('t>=1110','t>=1170').replace('Math.min(830','Math.min(890').replace('href="./index.html"','href="./index.html?salto"')
+Path('../output/salto-v31.html').write_text(v31.replace('OLD_ATLAS',strip('../versions/v30/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))

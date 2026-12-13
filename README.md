@@ -1,8 +1,14 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V30** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V31** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V31 · Amplitude du salto arrière
+
+Les 40 dessins de la V30 sont conservés. Le salto monte de 120 px avec un recul maximal de 208 px, réduit à proximité des obstacles. Départ à 100 ms, sommet à 420 ms, contact à 740 ms et fin à 890 ms. La fenêtre d’esquive reste de 60 à 420 ms.
+
+[Essayer sur la ligne droite](output/index.html?salto) avec L2 ou I. Options ou R replace le personnage à 790 px dans ce mode. [Comparer à la V30](output/salto-v31.html) ou [rejouer la V30](versions/v30/index.html).
 
 ## V30 · Salto arrière plus aérien
 
@@ -58,7 +64,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V29](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V30](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 

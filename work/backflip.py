@@ -10,14 +10,14 @@ TIMES=[round(start+span*i/count) for start,span,count in
        [(0,100,6),(100,440,26),(540,140,8)] for i in range(count)]
 # The derivative of this clock is largest around the apex. Give the
 # inverted poses longer exposures without freezing the horizontal motion.
-RISE=64
+RISE=120
 def flight_start(n):
     u=n/26
-    return round(100+580*(u-.19*sin(2*pi*u)/(2*pi)))
+    return round(100+640*(u-.19*sin(2*pi*u)/(2*pi)))
 
-PLAY=TIMES[:6]+[flight_start(n) for n in range(26)]+[round(680+150*n/8) for n in range(8)]
-MS=np.diff(PLAY+[830]).tolist()
-assert PLAY[6]==100 and PLAY[19]==390 and PLAY[32]==680
+PLAY=TIMES[:6]+[flight_start(n) for n in range(26)]+[round(740+150*n/8) for n in range(8)]
+MS=np.diff(PLAY+[890]).tolist()
+assert PLAY[6]==100 and PLAY[19]==420 and PLAY[32]==740
 # frame, spine, near/far upper arm and
 # forearm (from downward), head, hair root/mid/end, hem, hip height
 KEYS=np.array([
