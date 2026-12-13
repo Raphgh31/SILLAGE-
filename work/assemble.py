@@ -114,7 +114,7 @@ s=s.replace('tab===12','tab===13').replace('tab!==12','tab!==13').replace('k===1
 s=s.replace('<button>Source · 594','<button>Course murale</button><button>Source · 594')
 s=s.replace("','Minutage du premier","','12 poses · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
 s=s.replace(' if(k===11)durations',' if(k===12)durations=meta.wall_run.ms\n if(k===11)durations')
-s=s.replace('setTab(meta.clips.esquive','setTab(meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
+s=s.replace('setTab(meta.clips.esquive','setTab(corner?0:meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
 s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.clips.ascension.includes(i)){
   c.fillStyle='#41465a';c.fillRect(83,0,77,112)
   c.fillStyle='#959bb5';c.fillRect(83,0,1,112)

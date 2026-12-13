@@ -50,8 +50,26 @@ with sync_playwright() as pw:
      check(Math.abs(fast/normal-1.25)<.01,'range '+[normal,fast])
      resetRoom();px=0;activateFury();step(1,346);check(py===-112&&ground,'steps')
      for(const s of [-1,1]){
+       function takeoff(){
+        resetRoom();activateFury();px=(s>0?1559:-367)-s*129
+        for(let i=0;i<65&&!corner;i++)step(s)
+        check(corner&&ground===false&&py===0,'hop start')
+       }
+       takeoff()
+       for(let i=0;i<36;i++){
+        const x=px,y=py
+        step(s);render()
+        check((px-x)*s>=0&&Math.abs(px-x)<2&&py<=y&&py>y-2,'continuous arc')
+       }
+       check(!corner&&py===-26&&mode==='climb'&&nearbyWall(s),'wall contact')
+       takeoff();step(s,12);step(s,1,true);step(s,23)
+       check(spentWall===s&&vx*s<0,'buffered kick on contact')
+       takeoff();step(s,15);step(-s,4)
+       check(!corner&&!wall&&mode==='air','cancel')
+       takeoff();step(s,18);furyLeft=.001;step(0,100)
+       check(!corner&&ground&&py===0,'expiry during hop')
        approachWall(s);check(mode==='climb','entry')
-       step(s,42);check(py<0&&py>=-72&&mode==='climb','rise')
+       step(s,42);check(py<0&&py>=-80&&!corner&&mode==='climb','rise')
        $('sheets').click();check(tab===12&&ids[frame]===pose,'reader');gallery.close()
        step(s,42);furyLeft=.01;step(s,4);check(wall===s&&!furyLeft,'expiry grip')
        step(s,550);check(ground&&py===0&&mode==='idle','cannot repeat')

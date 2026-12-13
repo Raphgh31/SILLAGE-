@@ -140,6 +140,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
+ corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
@@ -406,28 +407,62 @@ function activateFury(){
  fx('step')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
-function enterClimb(){
- if(!furyLeft)return false
- const face=wallBlock(dir,true)
- if(!face||py-face.t<114||face.b<py||!onFloor())return false
- // Sweep the entire rotated sprite and leave space to resume a normal grip.
- const edge=px+dir*HALF
+const HOP_TIME=.15, HOP_GAP=40, HOP_RISE=26
+let corner=null
+function enterClimb(travel){
+ if(!furyLeft||!onFloor())return
+ // Only commit on continuous ground with a clear path to the foot of the wall.
+ const face=blocks.find(b=>{
+  const gap=((dir>0?b.l:b.r)-px)*dir-HALF
+  return gap>HOP_GAP-2&&gap<=HOP_GAP&&py-b.t>=114&&b.b>=py
+ })
+ if(!face)return
+ const edge=dir>0?face.l:face.r, end=edge-dir*HALF
+ if(travel+Math.abs(end-px)<86-1e-6)return
+ if(!blocks.some(b=>b.t===py&&supported(b)&&end>=b.l&&end<=b.r))return
+ const left=Math.min(px,end)-HALF,right=Math.max(px,end)+HALF
+ if(blocks.some(b=>b!==face&&b.r>left&&b.l<right&&b.t<py&&b.b>py-BODY-HOP_RISE))return
  climbTop=face.t+WALL_PALM
  for(const b of blocks){
   if(b===face||b.t>=py||b.r<=edge-(dir>0?56:0)||b.l>=edge+(dir<0?56:0))continue
   climbTop=Math.max(climbTop,b.b+BODY)
  }
  if(py-climbTop<72)return false
+ corner={x:px,y:py,end,u:0}
  const phase=age%.48
  climbKick=0
  mode='climb';ground=false;flipping=runningJump=compactLanding=false
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
- releasedFace=null;queued='';age=phase;pose=meta.clips.ascension[Math.floor(age/.04)]
+ releasedFace=null;queued='';age=phase
  fx('step')
  return true
 }
+function stepCorner(dt,input){
+ const c=corner
+ if(!furyLeft||input!==dir){
+  // No wall kick or free grip in midair.
+  corner=null;mode='air';runningJump=false;age=0
+  vx=0;vy=-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
+  airStep(dt,input)
+  return
+ }
+ c.u=Math.min(1,c.u+dt/HOP_TIME)
+ const u=c.u
+ // Hermite tangents match the incoming run and outgoing climb.
+ const k=u*u*(3-2*u),distance=pace()*HOP_TIME
+ px=c.x+(c.end-c.x)*k+dir*distance*u*(1-u)**2
+ py=c.y-HOP_RISE*k-distance*u*u*(u-1)
+ age=(age+dt*FURY_SPEED)%.48
+ pose=26+Math.floor(age/.04)
+ if(u<1-1e-8)return
+ px=c.end;py=c.y-HOP_RISE;corner=null
+ pose=meta.clips.ascension[pose-26]
+ fx('step')
+ if(jumpRequest>0){startJump(dir,input);pose=95}
+}
 function stepClimb(dt,input){
+ if(corner){stepCorner(dt,input);return}
  const side=dir
  if(jumpRequest>0){
   startJump(side,input)
@@ -540,9 +575,8 @@ function tick(dt){
       // Join the matching extension in the ordinary run loop.
       age=.16
      }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
-    }else if(input&&before==='run'&&oldDir===input&&stride>=.97&&
-              approach+Math.abs(px-startX)>=86&&enterClimb()){
-     // The first foot is now on the wall.
+     if(before==='run'&&oldDir===input&&stride>=.97)
+      enterClimb(approach+Math.abs(px-startX))
     }else{
      if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
      mode='idle'

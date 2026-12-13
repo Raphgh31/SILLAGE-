@@ -1,10 +1,20 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V36 du 13 décembre 2026**
+**Salle grise · V37 du 13 décembre 2026**
 
 ## Début de la prochaine conversation
 
-Lire `MESSAGE.txt` et commencer par un tour des mécaniques. Attendre le choix du joueur avant de modifier le jeu.
+Lire `MESSAGE.txt` et repartir de `main` (repère `v37`). Servir `output` avec `python -m http.server 3000 --directory output` et ouvrir `/?mur`. Les notes de version sont classées de la plus récente à la plus ancienne. Les règles V37 et V36 remplacent la montée automatique de la V35.
+
+La prochaine mécanique reste à choisir. Le joueur souhaite enrichir Fury et envisage le salto arrière comme une esquive pour de futurs combats. Aucun autre pouvoir précis n’est décidé. Garder la silhouette fine, les pixels de référence et les commandes réactives. Vérifier le ressenti avec le joueur sur DualSense physique, les tests automatisés simulent la manette.
+
+Le raccord de la V37 utilise `corner`, `enterClimb` et `stepCorner` dans `work/room.js`, puis une rotation dans `work/paint.js`. Les 331 cellules de la V36 sont intactes. `work/checkclimb.py` vérifie les deux côtés, les interruptions, la fin de Fury, les plafonds et les rebonds. Lancer `python verifier.py` avant livraison. Archiver la version précédente dans `versions`, actualiser les notes et le message, fournir un lien jouable et vérifier la branche et le tag après publication sur GitHub.
+
+| Autres acquis récents | Commande | Fonction |
+| --- | --- | --- |
+| Salto arrière | L2 ou I | Esquive avec réception basse et reprise de contrôle rapide. |
+| Fury | R2 ou U | 10 s de vitesse et de portée accrues, puis 12 s de recharge. |
+| Course murale | Sous Fury, courir à fond vers le mur | Petit saut de raccord, montée verticale, rebond ou franchissement du sommet. |
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +25,12 @@ Lire `MESSAGE.txt` et commencer par un tour des mécaniques. Attendre le choix d
 Le salto avant est déjà intégré. Il varie visuellement un saut ordinaire sur quatre en moyenne, sans modifier la trajectoire. Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V37 · Du sol au mur sous Fury
+
+[Départ face au mur](output/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
+
+Activer Fury avec R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Le petit saut démarre à environ 40 px du point de contact et monte de 26 px en 150 ms. Il faut toujours 86 px de piste au total. Le corps pivote autour du bassin pendant la foulée, puis reprend le cycle mural à la même phase. Un saut demandé pendant le raccord déclenche un rebond au contact. Relâcher avant le contact interrompt la montée.
 
 ## V36 · Fury
 
@@ -90,7 +106,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34 et la V35 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35 et la V36 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.
