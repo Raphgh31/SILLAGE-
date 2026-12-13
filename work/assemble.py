@@ -110,4 +110,14 @@ s=s.replace("'KeyK','Space'", "'KeyI','KeyK','Space'").replace("keys.add(k)","ke
 s=s.replace('<div class="hint" id="attackHint">','<div class="hint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Esquive</div><div class="hint" id="attackHint">')
 s=s.replace('<button data-act="slide"', '<button data-act="dodge" aria-label="Salto arrière"><svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 4 8M4 5v7h7"/></svg></button><button data-act="slide"')
 s=s.replace("['jump','attack','slide']", "['jump','attack','slide','dodge']")
+s=s.replace('tab===12','tab===13').replace('tab!==12','tab!==13').replace('k===12','k===13')
+s=s.replace('<button>Source · 594','<button>Course murale</button><button>Source · 594')
+s=s.replace("','Minutage du premier","','30 poses · Cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
+s=s.replace(' if(k===11)durations',' if(k===12)durations=meta.wall_run.ms\n if(k===11)durations')
+s=s.replace('setTab(meta.clips.esquive','setTab(meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
+s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.clips.ascension.includes(i)){
+  c.fillStyle='#41465a';c.fillRect(83,0,77,112)
+  c.fillStyle='#959bb5';c.fillRect(83,0,1,112)
+ }
+ const suspended=meta.clips.suspension.includes(i)""")
 Path('game.html').write_text(s)

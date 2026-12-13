@@ -1,8 +1,16 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V34** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V35** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V35 · Course murale
+
+Maintenir la direction vers un grand mur après 86 px de course rapide au sol. Deux appuis font gagner 72 px en 420 ms. Les 30 poses de `work/wallrun.py` occupent les cellules 319 à 348. La paroi doit mesurer au moins 114 px et le passage doit être libre. Il faut reprendre de l’élan au sol pour recommencer.
+
+Relâcher le stick pour s’accrocher, pousser vers le vide pour lâcher ou sauter pour rebondir pendant la montée. Si le rebord est à portée, le personnage se hisse. Sur le terrain d’essai, maintenir à droite à fond dès le départ. Options ou R pour réessayer.
+
+[Terrain face au mur](output/index.html?mur) · [V34](versions/v34/index.html)
 
 ## V34 · Réception du salto arrière
 
@@ -63,6 +71,7 @@ python -m http.server 3000 --directory output
 | Action | DualSense | Clavier |
 | --- | --- | --- |
 | Déplacement | Stick gauche ou croix directionnelle | ← → ou Q D |
+| Course murale | Maintenir le stick à fond vers le mur avec élan | Maintenir ← ou → avec élan |
 | Salto arrière | L2 au sol | I |
 | Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Voltige | Courir vers la marche | Maintenir la direction vers la marche |
@@ -82,7 +91,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V33](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V34](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 

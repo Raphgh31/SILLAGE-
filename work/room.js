@@ -137,9 +137,10 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
+ approach=climbIndex=climbBase=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
@@ -190,6 +191,9 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ // Do not mistake the held run-in direction for a deliberate release
+ // at the opposite wall. Any change of direction restores normal input.
+ climbKick=mode==='climb'&&input===side?side:0
  flipping=!side&&chooseSalto();rollTime=0
  releasedFace=null
  const wasRunning=ground?mode==='run':!!runSpeed
@@ -209,6 +213,8 @@ function startJump(side,input){
  fx('step')
 }
 function airStep(dt,input){
+ if(input!==climbKick||(climbKick&&!launchLock&&!nearbyWall(-climbKick)))climbKick=0
+ if(climbKick)input=0
  airTime+=dt;launchLock=Math.max(0,launchLock-dt)
  if(!launchLock){
   const desired=input*stride*RUN
@@ -250,7 +256,7 @@ function airStep(dt,input){
  if(releasedFace&&face===releasedFace)dir=-contact
  moveY(vy*dt,BODY)
  if(ground){
-  flipping=false
+  flipping=false;climbKick=0
   releasedFace=null
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
@@ -389,12 +395,67 @@ function stepDodge(dt,input){
  }
 }
 
+// Only continuous fast ground travel counts. A kick, fall, pivot or vault
+// cannot refill the approach distance while the player is on a wall.
+const climb=meta.wall_run
+let approach=0,climbIndex=0,climbBase=0,climbKick=0
+function enterClimb(){
+ const face=wallBlock(dir,true)
+ if(!face||py-face.t<climb.rise.at(-1)+WALL_PALM||face.b<py||!onFloor())return false
+ // Reserve the entire ascent under an overhang before leaving the floor.
+ if(blocks.some(b=>b!==face&&px+HALF>b.l&&px-HALF<b.r&&
+     b.t<py&&b.b>py-BODY-climb.rise.at(-1)))return false
+ climbBase=py;climbKick=0
+ mode='climb';ground=false;flipping=runningJump=compactLanding=false
+ vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
+ wall=lastWall=spentWall=wallGrace=climbIndex=jumpRequest=launchRise=0
+ releasedFace=null;queued='';pose=meta.clips.ascension[0]
+ fx('step')
+ return true
+}
+function stepClimb(dt,input){
+ const side=dir
+ if(jumpRequest>0){
+  startJump(side,input)
+  return
+ }
+ jumpRequest=0
+ if(input===-side){
+  releasedFace=wallBlock(side);lastWall=side;wallGrace=WALL_GRACE
+  mode='air';age=0;airStep(dt,input)
+  return
+ }
+ age+=dt
+ if(input===side&&age<climb.duration/1000){
+  const next=Math.min(climb.rise.length-1,Math.floor(age*1000/climb.ms[0]))
+  if(next!==climbIndex){
+   if(next===11)fx('step')
+   climbIndex=next
+   moveY(climbBase-climb.rise[next]-py,BODY)
+   pose=meta.clips.ascension[next]
+  }
+  return
+ }
+ mode='air';age=0
+ const face=wallBlock(side,true)
+ if(!face||onFloor()){
+  ground=onFloor()
+  if(ground){mode='idle';pose=63}
+  return
+ }
+ if(input===side&&tryLedge(face,side))return
+ wall=lastWall=side;wallGrace=WALL_GRACE
+ wallTime=0;pose=wallFrame(0)
+}
 function tick(dt){
+ const startX=px,oldDir=dir
  t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
- if(mode==='dodge'){
+ if(mode==='climb'){
+  stepClimb(dt,input)
+ }else if(mode==='dodge'){
   jumpRequest=Math.max(0,jumpRequest-dt)
   stepDodge(dt,input)
  }else{
@@ -460,6 +521,9 @@ function tick(dt){
       // Join the matching extension in the ordinary run loop.
       age=.16
      }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+    }else if(input&&before==='run'&&oldDir===input&&stride>=.97&&
+              approach+Math.abs(px-startX)>=86&&enterClimb()){
+     // The first foot is now on the wall.
     }else{
      if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
      mode='idle'
@@ -471,13 +535,16 @@ function tick(dt){
      }
     }
    }
-   if(!onFloor()){
+   if(ground&&!onFloor()){
     runningJump=!!runSpeed;if(runningJump)setStride(stride);launchRise=0;compactLanding=false
     ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
  }
  }
+ if(ground&&mode==='run'&&stride>=.97&&oldDir===input&&
+    (before==='run'||before==='idle'))approach+=Math.abs(px-startX)
+ else approach=0
  if(ground&&mode==='run'){
   runTime+=dt
   if(runTime>=.075)turnWindow=.055

@@ -45,7 +45,8 @@ def wall_trace(page):
         }
         step(0,false)
         if(side===1)px=1559
-        else for(let j=0;j<312;j++)step(-1,false)
+        // Approach below the sprint threshold to isolate the original stationary kick.
+        else for(let j=0;j<312;j++)step(-.8,false)
         for(let i=0;i<122;i++)step(side,true)
         for(let n=0;n<(side===1?2:3);n++){
           step(0,false)
