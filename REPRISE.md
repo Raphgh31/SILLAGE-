@@ -1,6 +1,8 @@
 # Sillage | Reprise du projet
 
 **Salle grise · V40 du 13 décembre 2026**
+Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
+
 
 Lire `MESSAGE.txt`, repartir de `main` (repère `v40`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V40 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 

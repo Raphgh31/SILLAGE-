@@ -1,6 +1,8 @@
 # Sillage
 
 Jeu de plateforme 2D en pixel art. La salle grise de la **V40** sert à régler le personnage, les animations et les déplacements à la DualSense.
+[Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
+
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
