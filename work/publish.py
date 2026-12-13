@@ -1,4 +1,4 @@
-from backflip import backflip, MS as BACK_MS
+from backflip import backflip, RISE, MS as BACK_MS
 from mantle import mantle, MS as GRIP_MS, TRACK as GRIP_TRACK
 from turn import turn, MS as TURN_MS
 from air import *
@@ -56,6 +56,7 @@ meta['clips']['suspension']=gripids
 backids=list(range(251,251+len(BACK_MS)))
 meta['clips']['esquive']=backids
 meta['back_ms']=BACK_MS
+meta['back_rise']=RISE
 meta['mantle']={'ms':GRIP_MS,'track':GRIP_TRACK}
 meta['turn_ms']=TURN_MS
 meta['vault']={'ms':VAULT_MS,'track':TRACK}
@@ -96,7 +97,7 @@ Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend
 
 Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
-Salto arrière   251 à 290   /   L2 ou I au sol. 40 poses sur 680 ms.
+Salto arrière   251 à 290   /   L2 ou I au sol. 40 poses sur 830 ms. Sommet à 390 ms, contact à 680 ms.
 Franchissement suspendu   227 à 250   /   Pousser vers le rebord en l’air. 24 poses sur 464 ms. La voltige au sol reste identique.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.

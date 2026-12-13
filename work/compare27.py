@@ -87,4 +87,16 @@ q('#tail').onclick=()=>{
  t=startAt;play(true)
 }
 function frame(now){''').replace('t=(t+(last?now-last:0)*+q(\'select\').value)%960;draw()', 't+=(last?now-last:0)*+q(\'select\').value;if(t>=960)t=startAt;draw()')
-Path('../output/salto-v29.html').write_text(v29.replace('OLD_ATLAS',strip('../versions/v28/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))
+Path('../output/salto-v29.html').write_text(v29.replace('OLD_ATLAS',strip('../versions/v28/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v29/atlas.png',40)))
+
+# Compare at equal elapsed time. The frame controls follow the new timeline.
+from backflip import PLAY, RISE
+v30=v29.replace('V29','V30').replace('V28','V29')
+v30=v30.replace('const times='+str(TIMES),'const oldTimes='+str(TIMES)+', times='+str(PLAY))
+v30=v30.replace('(540-start)','((j?680:540)-start)').replace('const pose=i','const pose=j?i:oldTimes.findLastIndex(ms=>ms<=t)')
+v30=v30.replace('216*u',f'(j?{4*RISE}:216)*u').replace('t>=960','t>=1110')
+v30=v30.replace('148','160').replace('138,248','150,248').replace('44-Math.round','56-Math.round')
+v30=v30.replace('value="1"','value="1" selected').replace('value=".5" selected','value=".5"')
+v30=v30.replace('01　V29','V29　54 px · 680 ms').replace('02　<b>V30</b>','<b>V30</b>　64 px · 830 ms')
+v30=v30.replace("'Pose '+String(i+1)","Math.min(830,Math.round(t))+' ms · V30 · '+String(i+1)")
+Path('../output/salto-v30.html').write_text(v30.replace('OLD_ATLAS',strip('../versions/v29/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))

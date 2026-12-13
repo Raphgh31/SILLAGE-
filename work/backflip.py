@@ -2,14 +2,22 @@
 Interpolate joint angles, preserving bone lengths before pixel snapping.
 """
 from salto import draw
-from math import sin, cos, radians, atan2, acos, degrees, hypot
+from math import sin, cos, radians, atan2, acos, pi, degrees, hypot
 import numpy as np
 
-# Separate the grounded load, ballistic flight and landing. Sample joints
-# before rasterization at nearly 60 Hz. Keep contacts at 100 and 540 ms.
+# Original V29 joint sampling. Playback timing is independent of drawing.
 TIMES=[round(start+span*i/count) for start,span,count in
        [(0,100,6),(100,440,26),(540,140,8)] for i in range(count)]
-MS=np.diff(TIMES+[680]).tolist()
+# The derivative of this clock is largest around the apex. Give the
+# inverted poses longer exposures without freezing the horizontal motion.
+RISE=64
+def flight_start(n):
+    u=n/26
+    return round(100+580*(u-.19*sin(2*pi*u)/(2*pi)))
+
+PLAY=TIMES[:6]+[flight_start(n) for n in range(26)]+[round(680+150*n/8) for n in range(8)]
+MS=np.diff(PLAY+[830]).tolist()
+assert PLAY[6]==100 and PLAY[19]==390 and PLAY[32]==680
 # frame, spine, near/far upper arm and
 # forearm (from downward), head, hair root/mid/end, hem, hip height
 KEYS=np.array([

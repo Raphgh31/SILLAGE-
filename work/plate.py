@@ -29,7 +29,7 @@ def section(n,y,title,frames):
   duration='12 poses    /    saut maintenu'
  if n==15:
   timings=meta['back_ms']
-  duration='40 poses    /    680 ms'
+  duration=f'{len(frames)} poses    /    {sum(timings)} ms'
  if n==14:
   timings=meta['mantle']['ms']
   duration=f'{len(frames)} poses    /    {sum(timings)} ms'

@@ -340,7 +340,8 @@ function stepVault(dt,input){
 const dodgePose=poseSelector(meta.clips.esquive,meta.back_ms)
 const dodgeDuration=meta.back_ms.reduce((a,b)=>a+b)/1000
 // The torso clears the attack while loading, before the feet leave the floor.
-const pushTime=.10, touchTime=.54, dodgeRise=54
+const poseStart=n=>meta.back_ms.slice(0,n).reduce((a,b)=>a+b,0)/1000
+const pushTime=poseStart(6), touchTime=poseStart(32), dodgeRise=meta.back_rise
 let retreat=0,dodgeFloor=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
@@ -366,6 +367,7 @@ function stepDodge(dt,input){
  pose=dodgePose(age/dodgeDuration)
  if(previous<touchTime){
   moveX(retreat*(v-u),BODY)
+  // Ballistic height with a zero vertical derivative at half flight.
   moveY(dodgeFloor-4*dodgeRise*v*(1-v)-py,BODY)
   if(age>=touchTime){
    if(!ground){
@@ -378,7 +380,7 @@ function stepDodge(dt,input){
  if(age>=touchTime&&queued&&ttl>0){
   const next=queued;queued='';mode='idle';action(next);return
  }
- if(age>=touchTime&&(jumpRequest>0||(input&&age>=.59)||age>=dodgeDuration)){
+ if(age>=touchTime&&(jumpRequest>0||(input&&age>=touchTime+.05)||age>=dodgeDuration)){
   mode='idle';age=0;entryLeft=.08;queued=''
  }
 }
