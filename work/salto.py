@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow):
+def draw(key,flow,*,second_arm=None,point=0):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -79,21 +79,32 @@ def draw(key,flow):
         if not far:segment(3,knee,ankle,[(-.09,2.6),(.25,2.9),(.67,1.8)])
         # Point the toes along the shin when folding.
         t=max(0,min(1,(10-y)/16))
-        trail(ankle,26*t,2,(-2,-2),(2,-2),(3,1),(5,3),(5,4),(-1,4),(-2,2))
+        trail(ankle,point if second_arm else 26*t,2,(-2,-2),(2,-2),(3,1),(5,3),(5,4),(-1,4),(-2,2))
     leg(back,True)
     ex,ey,wx,wy=arm
     reach=max(0,(angle-319)/44)
-    limb(9,(2,-13),(10,-10),2.6,2)
-    limb(1,(10,-10),(16,-14+nod*.4+reach*3),2.5,2)
-    limb(8,(16,-14+nod*.4+reach*3),(19,-16+nod*.45+reach*4),2,1.2)
+    if second_arm:
+        elbow,wrist,hand=second_arm
+        limb(9,(2,-13),elbow,2.6,2)
+        limb(1,elbow,wrist,2.3,1.8)
+        limb(9,wrist,hand,1.9,1.2)
+    else:
+        limb(9,(2,-13),(10,-10),2.6,2)
+        limb(1,(10,-10),(16,-14+nod*.4+reach*3),2.5,2)
+        limb(8,(16,-14+nod*.4+reach*3),(19,-16+nod*.45+reach*4),2,1.2)
     poly(4,(-4,-15),(3,-15),(5,-9),(4,-4),(5,0),(-5,0),(-4,-7),(-6,-11))
     poly(5,(-5,-14),(3,-14),(4,-9),(2,-4),(-4,-3),(-3,-9))
     leg(front,False)
     poly(10,(-5,-3),(3,-3),(5,-1),(2,2),(-2,3),(-5,1))
-    limb(8,(-3,-13),(ex,ey),2.6,2)
-    limb(3,(ex,ey),(wx,wy),2.5,1.8)
-    limb(1,((ex+wx)/2,(ey+wy)/2),(wx,wy),2.1,1.9)
-    limb(8,(wx,wy),(wx+2,wy-3),1.9,1.2)
+    def near_arm():
+        limb(8,(-3,-13),(ex,ey),2.6,2)
+        limb(3,(ex,ey),(wx,wy),2.5,1.8)
+        limb(1,((ex+wx)/2,(ey+wy)/2),(wx,wy),2.1,1.9)
+        hand=(wx+2,wy-3)
+        if second_arm:
+            hand=(wx+.33*(wx-ex),wy+.33*(wy-ey))
+        limb(8,(wx,wy),hand,1.9,1.2)
+    if not second_arm:near_arm()
     # Fringe and facial highlights sampled from the run, pose 30.
     cx,cy=1+nod*.09,-21+nod*.09
     limb(8,(0,-13),(cx,cy),2.7,3)
@@ -154,6 +165,7 @@ def draw(key,flow):
         shade[shade==0]=np.asarray(filament)[shade==0]
     mask=Image.fromarray(shade.astype('uint8'))
     im.paste(mask,mask=mask.point(lambda c:255 if c else 0))
+    if second_arm:near_arm()
     # Inverse sample the face only, avoiding holes at diagonal angles.
     X,Y=at(cx,cy)
     for y in range(Y-12,Y+13):

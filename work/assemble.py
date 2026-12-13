@@ -91,4 +91,23 @@ s=s.replace('c.clearRect(0,0,160,112);c.drawImage',"""c.clearRect(0,0,160,112)
   c.fillStyle='#959bb5';c.fillRect(66-x,94-y,160,1)
  }
  c.drawImage""")
+# Keep the original game template and source film intact.
+s=s.replace('tab===11','tab===12').replace('tab!==11','tab!==12').replace('k===11','k===12')
+s=s.replace('<button>Source · 594','<button>Salto arrière</button><button>Source · 594')
+s=s.replace("','Minutage du premier","','34 poses · L2 ou I au sol pour esquiver vers l’arrière.','Minutage du premier")
+s=s.replace(' if(k===10)durations',' if(k===11)durations=meta.back_ms\n if(k===10)durations')
+s=s.replace('setTab(meta.clips.virage','setTab(meta.clips.esquive.includes(pose)?11:meta.clips.virage').replace('||tab===9)','||tab===9||tab===11)')
+s=s.replace(" if(m==='jump')", """ if(m==='dodge'){startDodge();return}
+ if(mode==='dodge'&&m!=='jump'){
+  if(age>=touchTime-.10){queued=m;ttl=.13}
+  return
+ }
+ if(m==='jump')""")
+s=s.replace(' if(axis||att||sl||jump||reset)',""" const dodge=btn(6)||(gp.buttons[6]?.value||0)>(past[6] ? .18 : .35)
+ if(dodge&&!past[6]&&!reset)action('dodge')
+ if(axis||att||sl||jump||reset||dodge)""").replace('btn(raw?0:1)]','btn(raw?0:1),dodge]')
+s=s.replace("'KeyK','Space'", "'KeyI','KeyK','Space'").replace("keys.add(k)","keys.add(k);if(k==='KeyI')action('dodge')")
+s=s.replace('<div class="hint" id="attackHint">','<div class="hint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Esquive</div><div class="hint" id="attackHint">')
+s=s.replace('<button data-act="slide"', '<button data-act="dodge" aria-label="Salto arrière"><svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 4 8M4 5v7h7"/></svg></button><button data-act="slide"')
+s=s.replace("['jump','attack','slide']", "['jump','attack','slide','dodge']")
 Path('game.html').write_text(s)

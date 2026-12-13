@@ -1,6 +1,6 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V25** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V26** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
@@ -15,6 +15,7 @@ python -m http.server 3000 --directory output
 | Action | DualSense | Clavier |
 | --- | --- | --- |
 | Déplacement | Stick gauche ou croix directionnelle | ← → ou Q D |
+| Salto arrière | L2 au sol | I |
 | Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Voltige | Courir vers la marche | Maintenir la direction vers la marche |
 | Saut et rebond mural | Triangle ou L1 | Espace ou ↑ |
@@ -33,7 +34,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V24](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V25](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 

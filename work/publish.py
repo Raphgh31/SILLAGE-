@@ -1,3 +1,4 @@
+from backflip import backflip, MS as BACK_MS
 from mantle import mantle, MS as GRIP_MS, TRACK as GRIP_TRACK
 from turn import turn, MS as TURN_MS
 from air import *
@@ -33,7 +34,7 @@ entryids=list(range(154+len(MS),154+len(MS)+len(entry)))
 vaultids=list(range(191,191+len(TRACK)))
 turnids=list(range(215,215+len(TURN_MS)))
 gripids=list(range(227,227+len(GRIP_MS)))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn(),*mantle()])
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn(),*mantle(),*backflip()])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -52,6 +53,9 @@ meta['salto_ms']=MS
 meta['clips']['voltige']=vaultids
 meta['clips']['virage']=turnids
 meta['clips']['suspension']=gripids
+backids=list(range(251,251+len(BACK_MS)))
+meta['clips']['esquive']=backids
+meta['back_ms']=BACK_MS
 meta['mantle']={'ms':GRIP_MS,'track':GRIP_TRACK}
 meta['turn_ms']=TURN_MS
 meta['vault']={'ms':VAULT_MS,'track':TRACK}
@@ -92,6 +96,7 @@ Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend
 
 Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
+Salto arrière   251 à 284   /   L2 ou I au sol. 34 poses sur 680 ms.
 Franchissement suspendu   227 à 250   /   Pousser vers le rebord en l’air. 24 poses sur 464 ms. La voltige au sol reste identique.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
@@ -123,5 +128,6 @@ with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w
  put(sheet(vaultids,6),'voltige.png')
  put(sheet(turnids,6),'virage.png')
  put(sheet(gripids,6),'suspension.png')
- for i in gripids+turnids+vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
+ put(sheet(backids,6),'esquive.png')
+ for i in backids+gripids+turnids+vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
 subprocess.run([sys.executable,'build.py'],check=True)

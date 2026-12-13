@@ -2,7 +2,7 @@ from PIL import Image,ImageDraw,ImageFont
 import json
 a=Image.open('atlas.png')
 meta=json.load(open('data.json'));ix=meta['starts']
-W=3120;H=20000
+W=3120;H=24000
 im=Image.new('RGB',(W,H),'#1c182c');d=ImageDraw.Draw(im)
 def text(x,y,t,k,c='#fff3e7',font='-Bold',anchor='lm'):
  f=ImageFont.truetype('polices/DejaVuSans'+font+'.ttf',k)
@@ -11,7 +11,7 @@ def mono(x,y,t,k=28,c='#d9cbe1',anchor='lm'):text(x,y,t,k,c,'Mono',anchor)
 logo=Image.open('logo.png').resize((500,85),0)
 im.paste(logo,(84,70),logo)
 text(87,252,'Planche d’animation',78)
-mono(W-90,121,'14 MOUVEMENTS     /     229 POSES',37,'#ffb3b0','rm')
+mono(W-90,121,'15 MOUVEMENTS     /     263 POSES',37,'#ffb3b0','rm')
 mono(W-90,251,'MINUTAGE DU JEU     /     ÉCHELLE ×3',33,'#f1deec','rm')
 def section(n,y,title,frames):
  line='#574562';accent='#ffb3b4'
@@ -27,6 +27,9 @@ def section(n,y,title,frames):
  if n==6:
   timings=meta['run_jump_ms']
   duration='12 poses    /    saut maintenu'
+ if n==15:
+  timings=meta['back_ms']
+  duration='34 poses    /    680 ms'
  if n==14:
   timings=meta['mantle']['ms']
   duration=f'{len(frames)} poses    /    {sum(timings)} ms'
@@ -58,7 +61,7 @@ def section(n,y,title,frames):
    d.rectangle((x+3*(66-dx),v+12+3*(94-dy),x+478,v+310),'#41465a')
   im.paste(q,(x,v+12),q)
   mono(x+20,v+336,'%02d'%(j+1),29,'#fff1e0')
-  mono(x+459,v+336,('F %03d–%03d'%(ix[i],ix[i+1]-1)) if i<63 else ('%04d ms'%(sum(timings[:j]) if n in (6,7,8,10,11,12,13,14) else j*ms)),25,'#f2ebff','rm')
+  mono(x+459,v+336,('F %03d–%03d'%(ix[i],ix[i+1]-1)) if i<63 else ('%04d ms'%(sum(timings[:j]) if n in (6,7,8,10,11,12,13,14,15) else j*ms)),25,'#f2ebff','rm')
  return y+((len(frames)+5)//6)*382+54
 y=section(1,345,'Course',range(26,38))
 y=section(2,y,'Glissade',range(50,59))
@@ -80,5 +83,6 @@ y=section(11,y,'Salto après une course',meta['salto_run'][:6])
 y=section(12,y,'Voltige',meta['clips']['voltige'])
 y=section(13,y,'Virage glissé',meta['clips']['virage'])
 y=section(14,y,'Franchissement suspendu',meta['clips']['suspension'])
+y=section(15,y,'Salto arrière',meta['clips']['esquive'])
 print(y)
 im=im.crop((0,0,W,y+26));im.save('../output/Planche.png')

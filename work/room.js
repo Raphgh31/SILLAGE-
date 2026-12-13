@@ -335,11 +335,62 @@ function stepVault(dt,input){
  }
  fx('step')
 }
+// Backward layout. Commit to the facing at launch. Never step through
+// an obstacle or onto a higher ledge, even when the feet clear it.
+const dodgePose=poseSelector(meta.clips.esquive,meta.back_ms)
+const dodgeDuration=meta.back_ms.reduce((a,b)=>a+b)/1000
+const pushTime=.06, touchTime=.54, dodgeRise=54
+let retreat=0,dodgeFloor=0
+function evading(){return mode==='dodge'&&age>=pushTime&&age<.42}
+function startDodge(){
+ if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
+ let distance=112
+ for(const b of blocks){
+  if(b.t>=py||b.b<=py-BODY-dodgeRise)continue
+  const gap=dir===1?px-b.r:b.l-px
+  if(gap<0&&px+HALF>b.l&&px-HALF<b.r&&b.b<=py-BODY)return
+  if(gap>=0)distance=Math.min(distance,gap-HALF)
+ }
+ if(distance<12)return
+ dodgeFloor=py;retreat=-dir*distance
+ mode='dodge';age=0;pose=dodgePose(0)
+ runSpeed=vx=vy=turnWindow=runTime=jumpRequest=entryLeft=landing=grace=launchRise=0
+ turnTime=Infinity;queued='';followUp=flipping=compactLanding=runningJump=false
+}
+function stepDodge(dt,input){
+ const previous=age
+ age+=dt
+ const phase=t=>clamp((t-pushTime)/(touchTime-pushTime),0,1)
+ const u=phase(previous),v=phase(age)
+ pose=dodgePose(age/dodgeDuration)
+ if(previous<touchTime){
+  moveX(retreat*(v-u),BODY)
+  moveY(dodgeFloor-4*dodgeRise*v*(1-v)-py,BODY)
+  if(age>=touchTime){
+   if(!ground){
+    mode='air';age=airTime=0;vy=4*dodgeRise/(touchTime-pushTime)
+    vx=retreat/(touchTime-pushTime);queued='';return
+   }
+   fx('step')
+  }
+ }
+ if(age>=touchTime&&queued&&ttl>0){
+  const next=queued;queued='';mode='idle';action(next);return
+ }
+ if(age>=touchTime&&(jumpRequest>0||(input&&age>=.59)||age>=dodgeDuration)){
+  mode='idle';age=0;entryLeft=.08;queued=''
+ }
+}
+
 function tick(dt){
  t+=dt;ttl-=dt;wallGrace=Math.max(0,wallGrace-dt)
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
+ if(mode==='dodge'){
+  jumpRequest=Math.max(0,jumpRequest-dt)
+  stepDodge(dt,input)
+ }else{
  tryVault(input)
  if(vault){
   // A press on the last landing frames may start the next jump.
@@ -418,6 +469,7 @@ function tick(dt){
     ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
+ }
  }
  if(ground&&mode==='run'){
   runTime+=dt
