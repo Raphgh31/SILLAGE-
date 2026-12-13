@@ -219,6 +219,7 @@ function airStep(dt,input){
    releasedFace=face
   }else{
    lastWall=contact;wallGrace=WALL_GRACE
+   if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
     wall=dir=contact
@@ -274,12 +275,28 @@ function tryVault(input){
   if(gap<HALF-.01||gap>52||py-b.t!==56||b.r-b.l<70)continue
   const left=edge-(input>0?70:69),right=edge+(input>0?69:70)
   if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<py))continue
-  vault={edge,top:b.t,side:input,ms:0,index:0,gap}
-  mode='vault';ground=false;flipping=false;releasedFace=null
-  grace=jumpRequest=entryLeft=landing=wall=wallGrace=launchLock=runSpeed=0
-  vx=vy=age=0;queued='';compactLanding=false
+  beginVault(b,input,gap,0)
   return
  }
+}
+// Enter on the planted hand, skipping the ground run-up.
+const gripMS=meta.vault.ms.slice(0,8).reduce((a,b)=>a+b,0)
+function tryLedge(b,side){
+ const height=py-b.t
+ if(height<WALL_PALM-8||height>WALL_PALM+9||b.r-b.l<68)return false
+ const edge=side>0?b.l:b.r
+ const left=edge-(side>0?36:68),right=edge+(side>0?68:36)
+ if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<b.t+Math.max(height,36)))return false
+ beginVault(b,side,HALF,gripMS)
+ stepVault(0,side)
+ return true
+}
+function beginVault(b,side,gap,ms){
+ vault={edge:side>0?b.l:b.r,top:b.t,side,ms,index:0,gap}
+ mode='vault';ground=false;flipping=false;releasedFace=null;dir=side
+ grace=jumpRequest=entryLeft=landing=wall=wallGrace=launchLock=runSpeed=0
+ lastWall=spentWall=wallTime=launchRise=airTime=0
+ vx=vy=age=0;queued='';compactLanding=false
 }
 function stepVault(dt,input){
  const v=vault, {track,ms}=meta.vault

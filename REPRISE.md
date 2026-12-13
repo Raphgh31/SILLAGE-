@@ -1,9 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V22 du 12 décembre 2026**
+**Salle grise · V23 du 13 décembre 2026**
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20 et la V21 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21 et la V22 restent jouables dans les sous-dossiers de `versions`.
 
+- V23 · Après une chute ou un rebond, maintenir le stick vers la paroi lorsque les mains arrivent au rebord. La voltige démarre à la neuvième pose si le dessus est libre. Au neutre, la prise reste disponible pendant 1,4 s. Sauter permet de rebondir.
 - V22 · Maintenir la direction vers les marches de droite. En course à 52 px ou moins du bord, la voltige prend la priorité sur le saut ordinaire pour une marche de 56 px de haut, large d’au moins 70 px et dégagée. Les 24 poses (191 à 214) de `work/vault.py` durent 466 ms. Les doigts restent au coin pendant les poses 6 à 15 (222 ms). Le bassin suit la trajectoire TRACK, le rendu recale la paume pendant la poussée. Maintenir pour repartir en course ou relâcher pour s’arrêter en haut. L’anticipation du saut suivant dure 75 ms. Les rebonds sur les grands murs restent inchangés.
 - V21 · Le salto remplace visuellement le saut ordinaire avec une probabilité indépendante de 25 % à chaque départ, y compris pendant le délai de grâce au bord. La course utilise ses six poses d’entrée. Le saut classique et le salto partagent la même impulsion, la même gravité, la direction et la réception. Le double saut est retiré. Les rebonds muraux et l’anticipation de réception restent disponibles.
 - V20 · Les 31 dessins du salto et les 6 départs en course conservent la courbe de la V19 avec une masse centrale affinée. Deux mèches de longueurs différentes se détachent selon la rotation et la courbure. La palette, le minutage et la physique restent identiques.
@@ -22,7 +23,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 215 dessins de la V22 comme référence. Le repère Git `v22` identifie cette version. La V21 reste jouable dans `versions/v21/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 215 dessins de la V23 comme référence. Le repère Git `v23` identifie cette version. La V22 reste jouable dans `versions/v22/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.

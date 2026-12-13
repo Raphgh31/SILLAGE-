@@ -124,6 +124,9 @@ with sync_playwright() as pw:
  check(spentWall===-1&&!flipping&&pose===95,'wall kick')
  reset();px=-367;for(let i=0;i<120;i++){step(-1,[3]);if(wall)break}check(wall===-1&&pose===130,'direct contact')
  step(0,[],150);check(meta.wall_rest.slice(7).includes(pose)&&wall===-1,'rest')
+ reset();px=-367;py=-115;grace=0;ground=false;mode='air';step(-1);step(1,[3],104)
+ check(vault?.top===-290&&vault.side===1,'kick to ledge')
+ reset();px=-367;for(let i=0;i<120;i++){step(-1,[3]);if(wall)break}step(0,[],150)
  const cycle=meta.wall_rest.slice(7)
  for(let i=0;i<24;i++)check(wallFrame(.336+.1*i+.05)===cycle[i%12],'cape loop')
  render();window.freezeWall=W.toDataURL()
@@ -135,6 +138,13 @@ with sync_playwright() as pw:
    reset();px=(side>0?b.l:b.r)-side*HALF
    py=b.t+43;ground=false;mode='air';dir=side;vy=170
    const x=px,y=py
+   if(axis&&!(b.l===-208&&side===-1)){
+    step(axis)
+    check(vault?.index===8&&dir===side,'direct climb '+b.l)
+    step(0,[],90)
+    check(ground&&py===b.t&&supported(b),'ledge landing')
+    continue
+   }
    for(let j=0;j<336;j++){
     step(axis)
     check(wall===side&&px===x&&py===y&&vy===0&&vx===0,'fixed wall '+b.l)
@@ -152,6 +162,20 @@ with sync_playwright() as pw:
   }
  }
  for(const side of [-1,1]){
+  const lip=(height=43)=>{
+   reset();px=(side>0?666:776)-side*HALF;py=-392+height;grace=0;ground=false;mode='air';dir=side
+   step(0,[],30)
+   check(wall===side,'lip setup')
+  }
+  lip();step(.14*side);check(wall&&!vault,'dead zone')
+  step(.32*side);check(vault?.index===8&&!wall,'delayed climb')
+  lip();step(-side);check(!vault&&!wall,'release')
+  lip();step(side,[3]);check(spentWall===side&&!vault,'kick priority')
+  lip(54);step(side);check(wall&&!vault,'too low')
+  lip();step(0,[],307);step(side);check(!vault&&!wall,'expired grip')
+  reset();px=720;py=-392
+  step(-side,[],49);step(side,[],65)
+  check(vault&&vault.top===-392,'walk off and return')
   const grab=()=>{
    reset();px=side<0?-367:1559;py=-130;ground=false;mode='air';dir=side;step(side)
    check(wall===side,'setup')
