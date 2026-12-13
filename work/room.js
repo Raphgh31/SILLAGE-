@@ -114,7 +114,7 @@ const runningRoll=poseSelector(meta.salto_run,meta.salto_ms)
 let rollFromRun=false
 const rollDuration=meta.salto_ms.reduce((a,b)=>a+b,0)/1000
 let flipping=false, rollTime=0, rollDir=1
-function chooseSalto(){return Math.random()<.25}
+function chooseSalto(){return false}
 function flipFrame(dt){
  // A short hop or a raised platform can shorten the available flight.
  // Finish opening the legs before touchdown without rewinding the turn.
@@ -398,7 +398,7 @@ function stepDodge(dt,input){
 
 // Only continuous fast ground travel counts. A kick, fall, pivot or vault
 // cannot refill the approach distance while the player is on a wall.
-const FURY_TIME=10, FURY_REST=12, FURY_SPEED=1.25
+const FURY_TIME=10, FURY_REST=30, FURY_SPEED=1.25
 let furyLeft=0,recharge=0,approach=0,climbKick=0,climbTop=0
 function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
@@ -407,7 +407,9 @@ function activateFury(){
  fx('step')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
-const HOP_TIME=.15, HOP_GAP=40, HOP_RISE=26
+const HOP_TIME=.225, HOP_GAP=64, HOP_RISE=46
+// Push, drive the knee, extend the boot, then load the wall (cell 33).
+const hopFrames=[29,30,96,97,97,98,99,31,31,32,32]
 let corner=null
 function enterClimb(travel){
  if(!furyLeft||!onFloor())return
@@ -429,12 +431,11 @@ function enterClimb(travel){
  }
  if(py-climbTop<72)return false
  corner={x:px,y:py,end,u:0}
- const phase=age%.48
  climbKick=0
  mode='climb';ground=false;flipping=runningJump=compactLanding=false
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
- releasedFace=null;queued='';age=phase
+ releasedFace=null;queued=''
  fx('step')
  return true
 }
@@ -443,21 +444,21 @@ function stepCorner(dt,input){
  if(!furyLeft||input!==dir){
   // No wall kick or free grip in midair.
   corner=null;mode='air';runningJump=false;age=0
-  vx=0;vy=-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
+  vx=0;vy=-52*(1-c.u)*(1-3*c.u)/HOP_TIME-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
   airStep(dt,input)
   return
  }
  c.u=Math.min(1,c.u+dt/HOP_TIME)
  const u=c.u
- // Hermite tangents match the incoming run and outgoing climb.
+ // Lift off immediately, then accelerate upward into the first planted stride.
  const k=u*u*(3-2*u),distance=pace()*HOP_TIME
  px=c.x+(c.end-c.x)*k+dir*distance*u*(1-u)**2
- py=c.y-HOP_RISE*k-distance*u*u*(u-1)
- age=(age+dt*FURY_SPEED)%.48
- pose=26+Math.floor(age/.04)
+ py=c.y-52*u*(1-u)**2-HOP_RISE*k-distance*u*u*(u-1)
+ age=7*.04
+ pose=hopFrames[Math.min(10,Math.floor(u*11))]
  if(u<1-1e-8)return
  px=c.end;py=c.y-HOP_RISE;corner=null
- pose=meta.clips.ascension[pose-26]
+ pose=meta.clips.ascension[7]
  fx('step')
  if(jumpRequest>0){startJump(dir,input);pose=95}
 }

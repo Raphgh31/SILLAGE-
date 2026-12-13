@@ -1,3 +1,3 @@
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V37. On vient d’adoucir le passage du sol au mur sous Fury. Fais-moi un bref point sur les acquis et les pistes pour la suite, puis attends mon choix.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V38. Fury dure 10 s avec 30 s de recharge. Le saut vers le mur et la palette active ont évolué. Les deux saltos restent en pause. Fais-moi un bref point sur les acquis et les pistes pour la suite, puis attends mon choix.
 
 Préserve les pixels d’origine, la finesse du mouvement et la réactivité DualSense. À chaque évolution, teste le jeu, donne-moi un lien jouable et sauvegarde la nouvelle version sur GitHub en conservant les précédentes.

@@ -1,3 +1,45 @@
+// Cache palette substitutions at native resolution. Leave skin, boots and ink intact.
+const furyCells=new Map()
+const flames=new Map([
+ [0xfdced1,0xffefac],[0xd38e92,0xff7648],
+ [0xb396ce,0xf44858],[0x6e5385,0x922346],[0xaed0ee,0xffae52]
+])
+function emberCell(i){
+ if(furyCells.has(i))return furyCells.get(i)
+ const cell=document.createElement('canvas')
+ cell.width=160;cell.height=112
+ const ctx=cell.getContext('2d')
+ ctx.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)
+ const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
+ for(let j=0;j<d.length;j+=4){
+  const rgb=flames.get(d[j]<<16|d[j+1]<<8|d[j+2])
+  if(rgb!==undefined){d[j]=rgb>>16;d[j+1]=rgb>>8&255;d[j+2]=rgb&255}
+ }
+ ctx.putImageData(pixels,0,0)
+ furyCells.set(i,cell)
+ return cell
+}
+// Two windblown filaments, drawn behind the cape in local sprite space.
+function embers(t){
+ const sprint=mode==='run'||mode==='climb'
+ const burst=Math.max(0,1-t/.32)
+ for(let j=0;j<2;j++){
+  const n=Math.round((sprint?37:9)+burst*15-j*6)
+  for(let i=0;i<n;i++){
+   const h=Math.round(Math.sin(t*21-i*.22+j)*1.6)
+   const x=sprint?-12-i:-11-j*7+h
+   const y=sprint?-38+j*5+h:-20-i
+   if(i>n-5&&i<n-2)continue
+   rect(x,y,1,i<n*.48?2:1,j?'#ff5257':'#ffdf84')
+  }
+ }
+ for(let i=0;i<5;i++){
+  const p=(t*2+i*.2)%1
+  const x=sprint?-24-p*32:-19+i*9+Math.round(Math.sin(p*6+i)*3)
+  const y=sprint?-20-i*4-p*8:-9-p*49
+  rect(x,y,p<.6?2:1,p<.6?2:1,i%2?'#ff603e':'#ffed9c')
+ }
+}
 function rect(x,y,w,h,fill){
  const left=Math.round(x*scale),top=Math.round(y*scale)
  g.fillStyle=fill
@@ -78,16 +120,25 @@ function render(){
  g.clip('evenodd')
  if(corner){
   // Pivot around the pelvis. Match the rotated cell's anchor exactly at contact.
-  const u=corner.u,k=u*u*(3-2*u),lift=Math.sin(Math.PI*u)
-  x-=dir*(8*k+6*lift*lift)
-  sy-=24+11*k+5*lift*lift
+  const u=corner.u,v=clamp((u-.24)/.76,0,1)
+  const k=v*v*(3-2*v),lift=Math.sin(Math.PI*u)
+  x-=dir*(8*k+9*lift*lift)
+  sy-=24+11*k+6*lift*lift
   g.translate(Math.round(x*scale),Math.round(sy*scale))
   g.scale(dir,1);g.rotate(-Math.PI*.5*k)
   g.translate(0,Math.round(24*scale))
  }else{
   g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
  }
- g.drawImage(imgs.atlas,pose%7*160,Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+ if(furyLeft){
+  g.save()
+  if(mode==='climb'&&!corner){
+   g.translate(-8*scale,-35*scale);g.rotate(-Math.PI/2);g.translate(0,24*scale)
+  }
+  embers(FURY_TIME-furyLeft)
+  g.restore()
+ }
+ g.drawImage(furyLeft?emberCell(pose):imgs.atlas,furyLeft?0:pose%7*160,furyLeft?0:Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }

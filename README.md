@@ -1,12 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V37** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V38** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V38 · Fury et premier appui
+
+[Essayer face au mur](output/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
+
+Appuyer sur R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Fury est prête au départ, dure 10 s puis se recharge en 30 s. La vitesse passe de 316 à 395 px/s. Les cheveux dorés, la cape corail, les deux filets lumineux et les braises disparaissent à la fin de Fury. Le rendu applique la palette à la volée dans `work/paint.js`. Les 331 cellules originales sont intactes.
+
+Avec 86 px de piste au minimum, le saut d’allègement commence à 64 px du contact et monte de 46 px en 225 ms. Dans `work/room.js`, `hopFrames` combine la poussée, le genou relevé et le premier appui. La rotation démarre après la poussée. Relâcher avant le contact interrompt la montée. Un saut demandé pendant le raccord déclenche un rebond au contact.
+
+Les saltos avant et arrière sont suspendus. Les planches restent disponibles avec P et les deux mouvements sont jouables en V37. Les essais de régression réactivent uniquement les séquences archivées dans leur navigateur de test.
+
 ## V37 · Du sol au mur sous Fury
 
-[Départ face au mur](output/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
+[Départ face au mur](versions/v37/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Le petit saut démarre à environ 40 px du point de contact et monte de 26 px en 150 ms. Il faut toujours 86 px de piste au total. Le corps pivote autour du bassin pendant la foulée, puis reprend le cycle mural à la même phase. Un saut demandé pendant le raccord déclenche un rebond au contact. Relâcher avant le contact interrompt la montée.
 
@@ -87,8 +97,6 @@ python -m http.server 3000 --directory output
 | Déplacement | Stick gauche ou croix directionnelle | ← → ou Q D |
 | Fury | R2 | U |
 | Course murale sous Fury | Maintenir le stick à fond vers le mur avec élan | Maintenir ← ou → avec élan |
-| Salto arrière | L2 au sol | I |
-| Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Voltige | Courir vers la marche | Maintenir la direction vers la marche |
 | Saut et rebond mural | Triangle ou L1 | Espace ou ↑ |
 | Attaque, puis deuxième coup sur un nouvel appui | Carré ou Rond | J ou O |

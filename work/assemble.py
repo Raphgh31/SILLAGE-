@@ -36,7 +36,7 @@ s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
 s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+s[s.index('let tab=0'):]
 s=s.replace('tab===4','tab===11').replace('tab!==4','tab!==11').replace('k===4','k===11')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
-s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','Minutage du premier")
+s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','Minutage du premier")
 s=s.replace("setTab(mode==='attack'","setTab(meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'")
 s=s.replace(' let total=0;starts=', ''' if(k===5){
   const {entry,entry_ms,loop_ms}=meta.wall_motion
@@ -94,10 +94,10 @@ s=s.replace('c.clearRect(0,0,160,112);c.drawImage',"""c.clearRect(0,0,160,112)
 # Keep the original game template and source film intact.
 s=s.replace('tab===11','tab===12').replace('tab!==11','tab!==12').replace('k===11','k===12')
 s=s.replace('<button>Source · 594','<button>Salto arrière</button><button>Source · 594')
-s=s.replace("','Minutage du premier","','68 poses · L2 ou I au sol pour esquiver vers l’arrière.','Minutage du premier")
+s=s.replace("','Minutage du premier","','68 poses · Archive · Salto arrière en pause.','Minutage du premier")
 s=s.replace(' if(k===10)durations',' if(k===11)durations=meta.back_ms\n if(k===10)durations')
 s=s.replace('setTab(meta.clips.virage','setTab(meta.clips.esquive.includes(pose)?11:meta.clips.virage').replace('||tab===9)','||tab===9||tab===11)')
-s=s.replace(" if(m==='jump')", """ if(m==='dodge'){startDodge();return}
+s=s.replace(" if(m==='jump')", """ if(m==='dodge'){return}
  if(mode==='dodge'&&m!=='jump'){
   if(age>=touchTime-.10){queued=m;ttl=.13}
   return
@@ -107,14 +107,12 @@ s=s.replace(' if(axis||att||sl||jump||reset)',""" const dodge=btn(6)||(gp.button
  if(dodge&&!past[6]&&!reset)action('dodge')
  if(axis||att||sl||jump||reset||dodge)""").replace('btn(raw?0:1)]','btn(raw?0:1),dodge]')
 s=s.replace("'KeyK','Space'", "'KeyI','KeyK','Space'").replace("keys.add(k)","keys.add(k);if(k==='KeyI')action('dodge')")
-s=s.replace('<div class="hint" id="attackHint">','<div class="hint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Esquive</div><div class="hint" id="attackHint">')
-s=s.replace('<button data-act="slide"', '<button data-act="dodge" aria-label="Salto arrière"><svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 4 8M4 5v7h7"/></svg></button><button data-act="slide"')
 s=s.replace("['jump','attack','slide']", "['jump','attack','slide','dodge']")
 s=s.replace('tab===12','tab===13').replace('tab!==12','tab!==13').replace('k===12','k===13')
 s=s.replace('<button>Source · 594','<button>Course murale</button><button>Source · 594')
 s=s.replace("','Minutage du premier","','12 poses · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
 s=s.replace(' if(k===11)durations',' if(k===12)durations=meta.wall_run.ms\n if(k===11)durations')
-s=s.replace('setTab(meta.clips.esquive','setTab(corner?0:meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
+s=s.replace('setTab(meta.clips.esquive','setTab(corner?(pose>=95?4:0):meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
 s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.clips.ascension.includes(i)){
   c.fillStyle='#41465a';c.fillRect(83,0,77,112)
   c.fillStyle='#959bb5';c.fillRect(83,0,1,112)

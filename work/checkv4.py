@@ -80,10 +80,10 @@ with sync_playwright() as pw:
   Math.random=()=>(i+.5)/100
   reset();step(0,[3])
   if(flipping)picks++
-  check(flipping===(i<25),'salto threshold')
+  check(!flipping,'salto threshold')
  }
  Math.random=random
- check(picks===25,'probability')
+ check(picks===0,'probability')
  chooseSalto=()=>false
  let prior=0
  check(stickCurve(.15)===0&&stickCurve(.151)>.779&&stickCurve(1)===1,'stick limits')

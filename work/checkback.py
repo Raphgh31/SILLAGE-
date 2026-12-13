@@ -24,6 +24,11 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       function check(ok,label){if(!ok)throw Error(label+' '+[mode,age,px,py,pose])}
       function run(n){for(let i=0;i<n;i++)tick(1/240)}
+      resetRoom();pad.buttons[6]={value:.6};gamepad();run(2);check(mode==='idle','L2 disabled')
+      pad.buttons[6]={value:0};gamepad();check(!document.querySelector('[data-act=dodge]'),'touch disabled')
+      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyI'}));check(mode==='idle','I disabled')
+      // Exercise the archived sequence in isolation.
+      const normalAction=action;action=m=>m==='dodge'?startDodge():normalAction(m)
       resetRoom();px=790;action('dodge')
       const at=ms=>{while(age+1e-8<ms/1000)tick(Math.min(1/240,ms/1000-age))}
       at(75);check(ground&&evading()&&px===790,'load')

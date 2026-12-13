@@ -1,20 +1,8 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V37 du 13 décembre 2026**
+**Salle grise · V38 du 13 décembre 2026**
 
-## Début de la prochaine conversation
-
-Lire `MESSAGE.txt` et repartir de `main` (repère `v37`). Servir `output` avec `python -m http.server 3000 --directory output` et ouvrir `/?mur`. Les notes de version sont classées de la plus récente à la plus ancienne. Les règles V37 et V36 remplacent la montée automatique de la V35.
-
-La prochaine mécanique reste à choisir. Le joueur souhaite enrichir Fury et envisage le salto arrière comme une esquive pour de futurs combats. Aucun autre pouvoir précis n’est décidé. Garder la silhouette fine, les pixels de référence et les commandes réactives. Vérifier le ressenti avec le joueur sur DualSense physique, les tests automatisés simulent la manette.
-
-Le raccord de la V37 utilise `corner`, `enterClimb` et `stepCorner` dans `work/room.js`, puis une rotation dans `work/paint.js`. Les 331 cellules de la V36 sont intactes. `work/checkclimb.py` vérifie les deux côtés, les interruptions, la fin de Fury, les plafonds et les rebonds. Lancer `python verifier.py` avant livraison. Archiver la version précédente dans `versions`, actualiser les notes et le message, fournir un lien jouable et vérifier la branche et le tag après publication sur GitHub.
-
-| Autres acquis récents | Commande | Fonction |
-| --- | --- | --- |
-| Salto arrière | L2 ou I | Esquive avec réception basse et reprise de contrôle rapide. |
-| Fury | R2 ou U | 10 s de vitesse et de portée accrues, puis 12 s de recharge. |
-| Course murale | Sous Fury, courir à fond vers le mur | Petit saut de raccord, montée verticale, rebond ou franchissement du sommet. |
+Lire `MESSAGE.txt`, repartir de `main` (repère `v38`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V38 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -22,13 +10,23 @@ Le raccord de la V37 utilise `corner`, `enterClimb` et `stepCorner` dans `work/r
 | Changement de direction glissé | Inverser le stick en pleine course. | Le pied se plante et le bassin descend. La direction répond immédiatement, puis la cape et les cheveux suivent. |
 | Franchissement suspendu | Après une chute ou un rebond, pousser vers la paroi quand les mains atteignent le bord haut. | Les deux mains prennent le poids du corps, puis la jambe prend le relais. Relâcher pour rester en haut ou maintenir pour repartir. |
 
-Le salto avant est déjà intégré. Il varie visuellement un saut ordinaire sur quatre en moyenne, sans modifier la trajectoire. Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
+Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V38 · Fury et premier appui
+
+[Essayer face au mur](output/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
+
+Appuyer sur R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Fury est prête au départ, dure 10 s puis se recharge en 30 s. La vitesse passe de 316 à 395 px/s. Les cheveux dorés, la cape corail, les deux filets lumineux et les braises disparaissent à la fin de Fury. Le rendu applique la palette à la volée dans `work/paint.js`. Les 331 cellules originales sont intactes.
+
+Avec 86 px de piste au minimum, le saut d’allègement commence à 64 px du contact et monte de 46 px en 225 ms. Dans `work/room.js`, `hopFrames` combine la poussée, le genou relevé et le premier appui. La rotation démarre après la poussée. Relâcher avant le contact interrompt la montée. Un saut demandé pendant le raccord déclenche un rebond au contact.
+
+Les saltos avant et arrière sont suspendus. Les planches restent disponibles avec P et les deux mouvements sont jouables en V37. Les essais de régression réactivent uniquement les séquences archivées dans leur navigateur de test.
+
 ## V37 · Du sol au mur sous Fury
 
-[Départ face au mur](output/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
+[Départ face au mur](versions/v37/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Le petit saut démarre à environ 40 px du point de contact et monte de 26 px en 150 ms. Il faut toujours 86 px de piste au total. Le corps pivote autour du bassin pendant la foulée, puis reprend le cycle mural à la même phase. Un saut demandé pendant le raccord déclenche un rebond au contact. Relâcher avant le contact interrompt la montée.
 
@@ -155,8 +153,6 @@ Le joueur cherche une sensation de vitesse immédiate, des appuis lisibles et un
 | Courir | Stick gauche ou croix directionnelle | ← → ou Q D |
 | Fury | R2 | U |
 | Course murale sous Fury | Maintenir le stick à fond vers le mur avec élan | Maintenir ← ou → avec élan |
-| Salto arrière | L2 au sol | I |
-| Salto avant | Automatique sur 25 % des sauts | Même règle |
 | Voltige | Maintenir le stick vers la marche | Maintenir la direction vers la marche |
 | Saut et rebond | Triangle ou L1 | Espace ou ↑ |
 | Attaque et enchaînement | Carré ou Rond | J ou O |

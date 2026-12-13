@@ -3,6 +3,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 import os,json
 meta=json.load(open('data.json'))
+assert Image.open('../versions/v37/atlas.png').convert('RGBA').tobytes()==Image.open('atlas.png').convert('RGBA').tobytes()
 old=Image.open('../versions/v34/atlas.png').convert('RGBA')
 new=Image.open('atlas.png').convert('RGBA')
 def cell(atlas,i):
@@ -33,11 +34,14 @@ with sync_playwright() as pw:
        step(side,Math.ceil(dist/395*240)+1)
      }
      check(px===1430,'spawn')
+     const base=emberCell(30);check(base===emberCell(30),'cached Fury cell')
+     const colors=base.getContext('2d').getImageData(0,0,160,112).data
+     check(colors.some((v,i)=>i%4===0&&v===244&&colors[i+1]===72&&colors[i+2]===88),'coral cape')
      resetRoom();step(1,140);check(ground&&px===1559,'normal wall')
      resetRoom();gp.buttons[7]={pressed:true};step(0,2399)
      check(furyLeft>0&&pace()===395,'duration')
-     step(0);activateFury();check(!furyLeft&&recharge===12&&pace()===316,'cooldown')
-     step(0,2880);step(0);check(!furyLeft&&!recharge,'held trigger')
+     step(0);activateFury();check(!furyLeft&&recharge===30&&pace()===316,'cooldown')
+     step(0,7199);activateFury();check(!furyLeft&&recharge>0,'full recharge');step(0);step(0);check(!furyLeft&&!recharge,'held trigger')
      gp.buttons[7]={pressed:false};step(0);gp.buttons[7]={value:.6};step(0)
      check(furyLeft>9,'analog trigger');gp.buttons[7]={pressed:false}
      function jumpRange(boost){
@@ -56,20 +60,20 @@ with sync_playwright() as pw:
         check(corner&&ground===false&&py===0,'hop start')
        }
        takeoff()
-       for(let i=0;i<36;i++){
+       for(let i=0;i<54;i++){
         const x=px,y=py
         step(s);render()
         check((px-x)*s>=0&&Math.abs(px-x)<2&&py<=y&&py>y-2,'continuous arc')
        }
-       check(!corner&&py===-26&&mode==='climb'&&nearbyWall(s),'wall contact')
-       takeoff();step(s,12);step(s,1,true);step(s,23)
+       check(!corner&&py===-46&&mode==='climb'&&nearbyWall(s),'wall contact')
+       takeoff();step(s,12);step(s,1,true);step(s,41)
        check(spentWall===s&&vx*s<0,'buffered kick on contact')
        takeoff();step(s,15);step(-s,4)
        check(!corner&&!wall&&mode==='air','cancel')
        takeoff();step(s,18);furyLeft=.001;step(0,100)
        check(!corner&&ground&&py===0,'expiry during hop')
        approachWall(s);check(mode==='climb','entry')
-       step(s,42);check(py<0&&py>=-80&&!corner&&mode==='climb','rise')
+       step(s,42);check(py<0&&py>=-100&&!corner&&mode==='climb','rise')
        $('sheets').click();check(tab===12&&ids[frame]===pose,'reader');gallery.close()
        step(s,42);furyLeft=.01;step(s,4);check(wall===s&&!furyLeft,'expiry grip')
        step(s,550);check(ground&&py===0&&mode==='idle','cannot repeat')
@@ -89,7 +93,7 @@ with sync_playwright() as pw:
        step(-s,16);check(!wall&&vy>0,'release')
        approachWall(s);step(s,38);step(0,1,true)
        check(spentWall===s&&vx*s<0&&vy<0,'kick')
-       approachWall(s);step(s,20);step(-s,10);step(s,50)
+       approachWall(s);step(s,26);step(-s,10);step(s,50)
        check(!wall&&mode!=='climb','no regrab')
      }
      resetRoom();activateFury();step(.8,200);check(ground&&px===1559,'slow')
