@@ -1,42 +1,64 @@
-// Cache palette substitutions at native resolution. Leave skin, boots and ink intact.
-const furyCells=new Map()
-const flames=new Map([
- [0xfdced1,0xffefac],[0xd38e92,0xff7648],
- [0xb396ce,0xf44858],[0x6e5385,0x922346],[0xaed0ee,0xffae52]
-])
-function emberCell(i){
- if(furyCells.has(i))return furyCells.get(i)
+// Original, everyday, Fury. Keep the source video and atlas untouched.
+const pigments=[
+ [0x03010a,0x211522,0x261424],[0x242427,0x352331,0x392136],
+ [0x46474b,0x573e4a,0x704050],[0x6e5385,0x753744,0xa32646],
+ [0xb396ce,0xbd6055,0xff5560],[0xd38e92,0xb46a44,0xff8945],
+ [0xfdced1,0xe9b86e,0xfff6ba],[0xfbe4db,0xf6d0b1,0xffdfbf],
+ [0xd5afa1,0xc68a73,0xde9574],[0xaed0ee,0xc88c51,0xffc457],
+ [0xfafafa,0xfff6e5,0xfffcef],[0x6d5081,0x733744,0x99203d],
+ [0x85649a,0x904145,0xd13649],[0x9971ac,0x9e4948,0xe44350],
+ [0xa67dbd,0xaf554f,0xf84a5a],[0x906aa3,0x984547,0xdc404d]
+]
+const palettes=[1,2].map(n=>new Map(pigments.map(row=>[row[0],row[n]])))
+const coloredCells=[new Map(),new Map()]
+function tintedCell(i,hot){
+ const cache=coloredCells[+hot],palette=palettes[+hot]
+ if(cache.has(i))return cache.get(i)
  const cell=document.createElement('canvas')
  cell.width=160;cell.height=112
  const ctx=cell.getContext('2d')
- ctx.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)
+ const [source,j,cols]=i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
+ ctx.drawImage(source,j%cols*160,Math.floor(j/cols)*112,160,112,0,0,160,112)
  const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
  for(let j=0;j<d.length;j+=4){
-  const rgb=flames.get(d[j]<<16|d[j+1]<<8|d[j+2])
+  const rgb=palette.get(d[j]<<16|d[j+1]<<8|d[j+2])
   if(rgb!==undefined){d[j]=rgb>>16;d[j+1]=rgb>>8&255;d[j+2]=rgb&255}
  }
  ctx.putImageData(pixels,0,0)
- furyCells.set(i,cell)
+ cache.set(i,cell)
  return cell
 }
 // Two windblown filaments, drawn behind the cape in local sprite space.
 function embers(t){
- const sprint=mode==='run'||mode==='climb'
+ const flying=mode==='air'&&!wall&&runningJump&&Math.abs(vx)>180
+ const sprint=flying||mode==='run'||mode==='climb'
  const burst=Math.max(0,1-t/.32)
  for(let j=0;j<2;j++){
-  const n=Math.round((sprint?37:9)+burst*15-j*6)
+  const n=Math.round((flying?24:sprint?37:9)+burst*15-j*6)
   for(let i=0;i<n;i++){
    const h=Math.round(Math.sin(t*21-i*.22+j)*1.6)
    const x=sprint?-12-i:-11-j*7+h
-   const y=sprint?-38+j*5+h:-20-i
+   const y=sprint?-38+j*5+h+(flying?Math.round(-vy*i/1300):0):-28-i
    if(i>n-5&&i<n-2)continue
-   rect(x,y,1,i<n*.48?2:1,j?'#ff5257':'#ffdf84')
+   rect(x,y,1,i<n*.48?2:1,j?'#ff6462':'#ffea95')
   }
  }
+ // Fine sparks shed at different speeds, with a brief four-point glint.
+ if(sprint)for(let i=0;i<4;i++){
+  const p=(t*(1.55+i*.19)+i*.37)%1
+  const x=Math.round(-28-39*p),y=Math.round(-37+5*i-11*p*p+2*Math.sin(i+p*5))
+  g.globalAlpha=1-p*p
+  rect(x,y,p<.46?3:1,1,i%2?'#ff9651':'#fff4aa')
+  if(i===2&&p>.38&&p<.55){
+   rect(x+1,y-1,1,3,'#fffada')
+   rect(x,y,3,1,'#fffada')
+  }
+ }
+ g.globalAlpha=1
  for(let i=0;i<5;i++){
   const p=(t*2+i*.2)%1
   const x=sprint?-24-p*32:-19+i*9+Math.round(Math.sin(p*6+i)*3)
-  const y=sprint?-20-i*4-p*8:-9-p*49
+  const y=sprint?-23-i*4-p*8-(flying?vy*p/45:0):-16-p*42
   rect(x,y,p<.6?2:1,p<.6?2:1,i%2?'#ff603e':'#ffed9c')
  }
 }
@@ -119,26 +141,31 @@ function render(){
  }
  g.clip('evenodd')
  if(corner){
-  // Pivot around the pelvis. Match the rotated cell's anchor exactly at contact.
-  const u=corner.u,v=clamp((u-.24)/.76,0,1)
-  const k=v*v*(3-2*v),lift=Math.sin(Math.PI*u)
-  x-=dir*(8*k+9*lift*lift)
-  sy-=24+11*k+6*lift*lift
-  g.translate(Math.round(x*scale),Math.round(sy*scale))
-  g.scale(dir,1);g.rotate(-Math.PI*.5*k)
-  g.translate(0,Math.round(24*scale))
+  // Place the authored hip in world space, independently of camera smoothing.
+  const [hx,hy]=meta.approach[pose-331]
+  const edge=Math.round((ox+corner.end+dir*HALF)*scale)
+  const floorY=Math.round((oy+corner.y)*scale)
+  const dx=Math.round((66-hx)*Math.round(160*scale)/160)
+  const dy=Math.round((57-hy)*Math.round(112*scale)/112)
+  g.translate(edge-dir*(dx+Math.round(-66*scale)),floorY-dy-Math.round(-94*scale))
+  g.scale(dir,1)
  }else{
   g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
  }
  if(furyLeft){
   g.save()
-  if(mode==='climb'&&!corner){
+  if(corner){
+   // Only the streamers turn. The character is rasterised at native resolution.
+   g.translate(0,-37*scale)
+   g.rotate(-Math.PI*.5*corner.u**1.5)
+   g.translate(0,30*scale)
+  }else if(mode==='climb'){
    g.translate(-8*scale,-35*scale);g.rotate(-Math.PI/2);g.translate(0,24*scale)
   }
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
- g.drawImage(furyLeft?emberCell(pose):imgs.atlas,furyLeft?0:pose%7*160,furyLeft?0:Math.floor(pose/7)*112,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+ g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }

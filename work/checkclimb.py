@@ -34,9 +34,23 @@ with sync_playwright() as pw:
        step(side,Math.ceil(dist/395*240)+1)
      }
      check(px===1430,'spawn')
-     const base=emberCell(30);check(base===emberCell(30),'cached Fury cell')
+     const base=tintedCell(30,true);check(base===tintedCell(30,true),'cached Fury cell')
      const colors=base.getContext('2d').getImageData(0,0,160,112).data
-     check(colors.some((v,i)=>i%4===0&&v===244&&colors[i+1]===72&&colors[i+2]===88),'coral cape')
+     check(colors.some((v,i)=>i%4===0&&v===255&&colors[i+1]===85&&colors[i+2]===96),'coral cape')
+     const normalCell=tintedCell(30,false)
+     const everyday=normalCell.getContext('2d').getImageData(0,0,160,112).data
+     check(everyday.some((v,i)=>i%4===0&&v===189&&everyday[i+1]===96&&everyday[i+2]===85),'everyday cape')
+     check(colors.every((v,i)=>i%4!==3||v===everyday[i]),'same silhouette')
+     for(let j=0;j<64;j++){
+       const [x,y]=meta.approach[j],contact=[]
+       const data=tintedCell(331+j,true).getContext('2d').getImageData(0,0,160,112).data
+       for(let i=3;i<data.length;i+=4)if(data[i]){
+        const dx=(i>>2)%160-66+x
+        check(dx<0,'wall penetration')
+        if(dx===-1)contact.push(Math.floor(i/640)-57+y)
+       }
+       check(contact.join()===(j<44?'':'-87,-86,-85,-84,-83'),'fixed boot '+j)
+     }
      resetRoom();step(1,140);check(ground&&px===1559,'normal wall')
      resetRoom();gp.buttons[7]={pressed:true};step(0,2399)
      check(furyLeft>0&&pace()===395,'duration')
@@ -60,20 +74,24 @@ with sync_playwright() as pw:
         check(corner&&ground===false&&py===0,'hop start')
        }
        takeoff()
-       for(let i=0;i<54;i++){
+       for(let i=0;i<64;i++){
         const x=px,y=py
         step(s);render()
         check((px-x)*s>=0&&Math.abs(px-x)<2&&py<=y&&py>y-2,'continuous arc')
        }
-       check(!corner&&py===-46&&mode==='climb'&&nearbyWall(s),'wall contact')
-       takeoff();step(s,12);step(s,1,true);step(s,41)
+       check(!corner&&py===-60&&mode==='climb'&&nearbyWall(s),'wall contact')
+       takeoff();step(s,47)
+       $('sheets').click();check(tab===12&&ids[frame]===pose&&ids[64]===327,'hop reader');gallery.close()
+       step(0);check(wall===s,'rest on first foot')
+       takeoff();step(s,49);furyLeft=.001;step(s);check(wall===s,'expiry on first foot')
+       takeoff();step(s,12);step(s,1,true);step(s,31)
        check(spentWall===s&&vx*s<0,'buffered kick on contact')
        takeoff();step(s,15);step(-s,4)
        check(!corner&&!wall&&mode==='air','cancel')
        takeoff();step(s,18);furyLeft=.001;step(0,100)
        check(!corner&&ground&&py===0,'expiry during hop')
        approachWall(s);check(mode==='climb','entry')
-       step(s,42);check(py<0&&py>=-100&&!corner&&mode==='climb','rise')
+       step(s,42);check(py<0&&py>=-110&&!corner&&mode==='climb','rise')
        $('sheets').click();check(tab===12&&ids[frame]===pose,'reader');gallery.close()
        step(s,42);furyLeft=.01;step(s,4);check(wall===s&&!furyLeft,'expiry grip')
        step(s,550);check(ground&&py===0&&mode==='idle','cannot repeat')
@@ -88,12 +106,14 @@ with sync_playwright() as pw:
        approachWall(s);step(s,34);step(s,1,true);step(s,128)
        check(wall===-s,'held approach at opposite face')
        step(0,2);step(s,5);check(!wall&&vy>0,'deliberate release')
+       approachWall(s,86);check(corner,'minimum runway')
+       approachWall(s,85);check(!corner&&ground,'below minimum')
        approachWall(s,70);step(s,150);check(ground&&mode==='idle','short')
        approachWall(s);step(s,35);step(0);check(wall===s,'neutral')
        step(-s,16);check(!wall&&vy>0,'release')
        approachWall(s);step(s,38);step(0,1,true)
        check(spentWall===s&&vx*s<0&&vy<0,'kick')
-       approachWall(s);step(s,26);step(-s,10);step(s,50)
+       approachWall(s);step(s,38);step(-s,10);step(s,50)
        check(!wall&&mode!=='climb','no regrab')
      }
      resetRoom();activateFury();step(.8,200);check(ground&&px===1559,'slow')

@@ -110,9 +110,9 @@ s=s.replace("'KeyK','Space'", "'KeyI','KeyK','Space'").replace("keys.add(k)","ke
 s=s.replace("['jump','attack','slide']", "['jump','attack','slide','dodge']")
 s=s.replace('tab===12','tab===13').replace('tab!==12','tab!==13').replace('k===12','k===13')
 s=s.replace('<button>Source · 594','<button>Course murale</button><button>Source · 594')
-s=s.replace("','Minutage du premier","','12 poses · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
-s=s.replace(' if(k===11)durations',' if(k===12)durations=meta.wall_run.ms\n if(k===11)durations')
-s=s.replace('setTab(meta.clips.esquive','setTab(corner?(pose>=95?4:0):meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
+s=s.replace("','Minutage du premier","','Impulsion et foulée · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier")
+s=s.replace(' if(k===11)durations',' if(k===12){ids=[...meta.approach.map((_,i)=>331+i),...ids.slice(8),...ids.slice(0,8)];durations=[...meta.approach.map(()=>1000/240),...meta.wall_run.ms]}\n if(k===11)durations')
+s=s.replace('setTab(meta.clips.esquive','setTab(corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive')
 s=s.replace(' const suspended=meta.clips.suspension.includes(i)',""" if(meta.clips.ascension.includes(i)){
   c.fillStyle='#41465a';c.fillRect(83,0,77,112)
   c.fillStyle='#959bb5';c.fillRect(83,0,1,112)
@@ -131,4 +131,10 @@ s=s.replace(" if(dodge&&!past", """ const fury=btn(7)||(gp.buttons[7]?.value||0)
  if(fury&&!past[7]&&!reset)activateFury()
  if(dodge&&!past""").replace('||reset||dodge)','||reset||dodge||fury)').replace(',dodge]',',dodge,fury]')
 s=s.replace("'KeyI','KeyK'", "'KeyU','KeyI','KeyK'").replace("keys.add(k);","keys.add(k);if(k==='KeyU')activateFury();")
+s=s.replace(" c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)", """ if(i>=331){
+  const [hx,hy]=meta.approach[i-331]
+  c.fillStyle='#41465a';c.fillRect(66-hx,0,100,112);c.fillRect(0,57-hy,160,112)
+ }
+ if(tab===13)c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)
+ else c.drawImage(tintedCell(i,tab===12||!!furyLeft),0,0)""")
 Path('game.html').write_text(s)

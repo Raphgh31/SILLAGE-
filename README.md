@@ -1,12 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V38** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V39** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V39 · Or miel et corail
+
+[Essayer face au mur](output/index.html?mur) · [Comparer à la V38](versions/v38/index.html?mur)
+
+La palette de base reprend les tons de Fury en plus sourd, sans particules. La cape passe au corail, les cheveux à l’or miel, les bottes au brun prune. Les 16 couleurs du sprite sont adaptées dans `work/paint.js`. Les dessins et la transparence des 331 poses de référence sont conservés. Le lecteur Source et les exports d’origine gardent leurs couleurs de référence. R2 ou U éclaircit les tons et déclenche les filaments et les braises. Durée de 10 s et recharge de 30 s. Les deux saltos restent suspendus.
+
+Sous Fury, maintenir le stick à fond vers un mur haut avec au moins 86 px de piste. Le saut commence à environ 72 px du contact et fait gagner 60 px. Les 17 clés de `work/approach.py` pilotent le bassin, les deux jambes, le buste et le mouvement des cheveux et de la cape. `work/build.py` ajoute une feuille distincte de 64 poses à la version autonome. Le lecteur P les présente dans Course murale avant la première foulée verticale.
+
+La botte prend appui après 44 pas à 240 Hz (183 ms) puis reste fixe pendant les 20 derniers pas (83 ms). Avant le contact, relâcher interrompt le saut et une demande de rebond est mémorisée. Dès le contact, relâcher donne une prise et sauter déclenche le rebond. Le premier déplacement depuis le repos compte pour l’élan des deux côtés. Vérifier la réaction et le ressenti sur DualSense physique.
+
 ## V38 · Fury et premier appui
 
-[Essayer face au mur](output/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
+[Essayer face au mur](versions/v38/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
 
 Appuyer sur R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Fury est prête au départ, dure 10 s puis se recharge en 30 s. La vitesse passe de 316 à 395 px/s. Les cheveux dorés, la cape corail, les deux filets lumineux et les braises disparaissent à la fin de Fury. Le rendu applique la palette à la volée dans `work/paint.js`. Les 331 cellules originales sont intactes.
 

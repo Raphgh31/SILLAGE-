@@ -407,9 +407,7 @@ function activateFury(){
  fx('step')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
-const HOP_TIME=.225, HOP_GAP=64, HOP_RISE=46
-// Push, drive the knee, extend the boot, then load the wall (cell 33).
-const hopFrames=[29,30,96,97,97,98,99,31,31,32,32]
+const HOP_TIME=64/240, HOP_GAP=72, HOP_RISE=60, PLANT=44/64
 let corner=null
 function enterClimb(travel){
  if(!furyLeft||!onFloor())return
@@ -430,7 +428,7 @@ function enterClimb(travel){
   climbTop=Math.max(climbTop,b.b+BODY)
  }
  if(py-climbTop<72)return false
- corner={x:px,y:py,end,u:0}
+ corner={x:px,y:py,end,u:0};pose=331
  climbKick=0
  mode='climb';ground=false;flipping=runningJump=compactLanding=false
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
@@ -441,26 +439,35 @@ function enterClimb(travel){
 }
 function stepCorner(dt,input){
  const c=corner
+ if(c.planted&&(jumpRequest||!furyLeft||input!==dir)){
+  corner=null
+  stepClimb(dt,input)
+  return
+ }
  if(!furyLeft||input!==dir){
   // No wall kick or free grip in midair.
   corner=null;mode='air';runningJump=false;age=0
-  vx=0;vy=-52*(1-c.u)*(1-3*c.u)/HOP_TIME-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
+  vx=0;vy=-66*(1-c.u)*(1-3*c.u)/HOP_TIME-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
   airStep(dt,input)
   return
  }
  c.u=Math.min(1,c.u+dt/HOP_TIME)
  const u=c.u
- // Lift off immediately, then accelerate upward into the first planted stride.
- const k=u*u*(3-2*u),distance=pace()*HOP_TIME
- px=c.x+(c.end-c.x)*k+dir*distance*u*(1-u)**2
- py=c.y-52*u*(1-u)**2-HOP_RISE*k-distance*u*u*(u-1)
- age=7*.04
- pose=hopFrames[Math.min(10,Math.floor(u*11))]
+ // The collision box reaches the wall with the toe, before extension.
+ const w=Math.min(1,u/PLANT),distance=pace()*HOP_TIME
+ // Constant approach followed by a short deceleration into the plant.
+ const progress=(w-2.5*Math.max(0,w-.8)**2)/.9
+ px=c.x+(c.end-c.x)*progress
+ py=c.y-66*u*(1-u)**2-HOP_RISE*u*u*(3-2*u)-distance*u*u*(u-1)
+ pose=331+Math.min(63,Math.floor(u*64+1e-8))
+ if(u>=PLANT-1e-8){
+  px=c.end
+  if(!c.planted){fx('step');c.planted=true}
+  if(jumpRequest>0){corner=null;startJump(dir,input);pose=95;return}
+ }
  if(u<1-1e-8)return
- px=c.end;py=c.y-HOP_RISE;corner=null
- pose=meta.clips.ascension[7]
- fx('step')
- if(jumpRequest>0){startJump(dir,input);pose=95}
+ py=c.y-HOP_RISE;corner=null
+ age=8*.04;pose=meta.clips.ascension[8]
 }
 function stepClimb(dt,input){
  if(corner){stepCorner(dt,input);return}
@@ -596,8 +603,8 @@ function tick(dt){
   }
  }
  }
- if(ground&&mode==='run'&&stride>=.97&&oldDir===input&&
-    (before==='run'||before==='idle'))approach+=Math.abs(px-startX)
+ if(ground&&mode==='run'&&stride>=.97&&
+    (before==='idle'||(before==='run'&&oldDir===input)))approach+=Math.abs(px-startX)
  else approach=0
  if(ground&&mode==='run'){
   runTime+=dt

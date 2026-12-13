@@ -1,8 +1,8 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V38 du 13 décembre 2026**
+**Salle grise · V39 du 13 décembre 2026**
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v38`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V38 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v39`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V39 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -14,9 +14,19 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V39 · Or miel et corail
+
+[Essayer face au mur](output/index.html?mur) · [Comparer à la V38](versions/v38/index.html?mur)
+
+La palette de base reprend les tons de Fury en plus sourd, sans particules. La cape passe au corail, les cheveux à l’or miel, les bottes au brun prune. Les 16 couleurs du sprite sont adaptées dans `work/paint.js`. Les dessins et la transparence des 331 poses de référence sont conservés. Le lecteur Source et les exports d’origine gardent leurs couleurs de référence. R2 ou U éclaircit les tons et déclenche les filaments et les braises. Durée de 10 s et recharge de 30 s. Les deux saltos restent suspendus.
+
+Sous Fury, maintenir le stick à fond vers un mur haut avec au moins 86 px de piste. Le saut commence à environ 72 px du contact et fait gagner 60 px. Les 17 clés de `work/approach.py` pilotent le bassin, les deux jambes, le buste et le mouvement des cheveux et de la cape. `work/build.py` ajoute une feuille distincte de 64 poses à la version autonome. Le lecteur P les présente dans Course murale avant la première foulée verticale.
+
+La botte prend appui après 44 pas à 240 Hz (183 ms) puis reste fixe pendant les 20 derniers pas (83 ms). Avant le contact, relâcher interrompt le saut et une demande de rebond est mémorisée. Dès le contact, relâcher donne une prise et sauter déclenche le rebond. Le premier déplacement depuis le repos compte pour l’élan des deux côtés. Vérifier la réaction et le ressenti sur DualSense physique.
+
 ## V38 · Fury et premier appui
 
-[Essayer face au mur](output/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
+[Essayer face au mur](versions/v38/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
 
 Appuyer sur R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Fury est prête au départ, dure 10 s puis se recharge en 30 s. La vitesse passe de 316 à 395 px/s. Les cheveux dorés, la cape corail, les deux filets lumineux et les braises disparaissent à la fin de Fury. Le rendu applique la palette à la volée dans `work/paint.js`. Les 331 cellules originales sont intactes.
 
@@ -140,7 +150,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Direction et décisions validées
 
-Le joueur cherche une sensation de vitesse immédiate, des appuis lisibles et un mouvement fluide, même pendant les transitions. Conserver la silhouette fine, sportive et élancée, les cheveux roses et le vêtement violet. Le personnage est environ 22 % plus petit à l’écran que dans le premier décor. Le fond actuel reste volontairement gris avec uniquement des murs et des blocs pour observer le mouvement.
+Le joueur cherche une sensation de vitesse immédiate, des appuis lisibles et un mouvement fluide, même pendant les transitions. Conserver la silhouette fine, sportive et élancée, les proportions et les détails des dessins d’origine avec la palette de la V39. Le personnage est environ 22 % plus petit à l’écran que dans le premier décor. Le fond actuel reste volontairement gris avec uniquement des murs et des blocs pour observer le mouvement.
 
 - À gauche du départ, passer sous le bloc puis sauter contre le mur. Appuyer à chaque contact pour alterner les rebonds, même avec le stick au neutre. À droite, deux marches, une ligne droite, un passage bas, une deuxième ascension et des plateformes en hauteur. Si la glissade finit sous le passage, continuer à avancer pour sortir.
 - Le repos debout a été écarté. La pose de référence correspond à la pose 8 de l’atlas, indices à partir de zéro. Lévitation très basse sur 2,4 s, à environ 6 à 11 pixels du sol dans les coordonnées du jeu. Main droite et avant-bras solidaires. Conserver le léger flottement des mèches, du vêtement et des jambes.

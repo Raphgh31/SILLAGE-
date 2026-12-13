@@ -16,6 +16,14 @@ for l in letters:
  x+=w*2+2
 im.save('logo.png')
 def url(f):return 'data:'+('application/zip' if f.endswith('.zip') else 'image/png')+';base64,'+base64.b64encode(Path(f).read_bytes()).decode()
+from approach import build
+from io import BytesIO
+sheet,track=build()
+buffer=BytesIO()
+sheet.save(buffer,format='PNG')
+assets={'atlas':url('atlas.png'),'approach':'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()}
+meta=json.loads(Path('data.json').read_text())
+meta['approach']=track
 s=Path('game.html').read_text()
-s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps({k:url(k+'.png') for k in 'atlas'.split()})).replace('@json@',Path('data.json').read_text())
+s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps(assets)).replace('@json@',json.dumps(meta))
 Path('../output/index.html').write_text(s)
