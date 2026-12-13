@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow,*,second_arm=None,point=0,arch=0):
+def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -74,15 +74,17 @@ def draw(key,flow,*,second_arm=None,point=0,arch=0):
         x,y,u,v=points
         knee=(x,y);ankle=(u,v)
         if second_arm:
+            def taper(color,start,end,profile):
+                segment(color,start,end,[(t,w*(1-.15*narrow)) for t,w in profile])
             # Taper the thigh to a distinct knee and leave daylight behind it.
-            segment(9 if far else 8,(0,0),knee,
+            taper(9 if far else 8,(0,0),knee,
                     [(-.06,2.4),(.19,3.55),(.45,3.35),(.68,2.5),(.74,2.15)])
-            segment(2 if far else 3,(0,0),knee,
+            taper(2 if far else 3,(0,0),knee,
                     [(.59,3.12),(.76,2.83),(.98,2.16),(1.12,1.66)])
-            segment(2,knee,ankle,
+            taper(2,knee,ankle,
                     [(-.1,1.6),(.07,2.05),(.3,2.68),(.48,2.4),(.85,1.48),(1.05,1.38)])
             if not far:
-                segment(3,knee,ankle,[(-.07,1.6),(.22,2.14),(.42,1.95),(.79,1.05)])
+                taper(3,knee,ankle,[(-.07,1.6),(.22,2.14),(.42,1.95),(.79,1.05)])
             trail(ankle,point[int(far)],2,(-1.6,-1.7),(1.3,-1.5),(1.9,.7),
                   (5.8,2.5),(6,3.7),(3.8,4),(-1.2,2.6),(-1.7,1))
             return
@@ -121,10 +123,18 @@ def draw(key,flow,*,second_arm=None,point=0,arch=0):
     if not second_arm:near_arm()
     # Fringe and facial highlights sampled from the run, pose 30.
     cx,cy=1+nod*.09-arch*2,-21+nod*.09
+    # Turn around the base of the skull, carrying the roots with it.
+    if look:
+        dx,dy=turn(0,-5,look)
+        cx+=dx
+        cy+=dy+5
+        nod+=look
+        hair+=.45*look
     limb(8,(0,-13),(cx,cy),2.7,3)
     # The roots turn with the skull. The middle and ends follow on
     # different arcs, curling back up as the character opens out.
-    root=at(cx-3,cy-1)
+    rx,ry=turn(-3,-1,look*.65)
+    root=at(cx+rx,cy+ry)
     bend,tip,length=flow
     x,y=root
     samples=[]

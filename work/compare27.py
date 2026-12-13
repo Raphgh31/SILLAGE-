@@ -124,4 +124,24 @@ v32=v32.replace('const start=100','const start=j?240:100').replace('j?740:680','
 v32=v32.replace('j?480:256','480').replace('j?208:112','208').replace('t>=1170','t>=1550').replace('Math.min(890','Math.min(1270')
 v32=v32.replace('max="39"','max="67"').replace(' / 40',' / 68').replace('(i+40)%40','(i+68)%68')
 v32=v32.replace('Dès la pose 13','Décollage seul').replace('let startAt=0','let startAt=0,loadOnly=false').replace('startAt=startAt?0:times[12]','loadOnly=!loadOnly').replace("startAt?'Salto entier'", "loadOnly?'Salto entier'").replace('if(t>=1550)','if(t>=(loadOnly?400:1550))')
-Path('../output/salto-v32.html').write_text(v32.replace('OLD_ATLAS',strip('../versions/v31/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',68)))
+Path('../output/salto-v32.html').write_text(v32.replace('OLD_ATLAS',strip('../versions/v31/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v32/atlas.png',68)))
+
+# Compare poses at identical times, either in the world or centered on the hips.
+v33=v32.replace('V32','V33').replace('V31','V32')
+v33=v33.replace('40 poses · 890 ms','Original').replace('68 poses · 1 270 ms','Regard et jambes')
+v33=v33.replace('j?240:100','240').replace('j?1060:740','1060').replace('const pose=j?i:oldTimes.findLastIndex(ms=>ms<=t)','const pose=i')
+v33=v33.replace('<button id="tail">Décollage seul','<button id="zoom">Vue entière</button><button id="tail">Rotation seule')
+v33=v33.replace('let startAt=0,loadOnly=false',"""let startAt=0,loadOnly=false,zoomed=true
+q('#zoom').onclick=()=>{
+ zoomed=!zoomed
+ q('#zoom').textContent=zoomed?'Vue entière':'Gros plan'
+ draw()
+}""")
+v33=v33.replace('loadOnly=!loadOnly','loadOnly=!loadOnly;startAt=loadOnly?times[15]:0').replace('Décollage seul','Rotation seule').replace('loadOnly?400','loadOnly?1060')
+v33=v33.replace('  c.fillStyle=', '''  c.imageSmoothingEnabled=false
+  if(zoomed){
+   c.drawImage(imgs[j],pose*160,0,160,112,-132,1,320,224)
+   return
+  }
+  c.fillStyle=''',1)
+Path('../output/salto-v33.html').write_text(v33.replace('OLD_ATLAS',strip('../versions/v32/atlas.png',68)).replace('NEW_ATLAS',strip('atlas.png',68)))

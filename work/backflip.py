@@ -71,18 +71,23 @@ LINES=np.array([
  [7,  8,86,40,13,31],
  [9, 36,125,65, 9,43],
  [11,34,98,63,14,45],
- [13,17,54,46,22,44],
- [15, 29,70,83,42,43],
- [17, 42,91,107,55,41],
- [19, 21,95,84,68,37],
- [21,-19,87,42,87,32],
- [23,-51,89, 0,74,28],
- [25,-63,100,-12,34,29],
- [26,-55,109,-5,18,23],
- [27,-50,114, 0,13,16],
- [28,-60,112, 0,13,14],
- [29,-81,111, 0,13, 5],
+ [13,18,55,44,32,44],
+ [15,25,60,41,57,44],
+ [17,29,71,45,68,44],
+ [19,12,76,28,73,43],
+ [21,-14,68,2,65,41],
+ [23,-35,57,-20,54,39],
+ [25,-37,43,-24,39,34],
+ [26,-29,41,-14,27,24],
+ [27,-21,52, 1,17,17],
+ [28,-39,78, 0,13,14],
+ [29,-68,97, 0,13, 5],
 ],float)
+
+# Extra neck extension. Eyes lead the shoulders, then find the floor
+# before the supporting foot unfolds. Return to the original landing.
+LOOK=np.array([[0,0],[3,0],[4,-5],[5,-19],[7,-36],[9,-39],[12,-37],
+               [15,-35],[18,-40],[20,-43],[22,-33],[24,-14],[26,0],[34,0]],float)
 
 def flex(line,k):
     return line-degrees(atan2(SHIN*sin(radians(k)),THIGH+SHIN*cos(radians(k))))
@@ -130,7 +135,9 @@ def backflip():
         arm=(*elbow,*bone(*elbow,f,10))
         far=bone(2,-13,g,10)
         key=(angle,shift,37-height,leg(a,b),leg(c,d),arm,nod,hair,cape)
-        im=draw(key,(angle+bend,angle+tip,26),second_arm=(far,bone(*far,h,10),bone(*far,h,13)),point=feet,arch=arch)
+        look=sample(i,LOOK)[1] if 3<i<26 else 0
+        narrow=np.interp(i,[11,15,24,27],[0,1,1,0])
+        im=draw(key,(angle+bend,angle+tip,26),second_arm=(far,bone(*far,h,10),bone(*far,h,13)),point=feet,arch=arch,look=look,narrow=narrow)
         # Match the soles to the floor at takeoff and compression.
         if i<=5 or i>=27:
             dy=93-np.where(im==2)[0].max()

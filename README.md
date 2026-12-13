@@ -1,8 +1,14 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V32** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V33** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V33 · Regard et jambes du salto arrière
+
+Les poses 11 à 61 évoluent. La tête pivote vers l’arrière avant les épaules, puis revient vers la réception. Les deux jambes s’affinent et se rapprochent en flexion au sommet et à la descente. Les courbes LOOK et LINES de `work/backflip.py` pilotent ces changements. Le rythme, la trajectoire et les commandes de la V32 sont conservés.
+
+[Terrain dégagé](output/index.html?salto) · [Comparateur en gros plan](output/salto-v33.html) · [V32](versions/v32/index.html)
 
 ## V32 · Préparation et vol du salto arrière
 
@@ -70,7 +76,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V31](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V32](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 
