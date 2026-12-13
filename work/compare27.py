@@ -75,4 +75,16 @@ v28=v28.replace(' / 34',' / 40').replace('((i+34)%34)*20','times[(i+40)%40]')
 v28=v28.replace('const c=canvas', '''const start=j?100:60, u=Math.min(1,Math.max(0,(t-start)/(540-start)))
   const pose=j?i:Math.min(33,Math.floor(t/20))
   const c=canvas''').replace('imgs[j],i*160','imgs[j],pose*160')
-Path('../output/salto-v28.html').write_text(v28.replace('OLD_ATLAS',strip('../versions/v27/atlas.png')).replace('NEW_ATLAS',strip('atlas.png',40)))
+Path('../output/salto-v28.html').write_text(v28.replace('OLD_ATLAS',strip('../versions/v27/atlas.png')).replace('NEW_ATLAS',strip('../versions/v28/atlas.png',40)))
+
+# Both versions use the same timeline. Isolate the follow-through on demand.
+v29=v28.replace('V28','V29').replace('V27','V28').replace('j?100:60','100').replace('j?i:Math.min(33,Math.floor(t/20))','i')
+v29=v29.replace('<button id="flip">','<button id="tail">Dès la pose 13</button><button id="flip">')
+v29=v29.replace('function frame(now){', '''let startAt=0
+q('#tail').onclick=()=>{
+ startAt=startAt?0:times[12]
+ q('#tail').textContent=startAt?'Salto entier':'Dès la pose 13'
+ t=startAt;play(true)
+}
+function frame(now){''').replace('t=(t+(last?now-last:0)*+q(\'select\').value)%960;draw()', 't+=(last?now-last:0)*+q(\'select\').value;if(t>=960)t=startAt;draw()')
+Path('../output/salto-v29.html').write_text(v29.replace('OLD_ATLAS',strip('../versions/v28/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))
