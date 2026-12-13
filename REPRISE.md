@@ -1,17 +1,10 @@
 # Sillage | Reprise du projet
 
-## Essai séparé du franchissement suspendu
+**Salle grise · V25 du 13 décembre 2026**
 
-Branche `essai/franchissement-suspendu`. La V24 reste la référence sur main. Ouvrir `output/index.html?essai` pour comparer les deux remontées à partir du même saut. Maintenir droite et saut ensemble au départ. Cliquer sur Suspension ou Voltige pour choisir et recommencer. Sans paramètre, la salle normale conserve la voltige au sol et utilise la suspension pour les prises aériennes. Ajouter `?reference` pour la remontée V24.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23 et la V24 restent jouables dans les sous-dossiers de `versions`.
 
-`work/mantle.py` ajoute 24 poses (227 à 250) sur 464 ms. Prise à deux mains, absorption, traction, transfert sur la botte puis relance. La réception est à 34 px du bord. Les 227 poses de la V24 sont conservées.
-
-## Référence avant essai
-
-**Salle grise · V24 du 13 décembre 2026**
-
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22 et la V23 restent jouables dans les sous-dossiers de `versions`.
-
+- V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.
 - V23 · Après une chute ou un rebond, maintenir le stick vers la paroi lorsque les mains arrivent au rebord. La voltige démarre à la neuvième pose si le dessus est libre. Au neutre, la prise reste disponible pendant 1,4 s. Sauter permet de rebondir.
 - V22 · Maintenir la direction vers les marches de droite. En course à 52 px ou moins du bord, la voltige prend la priorité sur le saut ordinaire pour une marche de 56 px de haut, large d’au moins 70 px et dégagée. Les 24 poses (191 à 214) de `work/vault.py` durent 466 ms. Les doigts restent au coin pendant les poses 6 à 15 (222 ms). Le bassin suit la trajectoire TRACK, le rendu recale la paume pendant la poussée. Maintenir pour repartir en course ou relâcher pour s’arrêter en haut. L’anticipation du saut suivant dure 75 ms. Les rebonds sur les grands murs restent inchangés.
@@ -32,7 +25,7 @@ Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, l
 
 ## Prochaine étape · Personnage et animations
 
-- Préserver les 227 dessins de la V24 comme référence. Le repère Git `v24` identifie cette version. La V23 reste jouable dans `versions/v23/index.html`. Conserver les changements de chaque étape dans Git.
+- Préserver les 251 dessins de la V25 comme référence. Le repère Git `v25` identifie cette version. La V24 reste jouable dans `versions/v24/index.html`. Conserver les changements de chaque étape dans Git.
 - Pour chaque retouche de pose, partir du dessin d’origine le plus proche. Contrôler la silhouette à la taille du jeu, puis en gros plan sans interpolation. Présenter les variantes numérotées sur une seule planche pour faciliter le choix.
 - Vérifier les deux orientations, le contact des mains et des pieds, les raccords de la cape et des cheveux, puis la transition vers la pose suivante. Conserver la prise fixe, la jambe de la V8 et la cape 59 de la V16 sans autre demande.
 - Garder un jeu prêt à lancer après chaque modification. Reconstruire les exports depuis les sources, tester et vérifier les différences avant de valider la version suivante.
@@ -69,7 +62,7 @@ Le jeu comprend des commandes tactiles. Les essais ont couvert le clavier, le ta
 
 Les deux MOV fournis par le joueur sont inclus dans `references`. Le premier, `01-original.mov`, contient 594 images à 24 i/s au ralenti ×0,1. Le second, `02-arcs.mov`, fournit le cadrage large qui complète les arcs blancs des attaques. Le jeu utilise des poses de 40 ms pour retrouver la vitesse naturelle. Le lecteur Source conserve le minutage original et permet la lecture ×10. La compression vidéo limite l’exactitude des couleurs retrouvées.
 
-`work/atlas.png` contient 227 cellules utilisées ou conservées, indexées de 0 à 226, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
+`work/atlas.png` contient 251 cellules utilisées ou conservées, indexées de 0 à 250, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
 
 Les 40 PNG du second cadrage sont dans `output/arcs`. Pour retrouver les 594 PNG HD du premier cadrage et activer les liens HD du serveur, exécuter `python restaurer_hd.py` depuis la racine avec FFmpeg et Pillow installés. Prévoir environ 520 Mo d’espace libre pour `output/hd` et `output/Images.zip`. Ce traitement est facultatif pour jouer ou modifier le jeu.
 

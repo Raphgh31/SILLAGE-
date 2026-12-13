@@ -1,6 +1,6 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V24** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V25** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
@@ -33,7 +33,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V23](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V24](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 
@@ -53,4 +53,4 @@ python -m pip install playwright
 python verifier.py
 ```
 
-La branche de travail est `main`. V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot. V23 · Après une chute ou un rebond, maintenir le stick vers la paroi lorsque les mains arrivent au rebord. La voltige démarre à la neuvième pose si le dessus est libre. Au neutre, la prise reste disponible pendant 1,4 s. Sauter permet de rebondir. La V22 ajoute la voltige. Depuis le départ, courir vers la droite sans sauter pour franchir les deux marches avec une main sur le rebord. Relâcher pendant la voltige pour s’arrêter en haut. Le salto a une chance sur quatre de se déclencher au départ, sur place ou en course. La durée d’appui règle la hauteur dans les deux cas. Le repère Git `v12` conserve le jeu importé avant la préparation du dépôt. Les versions antérieures sont des sauvegardes jouables, avec les sources disponibles pour chacune.
+La branche de travail est `main`. V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ. V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot. V23 · Après une chute ou un rebond, maintenir le stick vers la paroi lorsque les mains arrivent au rebord. La voltige démarre à la neuvième pose si le dessus est libre. Au neutre, la prise reste disponible pendant 1,4 s. Sauter permet de rebondir. La V22 ajoute la voltige. Depuis le départ, courir vers la droite sans sauter pour franchir les deux marches avec une main sur le rebord. Relâcher pendant la voltige pour s’arrêter en haut. Le salto a une chance sur quatre de se déclencher au départ, sur place ou en course. La durée d’appui règle la hauteur dans les deux cas. Le repère Git `v12` conserve le jeu importé avant la préparation du dépôt. Les versions antérieures sont des sauvegardes jouables, avec les sources disponibles pour chacune.

@@ -186,6 +186,18 @@ with sync_playwright() as pw:
   }
  }
  for(const side of [-1,1]){
+  // Catch the first low step from either side without a run-up.
+  reset();px=(side>0?180:332)-side*HALF;py=-13;ground=false;mode='air';dir=side
+  step(side)
+  check(vault&&!vault.suspended&&pose===meta.clips.voltige[8],'low catch')
+  step(0,[],90)
+  check(ground&&py===-56,'low catch finish')
+  // High solid pillar and thin floating platform both require a pull-up.
+  reset();px=(side>0?1576:1690)-side*HALF;py=-313;ground=false;mode='air';dir=side
+  step(side)
+  check(vault?.suspended&&pose===meta.clips.suspension[0],'high pillar')
+  step(side,[],101);step(side,[3],14)
+  check(!ground&&vy<0&&!vault,'jump after mantle')
   const lip=(height=43)=>{
    reset();px=(side>0?666:776)-side*HALF;py=-392+height;grace=0;ground=false;mode='air';dir=side
    step(0,[],30)

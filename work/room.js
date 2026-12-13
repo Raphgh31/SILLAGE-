@@ -9,28 +9,8 @@ block(2280,-1500,4300,1500)
 block(-4100,-1700,10500,940)
 block(-208,-290,68,182)
 block(-136,-396,172,34)
-const trial=new URLSearchParams(location.search)
-let useSuspension=!trial.has('reference')
-if(trial.has('essai')){
- const controls=document.createElement('div')
- controls.id='comparison'
- $('brand').replaceWith(controls)
- const choices=['Suspension','Voltige'].map((label,index)=>{
-  const button=document.createElement('button')
-  button.textContent=label
-  button.onclick=()=>{
-   useSuspension=index===0
-   syncChoice()
-   resetRoom()
-   button.blur()
-  }
-  controls.append(button)
-  return button
- })
- function syncChoice(){
-  choices.forEach((button,j)=>button.setAttribute('aria-pressed',String(useSuspension===(j===0))))
- }
- syncChoice()
+// Optional practice start for repeating an elevated catch.
+if(new URLSearchParams(location.search).has('essai')){
  block(112,-175,170,40)
 }else{
  block(180,-56,152,56)
@@ -295,6 +275,7 @@ function wallFrame(time){
 }
 // Low ledges only. Reserve a clear landing and the space swept by the body.
 let vault=null
+const STEP_HEIGHT=56
 const vaultMS=meta.vault.ms.reduce((a,b)=>a+b,0)
 const vaultReach=meta.vault.ms.slice(0,5).reduce((a,b)=>a+b,0)
 function tryVault(input){
@@ -302,23 +283,24 @@ function tryVault(input){
  for(const b of blocks){
   const edge=input>0?b.l:b.r
   const gap=(edge-px)*input
-  if(gap<HALF-.01||gap>52||py-b.t!==56||b.r-b.l<70)continue
+  if(gap<HALF-.01||gap>52||py-b.t!==STEP_HEIGHT||b.r-b.l<70)continue
   const left=edge-(input>0?70:69),right=edge+(input>0?69:70)
   if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<py))continue
   beginVault(b,input,gap,0)
   return
  }
 }
-// Enter on the planted hand, skipping the ground run-up.
+// A low step can also be caught after a short hop. Measure the drop
+// at the approach, since floating platforms may be only 34 pixels thick.
 const mantleMS=meta.mantle.ms.reduce((a,b)=>a+b,0)
 const gripMS=meta.vault.ms.slice(0,8).reduce((a,b)=>a+b,0)
 function tryLedge(b,side){
  const height=py-b.t
  if(height<WALL_PALM-8||height>WALL_PALM+9||b.r-b.l<68)return false
  const edge=side>0?b.l:b.r
+ const suspended=!blocks.some(q=>q!==b&&supported(q)&&q.t>=py&&q.t-b.t<=STEP_HEIGHT)
  const left=edge-(side>0?36:68),right=edge+(side>0?68:36)
- if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<b.t+Math.max(height,useSuspension?57:36)))return false
- const suspended=useSuspension
+ if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<b.t+Math.max(height,suspended?57:36)))return false
  beginVault(b,side,HALF,suspended?0:gripMS)
  vault.suspended=suspended
  stepVault(0,side)
