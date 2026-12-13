@@ -6,7 +6,7 @@ s=s.replace('<div class="hint" id="attackHint">','''<div class="hint" id="jumpHi
 <div class="hint" id="attackHint">''')
 s=s.replace('</svg></button></div></div>\n<dialog','''</svg></button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog''')
-s=s.replace('<button>Source · 594</button>','<button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Source · 594</button>')
+s=s.replace('<button>Source · 594</button>','<button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Source · 594</button>')
 s=s.replace("scale=W.height/360","scale=W.height/464").replace('padMode=false,particles=[]','padMode=false')
 s=s.replace("if(gallery.open)return\n if(mode==='slide'", "if(gallery.open)return\n if(m==='jump'){jumpPress();return}\n if(!ground||mode==='low')return\n if(mode==='slide'")
 s=s.replace("fx('slide');dust(7)","fx('slide')")
@@ -34,15 +34,16 @@ s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
 s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
 s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+s[s.index('let tab=0'):]
-s=s.replace('tab===4','tab===9').replace('tab!==4','tab!==9').replace('k===4','k===9')
+s=s.replace('tab===4','tab===10').replace('tab!==4','tab!==10').replace('k===4','k===10')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
-s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord.','Minutage du premier")
-s=s.replace("setTab(mode==='attack'","setTab(!ground?(vault?8:wall?5:flipping?7:runningJump?4:6):mode==='attack'")
+s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord. En l’air, pousse vers le mur à hauteur du bord.','12 poses · Inverse la direction en pleine course.','Minutage du premier")
+s=s.replace("setTab(mode==='attack'","setTab(meta.clips.virage.includes(pose)?9:!ground?(vault?8:wall?5:flipping?7:runningJump?4:6):mode==='attack'")
 s=s.replace(' let total=0;starts=', ''' if(k===5){
   const {entry,entry_ms,loop_ms}=meta.wall_motion
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
+ if(k===9)durations=meta.turn_ms
  if(k===8)durations=meta.vault.ms
  if(k===7){
   durations=meta.salto_ms
@@ -69,7 +70,7 @@ s=s.replace(' if(k===1)ids=', ' if(solo)ids=[...meta.clips.attaques.slice(0,19),
 s=s.replace("toggle('on',k===j)","toggle('on',!solo&&k===j)")
 s=s.replace(' tiles.scrollLeft=0;show(0)', """ if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)""")
-s=s.replace("mode==='idle'?3:0);if(!ground&&ids.includes(pose))","mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack')&&ids.includes(pose))")
+s=s.replace("mode==='idle'?3:0);if(!ground&&ids.includes(pose))","mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack'||tab===9)&&ids.includes(pose))")
 # The optional HD frames are restored separately in a Git checkout.
 s=s.replace("if(location.protocol==='file:'){$('offline').hidden=true;$('images').hidden=true}", """$('images').hidden=$('hd').hidden=true
 if(location.protocol==='file:')$('offline').hidden=true

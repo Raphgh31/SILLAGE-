@@ -27,7 +27,9 @@ Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms co
 
 Salto avant   154 à 184, départ en course 185 à 190   /   Variante visuelle du saut normal, tirée au départ avec une probabilité de 25 %. Même trajectoire sur place et en course que le saut correspondant. Les rebonds muraux conservent leurs poses.
 
-Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms.
+Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms. En l’air, pousser vers le mur quand les mains sont au niveau du rebord pour monter directement.
+
+Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 

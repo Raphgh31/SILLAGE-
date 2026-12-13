@@ -16,6 +16,25 @@ with sync_playwright() as pw:
  const reset=()=>{resetRoom();step()}
  const check=(v,msg)=>{if(!v)throw Error(msg+' '+[px,py,mode,pose,wall,age])}
  const log=[]
+ for(const side of [-1,1]){
+  reset();step(side,[],50)
+  const at=px,frames=new Set()
+  for(let k=1;k<=51;k++){
+   step(-side);frames.add(pose)
+   check(dir===-side&&Math.abs(px-at+k*side*RUN/240)<1e-6,'instant steering')
+  }
+  check([...frames].join()===meta.clips.virage.join(),'turn poses')
+  step(-side);check(pose===30,'run exit')
+  reset();step(side,[],35);step(0,[],8);step(-side)
+  check(pose===215,'neutral crossing')
+  step(-side,[3]);check(!ground&&runningJump&&vx*side<0,'jump from turn')
+  reset();step(side,[],35);step(0,[],18);step(-side)
+  check(pose===26,'restart after stop')
+  reset();step(side,[],35);step(-side,[],5);step(side)
+  check(dir===side&&pose<38,'fast correction')
+  reset();step(side,[],35);step(-side,[],5);step(-side,[0])
+  check(mode==='slide','slide from pivot')
+ }
  for(const speed of [.25,1]){
   reset()
   const climbs=[]
@@ -200,7 +219,7 @@ with sync_playwright() as pw:
  p.keyboard.press('p')
  assert p.evaluate("tab===7&&active===pose&&durations.reduce((a,b)=>a+b)===550")
  p.keyboard.up('Space')
- for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Voltige",24),("Source · 594",63)]:
+ for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Voltige",24),("Virage glissé",12),("Source · 594",63)]:
   p.get_by_text(name,exact=True).click()
   assert p.evaluate("ids.length")==n
  assert not errors,errors

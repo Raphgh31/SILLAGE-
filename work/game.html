@@ -74,7 +74,7 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 <div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog id="gallery">
 <div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Source · 594</button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Source · 594</button></div>
 <div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
 <div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
 <div id="tiles"></div>
@@ -325,7 +325,12 @@ function flipFrame(dt){
  flipping=false
  return runningJump?runningPose((vy+645)/1290):verticalPose()
 }
+// Ground-only visual override. Preserve intent across a short neutral crossing.
+const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
+const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
+let turnTime=Infinity,runTime=0,turnWindow=0
 function resetRoom(){
+ turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
  releasedFace=null
@@ -567,13 +572,23 @@ function tick(dt){
     queued=''
    }
    if(mode==='run'||mode==='idle'){
-    if(input)dir=input
+    const reverse=input===-dir&&turnWindow>0
+    if(input){if(input!==dir)turnTime=Infinity;dir=input}
     if(input&&!moveX(dir*stride*RUN*dt,BODY)){
      if(mode!=='run'){age=0;old=0}
      else age=old+dt*stride
      mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
      age%=.48;pose=26+Math.floor(age/.04)
-     if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     if(reverse){
+      turnTime=runTime=turnWindow=0
+      fx('step')
+     }
+     if(turnTime<turnDuration){
+      pose=turnPose(turnTime/turnDuration)
+      turnTime+=dt
+      // Join the matching extension in the ordinary run loop.
+      age=.16
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
     }else{
      if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
      mode='idle'
@@ -590,6 +605,13 @@ function tick(dt){
     ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
+ }
+ if(ground&&mode==='run'){
+  runTime+=dt
+  if(runTime>=.075)turnWindow=.055
+ }else{
+  runTime=0;turnTime=Infinity
+  turnWindow=ground&&mode==='idle'&&!input&&before!=='attack'?Math.max(0,turnWindow-dt):0
  }
  // The camera leaves headroom for a jump and moves up only near the next floor.
  const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
@@ -692,10 +714,10 @@ function pause(){$('detail').style.transform='';playing=false;$('play').textCont
 function toggle(){if(playing)pause();else{playing=true;$('play').textContent='Ⅱ';$('play').ariaLabel='Pause'}}
 function show(j){
  frame=mod(j,Number(seek.max)+1);seek.value=frame
- const i=tab===9?meta.starts.findIndex(n=>n>frame)-1:ids[frame]
- $('meta').textContent=tab===9?'Image '+String(frame).padStart(3,'0')+' / 593  ·  '+(frame/24).toFixed(3).replace('.',',')+' s':'Pose '+(frame+1)+' / '+ids.length+'  ·  '+starts[frame]+' ms'
- $('raw').hidden=tab!==9||location.protocol==='file:'
- if(tab===9){
+ const i=tab===10?meta.starts.findIndex(n=>n>frame)-1:ids[frame]
+ $('meta').textContent=tab===10?'Image '+String(frame).padStart(3,'0')+' / 593  ·  '+(frame/24).toFixed(3).replace('.',',')+' s':'Pose '+(frame+1)+' / '+ids.length+'  ·  '+starts[frame]+' ms'
+ $('raw').hidden=tab!==10||location.protocol==='file:'
+ if(tab===10){
  const n=String(frame).padStart(4,'0')+'.png'
  $('hd').href='hd/'+n;$('hd2').href='arcs/'+n;$('hd2').hidden=![12,13,14,19].includes(i)
  }
@@ -716,7 +738,7 @@ $('solo').onclick=()=>setTab(2,true)
 function setTab(k,single=false){
  solo=single
  $('solo').classList.toggle('on',solo)
- pause();tab=k;active=-1;ids=k===9?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ pause();tab=k;active=-1;ids=k===10?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
  // The gallery demonstrates a single cycle of the extended glide.
  if(solo)ids=[...meta.clips.attaques.slice(0,19),...meta.return_clip]
  if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
@@ -726,6 +748,7 @@ function setTab(k,single=false){
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
+ if(k===9)durations=meta.turn_ms
  if(k===8)durations=meta.vault.ms
  if(k===7){
   durations=meta.salto_ms
@@ -733,18 +756,18 @@ function setTab(k,single=false){
  }
  if(k===6)durations=[...meta.vertical.flight_ms,...meta.vertical.landing_ms]
  let total=0;starts=durations.map(ms=>{const start=total;total+=ms;return start})
- tabs.forEach((b,j)=>b.classList.toggle('on',!solo&&k===j));seek.max=k===9?593:ids.length-1
+ tabs.forEach((b,j)=>b.classList.toggle('on',!solo&&k===j));seek.max=k===10?593:ids.length-1
  tiles.replaceChildren()
  ids.forEach((i,j)=>{
  let b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('small');c.width=160;c.height=112;stamp(c.getContext('2d'),i)
- b.dataset.id=i;s.textContent=String(k===9?meta.starts[i]:j+1).padStart(k===9?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===9?meta.starts[i]:j)};tiles.append(b)
+ b.dataset.id=i;s.textContent=String(k===10?meta.starts[i]:j+1).padStart(k===10?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===10?meta.starts[i]:j)};tiles.append(b)
  })
- $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord. En l’air, pousse vers le mur à hauteur du bord.','12 poses · Inverse la direction en pleine course.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }
 tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
-$('sheets').onclick=()=>{clear();gallery.showModal();setTab(!ground?(vault?8:wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack')&&ids.includes(pose))show(ids.indexOf(pose))}
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(meta.clips.virage.includes(pose)?9:!ground?(vault?8:wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack'||tab===9)&&ids.includes(pose))show(ids.indexOf(pose))}
 $('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
 $('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 seek.oninput=()=>{pause();show(+seek.value)}
@@ -770,7 +793,7 @@ function loop(now){
  if(gallery.open){
  if(playing){
  elapsed+=dt*Number($('rate').value)*100
- let duration=()=>tab===9?1000/240:durations[frame]
+ let duration=()=>tab===10?1000/240:durations[frame]
  while(elapsed>=duration()){elapsed-=duration();show(frame+1)}
  if(tab===3){
   const h=floatHeight((frame*meta.idle_ms+elapsed)/1000)

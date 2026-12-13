@@ -128,7 +128,12 @@ function flipFrame(dt){
  flipping=false
  return runningJump?runningPose((vy+645)/1290):verticalPose()
 }
+// Ground-only visual override. Preserve intent across a short neutral crossing.
+const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
+const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
+let turnTime=Infinity,runTime=0,turnWindow=0
 function resetRoom(){
+ turnTime=Infinity;runTime=turnWindow=0
  vault=null
  flipping=false;rollTime=0
  releasedFace=null
@@ -370,13 +375,23 @@ function tick(dt){
     queued=''
    }
    if(mode==='run'||mode==='idle'){
-    if(input)dir=input
+    const reverse=input===-dir&&turnWindow>0
+    if(input){if(input!==dir)turnTime=Infinity;dir=input}
     if(input&&!moveX(dir*stride*RUN*dt,BODY)){
      if(mode!=='run'){age=0;old=0}
      else age=old+dt*stride
      mode='run';runSpeed=dir*stride*RUN;entryLeft=0;compactLanding=false
      age%=.48;pose=26+Math.floor(age/.04)
-     if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     if(reverse){
+      turnTime=runTime=turnWindow=0
+      fx('step')
+     }
+     if(turnTime<turnDuration){
+      pose=turnPose(turnTime/turnDuration)
+      turnTime+=dt
+      // Join the matching extension in the ordinary run loop.
+      age=.16
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
     }else{
      if(before!=='idle'){entryLeft=before==='attack'&&!followUp?0:.16;age=0;compactLanding=false}
      mode='idle'
@@ -393,6 +408,13 @@ function tick(dt){
     ground=false;mode='air';vx=input*stride*RUN;vy=0;age=airTime=entryLeft=0;queued='';slideHeight=false
    }
   }
+ }
+ if(ground&&mode==='run'){
+  runTime+=dt
+  if(runTime>=.075)turnWindow=.055
+ }else{
+  runTime=0;turnTime=Infinity
+  turnWindow=ground&&mode==='idle'&&!input&&before!=='attack'?Math.max(0,turnWindow-dt):0
  }
  // The camera leaves headroom for a jump and moves up only near the next floor.
  const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0

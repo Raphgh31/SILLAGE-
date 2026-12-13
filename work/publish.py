@@ -1,3 +1,4 @@
+from turn import turn, MS as TURN_MS
 from air import *
 from vault import vault, TRACK, MS as VAULT_MS
 from salto import somersault, MS, running_entry
@@ -29,7 +30,8 @@ flipids=list(range(154,154+len(MS)))
 entry=running_entry()
 entryids=list(range(154+len(MS),154+len(MS)+len(entry)))
 vaultids=list(range(191,191+len(TRACK)))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault()])
+turnids=list(range(215,215+len(TURN_MS)))
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn()])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -46,6 +48,8 @@ meta['clips']['vertical']=verticalids
 meta['clips']['salto']=flipids
 meta['salto_ms']=MS
 meta['clips']['voltige']=vaultids
+meta['clips']['virage']=turnids
+meta['turn_ms']=TURN_MS
 meta['vault']={'ms':VAULT_MS,'track':TRACK}
 meta['salto_run']=entryids+flipids[len(entryids):]
 assert len(SOURCES)==len(verticalids)
@@ -80,7 +84,9 @@ Attaque simple   /   0 à 18 puis 138 à 142. Un deuxième appui avant 760 ms co
 
 Salto avant   154 à 184, départ en course 185 à 190   /   Variante visuelle du saut normal, tirée au départ avec une probabilité de 25 %. Même trajectoire sur place et en course que le saut correspondant. Les rebonds muraux conservent leurs poses.
 
-Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms.
+Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend le rebord puis le bras se déplie pour hisser le corps. 24 poses sur 466 ms. En l’air, pousser vers le mur quand les mains sont au niveau du rebord pour monter directement.
+
+Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 
@@ -109,5 +115,6 @@ with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w
  put(sheet(flipids,6),'salto.png')
  put(sheet(meta['salto_run'],6),'salto-course.png')
  put(sheet(vaultids,6),'voltige.png')
- for i in vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
+ put(sheet(turnids,6),'virage.png')
+ for i in turnids+vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
 subprocess.run([sys.executable,'build.py'],check=True)
