@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V42 du 13 décembre 2026**
+**Salle grise · V43 du 13 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v42`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V42 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v43`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V43 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,19 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V43 · Dash au sol et en vol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=43) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
+
+L2, I ou le bouton tactile » déclenche un dash dans la direction du stick ou celle du regard au neutre. Maintenir une direction pour repartir en course. Le saut interrompt le dash au sol. En franchissant un bord pendant le dash, le personnage poursuit le mouvement en vol et récupère sa charge à l’atterrissage. Une pression maintenue ne relance pas le dash. Le dash ne confère pas d’invulnérabilité.
+
+Au sol, l’appui arrière charge la poussée. La jambe avant absorbe le freinage sur les 12 derniers pixels. Un dash sans interruption au neutre dure 317 ms pour environ 144 px, ou 164 px sous Fury. Le dash aérien conserve la gravité et le freinage de chute de la V42. Nacre, les trois Fury, les appuis muraux et la suspension des saltos sont conservés.
+
+Le lecteur P sépare Dash au sol et Dash en vol, 76 poses chacun. Les angles et les appuis sont dans `work/impulse.py`, les trajectoires dans `work/room.js`, les croissants d’air, poussières, lignes et trois rémanences dans `work/paint.js`. Les contrôles dans `work/checkair.py` complètent `python verifier.py`. Essai sur DualSense physique à confirmer.
+
 ## V42 · Nacre, trois Fury et impulsion aérienne
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
+[Jouer](versions/v42/index.html) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
 
 Nacre et Pétrole est la tenue choisie. La cape conserve ses teintes sous Fury avec un reflet d’un pixel au bord. Marée (turquoise) est la proposition active par défaut. Solstice (or) et Boréale (lilas) restent jouables via `?fury=2` et `?fury=3`. Les effets suivent la pose et la direction. Le nuancier antérieur reste disponible dans `?nuancier`. R2 ou U active Fury pendant 10 s avec 30 s de recharge.
 

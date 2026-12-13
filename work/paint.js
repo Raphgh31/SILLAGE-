@@ -133,25 +133,94 @@ function rect(x,y,w,h,fill){
  g.fillStyle=fill
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
-// World-space pressure fan. The boot leaves it behind as the body accelerates.
-function gust(ox,oy){
- const {side,time,x,y}=wake,p=time/.24
+// World-space effects, clipped by the same level geometry as the player.
+const echoCache=new Map()
+function ghost(e){
+ const key=e.pose*2+Number(e.hot)
+ if(!echoCache.has(key)){
+  const c=document.createElement('canvas')
+  c.width=160;c.height=112
+  const ctx=c.getContext('2d')
+  ctx.drawImage(tintedCell(e.pose,e.hot),0,0)
+  ctx.globalCompositeOperation='source-in'
+  ctx.fillStyle=e.hot?flare[4]:'#19667d'
+  ctx.fillRect(0,0,160,112)
+  echoCache.set(key,c)
+ }
+ return echoCache.get(key)
+}
+function dust(b,ox,oy,braking){
+ const p=b.time/(braking ? .16 : .28)
  g.save()
- g.translate(Math.round((ox+x)*scale),Math.round((oy+y)*scale))
- g.scale(side,1)
- g.globalAlpha=1-p*p
- for(let j=-1;j<=1;j++){
-  const n=7+Math.round(20*p)
-  for(let i=0;i<n;i++){
-   const k=i/n
-   if(k>.82&&i%3===0)continue
-   rect(-i-12*p,Math.round(j*(2+k*k*(7+p*11))+k*3),1,k<.4?2:1,
-     furyLeft?flare[j?4:3]:j?'#84e1de':'#fff9e4')
+ g.translate(Math.round((ox+b.x)*scale),Math.round((oy+b.y)*scale))
+ g.scale(b.side,1)
+ for(let j=0;j<7;j++){
+  const u=Math.max(0,p-j*.024),r=Math.round((braking?4:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
+  if(r<1)continue
+  const x=Math.round((braking?1:-1)*(3+j*3+(14+j*4)*(1-(1-u)**3)))
+  const y=-Math.round(r*.55+u*(8+j%3*10))
+  g.globalAlpha=(1-u)*.74
+  for(let k=-r;k<=r;k++){
+   const h=Math.round(Math.sqrt(r*r-k*k)*1.35)
+   rect(x-h,y+k,h*2+1,1,k<-.45*r?'#fff5d9':k<r*.25?'#dedbca':'#929599')
   }
  }
- for(let i=-12;i<=12;i++){
-  if(Math.abs(i)>8&&p>.57)continue
-  rect(-4-12*p+i*i*.053,Math.round(i*(.45+p)),1,1,furyLeft?flare[3]:'#eaffff')
+ g.restore()
+}
+function gust(ox,oy){
+ const {side,time,x,y,floor}=wake,p=time/.28
+ const ink=furyLeft?flare[4]:'#78e1dd',light=furyLeft?flare[3]:'#fffde6'
+ if(floor)dust(wake,ox,oy,false)
+ g.save()
+ g.translate(Math.round((ox+x)*scale),Math.round((oy+y-(floor?15:0))*scale))
+ g.scale(side,1)
+ // Two broken crescents open above and below the boot.
+ const open=1-(1-p)**3
+ for(let j=0;j<2;j++){
+  const radius=Math.round((11+open*31)*(j ? .71 : 1))
+  g.globalAlpha=(1-p)**1.4
+  for(let i=-radius;i<=radius;i++){
+   const u=i/radius
+   if((j&&u>-.15&&u<.22)||Math.abs(u)<p*.43||Math.abs(u)>.97-p*.18)continue
+   const x=Math.round((j?-8:1)-open*19+u*u*radius*.58)
+   const width=Math.max(1,Math.round((j?3:6)*(1-p)*(1-Math.abs(u)*.85)))
+   rect(x-width,i,width+1,1,ink)
+   if(!j)rect(x,i,Math.ceil(width*.6),1,light)
+  }
+ }
+ for(let j=0;j<11;j++){
+  const k=j-5, d=14+j*17%43
+  const x=Math.round(-open*d),y=Math.round(k*(1+open*5)+(floor?-open*9:0))
+  g.globalAlpha=1-p
+  rect(x,y,Math.ceil((j%3+1)*5*(1-p)),j%3?1:2,j%2?ink:light)
+ }
+ g.restore()
+}
+function drawDash(ox,oy){
+ if(wake)gust(ox,oy)
+ if(brakeDust)dust(brakeDust,ox,oy,true)
+ for(const e of echoes){
+  g.save()
+  g.globalAlpha=(e.hot ? .39 : .31)*(1-e.time/.115)
+  g.translate(Math.round((ox+e.x)*scale),Math.round((oy+e.y)*scale))
+  g.scale(e.side,1)
+  g.drawImage(ghost(e),Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+  g.restore()
+ }
+ if(!impulse||impulse.stopped)return
+ const f=impulse.time*240
+ if(f<14||f>55)return
+ const strength=Math.min(1,(f-14)/8,(55-f)/15)
+ g.save()
+ g.translate(Math.round((ox+px)*scale),Math.round((oy+py)*scale))
+ g.scale(dir,1)
+ for(let j=0;j<6;j++){
+  const u=(f/17+j*.38)%1
+  const x=-16-Math.round(44*u)
+  const length=Math.ceil((20+j*13%36)*strength)
+  const y=(impulse.ground?-31:-38)+[-15,-8,-4,4,9,16][j]
+  g.globalAlpha=strength*(1-u)*.95
+  rect(x-length,y,length,j===2||j===4?2:1,j%2?'#fffef1':furyLeft?flare[4]:'#78e1dd')
  }
  g.restore()
 }
@@ -199,7 +268,8 @@ function render(){
  const takingOff=mode==='idle'&&entryLeft>0&&!compactLanding
  const height=floating?floatHeight(age):0
  let rise=0,drift=0
- if(floating){
+ if(impulse?.ground)rise=impulse.hover*Math.max(0,1-impulse.time*24)**2
+ else if(floating){
   rise=height-meta.hover.offsets[pose-63];drift=.62*Math.sin(phaseOf(age))
  }else if(mode==='dodge'&&age<.068){
   const k=age/.068
@@ -230,7 +300,7 @@ function render(){
   g.rect(left,top,Math.round((b.r+ox)*scale)-left,Math.round((b.b+oy)*scale)-top)
  }
  g.clip('evenodd')
- if(wake)gust(ox,oy)
+ drawDash(ox,oy)
  if(corner){
   // Three short sparks split around the palm only on impact.
   const strike=(pose-331-60)/17

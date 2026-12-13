@@ -75,14 +75,14 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 <footer>
 <div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
 <div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut / mur</div>
-<div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Impulsion</div><div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Attaque ×2</div>
+<div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Dash</div><div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Attaque ×2</div>
 <div class="hint" id="slideHint"><div class="pair"><kbd>K</kbd><b class="pad">×</b></div>Glissade</div>
 </footer>
 <div id="touch"><div class="row"><button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
-<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Impulsion aérienne">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
+<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog id="gallery">
 <div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Impulsion</button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Dash en vol</button><button>Dash au sol</button></div>
 <div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
 <div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
 <div id="tiles"></div>
@@ -131,6 +131,7 @@ function direction(){
 function action(m){
  if(gallery.open)return
  if(m==='dodge'){pressAir();return}
+ if(mode==='dash'&&m!=='jump')return
  if(mode==='dodge'&&m!=='jump'){
   if(age>=touchTime-.10){queued=m;ttl=.13}
   return
@@ -354,7 +355,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
- impulse=wake=null;spentAir=false
+ impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -433,8 +434,69 @@ function startJump(side,input){
 // sweep and gravity. The windup inherits velocity even on direction changes.
 let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
+const GROUND_FIRST=AIR_FIRST+76
+let echoes=[],brakeDust=null
+function dashBurst(b,floor){
+ wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
+ fx('wind')
+}
+function startGroundDash(side){
+ if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
+ impulse={side,time:0,ground:true,extra:furyLeft?20:0,travel:0,
+          hover:mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
+ dir=side;mode='dash';pose=GROUND_FIRST
+ age=entryLeft=landing=runSpeed=jumpRequest=0
+ turnTime=Infinity;queued='';compactLanding=false
+}
+// Integral of the push, flight and braking speeds in native sprite pixels.
+// The final 12 px match the ankle trajectory in impulse.py.
+function dashTravel(f,extra){
+ if(f<=14)return .7*f
+ if(f<=22)return .7*f+.175*(f-14)**2
+ if(f<=44)return 26.6+3.5*(f-22)+extra*(f-22)/22
+ if(f<=56)return 103.6+extra+3.5*(f-44)-2.3*(f-44)**2/24
+ return 143.8+extra-12*((76-f)/20)**2
+}
+function stepGroundDash(dt,input){
+ const b=impulse
+ b.time+=dt
+ const f=Math.min(76,b.time*240+1e-8)
+ if(f>=14&&!b.pushed){b.pushed=true;dashBurst(b,true)}
+ const travel=dashTravel(f,b.extra)
+ const dx=b.side*(travel-b.travel)
+ const hit=b.stopped||moveX(dx,BODY)
+ if(hit&&!b.stopped){
+  b.stopped=true
+  b.time=Math.max(b.time,58/240)
+  b.pushed=true
+ }
+ b.travel=travel
+ pose=GROUND_FIRST+Math.min(75,Math.floor(Math.max(f,b.time*240)))
+ if(!onFloor()){
+  ground=false;mode='air';vy=airTime=launchRise=0
+  vx=dx/dt;runningJump=spentAir=true;setStride(1)
+  b.ground=false;b.from=vx;b.peak=furyLeft?856:730
+  pose=AIR_FIRST+Math.min(75,Math.floor(f))
+  return
+ }
+ if((hit||f>=56)&&!b.braked){
+  b.braked=true;fx('step')
+  brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
+ }
+ if(jumpRequest>0&&!overhead()){
+  mode='run';runSpeed=dir*pace()
+  startJump(0,input);airStep(dt,input);return
+ }
+ jumpRequest=Math.max(0,jumpRequest-dt)
+ if(f>=76||(f>=62&&input&&(!hit||input!==dir))){
+  impulse=null
+  if(input&&(!hit||input!==dir)){mode='run';dir=input;age=.2;pose=31;runSpeed=input*stride*pace()}
+  else {mode='idle';age=entryLeft=0;pose=63}
+ }
+}
 function pressAir(){
- if(ground||mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
+ if(ground){startGroundDash(Math.sign(direction())||dir);return}
+ if(mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
  const side=Math.sign(direction())||dir
  if(nearbyWall(side))return
  impulse={side,time:0,from:vx,peak:furyLeft?856:730}
@@ -451,8 +513,7 @@ function driveAir(dt,input){
   b.pushed=true
   // Brake a fall without resetting vertical speed to a second jump.
   if(vy>0)vy*=.38
-  wake={x:px-b.side*16,y:py-25,side:b.side,time:0}
-  fx('wind')
+  dashBurst(b,false)
  }
  const accel=ease((f-7)/17),release=ease((f-34)/32)
  vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
@@ -767,7 +828,10 @@ function stepClimb(dt,input){
  wallTime=0;pose=wallFrame(0)
 }
 function tick(dt){
- if(wake&&(wake.time+=dt)>.24)wake=null
+ if(wake&&(wake.time+=dt)>.28)wake=null
+ if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
+ for(const e of echoes)e.time+=dt
+ while(echoes.length&&echoes[0].time>.115)echoes.shift()
  if(furyLeft){
   furyLeft-=dt
   if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
@@ -780,7 +844,9 @@ function tick(dt){
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
- if(mode==='climb'){
+ if(mode==='dash'){
+  stepGroundDash(dt,input)
+ }else if(mode==='climb'){
   stepClimb(dt,input)
  }else if(mode==='dodge'){
   jumpRequest=Math.max(0,jumpRequest-dt)
@@ -885,7 +951,14 @@ function tick(dt){
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
  cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
- if(ground||wall||mode!=='air')impulse=null
+ if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
+ if(impulse){
+  const frame=impulse.time*240
+  if(frame>=18&&frame<48&&frame>=(impulse.nextEcho||18)){
+   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft})
+   impulse.nextEcho=(impulse.nextEcho||18)+10
+  }
+ }
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))
@@ -1026,25 +1099,94 @@ function rect(x,y,w,h,fill){
  g.fillStyle=fill
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
-// World-space pressure fan. The boot leaves it behind as the body accelerates.
-function gust(ox,oy){
- const {side,time,x,y}=wake,p=time/.24
+// World-space effects, clipped by the same level geometry as the player.
+const echoCache=new Map()
+function ghost(e){
+ const key=e.pose*2+Number(e.hot)
+ if(!echoCache.has(key)){
+  const c=document.createElement('canvas')
+  c.width=160;c.height=112
+  const ctx=c.getContext('2d')
+  ctx.drawImage(tintedCell(e.pose,e.hot),0,0)
+  ctx.globalCompositeOperation='source-in'
+  ctx.fillStyle=e.hot?flare[4]:'#19667d'
+  ctx.fillRect(0,0,160,112)
+  echoCache.set(key,c)
+ }
+ return echoCache.get(key)
+}
+function dust(b,ox,oy,braking){
+ const p=b.time/(braking ? .16 : .28)
  g.save()
- g.translate(Math.round((ox+x)*scale),Math.round((oy+y)*scale))
- g.scale(side,1)
- g.globalAlpha=1-p*p
- for(let j=-1;j<=1;j++){
-  const n=7+Math.round(20*p)
-  for(let i=0;i<n;i++){
-   const k=i/n
-   if(k>.82&&i%3===0)continue
-   rect(-i-12*p,Math.round(j*(2+k*k*(7+p*11))+k*3),1,k<.4?2:1,
-     furyLeft?flare[j?4:3]:j?'#84e1de':'#fff9e4')
+ g.translate(Math.round((ox+b.x)*scale),Math.round((oy+b.y)*scale))
+ g.scale(b.side,1)
+ for(let j=0;j<7;j++){
+  const u=Math.max(0,p-j*.024),r=Math.round((braking?4:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
+  if(r<1)continue
+  const x=Math.round((braking?1:-1)*(3+j*3+(14+j*4)*(1-(1-u)**3)))
+  const y=-Math.round(r*.55+u*(8+j%3*10))
+  g.globalAlpha=(1-u)*.74
+  for(let k=-r;k<=r;k++){
+   const h=Math.round(Math.sqrt(r*r-k*k)*1.35)
+   rect(x-h,y+k,h*2+1,1,k<-.45*r?'#fff5d9':k<r*.25?'#dedbca':'#929599')
   }
  }
- for(let i=-12;i<=12;i++){
-  if(Math.abs(i)>8&&p>.57)continue
-  rect(-4-12*p+i*i*.053,Math.round(i*(.45+p)),1,1,furyLeft?flare[3]:'#eaffff')
+ g.restore()
+}
+function gust(ox,oy){
+ const {side,time,x,y,floor}=wake,p=time/.28
+ const ink=furyLeft?flare[4]:'#78e1dd',light=furyLeft?flare[3]:'#fffde6'
+ if(floor)dust(wake,ox,oy,false)
+ g.save()
+ g.translate(Math.round((ox+x)*scale),Math.round((oy+y-(floor?15:0))*scale))
+ g.scale(side,1)
+ // Two broken crescents open above and below the boot.
+ const open=1-(1-p)**3
+ for(let j=0;j<2;j++){
+  const radius=Math.round((11+open*31)*(j ? .71 : 1))
+  g.globalAlpha=(1-p)**1.4
+  for(let i=-radius;i<=radius;i++){
+   const u=i/radius
+   if((j&&u>-.15&&u<.22)||Math.abs(u)<p*.43||Math.abs(u)>.97-p*.18)continue
+   const x=Math.round((j?-8:1)-open*19+u*u*radius*.58)
+   const width=Math.max(1,Math.round((j?3:6)*(1-p)*(1-Math.abs(u)*.85)))
+   rect(x-width,i,width+1,1,ink)
+   if(!j)rect(x,i,Math.ceil(width*.6),1,light)
+  }
+ }
+ for(let j=0;j<11;j++){
+  const k=j-5, d=14+j*17%43
+  const x=Math.round(-open*d),y=Math.round(k*(1+open*5)+(floor?-open*9:0))
+  g.globalAlpha=1-p
+  rect(x,y,Math.ceil((j%3+1)*5*(1-p)),j%3?1:2,j%2?ink:light)
+ }
+ g.restore()
+}
+function drawDash(ox,oy){
+ if(wake)gust(ox,oy)
+ if(brakeDust)dust(brakeDust,ox,oy,true)
+ for(const e of echoes){
+  g.save()
+  g.globalAlpha=(e.hot ? .39 : .31)*(1-e.time/.115)
+  g.translate(Math.round((ox+e.x)*scale),Math.round((oy+e.y)*scale))
+  g.scale(e.side,1)
+  g.drawImage(ghost(e),Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+  g.restore()
+ }
+ if(!impulse||impulse.stopped)return
+ const f=impulse.time*240
+ if(f<14||f>55)return
+ const strength=Math.min(1,(f-14)/8,(55-f)/15)
+ g.save()
+ g.translate(Math.round((ox+px)*scale),Math.round((oy+py)*scale))
+ g.scale(dir,1)
+ for(let j=0;j<6;j++){
+  const u=(f/17+j*.38)%1
+  const x=-16-Math.round(44*u)
+  const length=Math.ceil((20+j*13%36)*strength)
+  const y=(impulse.ground?-31:-38)+[-15,-8,-4,4,9,16][j]
+  g.globalAlpha=strength*(1-u)*.95
+  rect(x-length,y,length,j===2||j===4?2:1,j%2?'#fffef1':furyLeft?flare[4]:'#78e1dd')
  }
  g.restore()
 }
@@ -1093,7 +1235,8 @@ function render(){
  const takingOff=mode==='idle'&&entryLeft>0&&!compactLanding
  const height=floating?floatHeight(age):0
  let rise=0,drift=0
- if(floating){
+ if(impulse?.ground)rise=impulse.hover*Math.max(0,1-impulse.time*24)**2
+ else if(floating){
   rise=height-meta.hover.offsets[pose-63];drift=.62*Math.sin(phaseOf(age))
  }else if(mode==='dodge'&&age<.068){
   const k=age/.068
@@ -1124,7 +1267,7 @@ function render(){
   g.rect(left,top,Math.round((b.r+ox)*scale)-left,Math.round((b.b+oy)*scale)-top)
  }
  g.clip('evenodd')
- if(wake)gust(ox,oy)
+ drawDash(ox,oy)
  if(corner){
   // Three short sparks split around the palm only on impact.
   const strike=(pose-331-60)/17
@@ -1213,7 +1356,7 @@ $('solo').onclick=()=>setTab(2,true)
 function setTab(k,single=false){
  solo=single
  $('solo').classList.toggle('on',solo)
- pause();tab=k;active=-1;ids=k===14?Array.from({length:76},(_,n)=>AIR_FIRST+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ pause();tab=k;active=-1;ids=k>=14?Array.from({length:76},(_,n)=>(k===14?AIR_FIRST:GROUND_FIRST)+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
  // The gallery demonstrates a single cycle of the extended glide.
  if(solo)ids=[...meta.clips.attaques.slice(0,19),...meta.return_clip]
  if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
@@ -1225,7 +1368,7 @@ function setTab(k,single=false){
  if(k===4)durations=meta.run_jump_ms
  if(k===9)durations=meta.turn_ms
  if(k===12){ids=[...meta.approach.map((_,i)=>331+i),...ids.slice(8),...ids.slice(0,8)];durations=[...meta.approach.map(()=>1000/240),...meta.wall_run.ms]}
- if(k===14)durations=Array(76).fill(1000/240)
+ if(k>=14)durations=Array(76).fill(1000/240)
  if(k===11)durations=meta.back_ms
  if(k===10)durations=meta.mantle.ms
  if(k===8)durations=meta.vault.ms
@@ -1242,12 +1385,13 @@ function setTab(k,single=false){
  b.dataset.id=i;s.textContent=String(k===13?meta.starts[i]:j+1).padStart(k===13?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===13?meta.starts[i]:j)};tiles.append(b)
  })
  $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','68 poses · Archive · Salto arrière en pause.','Impulsion et foulée · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
- if(k===14)$('note').textContent='Impulsion aérienne · L2 ou I en vol. Une charge par saut, récupérée au sol.'
+ if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'
+ if(k===14)$('note').textContent='Dash aérien · L2 ou I en vol. Une charge par saut.'
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }
 tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
-$('sheets').onclick=()=>{clear();gallery.showModal();setTab(impulse?14:corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(impulse?(impulse.ground?15:14):corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((impulse||!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
 $('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
 $('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 seek.oninput=()=>{pause();show(+seek.value)}
@@ -1305,7 +1449,7 @@ function showLooks(){
 // The board uses the game's actual sprites, filaments and ignition clock.
 function furyBoard(panel){
  panel.querySelector('h1').textContent=document.title='Nacre · Les trois Fury'
- panel.querySelector('p').textContent='Choisis une ligne pour jouer. Active Fury avec R2 ou U. En plein saut, presse L2 ou I pour prendre ton impulsion.'
+ panel.querySelector('p').textContent='Choisis une ligne pour jouer. Active Fury avec R2 ou U. L2 ou I déclenche le dash au sol et en vol.'
  const rows=['Nacre',...flares.map(v=>v[0])].map((name,n)=>{
   const a=document.createElement('a')
   a.href='?fury='+Math.max(1,n)

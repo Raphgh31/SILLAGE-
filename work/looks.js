@@ -35,7 +35,7 @@ function showLooks(){
 // The board uses the game's actual sprites, filaments and ignition clock.
 function furyBoard(panel){
  panel.querySelector('h1').textContent=document.title='Nacre · Les trois Fury'
- panel.querySelector('p').textContent='Choisis une ligne pour jouer. Active Fury avec R2 ou U. En plein saut, presse L2 ou I pour prendre ton impulsion.'
+ panel.querySelector('p').textContent='Choisis une ligne pour jouer. Active Fury avec R2 ou U. L2 ou I déclenche le dash au sol et en vol.'
  const rows=['Nacre',...flares.map(v=>v[0])].map((name,n)=>{
   const a=document.createElement('a')
   a.href='?fury='+Math.max(1,n)

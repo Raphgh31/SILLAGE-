@@ -38,7 +38,33 @@ with sync_playwright() as pw:
             l2(0);l2(.7);check(!impulse,'lock')
             run(180);check(ground&&!spentAir,'land')
           }
+          for(const s of [-1,1])for(const hz of [30,60,90,120,144,240]){
+            resetRoom();dir=s;gp.axes[0]=0;l2(0);l2(.7)
+            check(mode==='dash'&&impulse.ground,'L2 at rest')
+            const first=impulse
+            run(28);render()
+            check(wake.floor&&echoes.length>0&&pose>=GROUND_FIRST,'ground effects')
+            l2(0);l2(.7);check(first===impulse,'no restart')
+            for(let f=0;f<hz;f++){
+              let left=1/hz
+              while(left>1e-8){const d=Math.min(left,1/240);tick(d);left-=d}
+            }
+            check(Math.abs(s*px-143.8)<.001&&ground&&mode==='idle'&&pose>=63,'stop')
+            check(!impulse&&!wake&&!brakeDust&&!echoes.length,'clean')
+          }
+          resetRoom();activateFury();pressAir();run(76)
+          check(Math.abs(px-163.8)<.001,'Fury range')
+          resetRoom();gp.axes[0]=1;l2(0);run(20);l2(.7);run(64)
+          check(mode==='run'&&runSpeed>0&&!impulse,'run again')
+          resetRoom();gp.axes[0]=0;l2(0);pressAir();run(28)
+          $('sheets').click();check(tab===15&&ids.length===76&&active===pose,'ground reader');gallery.close()
+          jumpPress();run(1);check(!ground&&!impulse&&vy<0,'jump cancel')
           blocks.push(...obstacles)
+          resetRoom();px=90;pressAir();run(100)
+          check(ground&&px===163&&mode==='idle','stop against step')
+          resetRoom();px=300;py=-56;pressAir();run(30)
+          check(!ground&&spentAir&&impulse&&!impulse.ground,'edge')
+          run(40);check(wall===1&&spentAir,'grip after edge');run(450);check(ground&&!spentAir,'land after edge')
           resetRoom();gp.axes[0]=0;l2(0);jumpPress();run(86)
           const fall=vy;check(fall>0,'fall');pressAir();run(16)
           check(vy>0&&vy<fall,'soften')
@@ -52,4 +78,4 @@ with sync_playwright() as pw:
         }""",v)
     assert not errors,errors
     br.close()
-print('Nacre, trois Fury, impulsion L2, gravité, sol, mur, lecteur et expiration vérifiés.')
+print('Nacre, trois Fury, dash sol et air L2, gravité, sol, mur, lecteur et expiration vérifiés.')
