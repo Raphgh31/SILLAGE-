@@ -407,7 +407,7 @@ function activateFury(){
  fx('step')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
-const HOP_TIME=64/240, HOP_GAP=72, HOP_RISE=60, PLANT=44/64
+const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
 let corner=null
 function enterClimb(travel){
  if(!furyLeft||!onFloor())return
@@ -439,35 +439,45 @@ function enterClimb(travel){
 }
 function stepCorner(dt,input){
  const c=corner
+ // Keep the 75 ms loading phase grounded. In flight the hip follows
+ // a ballistic arc, then sinks under load before the sprint accelerates.
  if(c.planted&&(jumpRequest||!furyLeft||input!==dir)){
   corner=null
   stepClimb(dt,input)
   return
  }
  if(!furyLeft||input!==dir){
-  // No wall kick or free grip in midair.
   corner=null;mode='air';runningJump=false;age=0
-  vx=0;vy=-66*(1-c.u)*(1-3*c.u)/HOP_TIME-6*HOP_RISE*c.u*(1-c.u)/HOP_TIME+RUN*FURY_SPEED*c.u*(2-3*c.u)
+  vx=0;vy=c.velocity||0
   airStep(dt,input)
   return
  }
  c.u=Math.min(1,c.u+dt/HOP_TIME)
- const u=c.u
- // The collision box reaches the wall with the toe, before extension.
- const w=Math.min(1,u/PLANT),distance=pace()*HOP_TIME
- // Constant approach followed by a short deceleration into the plant.
- const progress=(w-2.5*Math.max(0,w-.8)**2)/.9
- px=c.x+(c.end-c.x)*progress
- py=c.y-66*u*(1-u)**2-HOP_RISE*u*u*(3-2*u)-distance*u*u*(u-1)
- pose=331+Math.min(63,Math.floor(u*64+1e-8))
- if(u>=PLANT-1e-8){
+ const t=c.u*meta.approach.length
+ const w=Math.min(1,t/60)
+ px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
+ const before=py
+ if(t<=18)py=c.y
+ else if(t<60){
+  const u=(t-18)/42
+  py=c.y-38*u-78*u*(1-u)
+ }else if(t<74){
+  const u=(t-60)/14
+  py=c.y-30-8*(1-u)**2
+ }else{
+  const u=(t-74)/38
+  py=c.y-30-18*u**3.48
+ }
+ c.velocity=(py-before)/dt
+ pose=331+Math.min(meta.approach.length-1,Math.floor(t+1e-8))
+ if(t>=60-1e-8){
   px=c.end
-  if(!c.planted){fx('step');c.planted=true}
+  if(!c.planted){fx('plant');c.planted=true}
   if(jumpRequest>0){corner=null;startJump(dir,input);pose=95;return}
  }
- if(u<1-1e-8)return
+ if(c.u<1-1e-8)return
  py=c.y-HOP_RISE;corner=null
- age=8*.04;pose=meta.clips.ascension[8]
+ age=.345;pose=meta.clips.ascension[8]
 }
 function stepClimb(dt,input){
  if(corner){stepCorner(dt,input);return}

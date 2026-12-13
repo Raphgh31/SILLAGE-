@@ -137,4 +137,7 @@ s=s.replace(" c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160
  }
  if(tab===13)c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)
  else c.drawImage(tintedCell(i,tab===12||!!furyLeft),0,0)""")
+s=s.replace("function loop(now){",Path("looks.js").read_text()+"\nfunction loop(now){")
+s=s.replace("then(()=>requestAnimationFrame(loop))","then(()=>paletteQuery.has('nuancier')?showLooks():requestAnimationFrame(loop))")
+s=s.replace("kind==='step'?", "kind==='plant'?[.115,560,76,.32]:kind==='step'?")
 Path('game.html').write_text(s)

@@ -1,8 +1,8 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V39 du 13 décembre 2026**
+**Salle grise · V40 du 13 décembre 2026**
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v39`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V39 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v40`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V40 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -14,9 +14,19 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V40 · Saut, réception sur la paume et sprint
+
+[Essayer face au mur](output/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
+
+Activer Fury avec R2 ou U et maintenir la direction du mur à fond avec au moins 86 px de piste. La dernière foulée se plie pendant 75 ms. Le saut de 175 ms atteint son sommet avant le contact. La paume se fixe, le coude plie sous le poids, puis la botte prend le relais et le buste se redresse. Le sprint vertical commence à 467 ms. Un saut demandé pendant le vol déclenche le rebond dès le contact. Les deux saltos restent suspendus. Fury dure 10 s et se recharge en 30 s.
+
+Les 19 poses clés de `work/approach.py` donnent 112 images à 240 Hz. La montée physique de 48 px est gérée dans `work/room.js`. Les contrôles de `work/checkclimb.py` suivent aussi la paume et la botte sur la feuille de sprites. À confirmer sur DualSense physique.
+
+La V39 reste la tenue par défaut en attendant le choix du joueur. Les liens `?mur&palette=1` à `?mur&palette=6` essaient dans l’ordre Nacre et Pétrole, Abricot et Indigo, Glycine et Aubergine, Cuivre et Encre, Glacier et Prune, Minuit et Safran. Les six variantes ne modifient ni les pixels source ni la palette active de Fury.
+
 ## V39 · Or miel et corail
 
-[Essayer face au mur](output/index.html?mur) · [Comparer à la V38](versions/v38/index.html?mur)
+[Essayer face au mur](versions/v39/index.html?mur) · [Comparer à la V38](versions/v38/index.html?mur)
 
 La palette de base reprend les tons de Fury en plus sourd, sans particules. La cape passe au corail, les cheveux à l’or miel, les bottes au brun prune. Les 16 couleurs du sprite sont adaptées dans `work/paint.js`. Les dessins et la transparence des 331 poses de référence sont conservés. Le lecteur Source et les exports d’origine gardent leurs couleurs de référence. R2 ou U éclaircit les tons et déclenche les filaments et les braises. Durée de 10 s et recharge de 30 s. Les deux saltos restent suspendus.
 

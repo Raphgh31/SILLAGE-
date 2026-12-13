@@ -9,7 +9,33 @@ const pigments=[
  [0x85649a,0x904145,0xd13649],[0x9971ac,0x9e4948,0xe44350],
  [0xa67dbd,0xaf554f,0xf84a5a],[0x906aa3,0x984547,0xdc404d]
 ]
-const palettes=[1,2].map(n=>new Map(pigments.map(row=>[row[0],row[n]])))
+// Alternate costumes are opt-in. The active Fury palette stays constant.
+const looks=[
+ ['Or miel · Corail'],
+ ['Nacre · Pétrole','171d2d 222839 39455a 104059 16788b 94a3b8 f9f3e5 f6d2b5 c88775 e9a763 fff8ea'],
+ ['Abricot · Indigo','211c34 28233e 504560 38316b 5954a2 c67358 ffb586 f9d9c0 cc9278 80d2cf fff7eb'],
+ ['Glycine · Aubergine','20172e 32203e 584565 522047 873968 9073c2 d9c7ff fbd7c3 c08983 e6aa66 fff6fc'],
+ ['Cuivre · Encre','121d30 19273b 344761 132948 274976 aa4634 f08753 f5c7a6 c4816e 68c3c6 fff0db'],
+ ['Glacier · Prune','211e38 292738 45405d 49244e 793e71 49849e 9de1eb f5cfb6 c48e7b f0ae83 fffaf4'],
+ ['Minuit · Safran','111629 1c2236 3a435e 985424 e9a93b 252544 464976 fbd9c3 c98570 7dc1c1 fff2dc']
+]
+function colorsFor(n){
+ if(!n)return new Map(pigments.map(row=>[row[0],row[1]]))
+ const inks=looks[n][1].split(' ').map(hex=>parseInt(hex,16))
+ // Preserve the five local shades of the wall mantle.
+ for(const t of [0,.31,.57,.8,.44]){
+  let rgb=0
+  for(const shift of [0,8,16]){
+   const lo=inks[3]>>shift&255,hi=inks[4]>>shift&255
+   rgb|=Math.round(lo+(hi-lo)*t)<<shift
+  }
+  inks.push(rgb)
+ }
+ return new Map(pigments.map(([key],j)=>[key,inks[j]]))
+}
+const paletteQuery=new URLSearchParams(location.search)
+const costume=Number(paletteQuery.get('palette'))
+const palettes=[colorsFor(Number.isInteger(costume)&&looks[costume]?costume:0),new Map(pigments.map(row=>[row[0],row[2]]))]
 const coloredCells=[new Map(),new Map()]
 function tintedCell(i,hot){
  const cache=coloredCells[+hot],palette=palettes[+hot]
@@ -141,6 +167,17 @@ function render(){
  }
  g.clip('evenodd')
  if(corner){
+  // Three short sparks split around the palm only on impact.
+  const strike=(pose-331-60)/17
+  if(strike>=0&&strike<1){
+   const edge=ox+corner.end+dir*HALF
+   g.save();g.globalAlpha=1-strike*strike
+   for(const [dx,dy] of [[5,-12],[12,-7],[6,9]]){
+    const x=edge-dir*(2+Math.round(dx*strike)),y=oy+corner.y-91+Math.round(dy*strike)
+    rect(x,y,2,2,dy>0?'#ffab60':'#fff6b8')
+   }
+   g.restore()
+  }
   // Place the authored hip in world space, independently of camera smoothing.
   const [hx,hy]=meta.approach[pose-331]
   const edge=Math.round((ox+corner.end+dir*HALF)*scale)
@@ -157,7 +194,7 @@ function render(){
   if(corner){
    // Only the streamers turn. The character is rasterised at native resolution.
    g.translate(0,-37*scale)
-   g.rotate(-Math.PI*.5*corner.u**1.5)
+   g.rotate(-Math.PI*.5*clamp((pose-331-72)/40,0,1)**1.5)
    g.translate(0,30*scale)
   }else if(mode==='climb'){
    g.translate(-8*scale,-35*scale);g.rotate(-Math.PI/2);g.translate(0,24*scale)

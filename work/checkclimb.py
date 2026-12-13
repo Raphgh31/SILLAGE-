@@ -41,7 +41,7 @@ with sync_playwright() as pw:
      const everyday=normalCell.getContext('2d').getImageData(0,0,160,112).data
      check(everyday.some((v,i)=>i%4===0&&v===189&&everyday[i+1]===96&&everyday[i+2]===85),'everyday cape')
      check(colors.every((v,i)=>i%4!==3||v===everyday[i]),'same silhouette')
-     for(let j=0;j<64;j++){
+     for(let j=0;j<112;j++){
        const [x,y]=meta.approach[j],contact=[]
        const data=tintedCell(331+j,true).getContext('2d').getImageData(0,0,160,112).data
        for(let i=3;i<data.length;i+=4)if(data[i]){
@@ -49,7 +49,11 @@ with sync_playwright() as pw:
         check(dx<0,'wall penetration')
         if(dx===-1)contact.push(Math.floor(i/640)-57+y)
        }
-       check(contact.join()===(j<44?'':'-87,-86,-85,-84,-83'),'fixed boot '+j)
+       const palm=contact.filter(v=>v<-80),boot=contact.filter(v=>v>=-80)
+       check(palm.join()===(j>=60&&j<=92?'-95,-94,-93,-92,-91,-90,-89,-88':''),'flat palm '+j)
+       check(boot.join()===(j>=65?'-74,-73,-72,-71,-70':''),'fixed boot '+j)
+       const sole=(56-y)*640
+       check(data.slice(sole,sole+640).some((v,i)=>i%4===3&&v)===(j<=18),'takeoff '+j)
      }
      resetRoom();step(1,140);check(ground&&px===1559,'normal wall')
      resetRoom();gp.buttons[7]={pressed:true};step(0,2399)
@@ -74,33 +78,36 @@ with sync_playwright() as pw:
         check(corner&&ground===false&&py===0,'hop start')
        }
        takeoff()
-       for(let i=0;i<64;i++){
+       for(let i=0;i<112;i++){
         const x=px,y=py
         step(s);render()
-        check((px-x)*s>=0&&Math.abs(px-x)<2&&py<=y&&py>y-2,'continuous arc')
+        check((px-x)*s>=0&&Math.abs(px-x)<2&&Math.abs(py-y)<3,'continuous arc')
        }
-       check(!corner&&py===-60&&mode==='climb'&&nearbyWall(s),'wall contact')
-       takeoff();step(s,47)
-       $('sheets').click();check(tab===12&&ids[frame]===pose&&ids[64]===327,'hop reader');gallery.close()
+       const height=i=>meta.approach[i][1]
+       check(height(11)>height(0)+6&&height(49)<height(18)-38,'load and leap')
+       check(height(74)>height(49)+10&&height(111)<height(74)-19,'impact and push')
+       check(!corner&&py===-48&&mode==='climb'&&nearbyWall(s),'wall contact')
+       takeoff();step(s,77)
+       $('sheets').click();check(tab===12&&ids[frame]===pose&&ids[112]===327,'hop reader');gallery.close()
        step(0);check(wall===s,'rest on first foot')
-       takeoff();step(s,49);furyLeft=.001;step(s);check(wall===s,'expiry on first foot')
-       takeoff();step(s,12);step(s,1,true);step(s,31)
+       takeoff();step(s,78);furyLeft=.001;step(s);check(wall===s,'expiry on first foot')
+       takeoff();step(s,12);step(s,1,true);step(s,47)
        check(spentWall===s&&vx*s<0,'buffered kick on contact')
-       takeoff();step(s,15);step(-s,4)
+       takeoff();step(s,25);step(-s,4)
        check(!corner&&!wall&&mode==='air','cancel')
-       takeoff();step(s,18);furyLeft=.001;step(0,100)
+       takeoff();step(s,27);furyLeft=.001;step(0,180)
        check(!corner&&ground&&py===0,'expiry during hop')
        approachWall(s);check(mode==='climb','entry')
-       step(s,42);check(py<0&&py>=-110&&!corner&&mode==='climb','rise')
+       step(s,70);check(py<0&&py>=-110&&!corner&&mode==='climb','rise')
        $('sheets').click();check(tab===12&&ids[frame]===pose,'reader');gallery.close()
        step(s,42);furyLeft=.01;step(s,4);check(wall===s&&!furyLeft,'expiry grip')
        step(s,550);check(ground&&py===0&&mode==='idle','cannot repeat')
        approachWall(s)
        if(s===1){
-        step(s,193);check(vault?.suspended,'ledge')
+        step(s,239);check(vault?.suspended,'ledge')
         step(0,180);check(ground&&py===-356,'finish')
        }else{
-        step(s,420);check(wall===s&&py===-684,'ceiling')
+        step(s,466);check(wall===s&&py===-684,'ceiling')
         step(s,650);check(ground&&mode==='idle','no repeat with Fury')
        }
        approachWall(s);step(s,34);step(s,1,true);step(s,128)
@@ -121,7 +128,7 @@ with sync_playwright() as pw:
      check(ground&&px===1559,'headroom');blocks.pop()
      resetRoom()
      // A dedicated clear ledge in the open run-up.
-     activateFury();px=630;block(760,-116,90,116);step(1,130)
+     activateFury();px=630;block(760,-116,90,116);step(1,184)
      check(vault?.suspended,'ledge');step(0,160);check(ground&&py===-116,'finish')
      blocks.pop();resetRoom();check(ground&&py===0&&px===1430,'reset')
     }""")
