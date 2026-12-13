@@ -1,6 +1,6 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V27 du 13 décembre 2026**
+**Salle grise · V28 du 13 décembre 2026**
 
 ## Début de la prochaine conversation
 
@@ -15,6 +15,12 @@ Lire `MESSAGE.txt` et commencer par un tour des mécaniques. Attendre le choix d
 Le salto avant est déjà intégré. Il varie visuellement un saut ordinaire sur quatre en moyenne, sans modifier la trajectoire. Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V28 · Salto arrière en trois temps
+
+Les 40 poses 251 à 290 forment une esquive de 680 ms. Les bras partent en arrière pendant la flexion, puis un genou se lève et la jambe d’appui finit la poussée. La rotation ralentit au sommet puis accélère avant la réception. La trajectoire reste parabolique sur 54 px de hauteur et 112 px de recul maximal. Décollage à 100 ms, sommet à 320 ms, contact à 540 ms. Fenêtre d’esquive de 60 à 420 ms. L2 ou I au sol.
+
+[Comparateur synchronisé](output/salto-v28.html) généré par `work/compare27.py` depuis les atlas. [V27 jouable](versions/v27/index.html).
 
 ## V27 · Ligne des jambes du salto arrière
 
@@ -32,7 +38,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25 et la V26 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26 et la V27 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.
@@ -93,7 +99,7 @@ Le jeu comprend des commandes tactiles. Les essais ont couvert le clavier, le ta
 
 Les deux MOV fournis par le joueur sont inclus dans `references`. Le premier, `01-original.mov`, contient 594 images à 24 i/s au ralenti ×0,1. Le second, `02-arcs.mov`, fournit le cadrage large qui complète les arcs blancs des attaques. Le jeu utilise des poses de 40 ms pour retrouver la vitesse naturelle. Le lecteur Source conserve le minutage original et permet la lecture ×10. La compression vidéo limite l’exactitude des couleurs retrouvées.
 
-`work/atlas.png` contient 285 cellules utilisées ou conservées, indexées de 0 à 284, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
+`work/atlas.png` contient 291 cellules utilisées ou conservées, indexées de 0 à 290, sur 7 colonnes de 160 × 112. L’ancrage est (66, 94). `work/data.json` donne les séquences. `output/Planches.zip` regroupe les poses PNG, les planches et la correspondance avec les images du film. `work/baseline` contient les 63 poses de base et les données de reconstruction. Garder les pixels nets et le lissage désactivé.
 
 Les 40 PNG du second cadrage sont dans `output/arcs`. Pour retrouver les 594 PNG HD du premier cadrage et activer les liens HD du serveur, exécuter `python restaurer_hd.py` depuis la racine avec FFmpeg et Pillow installés. Prévoir environ 520 Mo d’espace libre pour `output/hd` et `output/Images.zip`. Ce traitement est facultatif pour jouer ou modifier le jeu.
 

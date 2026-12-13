@@ -11,7 +11,7 @@ def mono(x,y,t,k=28,c='#d9cbe1',anchor='lm'):text(x,y,t,k,c,'Mono',anchor)
 logo=Image.open('logo.png').resize((500,85),0)
 im.paste(logo,(84,70),logo)
 text(87,252,'Planche d’animation',78)
-mono(W-90,121,'15 MOUVEMENTS     /     263 POSES',37,'#ffb3b0','rm')
+mono(W-90,121,'15 MOUVEMENTS     /     269 POSES',37,'#ffb3b0','rm')
 mono(W-90,251,'MINUTAGE DU JEU     /     ÉCHELLE ×3',33,'#f1deec','rm')
 def section(n,y,title,frames):
  line='#574562';accent='#ffb3b4'
@@ -29,7 +29,7 @@ def section(n,y,title,frames):
   duration='12 poses    /    saut maintenu'
  if n==15:
   timings=meta['back_ms']
-  duration='34 poses    /    680 ms'
+  duration='40 poses    /    680 ms'
  if n==14:
   timings=meta['mantle']['ms']
   duration=f'{len(frames)} poses    /    {sum(timings)} ms'

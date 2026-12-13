@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow,*,second_arm=None,point=0):
+def draw(key,flow,*,second_arm=None,point=0,arch=0):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -105,8 +105,9 @@ def draw(key,flow,*,second_arm=None,point=0):
         limb(9,(2,-13),(10,-10),2.6,2)
         limb(1,(10,-10),(16,-14+nod*.4+reach*3),2.5,2)
         limb(8,(16,-14+nod*.4+reach*3),(19,-16+nod*.45+reach*4),2,1.2)
-    poly(4,(-4,-15),(3,-15),(5,-9),(4,-4),(5,0),(-5,0),(-4,-7),(-6,-11))
-    poly(5,(-5,-14),(3,-14),(4,-9),(2,-4),(-4,-3),(-3,-9))
+    bow=2.7*arch
+    poly(4,(-4,-15),(3,-15),(5+bow,-9),(4+bow*.7,-4),(5,0),(-5,0),(-4+bow,-7),(-6+bow*.5,-11))
+    poly(5,(-5,-14),(3,-14),(4+bow,-9),(2+bow*.7,-4),(-4+bow*.5,-3),(-3+bow,-9))
     leg(front,False)
     poly(10,(-5,-3),(3,-3),(5,-1),(2,2),(-2,3),(-5,1))
     def near_arm():
@@ -119,7 +120,7 @@ def draw(key,flow,*,second_arm=None,point=0):
         limb(8,(wx,wy),hand,1.9,1.2)
     if not second_arm:near_arm()
     # Fringe and facial highlights sampled from the run, pose 30.
-    cx,cy=1+nod*.09,-21+nod*.09
+    cx,cy=1+nod*.09-arch*2,-21+nod*.09
     limb(8,(0,-13),(cx,cy),2.7,3)
     # The roots turn with the skull. The middle and ends follow on
     # different arcs, curling back up as the character opens out.

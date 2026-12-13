@@ -31,7 +31,7 @@ Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend
 
 Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
-Salto arrière   251 à 284   /   L2 ou I au sol. 34 poses sur 680 ms.
+Salto arrière   251 à 290   /   L2 ou I au sol. 40 poses sur 680 ms.
 Franchissement suspendu   227 à 250   /   Pousser vers le rebord en l’air. 24 poses sur 464 ms. La voltige au sol reste identique.
 
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.

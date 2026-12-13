@@ -20,6 +20,15 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       function check(ok,label){if(!ok)throw Error(label+' '+[mode,age,px,py,pose])}
       function run(n){for(let i=0;i<n;i++)tick(1/240)}
+      resetRoom();action('dodge')
+      const at=ms=>{while(age+1e-8<ms/1000)tick(Math.min(1/240,ms/1000-age))}
+      at(75);check(ground&&evading()&&px===0,'load')
+      at(120);const launch=-py
+      at(300);const high=-py
+      at(320);check(Math.abs(py+54)<.01&&Math.abs(px+56)<.01,'apex')
+      check(launch>8&&54-high<1,'spacing')
+      at(520);check(Math.abs(py+launch)<.01,'descent')
+      check(meta.back_ms.length===40&&meta.back_ms.reduce((a,b)=>a+b)===680,'timings')
       for(const side of [-1,1])for(const rate of [30,60,90,120,144,165,240]){
         resetRoom();dir=side;action('dodge')
         for(let i=0;i<Math.ceil(.56*rate);i++){

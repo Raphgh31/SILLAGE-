@@ -1,8 +1,14 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V27** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V28** sert à régler le personnage, les animations et les déplacements à la DualSense.
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V28 · Salto arrière en trois temps
+
+Les 40 poses 251 à 290 forment une esquive de 680 ms. Les bras partent en arrière pendant la flexion, puis un genou se lève et la jambe d’appui finit la poussée. La rotation ralentit au sommet puis accélère avant la réception. La trajectoire reste parabolique sur 54 px de hauteur et 112 px de recul maximal. Décollage à 100 ms, sommet à 320 ms, contact à 540 ms. Fenêtre d’esquive de 60 à 420 ms. L2 ou I au sol.
+
+[Comparateur synchronisé](output/salto-v28.html) généré par `work/compare27.py` depuis les atlas. [V27 jouable](versions/v27/index.html).
 
 ## V27 · Ligne des jambes du salto arrière
 
@@ -40,7 +46,7 @@ Lire [REPRISE.md](REPRISE.md) pour retrouver les décisions d’animation, les v
 | Examiner les références | [Vidéos et capture](references/), [planche](output/Planche.png), [atlas](work/atlas.png), [séquences](work/data.json) |
 | Modifier les poses | [Repos](work/hover.py), [saut en course](work/air.py), [saut vertical](work/vertical.py), [salto](work/salto.py), [voltige](work/vault.py), [appui et attaque](work/follow.py) |
 | Ajuster la physique et le rendu | [Simulation](work/room.js), [dessin](work/paint.js), [commandes et lecteur](work/assemble.py) |
-| Comparer les versions | [Salle validée et V1 à V26](versions/), [ancien décor](work/sunset/index.html) |
+| Comparer les versions | [Salle validée et V1 à V27](versions/), [ancien décor](work/sunset/index.html) |
 
 Le jeu fourni est autonome. Pour régénérer les sprites, les planches et le HTML après une modification, utiliser Python 3 dans un environnement virtuel.
 

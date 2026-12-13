@@ -94,7 +94,7 @@ s=s.replace('c.clearRect(0,0,160,112);c.drawImage',"""c.clearRect(0,0,160,112)
 # Keep the original game template and source film intact.
 s=s.replace('tab===11','tab===12').replace('tab!==11','tab!==12').replace('k===11','k===12')
 s=s.replace('<button>Source · 594','<button>Salto arrière</button><button>Source · 594')
-s=s.replace("','Minutage du premier","','34 poses · L2 ou I au sol pour esquiver vers l’arrière.','Minutage du premier")
+s=s.replace("','Minutage du premier","','40 poses · L2 ou I au sol pour esquiver vers l’arrière.','Minutage du premier")
 s=s.replace(' if(k===10)durations',' if(k===11)durations=meta.back_ms\n if(k===10)durations')
 s=s.replace('setTab(meta.clips.virage','setTab(meta.clips.esquive.includes(pose)?11:meta.clips.virage').replace('||tab===9)','||tab===9||tab===11)')
 s=s.replace(" if(m==='jump')", """ if(m==='dodge'){startDodge();return}

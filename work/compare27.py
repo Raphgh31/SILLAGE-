@@ -4,10 +4,10 @@ from PIL import Image
 from io import BytesIO
 from base64 import b64encode
 
-def strip(path):
+def strip(path,count=34):
     atlas=Image.open(path)
-    sheet=Image.new('RGBA',(34*160,112))
-    for j in range(34):
+    sheet=Image.new('RGBA',(count*160,112))
+    for j in range(count):
         x,y=(251+j)%7*160,(251+j)//7*112
         sheet.paste(atlas.crop((x,y,x+160,y+112)),(160*j,0))
     data=BytesIO()
@@ -64,4 +64,15 @@ function frame(now){
 }
 Promise.all(imgs.map(im=>im.decode())).then(()=>requestAnimationFrame(frame))
 </script></html>"""
-Path('../output/salto-v27.html').write_text(page.replace('OLD_ATLAS',strip('../versions/v26/atlas.png')).replace('NEW_ATLAS',strip('atlas.png')))
+Path('../output/salto-v27.html').write_text(page.replace('OLD_ATLAS',strip('../versions/v26/atlas.png')).replace('NEW_ATLAS',strip('../versions/v27/atlas.png')))
+
+# Compare by elapsed time, preserving each version's actual takeoff.
+from backflip import TIMES
+v28=page.replace('V27','V28').replace('V26','V27').replace('max="33"','max="39"')
+v28=v28.replace('function draw(){','const times='+str(TIMES)+';function draw(){')
+v28=v28.replace('const i=Math.min(33,Math.floor(t/20)), u=Math.min(1,Math.max(0,(t-60)/480))','const i=times.findLastIndex(ms=>ms<=t)')
+v28=v28.replace(' / 34',' / 40').replace('((i+34)%34)*20','times[(i+40)%40]')
+v28=v28.replace('const c=canvas', '''const start=j?100:60, u=Math.min(1,Math.max(0,(t-start)/(540-start)))
+  const pose=j?i:Math.min(33,Math.floor(t/20))
+  const c=canvas''').replace('imgs[j],i*160','imgs[j],pose*160')
+Path('../output/salto-v28.html').write_text(v28.replace('OLD_ATLAS',strip('../versions/v27/atlas.png')).replace('NEW_ATLAS',strip('atlas.png',40)))

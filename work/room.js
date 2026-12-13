@@ -339,9 +339,10 @@ function stepVault(dt,input){
 // an obstacle or onto a higher ledge, even when the feet clear it.
 const dodgePose=poseSelector(meta.clips.esquive,meta.back_ms)
 const dodgeDuration=meta.back_ms.reduce((a,b)=>a+b)/1000
-const pushTime=.06, touchTime=.54, dodgeRise=54
+// The torso clears the attack while loading, before the feet leave the floor.
+const pushTime=.10, touchTime=.54, dodgeRise=54
 let retreat=0,dodgeFloor=0
-function evading(){return mode==='dodge'&&age>=pushTime&&age<.42}
+function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
  if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
  let distance=112
