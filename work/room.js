@@ -9,8 +9,33 @@ block(2280,-1500,4300,1500)
 block(-4100,-1700,10500,940)
 block(-208,-290,68,182)
 block(-136,-396,172,34)
-block(180,-56,152,56)
-block(380,-112,158,112)
+const trial=new URLSearchParams(location.search)
+let useSuspension=!trial.has('reference')
+if(trial.has('essai')){
+ const controls=document.createElement('div')
+ controls.id='comparison'
+ $('brand').replaceWith(controls)
+ const choices=['Suspension','Voltige'].map((label,index)=>{
+  const button=document.createElement('button')
+  button.textContent=label
+  button.onclick=()=>{
+   useSuspension=index===0
+   syncChoice()
+   resetRoom()
+   button.blur()
+  }
+  controls.append(button)
+  return button
+ })
+ function syncChoice(){
+  choices.forEach((button,j)=>button.setAttribute('aria-pressed',String(useSuspension===(j===0))))
+ }
+ syncChoice()
+ block(112,-175,170,40)
+}else{
+ block(180,-56,152,56)
+ block(380,-112,158,112)
+}
 block(912,-124,88,74)
 block(1340,-272,76,166)
 block(1576,-356,114,356)
@@ -285,14 +310,17 @@ function tryVault(input){
  }
 }
 // Enter on the planted hand, skipping the ground run-up.
+const mantleMS=meta.mantle.ms.reduce((a,b)=>a+b,0)
 const gripMS=meta.vault.ms.slice(0,8).reduce((a,b)=>a+b,0)
 function tryLedge(b,side){
  const height=py-b.t
  if(height<WALL_PALM-8||height>WALL_PALM+9||b.r-b.l<68)return false
  const edge=side>0?b.l:b.r
  const left=edge-(side>0?36:68),right=edge+(side>0?68:36)
- if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<b.t+Math.max(height,36)))return false
- beginVault(b,side,HALF,gripMS)
+ if(blocks.some(q=>q!==b&&q.r>left&&q.l<right&&q.b>b.t-82&&q.t<b.t+Math.max(height,useSuspension?57:36)))return false
+ const suspended=useSuspension
+ beginVault(b,side,HALF,suspended?0:gripMS)
+ vault.suspended=suspended
  stepVault(0,side)
  return true
 }
@@ -304,19 +332,19 @@ function beginVault(b,side,gap,ms){
  vx=vy=age=0;queued='';compactLanding=false
 }
 function stepVault(dt,input){
- const v=vault, {track,ms}=meta.vault
+ const v=vault, {track,ms}=v.suspended?meta.mantle:meta.vault
  v.ms+=dt*1000
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
  v.index=j
- const [x,y]=track[j], [u,w]=track[j+1]||[52,0]
+ const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
  // Shorten the approach if the player starts near the corner.
  const approach=Math.max(0,1-v.ms/vaultReach)
- const dx=j<5?-26+(26-v.gap)*approach:x+(u-x)*t
+ const dx=!v.suspended&&j<5?-26+(26-v.gap)*approach:x+(u-x)*t
  px=v.edge+v.side*dx;py=v.top+y+(w-y)*t
- pose=meta.clips.voltige[j]
- if(v.ms<vaultMS)return
+ pose=(v.suspended?meta.clips.suspension:meta.clips.voltige)[j]
+ if(v.ms<(v.suspended?mantleMS:vaultMS))return
  vault=null;ground=true;grace=COYOTE;groundLevel=py
  if(input){
   dir=input;mode='run';age=.16;pose=30;runSpeed=input*stride*RUN

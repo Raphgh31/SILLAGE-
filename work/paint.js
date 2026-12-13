@@ -31,8 +31,8 @@ function render(){
  }
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
- if(vault&&vault.index>=5&&vault.index<=14){
-  const [dx,dy]=meta.vault.track[vault.index]
+ if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
+  const [dx,dy]=(vault.suspended?meta.mantle:meta.vault).track[vault.index]
   x=ox+vault.edge+vault.side*dx;sy=oy+vault.top+dy
  }
  const floating=mode==='idle'&&pose>=63&&pose<=86

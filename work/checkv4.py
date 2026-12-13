@@ -159,8 +159,13 @@ with sync_playwright() as pw:
    const x=px,y=py
    if(axis&&!(b.l===-208&&side===-1)){
     step(axis)
-    check(vault?.index===8&&dir===side,'direct climb '+b.l)
-    step(0,[],90)
+    check(vault?.suspended&&vault.index===0&&dir===side,'direct climb '+b.l)
+    const poses=new Set()
+    while(vault&&poses.size<25){
+     poses.add(pose);step()
+     check(!vault||vault.ms<465,'bounded climb')
+    }
+    check([...poses].join()===meta.clips.suspension.join(),'whole mantle')
     check(ground&&py===b.t&&supported(b),'ledge landing')
     continue
    }
@@ -187,7 +192,7 @@ with sync_playwright() as pw:
    check(wall===side,'lip setup')
   }
   lip();step(.14*side);check(wall&&!vault,'dead zone')
-  step(.32*side);check(vault?.index===8&&!wall,'delayed climb')
+  step(.32*side);check(vault?.suspended&&vault.index===0&&!wall,'delayed climb')
   lip();step(-side);check(!vault&&!wall,'release')
   lip();step(side,[3]);check(spentWall===side&&!vault,'kick priority')
   lip(54);step(side);check(wall&&!vault,'too low')
@@ -219,7 +224,7 @@ with sync_playwright() as pw:
  p.keyboard.press('p')
  assert p.evaluate("tab===7&&active===pose&&durations.reduce((a,b)=>a+b)===550")
  p.keyboard.up('Space')
- for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Voltige",24),("Virage glissé",12),("Source · 594",63)]:
+ for name,n in [('Un coup',24),('Deux coups',26),('Appui mural',19),('Saut vertical',17),("Salto avant",31),("Voltige",24),("Virage glissé",12),("Suspension",24),("Source · 594",63)]:
   p.get_by_text(name,exact=True).click()
   assert p.evaluate("ids.length")==n
  assert not errors,errors

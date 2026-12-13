@@ -6,7 +6,7 @@ s=s.replace('<div class="hint" id="attackHint">','''<div class="hint" id="jumpHi
 <div class="hint" id="attackHint">''')
 s=s.replace('</svg></button></div></div>\n<dialog','''</svg></button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog''')
-s=s.replace('<button>Source · 594</button>','<button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Source · 594</button>')
+s=s.replace('<button>Source · 594</button>','<button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Source · 594</button>')
 s=s.replace("scale=W.height/360","scale=W.height/464").replace('padMode=false,particles=[]','padMode=false')
 s=s.replace("if(gallery.open)return\n if(mode==='slide'", "if(gallery.open)return\n if(m==='jump'){jumpPress();return}\n if(!ground||mode==='low')return\n if(mode==='slide'")
 s=s.replace("fx('slide');dust(7)","fx('slide')")
@@ -34,16 +34,17 @@ s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
 s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
 s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+s[s.index('let tab=0'):]
-s=s.replace('tab===4','tab===10').replace('tab!==4','tab!==10').replace('k===4','k===10')
+s=s.replace('tab===4','tab===11').replace('tab!==4','tab!==11').replace('k===4','k===11')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
-s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord. En l’air, pousse vers le mur à hauteur du bord.','12 poses · Inverse la direction en pleine course.','Minutage du premier")
-s=s.replace("setTab(mode==='attack'","setTab(meta.clips.virage.includes(pose)?9:!ground?(vault?8:wall?5:flipping?7:runningJump?4:6):mode==='attack'")
+s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Un saut sur quatre en moyenne. Même hauteur et même portée que le saut classique.','24 poses · Cours vers les marches à droite pour prendre appui sur le rebord. En l’air, pousse vers le mur à hauteur du bord.','12 poses · Inverse la direction en pleine course.','24 poses · Maintiens la direction du rebord en hauteur pour te hisser.','Minutage du premier")
+s=s.replace("setTab(mode==='attack'","setTab(meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'")
 s=s.replace(' let total=0;starts=', ''' if(k===5){
   const {entry,entry_ms,loop_ms}=meta.wall_motion
   durations=ids.map((_,j)=>j<entry?entry_ms:loop_ms)
  }
  if(k===4)durations=meta.run_jump_ms
  if(k===9)durations=meta.turn_ms
+ if(k===10)durations=meta.mantle.ms
  if(k===8)durations=meta.vault.ms
  if(k===7){
   durations=meta.salto_ms
@@ -82,9 +83,10 @@ else {
  optional('hd','hd/0000.png')
 }""")
 s=s.replace('c.clearRect(0,0,160,112);c.drawImage',"""c.clearRect(0,0,160,112)
- const n=meta.clips.voltige.indexOf(i)
+ const suspended=meta.clips.suspension.includes(i)
+ const n=(suspended?meta.clips.suspension:meta.clips.voltige).indexOf(i)
  if(n>=0){
-  const [x,y]=meta.vault.track[n]
+  const [x,y]=(suspended?meta.mantle:meta.vault).track[n]
   c.fillStyle='#41465a';c.fillRect(66-x,94-y,160,112)
   c.fillStyle='#959bb5';c.fillRect(66-x,94-y,160,1)
  }

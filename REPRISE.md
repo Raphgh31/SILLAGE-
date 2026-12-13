@@ -1,5 +1,13 @@
 # Sillage | Reprise du projet
 
+## Essai séparé du franchissement suspendu
+
+Branche `essai/franchissement-suspendu`. La V24 reste la référence sur main. Ouvrir `output/index.html?essai` pour comparer les deux remontées à partir du même saut. Maintenir droite et saut ensemble au départ. Cliquer sur Suspension ou Voltige pour choisir et recommencer. Sans paramètre, la salle normale conserve la voltige au sol et utilise la suspension pour les prises aériennes. Ajouter `?reference` pour la remontée V24.
+
+`work/mantle.py` ajoute 24 poses (227 à 250) sur 464 ms. Prise à deux mains, absorption, traction, transfert sur la botte puis relance. La réception est à 34 px du bord. Les 227 poses de la V24 sont conservées.
+
+## Référence avant essai
+
 **Salle grise · V24 du 13 décembre 2026**
 
 Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22 et la V23 restent jouables dans les sous-dossiers de `versions`.

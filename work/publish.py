@@ -1,3 +1,4 @@
+from mantle import mantle, MS as GRIP_MS, TRACK as GRIP_TRACK
 from turn import turn, MS as TURN_MS
 from air import *
 from vault import vault, TRACK, MS as VAULT_MS
@@ -31,7 +32,8 @@ entry=running_entry()
 entryids=list(range(154+len(MS),154+len(MS)+len(entry)))
 vaultids=list(range(191,191+len(TRACK)))
 turnids=list(range(215,215+len(TURN_MS)))
-poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn()])
+gripids=list(range(227,227+len(GRIP_MS)))
+poses=np.array([*src,*[idle(j) for j in range(24)],*[glide(j) for j in range(8)],*jump(),*[brace(j) for j in range(6)],*verticalposes,*[hold(i) for i in range(8)],*finish(),*[hold(7,i) for i in range(1,12)],*somersault(),*entry,*vault(),*turn(),*mantle()])
 def sheet(ids,cols):
  out=Image.new('RGBA',(cols*160,112*((len(ids)+cols-1)//cols)))
  for j,i in enumerate(ids):out.paste(Image.fromarray(pal[poses[i]]),(j%cols*160,j//cols*112))
@@ -49,6 +51,8 @@ meta['clips']['salto']=flipids
 meta['salto_ms']=MS
 meta['clips']['voltige']=vaultids
 meta['clips']['virage']=turnids
+meta['clips']['suspension']=gripids
+meta['mantle']={'ms':GRIP_MS,'track':GRIP_TRACK}
 meta['turn_ms']=TURN_MS
 meta['vault']={'ms':VAULT_MS,'track':TRACK}
 meta['salto_run']=entryids+flipids[len(entryids):]
@@ -88,6 +92,8 @@ Voltige   191 à 214   /   Courir vers les deux marches à droite. La main prend
 
 Virage glissé   215 à 226   /   Inverser le stick pendant la course. 12 poses en 210 ms. Les commandes restent disponibles pendant le pivot.
 
+Franchissement suspendu   227 à 250   /   Pousser vers le rebord en l’air. 24 poses sur 464 ms. La voltige au sol reste identique.
+
 Salle d’essai   /   Espace ou ↑ pour sauter, J pour attaquer, K pour glisser, R pour revenir au départ. Sur DualSense, Triangle pour sauter, Carré ou Rond pour attaquer, Croix pour glisser et Options pour recommencer. Prendre appui contre un mur en l’air puis appuyer de nouveau sur le bouton de saut.
 
 Les numéros du présent fichier correspondent aux indices de l’atlas à partir de zéro. Dans la planche illustrée, la numérotation commence à 1 pour chaque mouvement.
@@ -116,5 +122,6 @@ with ZipFile('baseline/Planches.zip') as old,ZipFile('../output/Planches.zip','w
  put(sheet(meta['salto_run'],6),'salto-course.png')
  put(sheet(vaultids,6),'voltige.png')
  put(sheet(turnids,6),'virage.png')
- for i in turnids+vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
+ put(sheet(gripids,6),'suspension.png')
+ for i in gripids+turnids+vaultids+entryids+flipids+idleids+holdids+jumpids+wallids+verticalids+restids+returnids:put(sheet([i],1),'poses/%02d.png'%i)
 subprocess.run([sys.executable,'build.py'],check=True)
