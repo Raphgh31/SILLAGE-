@@ -2,6 +2,22 @@
 
 **Salle grise · V25 du 13 décembre 2026**
 
+## Début de la prochaine conversation
+
+Lire `MESSAGE.txt` et commencer par un tour des mécaniques. Attendre le choix du joueur avant de modifier le jeu.
+
+| Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
+| --- | --- | --- |
+| Saut de chat, aussi appelé voltige | Courir vers les deux petites marches à droite du départ. | Une main prend appui et le personnage enchaîne les obstacles sans couper sa course. |
+| Changement de direction glissé | Inverser le stick en pleine course. | Le pied se plante et le bassin descend. La direction répond immédiatement, puis la cape et les cheveux suivent. |
+| Franchissement suspendu | Après une chute ou un rebond, pousser vers la paroi quand les mains atteignent le bord haut. | Les deux mains prennent le poids du corps, puis la jambe prend le relais. Relâcher pour rester en haut ou maintenir pour repartir. |
+
+Le salto avant est déjà intégré. Il varie visuellement un saut ordinaire sur quatre en moyenne, sans modifier la trajectoire. Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
+
+Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## Historique des versions
+
 Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23 et la V24 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
