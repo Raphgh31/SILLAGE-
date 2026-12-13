@@ -41,6 +41,9 @@ function render(){
  let rise=0,drift=0
  if(floating){
   rise=height-meta.hover.offsets[pose-63];drift=.62*Math.sin(phaseOf(age))
+ }else if(mode==='dodge'&&age<.068){
+  const k=age/.068
+  rise=dodgeHover*(1-k*k*(3-2*k))
  }else if(takingOff){
   const p=1-entryLeft/.16
   rise=-5+10*p*p*(3-2*p)

@@ -67,7 +67,7 @@ Promise.all(imgs.map(im=>im.decode())).then(()=>requestAnimationFrame(frame))
 Path('../output/salto-v27.html').write_text(page.replace('OLD_ATLAS',strip('../versions/v26/atlas.png')).replace('NEW_ATLAS',strip('../versions/v27/atlas.png')))
 
 # Compare by elapsed time, preserving each version's actual takeoff.
-from backflip import TIMES
+TIMES=[round(start+span*i/count) for start,span,count in [(0,100,6),(100,440,26),(540,140,8)] for i in range(count)]
 v28=page.replace('V27','V28').replace('V26','V27').replace('max="33"','max="39"')
 v28=v28.replace('function draw(){','const times='+str(TIMES)+';function draw(){')
 v28=v28.replace('const i=Math.min(33,Math.floor(t/20)), u=Math.min(1,Math.max(0,(t-60)/480))','const i=times.findLastIndex(ms=>ms<=t)')
@@ -90,7 +90,7 @@ function frame(now){''').replace('t=(t+(last?now-last:0)*+q(\'select\').value)%9
 Path('../output/salto-v29.html').write_text(v29.replace('OLD_ATLAS',strip('../versions/v28/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v29/atlas.png',40)))
 
 # Compare at equal elapsed time. The frame controls follow the new timeline.
-from backflip import PLAY as current, RISE as height
+from backflip import PLAY as new_times, RISE as height
 import json
 from itertools import accumulate
 PLAY=list(accumulate([0]+json.loads(Path('../versions/v30/data.json').read_text())['back_ms'][:-1]))
@@ -106,6 +106,7 @@ v30=v30.replace("'Pose '+String(i+1)","Math.min(830,Math.round(t))+' ms · V30 �
 Path('../output/salto-v30.html').write_text(v30.replace('OLD_ATLAS',strip('../versions/v29/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v30/atlas.png',40)))
 
 # Same scale and takeoff point, with room for the longer arc.
+current=list(accumulate([0]+json.loads(Path('../versions/v31/data.json').read_text())['back_ms'][:-1]))
 v31=v30.replace('V30','V31').replace('V29','V30')
 v31=v31.replace('54 px · 680 ms','64 × 112 px · 830 ms').replace('64 px · 830 ms','120 × 208 px · 890 ms')
 v31=v31.replace('oldTimes='+str(TIMES)+', times='+str(PLAY),'oldTimes='+str(PLAY)+', times='+str(current))
@@ -113,4 +114,14 @@ v31=v31.replace('j?680:540','j?740:680').replace('j?256:216',f'j?{4*height}:256'
 v31=v31.replace('56-112*u','104-(j?208:112)*u').replace('56-Math.round','126-Math.round')
 v31=v31.replace('width="248" height="160"','width="336" height="230"').replace('124,0','168,0').replace('248,160','336,230').replace('-124,150,248','-168,220,336')
 v31=v31.replace('t>=1110','t>=1170').replace('Math.min(830','Math.min(890').replace('href="./index.html"','href="./index.html?salto"')
-Path('../output/salto-v31.html').write_text(v31.replace('OLD_ATLAS',strip('../versions/v30/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',40)))
+Path('../output/salto-v31.html').write_text(v31.replace('OLD_ATLAS',strip('../versions/v30/atlas.png',40)).replace('NEW_ATLAS',strip('../versions/v31/atlas.png',40)))
+
+# Compare the longer anticipation and suspension on a shared clock.
+v32=v31.replace('V31','V32').replace('V30','V31')
+v32=v32.replace('120 × 208 px · 890 ms','68 poses · 1 270 ms').replace('64 × 112 px · 830 ms','40 poses · 890 ms')
+v32=v32.replace('oldTimes='+str(PLAY)+', times='+str(current),'oldTimes='+str(current)+', times='+str(new_times))
+v32=v32.replace('const start=100','const start=j?240:100').replace('j?740:680','j?1060:740')
+v32=v32.replace('j?480:256','480').replace('j?208:112','208').replace('t>=1170','t>=1550').replace('Math.min(890','Math.min(1270')
+v32=v32.replace('max="39"','max="67"').replace(' / 40',' / 68').replace('(i+40)%40','(i+68)%68')
+v32=v32.replace('Dès la pose 13','Décollage seul').replace('let startAt=0','let startAt=0,loadOnly=false').replace('startAt=startAt?0:times[12]','loadOnly=!loadOnly').replace("startAt?'Salto entier'", "loadOnly?'Salto entier'").replace('if(t>=1550)','if(t>=(loadOnly?400:1550))')
+Path('../output/salto-v32.html').write_text(v32.replace('OLD_ATLAS',strip('../versions/v31/atlas.png',40)).replace('NEW_ATLAS',strip('atlas.png',68)))

@@ -2,7 +2,7 @@ from PIL import Image,ImageDraw,ImageFont
 import json
 a=Image.open('atlas.png')
 meta=json.load(open('data.json'));ix=meta['starts']
-W=3120;H=24000
+W=3120;H=27000
 im=Image.new('RGB',(W,H),'#1c182c');d=ImageDraw.Draw(im)
 def text(x,y,t,k,c='#fff3e7',font='-Bold',anchor='lm'):
  f=ImageFont.truetype('polices/DejaVuSans'+font+'.ttf',k)
@@ -11,7 +11,7 @@ def mono(x,y,t,k=28,c='#d9cbe1',anchor='lm'):text(x,y,t,k,c,'Mono',anchor)
 logo=Image.open('logo.png').resize((500,85),0)
 im.paste(logo,(84,70),logo)
 text(87,252,'Planche d’animation',78)
-mono(W-90,121,'15 MOUVEMENTS     /     269 POSES',37,'#ffb3b0','rm')
+mono(W-90,121,'15 MOUVEMENTS     /     297 POSES',37,'#ffb3b0','rm')
 mono(W-90,251,'MINUTAGE DU JEU     /     ÉCHELLE ×3',33,'#f1deec','rm')
 def section(n,y,title,frames):
  line='#574562';accent='#ffb3b4'

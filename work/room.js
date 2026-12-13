@@ -343,8 +343,9 @@ const dodgePose=poseSelector(meta.clips.esquive,meta.back_ms)
 const dodgeDuration=meta.back_ms.reduce((a,b)=>a+b)/1000
 // The torso clears the attack while loading, before the feet leave the floor.
 const poseStart=n=>meta.back_ms.slice(0,n).reduce((a,b)=>a+b,0)/1000
-const pushTime=poseStart(6), touchTime=poseStart(32), dodgeRise=meta.back_rise
-let retreat=0,dodgeFloor=0
+const [pushTime,touchTime]=meta.back_contacts.map(poseStart)
+const dodgeRise=meta.back_rise
+let retreat=0,dodgeFloor=0,dodgeHover=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
  if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
@@ -356,6 +357,7 @@ function startDodge(){
   if(gap>=0)distance=Math.min(distance,gap-HALF)
  }
  if(distance<12)return
+ dodgeHover=mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0
  dodgeFloor=py;retreat=-dir*distance
  mode='dodge';age=0;pose=dodgePose(0)
  runSpeed=vx=vy=turnWindow=runTime=jumpRequest=entryLeft=landing=grace=launchRise=0

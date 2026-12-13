@@ -5,19 +5,25 @@ from salto import draw
 from math import sin, cos, radians, atan2, acos, pi, degrees, hypot
 import numpy as np
 
-# Original V29 joint sampling. Playback timing is independent of drawing.
-TIMES=[round(start+span*i/count) for start,span,count in
-       [(0,100,6),(100,440,26),(540,140,8)] for i in range(count)]
-# The derivative of this clock is largest around the apex. Give the
-# inverted poses longer exposures without freezing the horizontal motion.
+# Sample joint curves separately from the playback clock. Ease into the
+# deepest crouch and let the wrists finish swinging before the push.
 RISE=120
-def flight_start(n):
-    u=n/26
-    return round(100+640*(u-.19*sin(2*pi*u)/(2*pi)))
+LOAD=[0,.34,.72,1.14,1.56,1.95,2.25,2.5,2.74,2.96,3.22,3.6,4.06,4.53]
+FLIGHT=42
+RECOVERY=12
+TAKEOFF=len(LOAD)
+CONTACT=TAKEOFF+FLIGHT
+SAMPLES=LOAD+[5+22*n/FLIGHT for n in range(FLIGHT)]+[27+7*n/RECOVERY for n in range(RECOVERY)]
 
-PLAY=TIMES[:6]+[flight_start(n) for n in range(26)]+[round(740+150*n/8) for n in range(8)]
-MS=np.diff(PLAY+[890]).tolist()
-assert PLAY[6]==100 and PLAY[19]==420 and PLAY[32]==740
+def flight_start(n):
+    u=n/FLIGHT
+    return round(240+820*(u-.14*sin(2*pi*u)/(2*pi)))
+
+PLAY=([0,17,34,51,68,85,102,120,139,158,177,194,210,225]
+      +[flight_start(n) for n in range(FLIGHT)]
+      +[round(1060+210*n/RECOVERY) for n in range(RECOVERY)])
+MS=np.diff(PLAY+[1270]).tolist()
+assert len(SAMPLES)==len(MS)==68 and PLAY[TAKEOFF]==240 and PLAY[CONTACT]==1060
 # frame, spine, near/far upper arm and
 # forearm (from downward), head, hair root/mid/end, hem, hip height
 KEYS=np.array([
@@ -83,8 +89,7 @@ def flex(line,k):
 
 def backflip():
     frames=[]
-    for ms in TIMES:
-        i=ms/20
+    for i in SAMPLES:
         _,angle,e,f,g,h,nod,hair,bend,tip,cape,height=sample(i)
         # The free knee leads while the other foot finishes pushing.
         _,lead,b,trail,d,extension=sample(max(5,min(29,i)),LINES)
