@@ -4,7 +4,7 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
-V40 sur main, tag v40. La tenue miel et corail reste active. Six variantes attendent le choix du joueur dans /?nuancier. Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. La réception passe par la paume puis la botte. Voir output/appui-v40.mp4. Fury dure 10 s et se recharge en 30 s. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
+V41 sur main, tag v41. La fin du saut sous Fury rejoint désormais la course murale sans à-coup : bras, buste, cape et cheveux convergent vers la pose 327 (voir output/appui-v41.mp4 et la section V41 de REPRISE.md). La tenue miel et corail reste active. Six variantes attendent le choix du joueur dans /?nuancier. Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. La réception passe par la paume puis la botte. Fury dure 10 s et se recharge en 30 s. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
 
 ## Développement
 

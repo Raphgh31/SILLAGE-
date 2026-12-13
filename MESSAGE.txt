@@ -1,5 +1,5 @@
 Pour Claude Code ou Codex, lire également CLAUDE.md pour le lancement, les tests et la publication.
 
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V40. Fury dure 10 s avec 30 s de recharge. La tenue V39 reste active en attendant le choix parmi les six essais de /?nuancier. Dans /?mur, le saut décompose la flexion, le vol, la réception sur la paume puis la poussée de la botte. Les deux saltos restent en pause. Fais-moi un bref point sur les acquis et les pistes pour la suite, puis attends mon choix.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V41. Fury dure 10 s avec 30 s de recharge. La tenue V39 reste active en attendant le choix parmi les six essais de /?nuancier. Dans /?mur, le saut décompose la flexion, le vol, la réception sur la paume puis la poussée de la botte, et depuis la V41 il rejoint la course murale sans à-coup. Les deux saltos restent en pause. Fais-moi un bref point sur les acquis et les pistes pour la suite, puis attends mon choix.
 
 Préserve les pixels d’origine, la finesse du mouvement et la réactivité DualSense. À chaque évolution, teste le jeu, donne-moi un lien jouable et sauvegarde la nouvelle version sur GitHub en conservant les précédentes.

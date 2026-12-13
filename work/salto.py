@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None):
+def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None,drape=(1,1)):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -64,12 +64,14 @@ def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None):
     def limb(c,a,b,r,s):
         segment(c,a,b,[(-.07,r*.68),(.07,r),(.82,s),(1.06,s*.78)])
     fold=max(0,min(1,(angle-15)/80,(355-angle)/80))
-    def trail(origin,theta,c,*pts):
+    def trail(origin,theta,c,*pts,cloth=False):
+        # Drape gathers the cape into a narrower, longer fall. (1,1) is the authored shape.
+        if cloth:pts=[(u*drape[1],13-(13-v)*drape[0]) for u,v in pts]
         poly(c,*[(origin[0]+x,origin[1]+y) for x,y in (turn(u+(max(0,-u-12)/20)**2*fold*5,v+(max(0,-u-12)/20)**2*fold*10,theta) for u,v in pts)])
     neck=(-1,-14)
     # A folded lining follows the shoulder, the hem lags behind the head.
-    trail(neck,cape-21*fold,4,(1,-2),(-9,0),(-18,3),(-26,5),(-32,13),(-24,12),(-13,10),(-4,5),(2,5))
-    trail(neck,cape-21*fold,5,(1,-2),(-9,-1),(-18,1),(-26,2),(-32,6),(-34,12),(-28,7),(-19,6),(-11,6),(-4,3))
+    trail(neck,cape-21*fold,4,(1,-2),(-9,0),(-18,3),(-26,5),(-32,13),(-24,12),(-13,10),(-4,5),(2,5),cloth=True)
+    trail(neck,cape-21*fold,5,(1,-2),(-9,-1),(-18,1),(-26,2),(-32,6),(-34,12),(-28,7),(-19,6),(-11,6),(-4,3),cloth=True)
     def leg(points,far):
         x,y,u,v=points
         knee=(x,y);ankle=(u,v)

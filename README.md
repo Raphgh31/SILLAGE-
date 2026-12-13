@@ -1,14 +1,27 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V40** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V41** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V41 · Raccord naturel avec la course murale
+
+[Essayer face au mur](output/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
+
+Seule la fin du saut sous Fury change, pour rejoindre sans à-coup la première foulée verticale (pose 327). Jusqu’ici, la dernière pose du saut et la première pose murale ne concordaient pas : les bras s’inversaient d’une image à l’autre, la cape large devenait d’un coup une bande étroite et le buste se redressait par saccade. Désormais :
+
+- **Les bras.** Après l’appui, la paume tire vers le bas et le bras arrière passe derrière la hanche au lieu de remonter au-dessus de la tête. Le bras avant monte devant le visage, comme dans la course murale.
+- **Le buste et la jambe libre.** Le buste se redresse jusqu’à environ 37° en arrière, ce qui correspond à la course murale. La jambe libre pend, genou vers la paroi.
+- **La cape.** Elle se resserre et s’allonge progressivement à partir de la 86e image, jusqu’à la bande étroite de la course murale.
+- **Les cheveux.** À l’impact, ils se soulèvent brièvement sous l’effet de l’inertie, puis retombent le long du dos.
+
+Les poses clés 64 à 112 de `work/approach.py` ont été réajustées en comparant pixel par pixel la dernière image du saut à la pose 327. Le drapé de la cape passe par un paramètre facultatif `drape` de `work/salto.py`. Sa valeur par défaut laisse les 37 dessins du salto identiques. Le minutage (467 ms), la trajectoire, la paume fixée de 60 à 92 et la botte fixée dès 65 ne changent pas, et `python verifier.py` passe entièrement. À confirmer sur DualSense physique.
+
 ## V40 · Saut, réception sur la paume et sprint
 
-[Essayer face au mur](output/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
+[Essayer face au mur](versions/v40/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir la direction du mur à fond avec au moins 86 px de piste. La dernière foulée se plie pendant 75 ms. Le saut de 175 ms atteint son sommet avant le contact. La paume se fixe, le coude plie sous le poids, puis la botte prend le relais et le buste se redresse. Le sprint vertical commence à 467 ms. Un saut demandé pendant le vol déclenche le rebond dès le contact. Les deux saltos restent suspendus. Fury dure 10 s et se recharge en 30 s.
 
