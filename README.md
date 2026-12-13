@@ -1,14 +1,24 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V41** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V42** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V42 · Nacre, trois Fury et impulsion aérienne
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
+
+Nacre et Pétrole est la tenue choisie. La cape conserve ses teintes sous Fury avec un reflet d’un pixel au bord. Marée (turquoise) est la proposition active par défaut. Solstice (or) et Boréale (lilas) restent jouables via `?fury=2` et `?fury=3`. Les effets suivent la pose et la direction. Le nuancier antérieur reste disponible dans `?nuancier`. R2 ou U active Fury pendant 10 s avec 30 s de recharge.
+
+En vol, presser L2 ou I, ou toucher » sur mobile. Le stick choisit le sens au départ, avec la direction du regard au neutre. Une impulsion par passage en l’air, récupérée au sol. Elle fonctionne aussi sans Fury. La chute ralentit sans inversion de la vitesse verticale. L’impulsion s’interrompt au contact et ne remplace ni le rebond ni la prise du rebord. Les saltos restent suspendus.
+
+Les 11 clés de `work/impulse.py` donnent 76 poses dans Planches → Impulsion. Le jeu adapte la fin du geste à la vitesse de chute. `work/room.js` pilote la physique, `work/paint.js` le souffle et la lumière, `work/looks.js` le comparateur. `python verifier.py` inclut les essais L2 simulés et les contrôles de collision de `work/checkair.py`. Ressenti à confirmer sur DualSense physique.
+
 ## V41 · Raccord naturel avec la course murale
 
-[Essayer face au mur](output/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
+[Essayer face au mur](versions/v41/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
 
 Seule la fin du saut sous Fury change, pour rejoindre sans à-coup la première foulée verticale (pose 327). Jusqu’ici, la dernière pose du saut et la première pose murale ne concordaient pas : les bras s’inversaient d’une image à l’autre, la cape large devenait d’un coup une bande étroite et le buste se redressait par saccade. Désormais :
 

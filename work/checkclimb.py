@@ -36,10 +36,10 @@ with sync_playwright() as pw:
      check(px===1430,'spawn')
      const base=tintedCell(30,true);check(base===tintedCell(30,true),'cached Fury cell')
      const colors=base.getContext('2d').getImageData(0,0,160,112).data
-     check(colors.some((v,i)=>i%4===0&&v===255&&colors[i+1]===85&&colors[i+2]===96),'coral cape')
+     check(colors.some((v,i)=>i%4===0&&v===22&&colors[i+1]===120&&colors[i+2]===139),'petrol cape')
      const normalCell=tintedCell(30,false)
      const everyday=normalCell.getContext('2d').getImageData(0,0,160,112).data
-     check(everyday.some((v,i)=>i%4===0&&v===189&&everyday[i+1]===96&&everyday[i+2]===85),'everyday cape')
+     check(everyday.some((v,i)=>i%4===0&&v===22&&everyday[i+1]===120&&everyday[i+2]===139),'everyday cape')
      check(colors.every((v,i)=>i%4!==3||v===everyday[i]),'same silhouette')
      for(let j=0;j<112;j++){
        const [x,y]=meta.approach[j],contact=[]

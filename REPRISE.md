@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V41 du 13 décembre 2026**
+**Salle grise · V42 du 13 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v41`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V41 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v42`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V42 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,19 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V42 · Nacre, trois Fury et impulsion aérienne
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
+
+Nacre et Pétrole est la tenue choisie. La cape conserve ses teintes sous Fury avec un reflet d’un pixel au bord. Marée (turquoise) est la proposition active par défaut. Solstice (or) et Boréale (lilas) restent jouables via `?fury=2` et `?fury=3`. Les effets suivent la pose et la direction. Le nuancier antérieur reste disponible dans `?nuancier`. R2 ou U active Fury pendant 10 s avec 30 s de recharge.
+
+En vol, presser L2 ou I, ou toucher » sur mobile. Le stick choisit le sens au départ, avec la direction du regard au neutre. Une impulsion par passage en l’air, récupérée au sol. Elle fonctionne aussi sans Fury. La chute ralentit sans inversion de la vitesse verticale. L’impulsion s’interrompt au contact et ne remplace ni le rebond ni la prise du rebord. Les saltos restent suspendus.
+
+Les 11 clés de `work/impulse.py` donnent 76 poses dans Planches → Impulsion. Le jeu adapte la fin du geste à la vitesse de chute. `work/room.js` pilote la physique, `work/paint.js` le souffle et la lumière, `work/looks.js` le comparateur. `python verifier.py` inclut les essais L2 simulés et les contrôles de collision de `work/checkair.py`. Ressenti à confirmer sur DualSense physique.
+
 ## V41 · Raccord naturel avec la course murale
 
-[Essayer face au mur](output/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
+[Essayer face au mur](versions/v41/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
 
 Seule la fin du saut sous Fury change, pour rejoindre sans à-coup la première foulée verticale (pose 327). Jusqu’ici, la dernière pose du saut et la première pose murale ne concordaient pas : les bras s’inversaient d’une image à l’autre, la cape large devenait d’un coup une bande étroite et le buste se redressait par saccade. Désormais :
 

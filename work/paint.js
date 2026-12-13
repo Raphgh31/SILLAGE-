@@ -34,8 +34,25 @@ function colorsFor(n){
  return new Map(pigments.map(([key],j)=>[key,inks[j]]))
 }
 const paletteQuery=new URLSearchParams(location.search)
-const costume=Number(paletteQuery.get('palette'))
-const palettes=[colorsFor(Number.isInteger(costume)&&looks[costume]?costume:0),new Map(pigments.map(row=>[row[0],row[2]]))]
+const costume=Number(paletteQuery.get('palette')??1)
+// Hair, shadow, core, glints, rim. The fabric stays in the everyday palette.
+const flares=[
+ ['Marée',0x86fff3,0x32b5ce,'#f4ffff','#52ffea','#158db6'],
+ ['Solstice',0xffe084,0xe68c43,'#fffbd7','#ffc04e','#ff8848'],
+ ['Boréale',0xe8c5ff,0xa182ef,'#fff5ff','#e1acff','#9281ff']
+]
+const variant=Number(paletteQuery.get('fury'))-1
+let flare=flares[variant]||flares[0]
+function lit(base,style){
+ const p=new Map(base)
+ p.set(0xfdced1,style[1]);p.set(0xd38e92,style[2])
+ p.set(0xaed0ee,parseInt(style[3].slice(1),16))
+ p.set(0xfafafa,0xffffff)
+ return p
+}
+const everydayPalette=colorsFor(Number.isInteger(costume)&&looks[costume]?costume:1)
+const palettes=[everydayPalette,lit(everydayPalette,flare)]
+$('fury').style.setProperty('--spark',flare[4])
 const coloredCells=[new Map(),new Map()]
 function tintedCell(i,hot){
  const cache=coloredCells[+hot],palette=palettes[+hot]
@@ -43,12 +60,23 @@ function tintedCell(i,hot){
  const cell=document.createElement('canvas')
  cell.width=160;cell.height=112
  const ctx=cell.getContext('2d')
- const [source,j,cols]=i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
+ const [source,j,cols]=i>=AIR_FIRST?[imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
  ctx.drawImage(source,j%cols*160,Math.floor(j/cols)*112,160,112,0,0,160,112)
  const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
  for(let j=0;j<d.length;j+=4){
   const rgb=palette.get(d[j]<<16|d[j+1]<<8|d[j+2])
   if(rgb!==undefined){d[j]=rgb>>16;d[j+1]=rgb>>8&255;d[j+2]=rgb&255}
+ }
+ // A one-pixel highlight follows the upper silhouette of the actual cloth.
+ if(hot){
+  const rim=parseInt(flare[4].slice(1),16)
+  for(let j=640;j<d.length;j+=4){
+   if(!d[j+3]||d[j-637])continue
+   const c=d[j]<<16|d[j+1]<<8|d[j+2]
+   if(c===palette.get(0xb396ce)||c===palette.get(0x6e5385)||c===flare[1]){
+    d[j]=rim>>16;d[j+1]=rim>>8&255;d[j+2]=rim&255
+   }
+  }
  }
  ctx.putImageData(pixels,0,0)
  cache.set(i,cell)
@@ -57,16 +85,28 @@ function tintedCell(i,hot){
 // Two windblown filaments, drawn behind the cape in local sprite space.
 function embers(t){
  const flying=mode==='air'&&!wall&&runningJump&&Math.abs(vx)>180
- const sprint=flying||mode==='run'||mode==='climb'
+ const sprint=!!impulse||flying||mode==='run'||mode==='climb'
  const burst=Math.max(0,1-t/.32)
+ // The ignition contracts into a pair of trails. Burst is tied to ability time.
+ if(burst>0){
+  g.save();g.globalAlpha=burst*.9
+  for(let a=0;a<12;a++){
+   const angle=a*Math.PI/6
+   for(let j=0;j<5;j++){
+    const r=14+32*(1-burst)+j
+    rect(Math.round(Math.cos(angle)*r),-36+Math.round(Math.sin(angle)*r),2,2,j<2?flare[3]:flare[4])
+   }
+  }
+  g.restore()
+ }
  for(let j=0;j<2;j++){
   const n=Math.round((flying?24:sprint?37:9)+burst*15-j*6)
   for(let i=0;i<n;i++){
-   const h=Math.round(Math.sin(t*21-i*.22+j)*1.6)
+   const h=Math.round(Math.sin(t*21-i*.22+j)*(flare===flares[2]?3.1:1.6))
    const x=sprint?-12-i:-11-j*7+h
    const y=sprint?-38+j*5+h+(flying?Math.round(-vy*i/1300):0):-28-i
    if(i>n-5&&i<n-2)continue
-   rect(x,y,1,i<n*.48?2:1,j?'#ff6462':'#ffea95')
+   rect(x,y,1,i<n*.48?2:1,j?flare[4]:flare[3])
   }
  }
  // Fine sparks shed at different speeds, with a brief four-point glint.
@@ -74,10 +114,10 @@ function embers(t){
   const p=(t*(1.55+i*.19)+i*.37)%1
   const x=Math.round(-28-39*p),y=Math.round(-37+5*i-11*p*p+2*Math.sin(i+p*5))
   g.globalAlpha=1-p*p
-  rect(x,y,p<.46?3:1,1,i%2?'#ff9651':'#fff4aa')
-  if(i===2&&p>.38&&p<.55){
-   rect(x+1,y-1,1,3,'#fffada')
-   rect(x,y,3,1,'#fffada')
+  rect(x,y,p<.46?3:1,1,i%2?flare[5]:flare[3])
+  if((i===2||flare===flares[1])&&p>.38&&p<.55){
+   rect(x+1,y-1,1,3,flare[3])
+   rect(x,y,3,1,flare[3])
   }
  }
  g.globalAlpha=1
@@ -85,7 +125,7 @@ function embers(t){
   const p=(t*2+i*.2)%1
   const x=sprint?-24-p*32:-19+i*9+Math.round(Math.sin(p*6+i)*3)
   const y=sprint?-23-i*4-p*8-(flying?vy*p/45:0):-16-p*42
-  rect(x,y,p<.6?2:1,p<.6?2:1,i%2?'#ff603e':'#ffed9c')
+  rect(x,y,p<.6?2:1,p<.6?2:1,i%2?flare[4]:flare[3])
  }
 }
 function rect(x,y,w,h,fill){
@@ -93,7 +133,31 @@ function rect(x,y,w,h,fill){
  g.fillStyle=fill
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
+// World-space pressure fan. The boot leaves it behind as the body accelerates.
+function gust(ox,oy){
+ const {side,time,x,y}=wake,p=time/.24
+ g.save()
+ g.translate(Math.round((ox+x)*scale),Math.round((oy+y)*scale))
+ g.scale(side,1)
+ g.globalAlpha=1-p*p
+ for(let j=-1;j<=1;j++){
+  const n=7+Math.round(20*p)
+  for(let i=0;i<n;i++){
+   const k=i/n
+   if(k>.82&&i%3===0)continue
+   rect(-i-12*p,Math.round(j*(2+k*k*(7+p*11))+k*3),1,k<.4?2:1,
+     furyLeft?flare[j?4:3]:j?'#84e1de':'#fff9e4')
+  }
+ }
+ for(let i=-12;i<=12;i++){
+  if(Math.abs(i)>8&&p>.57)continue
+  rect(-4-12*p+i*i*.053,Math.round(i*(.45+p)),1,1,furyLeft?flare[3]:'#eaffff')
+ }
+ g.restore()
+}
 function render(){
+ $('airHint').classList.toggle('used',spentAir)
+ $('airHint').classList.toggle('live',!!impulse)
  const button=$('fury'),meter=$('meter')
  const label=furyLeft||recharge?Math.ceil(furyLeft||recharge)+' s':padMode?'R2':'U'
  if(meter.textContent!==label)meter.textContent=label
@@ -166,6 +230,7 @@ function render(){
   g.rect(left,top,Math.round((b.r+ox)*scale)-left,Math.round((b.b+oy)*scale)-top)
  }
  g.clip('evenodd')
+ if(wake)gust(ox,oy)
  if(corner){
   // Three short sparks split around the palm only on impact.
   const strike=(pose-331-60)/17
@@ -174,7 +239,7 @@ function render(){
    g.save();g.globalAlpha=1-strike*strike
    for(const [dx,dy] of [[5,-12],[12,-7],[6,9]]){
     const x=edge-dir*(2+Math.round(dx*strike)),y=oy+corner.y-91+Math.round(dy*strike)
-    rect(x,y,2,2,dy>0?'#ffab60':'#fff6b8')
+    rect(x,y,2,2,dy>0?flare[4]:flare[3])
    }
    g.restore()
   }

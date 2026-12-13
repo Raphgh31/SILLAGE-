@@ -97,7 +97,7 @@ s=s.replace('<button>Source · 594','<button>Salto arrière</button><button>Sour
 s=s.replace("','Minutage du premier","','68 poses · Archive · Salto arrière en pause.','Minutage du premier")
 s=s.replace(' if(k===10)durations',' if(k===11)durations=meta.back_ms\n if(k===10)durations')
 s=s.replace('setTab(meta.clips.virage','setTab(meta.clips.esquive.includes(pose)?11:meta.clips.virage').replace('||tab===9)','||tab===9||tab===11)')
-s=s.replace(" if(m==='jump')", """ if(m==='dodge'){return}
+s=s.replace(" if(m==='jump')", """ if(m==='dodge'){pressAir();return}
  if(mode==='dodge'&&m!=='jump'){
   if(age>=touchTime-.10){queued=m;ttl=.13}
   return
@@ -139,5 +139,14 @@ s=s.replace(" c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160
  else c.drawImage(tintedCell(i,tab===12||!!furyLeft),0,0)""")
 s=s.replace("function loop(now){",Path("looks.js").read_text()+"\nfunction loop(now){")
 s=s.replace("then(()=>requestAnimationFrame(loop))","then(()=>paletteQuery.has('nuancier')?showLooks():requestAnimationFrame(loop))")
-s=s.replace("kind==='step'?", "kind==='plant'?[.115,560,76,.32]:kind==='step'?")
+s=s.replace("kind==='step'?", "kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?")
+s=s.replace('<div class="hint" id="attackHint">','<div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Impulsion</div><div class="hint" id="attackHint">')
+s=s.replace('<button data-act="jump"', '<button data-act="air" aria-label="Impulsion aérienne">»</button><button data-act="jump"').replace("pointers.set(e.pointerId,b.dataset.act);","pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');")
+s=s.replace('if(i>=331){','if(i>=331&&i<AIR_FIRST){')
+s=s.replace('<button>Source · 594</button>','<button>Source · 594</button><button>Impulsion</button>')
+s=s.replace('ids=k===13?', 'ids=k===14?Array.from({length:76},(_,n)=>AIR_FIRST+n):k===13?')
+s=s.replace(' if(k===11)durations=', ' if(k===14)durations=Array(76).fill(1000/240)\n if(k===11)durations=')
+s=s.replace('setTab(corner?12:', 'setTab(impulse?14:corner?12:').replace(" if(solo)$('note')"," if(k===14)$('note').textContent='Impulsion aérienne · L2 ou I en vol. Une charge par saut, récupérée au sol.'\n if(solo)$('note')")
+s=s.replace("paletteQuery.has('nuancier')?", "paletteQuery.has('nuancier')||paletteQuery.has('furies')?")
+s=s.replace('#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}', '#fury.active{background:#103949ed;border-color:var(--spark);color:#fff}#fury.active::after{background:var(--spark)}#airHint.used{opacity:.42}@media(max-width:760px){#airHint{display:none}}')
 Path('game.html').write_text(s)

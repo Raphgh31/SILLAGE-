@@ -140,6 +140,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
+ impulse=wake=null;spentAir=false
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -192,6 +193,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
  climbKick=mode==='climb'&&input===side?side:0
@@ -213,17 +215,48 @@ function startJump(side,input){
  rollFromRun=runningJump;rollDir=dir
  fx('step')
 }
+// A single aerial stride between landings. Preserve the existing collision
+// sweep and gravity. The windup inherits velocity even on direction changes.
+let impulse=null,spentAir=false,wake=null
+const AIR_FIRST=331+meta.approach.length
+function pressAir(){
+ if(ground||mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
+ const side=Math.sign(direction())||dir
+ if(nearbyWall(side))return
+ impulse={side,time:0,from:vx,peak:furyLeft?856:730}
+ spentAir=true
+ dir=side;runningJump=true;flipping=false;climbKick=launchLock=grace=0
+ setStride(1)
+}
+function driveAir(dt,input){
+ const b=impulse
+ b.time+=dt
+ const f=b.time*240
+ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
+ if(f>=14&&!b.pushed){
+  b.pushed=true
+  // Brake a fall without resetting vertical speed to a second jump.
+  if(vy>0)vy*=.38
+  wake={x:px-b.side*16,y:py-25,side:b.side,time:0}
+  fx('wind')
+ }
+ const accel=ease((f-7)/17),release=ease((f-34)/32)
+ vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
+ if(f>=42&&input===-b.side)impulse=null
+}
+
 function airStep(dt,input){
  if(input!==climbKick||(climbKick&&!launchLock&&!nearbyWall(-climbKick)))climbKick=0
  if(climbKick)input=0
  airTime+=dt;launchLock=Math.max(0,launchLock-dt)
- if(!launchLock){
+ if(impulse)driveAir(dt,input)
+ else if(!launchLock){
   const desired=input*stride*pace()
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
  const hit=moveX(vx*dt,BODY)
- if(hit)vx=0
+ if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
  const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
@@ -265,6 +298,13 @@ function airStep(dt,input){
   landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
+ else if(impulse){
+  const f=impulse.time*240
+  // Ease out into the running jump frame nearest the current fall speed.
+  const end=60+clamp((vy-120)/24,0,15)
+  if(f>=end){impulse=null;pose=runningPose((vy+645)/1290)}
+  else pose=AIR_FIRST+Math.floor(f)
+ }
  else if(flipping)pose=flipFrame(dt)
  else if(!runningJump)pose=verticalPose()
  else if(!spentWall)pose=runningPose((vy+645)/1290)
@@ -513,6 +553,7 @@ function stepClimb(dt,input){
  wallTime=0;pose=wallFrame(0)
 }
 function tick(dt){
+ if(wake&&(wake.time+=dt)>.24)wake=null
  if(furyLeft){
   furyLeft-=dt
   if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
@@ -630,7 +671,8 @@ function tick(dt){
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
  cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
- if(ground)groundLevel=py
+ if(ground||wall||mode!=='air')impulse=null
+ if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))
  base=clamp(base,py-50,py+164)
