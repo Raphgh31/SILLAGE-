@@ -62,7 +62,7 @@ def zoom_at(sh, k, n):
     return z0 + (z1 - z0) * (ease_out_cubic(u) if z1 < z0 else ease_in_out(u))
 
 HAIR = 70        # la chevelure blanche n'est pas saturée : marge au-dessus du suivi
-FEET = 1600      # au-delà, la légende et les boutons d'Instagram
+FEET = 1640      # au-delà, la légende et les boutons d'Instagram (contrainte souple)
 ZMAX = 9.0       # jamais plus près (pixels de sortie par pixel de jeu)
 def text_bottom(items, f):
     """bas du texte affiché à l'image f (pixels de sortie)."""
@@ -73,57 +73,58 @@ def text_bottom(items, f):
     return y
 
 def camera(sh, a, n, items):
-    """Cadrage de chaque image du plan : le personnage reste entre le texte et le bas de l'écran.
-    La caméra se rapproche seulement si la hauteur de la capture ne suffit pas."""
-    r = np.array([edl.src_time(sh, k) * FPS for k in range(n)])
-    lo, hi = max(0, int(r.min()) - 90), min(N - 1, int(r.max()) + 90)
-    def smooth_at(series, sigma):
-        s = gaussian_filter1d(series[lo:hi + 1], sigma, mode='nearest')
-        return np.interp(r, np.arange(lo, hi + 1), s)
-    def box(i):
-        v = np.array([np.nan if FR[j][i] is None else FR[j][i] for j in range(lo, hi + 1)], float)
-        ok = ~np.isnan(v); v = np.interp(np.arange(len(v)), np.nonzero(ok)[0], v[ok])
-        return v
-    top = box(4); bot = box(5)
-    # enveloppe : on garde la tête et les pieds dans le cadre malgré le balancement de la cape
+    """Cadrage fixe pendant tout le plan (pas de suivi, pas de zoom), sauf le rapprochement
+    lent du dernier plan. Le cadre retenu est celui qui gêne le moins sur toute la durée du plan :
+    tête sous le texte affiché, pieds au-dessus de la zone des boutons, personnage entier,
+    bulle éventuelle hors champ."""
     from scipy.ndimage import minimum_filter1d, maximum_filter1d
-    top = gaussian_filter1d(minimum_filter1d(top, 25), 10); bot = gaussian_filter1d(maximum_filter1d(bot, 25), 10)
-    ct = np.interp(r, np.arange(lo, hi + 1), top) - HAIR
-    cb = np.interp(r, np.arange(lo, hi + 1), bot) + 6
-    cx = smooth_at(TX, sh.get('sx', 10))
-    vx = np.gradient(smooth_at(TX, 24)) * FPS / np.maximum(1e-6, np.gradient(r))
-    lead = np.clip(vx / 700.0, -1, 1) * 0.07
+    r = np.array([edl.src_time(sh, k) * FPS for k in range(n)])
+    idx = np.clip(np.round(r).astype(int), 0, N - 1)
+    def box(i):
+        v = np.array([np.nan if f[i] is None else f[i] for f in FR], float)
+        ok = ~np.isnan(v); return np.interp(np.arange(N), np.nonzero(ok)[0], v[ok])
+    top = minimum_filter1d(box(4), 15)[idx] - HAIR
+    bot = maximum_filter1d(box(5), 15)[idx] + 6
+    left = minimum_filter1d(box(2), 15)[idx] - 30
+    right = maximum_filter1d(box(3), 15)[idx] + 30
     tb = np.array([text_bottom(items, a + k) for k in range(n)], float) + 40
-    tb = gaussian_filter1d(maximum_filter1d(tb, 31), 6)
-    z = np.array([zoom_at(sh, k, n) for k in range(n)])
-    # Hauteur de fenêtre h (pixels de capture), haut de fenêtre Y0 dans [0, SH - h] :
-    #   texte : (ct - Y0) * OH / h >= tb  ->  Y0 <= ct - tb * h / OH
-    #   pieds : (cb - Y0) * OH / h <= FEET ->  Y0 >= cb - FEET * h / OH
-    # d'où h <= ct * OH / tb, h <= (SH - cb) * OH / (OH - FEET) et h >= (cb - ct) * OH / (FEET - tb).
-    # La caméra ne se rapproche que si la contrainte l'exige, et jamais au-delà de ZMAX.
-    h = np.minimum(SH, OH * GAME_PX / z)
-    hmax = np.minimum(ct * OH / tb, (SH - cb) * OH / (OH - FEET))
-    hmin = (cb - ct) * OH / (FEET - tb)
-    h = np.minimum(h, np.maximum(hmax, hmin))
-    h = np.clip(h, OH * GAME_PX / ZMAX, SH)
-    # zones à garder hors du cadre (bulle) : le bas de la fenêtre reste au-dessus de y_min
     ycap = np.full(n, float(SH))
     for t0, t1, xm, ym in sh.get('avoid', []):
         hit = (r / FPS >= t0 - 0.3) & (r / FPS <= t1 + 0.3)
-        ycap[hit] = np.minimum(ycap[hit], ym - 4)
-    ycap = minimum_filter1d(ycap, 41)
-    h = np.minimum(h, np.maximum(OH * GAME_PX / ZMAX, ycap - np.maximum(0, cb - FEET * h / OH)))
-    h = gaussian_filter1d(minimum_filter1d(h, 61), 12)
-    y_hi = ct - tb * h / OH                  # position haute maximale de la fenêtre (texte)
-    y_lo = cb - FEET * h / OH                # position basse minimale (pieds)
-    pref = (ct + cb) / 2 - h * (tb + FEET) / 2 / OH
-    y0 = np.clip(pref, y_lo, y_hi)
-    y0 = np.clip(y0, 0, np.minimum(SH, ycap) - h)
-    y0 = gaussian_filter1d(y0, 8, mode='nearest')
-    y0 = np.clip(y0, 0, np.minimum(SH, ycap) - h)
+        ycap[hit] = ym - 4
+    zs = [zoom_at(sh, k, n) for k in range(n)]
+    moving = zs[0] != zs[-1]
+    # Choix du cadre fixe : zoom voisin de celui demandé (±0,4 au plus) et hauteur de fenêtre
+    # qui minimisent la gêne cumulée sur le plan : tête sous le texte (lisibilité, poids fort),
+    # pieds au-dessus des boutons d'Instagram (poids faible), pieds toujours dans l'image.
+    best = None
+    for z in np.arange(zs[0] - 0.2, zs[0] + 0.41, 0.05):
+        h = min(SH, OH * GAME_PX / z)
+        top_cap = float(np.min(ycap)) - h
+        for y in np.linspace(0, max(0.0, min(SH - h, top_cap)), 41):
+            head = (top - y) * OH / h; feet = (bot - y) * OH / h
+            cost = np.sum(np.maximum(0, tb - head)) * 3.0 + np.sum(np.maximum(0, feet - FEET)) * 0.4 \
+                   + np.sum(np.maximum(0, feet - (OH - 25))) * 50 + np.sum(np.maximum(0, 30 - head)) * 50
+            cost += abs(z - zs[0]) * n * 25          # rester proche du zoom commun
+            if best is None or cost < best[0]: best = (cost, z, h, y)
+    _, z, h, y0 = best
+    head = (top - y0) * OH / h; feet = (bot - y0) * OH / h
+    print(f"  plan {sh['name']:8s} zoom {z:.2f}  tête ≥ {head.min():5.0f} (texte ≤ {(tb - 40).max():4.0f})  pieds ≤ {feet.max():5.0f}", flush=True)
+    assert feet.max() <= OH - 10, f"plan {sh['name']} : le personnage sort par le bas"
+    assert head.min() >= 0, f"plan {sh['name']} : le personnage sort par le haut"
     w = h * OW / OH
-    x0 = np.clip(cx - w * (0.5 - lead), 0, SW - w)
-    return x0, y0, w, h
+    x0 = clamp((float(np.min(left)) + float(np.max(right))) / 2 - w / 2, 0, SW - w)
+    assert np.min(left) >= x0 - 1 and np.max(right) <= x0 + w + 1, f"plan {sh['name']} : le personnage sort du cadre fixe"
+    X0, Y0, H = np.full(n, x0), np.full(n, y0), np.full(n, h)
+    if moving:
+        # dernier plan : rapprochement lent, centré sur le personnage, toujours sous le texte
+        cx = (np.min(left) + np.max(right)) / 2
+        for k in range(n):
+            hk = min(SH, OH * GAME_PX / zs[k]) * (h / min(SH, OH * GAME_PX / zs[0]))
+            yk_hi = float(np.min(top - tb * hk / OH)); yk_lo = max(0.0, float(np.max(bot - FEET * hk / OH)))
+            Y0[k] = clamp(y0 + (h - hk) * 0.5, yk_lo, max(yk_lo, yk_hi))
+            X0[k] = clamp(cx - hk * OW / OH / 2, 0, SW - hk * OW / OH); H[k] = hk
+    return X0, Y0, H * OW / OH, H
 
 def frame_crop(img, x0, y0, w, h):
     ix0, iy0 = int(math.floor(x0)), int(math.floor(y0))
@@ -228,7 +229,7 @@ def build_text_items():
                 items.append(dict(img=sub, x=LX - 24, y=TOP + 196 + i * 100, a=T['a'], e=T['e'], anim='hold0'))
         elif k == 'aside':
             im = fit(lambda s: text_layer(T['text'], FT['ital'](s), fill=GOLD, off=(0, 6)), 58).rotate(2.2, resample=Image.BICUBIC, expand=True)
-            items.append(dict(img=im, x=LX - 30, y=TOP + 410, a=T['a'], e=T['e'], anim='pop'))
+            items.append(dict(img=im, x=LX - 30, y=TOP + 372, a=T['a'], e=T['e'], anim='pop'))
         elif k == 'cap':
             for i, line in enumerate(T['lines']):
                 parts = colored(line)
@@ -314,8 +315,7 @@ def main():
     vig = vignette()
     stat0 = [a for a, e, sh in st if sh['name'] == 'stat'][0]
     ev = edl.sfx_events()
-    shakes = [(stat0, 7.0, 20)] + [(int(t), 2.4, 8) for t, kind, g in ev if kind == 'slash'] \
-             + [(int(t), 2.6, 9) for t, kind, g in ev if kind == 'plant' and g >= 0.95]
+    shakes = []        # caméra fixe : aucune secousse
     proc = None
     if not stills:
         proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}',

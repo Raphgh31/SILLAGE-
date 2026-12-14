@@ -1,5 +1,5 @@
 """Musique et bruitages du Reel « Sillage · Week 1 » (version courte).
-La minuscule, 120 BPM, 9 mesures (18 s). Drop sur le compteur d'images (12,0 s).
+La minuscule, 120 BPM, 10 mesures (19,5 s, la dernière de 3 temps). Drop sur le compteur d'images (14,0 s).
 Sorties : music.wav, sfx.wav (stems) puis mix final via ffmpeg (loudnorm).
 """
 import sys, os, math
@@ -12,7 +12,7 @@ import edl
 SR = 48000
 BPM = 120.0
 BT = 60.0 / BPM                 # 0,5 s
-DUR = edl.TOTAL / edl.FPS       # 18 s
+DUR = edl.TOTAL / edl.FPS       # 19,5 s
 N = int(round(DUR * SR))
 rng = np.random.default_rng(7)
 
@@ -239,13 +239,13 @@ CH = {  # accords (notes de nappe), basse
     'C': (['E3', 'G3', 'C4', 'G4'], 'C2'), 'G': (['D3', 'G3', 'B3', 'D4'], 'G2'),
     'E': (['E3', 'G#3', 'B3', 'E4'], 'E2'), 'Em': (['E3', 'G3', 'B3', 'E4'], 'E2'),
 }
-# (accord, temps, section) — 36 temps ; le drop tombe sur la mesure 7 (12,0 s)
-BARS = [('Am', 4, 'intro'), ('F', 4, 'verse'), ('C', 4, 'groove'), ('G', 4, 'groove'),
-        ('Am', 4, 'groove'), ('E', 4, 'build'), ('Am', 4, 'drop'), ('F', 4, 'drop'),
-        ('G', 4, 'outro')]
+# (accord, temps, section) — 39 temps ; le drop tombe sur la mesure 8 (14,0 s)
+BARS = [('Am', 4, 'intro'), ('F', 4, 'verse'), ('C', 4, 'verse'), ('G', 4, 'groove'),
+        ('Am', 4, 'groove'), ('F', 4, 'groove'), ('E', 4, 'build'), ('Am', 4, 'drop'),
+        ('F', 4, 'drop'), ('G', 3, 'outro')]
 assert sum(x[1] for x in BARS) * 30 == edl.TOTAL
-BUILD = 5 * 4 * BT          # 10,0 s
-DROP = 6 * 4 * BT           # 12,0 s
+BUILD = 6 * 4 * BT          # 12,0 s
+DROP = 7 * 4 * BT           # 14,0 s
 assert abs(DROP * edl.FPS - [a for a, e, sh in edl.shot_starts() if sh['name'] == 'stat'][0]) < 1
 
 def main(outdir):
@@ -333,14 +333,14 @@ def main(outdir):
     add(drums, crash(0.35), cta0)                                        # appel à commenter
     # --- mélodie du drop (grille de double-croches : pas, note, durée)
     MEL = [
-        (6, [(0, 'A4', 2), (2, 'C5', 2), (4, 'E5', 3), (7, 'D5', 1), (8, 'E5', 2), (10, 'G5', 2), (12, 'A5', 4)]),
-        (7, [(0, 'A5', 2), (2, 'G5', 2), (4, 'F5', 3), (7, 'E5', 1), (8, 'F5', 2), (10, 'E5', 2), (12, 'C5', 4)]),
-        (8, [(0, 'D5', 10)]),
+        (7, [(0, 'A4', 2), (2, 'C5', 2), (4, 'E5', 3), (7, 'D5', 1), (8, 'E5', 2), (10, 'G5', 2), (12, 'A5', 4)]),
+        (8, [(0, 'A5', 2), (2, 'G5', 2), (4, 'F5', 3), (7, 'E5', 1), (8, 'F5', 2), (10, 'E5', 2), (12, 'C5', 4)]),
+        (9, [(0, 'D5', 10)]),
     ]
     for bar, notes in MEL:
         for st, n_, ln in notes:
             ts = bar * 4 * BT + st * BT / 4
-            add(lead, lead_note(nm(n_), ln * BT / 4 * 0.96 + (0.4 if bar == 8 else 0), 0.9 if bar < 8 else 0.6), ts)
+            add(lead, lead_note(nm(n_), ln * BT / 4 * 0.96 + (0.4 if bar == 9 else 0), 0.9 if bar < 9 else 0.6), ts)
     # --- petites notes : compteur d'images, puis apparition de l'appel à commenter
     for i, n_ in enumerate(['A5', 'C6', 'E6', 'A6']):                   # le chiffre monte (≈ 0,6 s)
         add(ui, blip(nm(n_), 0.3 + 0.08 * i), DROP + 0.05 + i * 0.12, pan=(-0.15 if i % 2 == 0 else 0.15))

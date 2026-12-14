@@ -1,5 +1,5 @@
 """Montage « Sillage · Week 1 » (version courte, anglais) — découpage partagé par l'image et le son.
-Grille : 120 BPM, 60 i/s → 1 temps = 30 images. Durée : 36 temps = 18,0 s.
+Grille : 120 BPM, 60 i/s → 1 temps = 30 images. Durée : 39 temps = 19,5 s.
 Source : un seul enregistrement d'écran (788 × 1216, 60 i/s), sans restauration.
 Les plans évitent la bulle du téléphone, repérée par track.py et vérifiée par render.py
 (11,1-11,7 s, 21,4-22,4 s, 25,8-26,4 s, 29,9-31,1 s, 33,8-34,0 s, 35,8-38,7 s dont l'écran
@@ -17,17 +17,22 @@ WHITE = (255, 250, 242)
 
 # Plans : segments (src_debut_s, vitesse, nb_images).
 # zoom = pixels de sortie par pixel de jeu (7,13 = hauteur complète de la capture).
+# La caméra reste fixe pendant chaque plan ; seul le dernier plan se rapproche lentement.
+Z = 7.5
 SHOTS = [
-    dict(name='hook', segs=[(52.45, 1.0, 25), (52.8667, 0.5, 40), (53.20, 1.0, 115)], zoom=(7.7, 7.2), ty=0.62),
-    dict(name='weekly', segs=[(17.65, 1.0, 60)], zoom=7.2, ty=0.60),
-    dict(name='weekly2', segs=[(49.35, 1.0, 90)], zoom=7.2, ty=0.60),
-    dict(name='slide', segs=[(0.25, 1.0, b(3))], zoom=7.3, ty=0.64),
-    dict(name='wall', segs=[(47.35, 1.0, b(4))], zoom=7.2, ty=0.60,
-         avoid=[(47.70, 48.05, 140, 1030)]),   # bulle sombre en bas à gauche : hors du cadre
-    dict(name='ledge', segs=[(15.10, 1.0, b(3))], zoom=7.25, ty=0.62),
-    dict(name='combo', segs=[(8.50, 0.5, b(3))], zoom=7.3, ty=0.64),
-    dict(name='stat', segs=[(22.95, 0.5, b(6))], zoom=7.2, ty=0.64),
-    dict(name='cta', segs=[(2.30, 0.75, b(6))], zoom=(7.15, 7.7), ty=0.64),
+    # deux sauts de chat, ralenti sur chaque main posée ; fin avant la descente du bloc
+    # (à 54,5 s la caméra du jeu laisse le personnage sortir par le bas de la capture)
+    dict(name='hook', segs=[(51.95, 1.0, 55), (52.8667, 0.4, 50), (53.20, 1.0, 24), (53.60, 0.4, 50), (53.9333, 1.0, 31)], zoom=Z),
+    dict(name='weekly', segs=[(17.60, 1.0, 75)], zoom=Z),
+    dict(name='weekly2', segs=[(49.55, 1.0, 75)], zoom=Z),
+    dict(name='slide', segs=[(0.10, 1.0, b(4))], zoom=Z),
+    # arrivée contre le mur, puis bond par-dessus : l'attente au pied du mur est coupée
+    dict(name='wall', segs=[(47.10, 1.0, 43), (48.45, 1.0, 62)], zoom=Z,
+         avoid=[(47.70, 48.05, 140, 1170)]),   # bulle sombre tout en bas à gauche : hors du cadre
+    dict(name='ledge', segs=[(15.10, 1.0, b(4))], zoom=Z),
+    dict(name='combo', segs=[(8.30, 0.5, b(4.5))], zoom=Z),
+    dict(name='stat', segs=[(22.95, 0.5, b(6))], zoom=Z),
+    dict(name='cta', segs=[(2.30, 0.75, b(5))], zoom=(Z, 8.1)),
 ]
 # Alertes de track.py vérifiées à l'œil : la cape ou les bottes, pas la bulle.
 NOT_BUBBLE = [(4.75, 4.87), (17.30, 17.37), (45.55, 45.62)]
@@ -36,7 +41,7 @@ TOTAL = sum(sum(s[2] for s in sh['segs']) for sh in SHOTS)
 TXT = dict(
     big=('WEEK ', '1'), sub=['of making my own', 'video game'], aside='(ok, I started a month ago)',
     weekly=['from now on,', 'a new devlog', '*every week.*'],
-    labels=['SLIDE', 'WALL GRAB', 'WALL JUMP', 'LEDGE CLIMB', 'SWORD COMBO'],
+    labels=['SLIDE', 'WALL JUMP', 'LEDGE CLIMB', 'SWORD COMBO'],
     stat='frames of animation', stat_num='595', stat_aside='(the world is still grey boxes. for now.)',
     q1=[('what should she', 0)], q2=[('learn ', 0), ('next?', 1)], c1=[('comment ', 0), ('below', 1)],
 )
@@ -72,8 +77,7 @@ def texts():
     T.append(dict(a=0, e=st['weekly'][0], kind='title'))
     T.append(dict(a=b(1.5), e=st['weekly'][0], kind='aside', text=TXT['aside']))
     T.append(dict(a=st['weekly'][0], e=st['weekly2'][1], kind='cap', lines=TXT['weekly'], stagger=10))
-    kick = int(out_frame_of_src('wall', 48.40))
-    spans = [st['slide'], (st['wall'][0], kick), (kick, st['wall'][1]), st['ledge'], st['combo']]
+    spans = [st['slide'], st['wall'], st['ledge'], st['combo']]
     for i, ((a, e), lab) in enumerate(zip(spans, TXT['labels'])):
         T.append(dict(a=a, e=e, kind='label', num=f'{i + 1:02d}', text=lab))
     s = st['stat']
@@ -88,10 +92,10 @@ def sfx_events():
         f = out_frame_of_src(name, src)
         if f is not None: E.append((f, kind, g))
     at('hook', 52.867, 'plant', 1.0); at('hook', 53.20, 'step', 0.8)
-    at('hook', 53.60, 'plant', 0.7); at('hook', 53.93, 'step', 0.7)
+    at('hook', 53.60, 'plant', 0.8); at('hook', 53.93, 'step', 0.7)
     at('weekly', 18.12, 'step', 0.6); at('weekly2', 49.62, 'step', 0.6); at('weekly2', 50.18, 'step', 0.5)
     at('slide', 0.47, 'slide', 1.0)
-    at('wall', 47.80, 'plant', 0.8); at('wall', 48.47, 'plant', 0.6); at('wall', 48.49, 'swish', 0.7); at('wall', 49.13, 'step', 0.7)
+    at('wall', 47.79, 'plant', 0.8); at('wall', 48.47, 'swish', 0.7); at('wall', 49.02, 'step', 0.7)
     at('ledge', 15.33, 'plant', 0.8); at('ledge', 15.60, 'swish', 0.4); at('ledge', 16.37, 'plant', 0.6)
     for s in (8.633, 8.90): at('combo', s, 'slash', 1.0)
     at('stat', 23.30, 'step', 0.6)
