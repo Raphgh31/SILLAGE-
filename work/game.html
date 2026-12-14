@@ -831,7 +831,7 @@ function tick(dt){
  if(wake&&(wake.time+=dt)>.28)wake=null
  if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
  for(const e of echoes)e.time+=dt
- while(echoes.length&&echoes[0].time>.115)echoes.shift()
+ while(echoes.length&&echoes[0].time>.13)echoes.shift()
  if(furyLeft){
   furyLeft-=dt
   if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
@@ -954,9 +954,10 @@ function tick(dt){
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
-  if(frame>=18&&frame<48&&frame>=(impulse.nextEcho||18)){
+  // Une silhouette toutes les 7 images de la glisse (16 à 44).
+  if(frame>=16&&frame<45&&frame>=(impulse.nextEcho||16)){
    echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft})
-   impulse.nextEcho=(impulse.nextEcho||18)+10
+   impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
  if(ground){spentAir=false;groundLevel=py}
@@ -1134,61 +1135,21 @@ function dust(b,ox,oy,braking){
  g.restore()
 }
 function gust(ox,oy){
- const {side,time,x,y,floor}=wake,p=time/.28
- const ink=furyLeft?flare[4]:'#78e1dd',light=furyLeft?flare[3]:'#fffde6'
- if(floor)dust(wake,ox,oy,false)
- g.save()
- g.translate(Math.round((ox+x)*scale),Math.round((oy+y-(floor?15:0))*scale))
- g.scale(side,1)
- // Two broken crescents open above and below the boot.
- const open=1-(1-p)**3
- for(let j=0;j<2;j++){
-  const radius=Math.round((11+open*31)*(j ? .71 : 1))
-  g.globalAlpha=(1-p)**1.4
-  for(let i=-radius;i<=radius;i++){
-   const u=i/radius
-   if((j&&u>-.15&&u<.22)||Math.abs(u)<p*.43||Math.abs(u)>.97-p*.18)continue
-   const x=Math.round((j?-8:1)-open*19+u*u*radius*.58)
-   const width=Math.max(1,Math.round((j?3:6)*(1-p)*(1-Math.abs(u)*.85)))
-   rect(x-width,i,width+1,1,ink)
-   if(!j)rect(x,i,Math.ceil(width*.6),1,light)
-  }
- }
- for(let j=0;j<11;j++){
-  const k=j-5, d=14+j*17%43
-  const x=Math.round(-open*d),y=Math.round(k*(1+open*5)+(floor?-open*9:0))
-  g.globalAlpha=1-p
-  rect(x,y,Math.ceil((j%3+1)*5*(1-p)),j%3?1:2,j%2?ink:light)
- }
- g.restore()
+ // V44 : un seul nuage de poussière au départ du dash au sol, rien en vol.
+ if(wake.floor)dust(wake,ox,oy,false)
 }
 function drawDash(ox,oy){
  if(wake)gust(ox,oy)
  if(brakeDust)dust(brakeDust,ox,oy,true)
  for(const e of echoes){
   g.save()
-  g.globalAlpha=(e.hot ? .39 : .31)*(1-e.time/.115)
+  // Rémanences unies : la signature du dash, de plus en plus pâles.
+  g.globalAlpha=(e.hot ? .42 : .36)*(1-e.time/.13)**1.5
   g.translate(Math.round((ox+e.x)*scale),Math.round((oy+e.y)*scale))
   g.scale(e.side,1)
   g.drawImage(ghost(e),Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
   g.restore()
  }
- if(!impulse||impulse.stopped)return
- const f=impulse.time*240
- if(f<14||f>55)return
- const strength=Math.min(1,(f-14)/8,(55-f)/15)
- g.save()
- g.translate(Math.round((ox+px)*scale),Math.round((oy+py)*scale))
- g.scale(dir,1)
- for(let j=0;j<6;j++){
-  const u=(f/17+j*.38)%1
-  const x=-16-Math.round(44*u)
-  const length=Math.ceil((20+j*13%36)*strength)
-  const y=(impulse.ground?-31:-38)+[-15,-8,-4,4,9,16][j]
-  g.globalAlpha=strength*(1-u)*.95
-  rect(x-length,y,length,j===2||j===4?2:1,j%2?'#fffef1':furyLeft?flare[4]:'#78e1dd')
- }
- g.restore()
 }
 function render(){
  $('airHint').classList.toggle('used',spentAir)

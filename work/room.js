@@ -616,7 +616,7 @@ function tick(dt){
  if(wake&&(wake.time+=dt)>.28)wake=null
  if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
  for(const e of echoes)e.time+=dt
- while(echoes.length&&echoes[0].time>.115)echoes.shift()
+ while(echoes.length&&echoes[0].time>.13)echoes.shift()
  if(furyLeft){
   furyLeft-=dt
   if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
@@ -739,9 +739,10 @@ function tick(dt){
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
-  if(frame>=18&&frame<48&&frame>=(impulse.nextEcho||18)){
+  // Une silhouette toutes les 7 images de la glisse (16 à 44).
+  if(frame>=16&&frame<45&&frame>=(impulse.nextEcho||16)){
    echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft})
-   impulse.nextEcho=(impulse.nextEcho||18)+10
+   impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
  if(ground){spentAir=false;groundLevel=py}

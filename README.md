@@ -1,14 +1,20 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V43** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V44** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V44 · Un dash plus simple, naturel et reconnaissable
+
+[Jouer](output/index.html) · [Comparer V43 et V44, à vitesse réelle et au ralenti](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+
+L2, I ou le bouton tactile ». Le dash est une foulée explosive : départ ramassé, poussée de la jambe d'appui, glisse tenue buste penché avec la cape à l'horizontale, puis freinage sur le pied avant. Seules la poussière et des rémanences unies l'accompagnent. Durée, distance, commandes et physique de la V43 sont conservées.
+
 ## V43 · Dash au sol et en vol
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=43) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
+[Jouer](versions/v43/index.html) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
 
 L2, I ou le bouton tactile » déclenche un dash dans la direction du stick ou celle du regard au neutre. Maintenir une direction pour repartir en course. Le saut interrompt le dash au sol. En franchissant un bord pendant le dash, le personnage poursuit le mouvement en vol et récupère sa charge à l’atterrissage. Une pression maintenue ne relance pas le dash. Le dash ne confère pas d’invulnérabilité.
 

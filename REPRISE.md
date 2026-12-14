@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V43 du 13 décembre 2026**
+**Salle grise · V44 du 14 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v43`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V43 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v44`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V44 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,23 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V44 · Un dash plus simple, naturel et reconnaissable
+
+[Jouer](output/index.html) · [Comparer V43 et V44 à vitesse réelle et au ralenti, dans les deux sens, au sol, en vol et sous Fury](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+
+Le dash devient une foulée explosive, sur le modèle de la course dessinée à la main. La V43 couchait le buste à l'horizontale, bras tendu vers l'avant, jambes écartées, et empilait quatre effets. Désormais :
+
+- **Départ ramassé (0 à 9).** Les genoux plient, le bassin descend de 13 px et les bras se chargent vers l'arrière. En vol, les deux genoux remontent sous le buste.
+- **Poussée (9 à 23).** La jambe d'appui se tend vers l'arrière, pied fixé au sol comme en V43. Le genou avant monte.
+- **Glisse tenue (23 à 44).** Buste penché à 56°, bassin bas, jambe arrière tendue presque à l'horizontale, genou avant haut, poing avant serré, bras arrière tiré. La cape part à l'horizontale à hauteur d'épaule, comme dans la course, et les cheveux filent droit derrière. Un léger flottement de la cape et des mèches à l'image 33 évite la pose figée.
+- **Freinage (44 à 76).** Le buste se redresse, le pied avant se plante sur les 12 derniers pixels (inchangé) et les bras reviennent. En vol, la fin rejoint la pose de saut selon la vitesse de chute, comme avant.
+- **Effets.** Il reste deux signatures : la poussière au départ et au freinage du dash au sol, et des rémanences unies, une toutes les 7 images de la glisse (16 à 44), qui pâlissent en 130 ms. Les croissants d'air, les lignes de souffle et les traînées de vitesse sont retirés.
+
+La durée (317 ms), la trajectoire, la distance (144 px, 164 px sous Fury), les commandes et la physique ne changent pas. Les 8 poses clés de `work/impulse.py` donnent toujours 76 poses au sol et 76 en vol. `python verifier.py` passe entièrement. `work/filmdash.py` filme le dash pas à pas pour la comparaison. Le ressenti sur DualSense physique reste à confirmer.
+
 ## V43 · Dash au sol et en vol
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=43) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
+[Jouer](versions/v43/index.html) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
 
 L2, I ou le bouton tactile » déclenche un dash dans la direction du stick ou celle du regard au neutre. Maintenir une direction pour repartir en course. Le saut interrompt le dash au sol. En franchissant un bord pendant le dash, le personnage poursuit le mouvement en vol et récupère sa charge à l’atterrissage. Une pression maintenue ne relance pas le dash. Le dash ne confère pas d’invulnérabilité.
 
