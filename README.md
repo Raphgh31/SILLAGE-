@@ -1,14 +1,47 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V40** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V43** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V43 · Dash au sol et en vol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=43) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
+
+L2, I ou le bouton tactile » déclenche un dash dans la direction du stick ou celle du regard au neutre. Maintenir une direction pour repartir en course. Le saut interrompt le dash au sol. En franchissant un bord pendant le dash, le personnage poursuit le mouvement en vol et récupère sa charge à l’atterrissage. Une pression maintenue ne relance pas le dash. Le dash ne confère pas d’invulnérabilité.
+
+Au sol, l’appui arrière charge la poussée. La jambe avant absorbe le freinage sur les 12 derniers pixels. Un dash sans interruption au neutre dure 317 ms pour environ 144 px, ou 164 px sous Fury. Le dash aérien conserve la gravité et le freinage de chute de la V42. Nacre, les trois Fury, les appuis muraux et la suspension des saltos sont conservés.
+
+Le lecteur P sépare Dash au sol et Dash en vol, 76 poses chacun. Les angles et les appuis sont dans `work/impulse.py`, les trajectoires dans `work/room.js`, les croissants d’air, poussières, lignes et trois rémanences dans `work/paint.js`. Les contrôles dans `work/checkair.py` complètent `python verifier.py`. Essai sur DualSense physique à confirmer.
+
+## V42 · Nacre, trois Fury et impulsion aérienne
+
+[Jouer](versions/v42/index.html) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
+
+Nacre et Pétrole est la tenue choisie. La cape conserve ses teintes sous Fury avec un reflet d’un pixel au bord. Marée (turquoise) est la proposition active par défaut. Solstice (or) et Boréale (lilas) restent jouables via `?fury=2` et `?fury=3`. Les effets suivent la pose et la direction. Le nuancier antérieur reste disponible dans `?nuancier`. R2 ou U active Fury pendant 10 s avec 30 s de recharge.
+
+En vol, presser L2 ou I, ou toucher » sur mobile. Le stick choisit le sens au départ, avec la direction du regard au neutre. Une impulsion par passage en l’air, récupérée au sol. Elle fonctionne aussi sans Fury. La chute ralentit sans inversion de la vitesse verticale. L’impulsion s’interrompt au contact et ne remplace ni le rebond ni la prise du rebord. Les saltos restent suspendus.
+
+Les 11 clés de `work/impulse.py` donnent 76 poses dans Planches → Impulsion. Le jeu adapte la fin du geste à la vitesse de chute. `work/room.js` pilote la physique, `work/paint.js` le souffle et la lumière, `work/looks.js` le comparateur. `python verifier.py` inclut les essais L2 simulés et les contrôles de collision de `work/checkair.py`. Ressenti à confirmer sur DualSense physique.
+
+## V41 · Raccord naturel avec la course murale
+
+[Essayer face au mur](versions/v41/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
+
+Seule la fin du saut sous Fury change, pour rejoindre sans à-coup la première foulée verticale (pose 327). Jusqu’ici, la dernière pose du saut et la première pose murale ne concordaient pas : les bras s’inversaient d’une image à l’autre, la cape large devenait d’un coup une bande étroite et le buste se redressait par saccade. Désormais :
+
+- **Les bras.** Après l’appui, la paume tire vers le bas et le bras arrière passe derrière la hanche au lieu de remonter au-dessus de la tête. Le bras avant monte devant le visage, comme dans la course murale.
+- **Le buste et la jambe libre.** Le buste se redresse jusqu’à environ 37° en arrière, ce qui correspond à la course murale. La jambe libre pend, genou vers la paroi.
+- **La cape.** Elle se resserre et s’allonge progressivement à partir de la 86e image, jusqu’à la bande étroite de la course murale.
+- **Les cheveux.** À l’impact, ils se soulèvent brièvement sous l’effet de l’inertie, puis retombent le long du dos.
+
+Les poses clés 64 à 112 de `work/approach.py` ont été réajustées en comparant pixel par pixel la dernière image du saut à la pose 327. Le drapé de la cape passe par un paramètre facultatif `drape` de `work/salto.py`. Sa valeur par défaut laisse les 37 dessins du salto identiques. Le minutage (467 ms), la trajectoire, la paume fixée de 60 à 92 et la botte fixée dès 65 ne changent pas, et `python verifier.py` passe entièrement. À confirmer sur DualSense physique.
+
 ## V40 · Saut, réception sur la paume et sprint
 
-[Essayer face au mur](output/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
+[Essayer face au mur](versions/v40/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir la direction du mur à fond avec au moins 86 px de piste. La dernière foulée se plie pendant 75 ms. Le saut de 175 ms atteint son sommet avant le contact. La paume se fixe, le coude plie sous le poids, puis la botte prend le relais et le buste se redresse. Le sprint vertical commence à 467 ms. Un saut demandé pendant le vol déclenche le rebond dès le contact. Les deux saltos restent suspendus. Fury dure 10 s et se recharge en 30 s.
 

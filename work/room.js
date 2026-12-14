@@ -140,6 +140,7 @@ let turnTime=Infinity,runTime=0,turnWindow=0
 const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 function resetRoom(){
+ impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -192,6 +193,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
  climbKick=mode==='climb'&&input===side?side:0
@@ -213,17 +215,108 @@ function startJump(side,input){
  rollFromRun=runningJump;rollDir=dir
  fx('step')
 }
+// A single aerial stride between landings. Preserve the existing collision
+// sweep and gravity. The windup inherits velocity even on direction changes.
+let impulse=null,spentAir=false,wake=null
+const AIR_FIRST=331+meta.approach.length
+const GROUND_FIRST=AIR_FIRST+76
+let echoes=[],brakeDust=null
+function dashBurst(b,floor){
+ wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
+ fx('wind')
+}
+function startGroundDash(side){
+ if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
+ impulse={side,time:0,ground:true,extra:furyLeft?20:0,travel:0,
+          hover:mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
+ dir=side;mode='dash';pose=GROUND_FIRST
+ age=entryLeft=landing=runSpeed=jumpRequest=0
+ turnTime=Infinity;queued='';compactLanding=false
+}
+// Integral of the push, flight and braking speeds in native sprite pixels.
+// The final 12 px match the ankle trajectory in impulse.py.
+function dashTravel(f,extra){
+ if(f<=14)return .7*f
+ if(f<=22)return .7*f+.175*(f-14)**2
+ if(f<=44)return 26.6+3.5*(f-22)+extra*(f-22)/22
+ if(f<=56)return 103.6+extra+3.5*(f-44)-2.3*(f-44)**2/24
+ return 143.8+extra-12*((76-f)/20)**2
+}
+function stepGroundDash(dt,input){
+ const b=impulse
+ b.time+=dt
+ const f=Math.min(76,b.time*240+1e-8)
+ if(f>=14&&!b.pushed){b.pushed=true;dashBurst(b,true)}
+ const travel=dashTravel(f,b.extra)
+ const dx=b.side*(travel-b.travel)
+ const hit=b.stopped||moveX(dx,BODY)
+ if(hit&&!b.stopped){
+  b.stopped=true
+  b.time=Math.max(b.time,58/240)
+  b.pushed=true
+ }
+ b.travel=travel
+ pose=GROUND_FIRST+Math.min(75,Math.floor(Math.max(f,b.time*240)))
+ if(!onFloor()){
+  ground=false;mode='air';vy=airTime=launchRise=0
+  vx=dx/dt;runningJump=spentAir=true;setStride(1)
+  b.ground=false;b.from=vx;b.peak=furyLeft?856:730
+  pose=AIR_FIRST+Math.min(75,Math.floor(f))
+  return
+ }
+ if((hit||f>=56)&&!b.braked){
+  b.braked=true;fx('step')
+  brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
+ }
+ if(jumpRequest>0&&!overhead()){
+  mode='run';runSpeed=dir*pace()
+  startJump(0,input);airStep(dt,input);return
+ }
+ jumpRequest=Math.max(0,jumpRequest-dt)
+ if(f>=76||(f>=62&&input&&(!hit||input!==dir))){
+  impulse=null
+  if(input&&(!hit||input!==dir)){mode='run';dir=input;age=.2;pose=31;runSpeed=input*stride*pace()}
+  else {mode='idle';age=entryLeft=0;pose=63}
+ }
+}
+function pressAir(){
+ if(ground){startGroundDash(Math.sign(direction())||dir);return}
+ if(mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
+ const side=Math.sign(direction())||dir
+ if(nearbyWall(side))return
+ impulse={side,time:0,from:vx,peak:furyLeft?856:730}
+ spentAir=true
+ dir=side;runningJump=true;flipping=false;climbKick=launchLock=grace=0
+ setStride(1)
+}
+function driveAir(dt,input){
+ const b=impulse
+ b.time+=dt
+ const f=b.time*240
+ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
+ if(f>=14&&!b.pushed){
+  b.pushed=true
+  // Brake a fall without resetting vertical speed to a second jump.
+  if(vy>0)vy*=.38
+  dashBurst(b,false)
+ }
+ const accel=ease((f-7)/17),release=ease((f-34)/32)
+ vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
+ if(f>=42&&input===-b.side)impulse=null
+}
+
 function airStep(dt,input){
  if(input!==climbKick||(climbKick&&!launchLock&&!nearbyWall(-climbKick)))climbKick=0
  if(climbKick)input=0
  airTime+=dt;launchLock=Math.max(0,launchLock-dt)
- if(!launchLock){
+ if(impulse)driveAir(dt,input)
+ else if(!launchLock){
   const desired=input*stride*pace()
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
  const hit=moveX(vx*dt,BODY)
- if(hit)vx=0
+ if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
  const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
@@ -265,6 +358,13 @@ function airStep(dt,input){
   landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
+ else if(impulse){
+  const f=impulse.time*240
+  // Ease out into the running jump frame nearest the current fall speed.
+  const end=60+clamp((vy-120)/24,0,15)
+  if(f>=end){impulse=null;pose=runningPose((vy+645)/1290)}
+  else pose=AIR_FIRST+Math.floor(f)
+ }
  else if(flipping)pose=flipFrame(dt)
  else if(!runningJump)pose=verticalPose()
  else if(!spentWall)pose=runningPose((vy+645)/1290)
@@ -513,6 +613,10 @@ function stepClimb(dt,input){
  wallTime=0;pose=wallFrame(0)
 }
 function tick(dt){
+ if(wake&&(wake.time+=dt)>.28)wake=null
+ if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
+ for(const e of echoes)e.time+=dt
+ while(echoes.length&&echoes[0].time>.115)echoes.shift()
  if(furyLeft){
   furyLeft-=dt
   if(furyLeft<1e-8){furyLeft=0;recharge=FURY_REST}
@@ -525,7 +629,9 @@ function tick(dt){
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
- if(mode==='climb'){
+ if(mode==='dash'){
+  stepGroundDash(dt,input)
+ }else if(mode==='climb'){
   stepClimb(dt,input)
  }else if(mode==='dodge'){
   jumpRequest=Math.max(0,jumpRequest-dt)
@@ -630,7 +736,15 @@ function tick(dt){
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
  cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
- if(ground)groundLevel=py
+ if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
+ if(impulse){
+  const frame=impulse.time*240
+  if(frame>=18&&frame<48&&frame>=(impulse.nextEcho||18)){
+   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft})
+   impulse.nextEcho=(impulse.nextEcho||18)+10
+  }
+ }
+ if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))
  base=clamp(base,py-50,py+164)
