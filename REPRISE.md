@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V47 du 14 décembre 2026**
+**Salle grise · V48 du 15 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v47`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V47 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v48`), servir `output` sur le port 3000 et ouvrir `/?feline`. Les notes V48 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,14 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v47`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V48 · Réception féline
+
+[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](output/feline-v48.mp4) · [Archive V47](versions/v47/index.html)
+
+Options ou R répète la chute de 425 px dans la salle d’essai. Laisser le stick au neutre pour le retour en lévitation ou maintenir une direction pour repartir en sprint. R2 ou U pendant la chute active Fury. Première proposition à faire valider par le joueur. Le dash reste inchangé et sera retravaillé plus tard.
+
+La vitesse verticale à l’impact doit atteindre 720 px/s. Les sauts ordinaires gardent leur réception. Les 55 poses de work/feline.py sont ajoutées à la planche d’impulsion après les deux séries de 76 poses. La préparation occupe les 65 derniers pixels. La sortie dure 37 intervalles de 1/60 s au neutre, 13 en course et 20 % de moins sous Fury. work/room.js conserve le mouvement physique et work/paint.js corrige l’appui entre les poses. work/checkfeline.py contrôle les deux sens et les interruptions avec une manette simulée.
 
 ## V47 · Réceptions de saut et course sur béton
 

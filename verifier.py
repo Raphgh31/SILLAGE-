@@ -24,6 +24,7 @@ checks = [
     ["checkback.py"],
     ["checkclimb.py"],
     ["checkair.py"],
+    ["checkfeline.py"],
     ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]

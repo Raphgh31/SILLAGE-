@@ -24,7 +24,8 @@ sheet.save(buffer,format='PNG')
 assets={'atlas':url('atlas.png'),'approach':'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()}
 from impulse import build as impulse_sheet
 buffer=BytesIO()
-impulse_sheet().save(buffer,format='PNG')
+from feline import append
+append(impulse_sheet()).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
 meta=json.loads(Path('data.json').read_text())
 meta['approach']=track

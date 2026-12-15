@@ -319,6 +319,8 @@ block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
 block(2280,-1500,4300,1500)
 block(-4100,-1700,10500,940)
+const dropTest=new URLSearchParams(location.search).has('feline')
+if(!dropTest){
 block(-208,-290,68,182)
 block(-136,-396,172,34)
 // Optional practice start for repeating an elevated catch.
@@ -338,6 +340,7 @@ block(902,-470,112,40)
 block(666,-392,110,40)
 block(454,-365,108,40)
 block(184,-458,124,36)
+}
 let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
 let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
 let entryLeft=0,landing=0,groundLevel=0
@@ -449,8 +452,15 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest?700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
+let feline=null
+function dropStart(){
+ feline=null
+ if(!dropTest)return
+ ground=false;mode='air';py=base=groundLevel=-425;vy=0;pose=106
+}
+dropStart()
 function resetRoom(){
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
@@ -463,6 +473,7 @@ function resetRoom(){
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
+ dropStart()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -533,6 +544,43 @@ let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
 const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
+// Les poses suivent les collisions existantes. Aucune commande en attente.
+const CAT_FIRST=GROUND_FIRST+76
+function catPose(dt){
+ if(!ground){
+  feline=null
+  if(mode!=='air'||wall||impulse||vy<560)return
+  let gap=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)gap=Math.min(gap,b.t-py)
+  if(gap<=65&&vy*vy+2*GRAVITY*gap>=720*720)
+   pose=CAT_FIRST+4-Math.min(4,Math.floor(gap/13))
+  return
+ }
+ const c=feline
+ if(!c)return
+ if((mode!=='idle'&&mode!=='run')||c.side!==dir||turnTime<turnDuration){
+  feline=null;return
+ }
+ const moving=mode==='run'
+ if(moving!==c.run){
+  // Conserver la phase de compression si le stick change à l'impact.
+  if(c.frame>6){
+   if(moving)c.frame=7
+   else {feline=null;return}
+  }
+  c.run=moving
+ }
+ if(c.fresh)c.fresh=false
+ else c.frame+=60*dt*(c.hot?1.25:1)
+ if(c.frame+1e-7>=(moving?13:37)){
+  feline=null
+  if(moving){age=.2;pose=31}
+  else {age=0;pose=63}
+  return
+ }
+ entryLeft=0
+ pose=CAT_FIRST+(moving?42:5)+Math.floor(c.frame+1e-7)
+}
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
  fx('wind',furyLeft?1.09:1)
@@ -670,6 +718,9 @@ function airStep(dt,input){
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
   landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
+  if(landingSpeed>=720){
+   feline={origin:px,side:dir,frame:0,run:!!input,hot:!!furyLeft,fresh:true}
+  }
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -1060,6 +1111,7 @@ function tick(dt){
    impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
+ catPose(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))
@@ -1310,6 +1362,12 @@ function render(){
   // Carry the current hover height into the push-off, with no delay.
   const k=clamp(airTime/.16,0,1)
   rise=launchRise*(1-k*k*(3-2*k))
+ }
+ // Immobiliser le point d'appui entre les poses, même au stick partiel.
+ if(feline?.run&&pose>=CAT_FIRST+42){
+  const n=pose-CAT_FIRST-42
+  const offset=n*5-(px-feline.origin)*dir
+  drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
  }
  const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
