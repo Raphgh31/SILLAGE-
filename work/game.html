@@ -64,14 +64,20 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 #fury small{font-size:11px}
 @media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
 @media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
+#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
 </style></head>
 <body>
 <canvas id="world" aria-label="Salle grise de test des mouvements"></canvas>
 <header><img id="brand" alt="Sillage" src="@logo@"><nav><button id="fury" title="Fury · U / R2">FURY <small id="meter">U</small></button>
 <button class="icon" id="reset" title="Retour au départ (R)" aria-label="Retour au départ"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg></button>
 <button id="sheets" title="Planches d’animation (P)" aria-label="Planches d’animation"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Planches</span></button>
-<button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
-<button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
+<div id="audioControls"><button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
 <footer>
 <div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
 <div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut / mur</div>
@@ -95,25 +101,112 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 'use strict';
 const $=id=>document.getElementById(id), W=$('world'),g=W.getContext('2d',{alpha:false}),meta=@json@,assets=@assets@,imgs={},gallery=$('gallery');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mod=(x,n)=>(x%n+n)%n;
-let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,noise,queued='',ttl=0,look=0;
+let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,queued='',ttl=0,look=0;
 function resize(){
  let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false
 }
 window.addEventListener('resize',resize);resize()
+// Self-contained mono PCM. One shared pair of quiet, damped reflections.
+// Source credits and processing notes in work/audio/credits.md.
+const soundMap=@soundmap@
+const soundBytes=atob('@soundbank@')
+const volume=$('volume'),controls=$('audioControls')
+try{
+ const saved=localStorage.getItem('sillage.volume')
+ if(saved!==null)volume.value=saved
+ muted=localStorage.getItem('sillage.muted')==='1'
+}catch{}
+function createMix(ac){
+ const clips={},bus=ac.createGain(),out=ac.createGain()
+ bus.gain.value=4
+ out.gain.value=volume.valueAsNumber/100
+ bus.connect(out);out.connect(ac.destination)
+ for(const [seconds,level] of [[.031,.105],[.059,.052]]){
+  const tap=ac.createDelay(.1),filter=ac.createBiquadFilter(),gain=ac.createGain()
+  tap.delayTime.value=seconds;filter.type='lowpass';filter.frequency.value=1050
+  gain.gain.value=level;bus.connect(tap).connect(filter).connect(gain).connect(out)
+ }
+ for(const [key,[start,length]] of Object.entries(soundMap)){
+  const clip=ac.createBuffer(1,length,24000),data=clip.getChannelData(0)
+  for(let i=0,k=start*2;i<length;i++,k+=2){
+   const q=soundBytes.charCodeAt(k)|(soundBytes.charCodeAt(k+1)<<8)
+   data[i]=(q>=32768?q-65536:q)/32768
+  }
+  clips[key]=clip
+ }
+ const voices={},takes=[0,1,2,3,2,1,0,3],rates=[1,.977,1.022,.991,1.013,.968,1.028,.989]
+ let foot=-1
+ function play(kind,level=1,now=ac.currentTime){
+  if(kind==='step'&&now-foot<.14)return
+  if(['step','wall','brake','land','plant','jump'].includes(kind))foot=now
+  const i=voices[kind]||0
+  voices[kind]=i+1
+  const count=clips[kind+'3']?4:clips[kind+'1']?2:1
+  const key=count===1?kind:kind+(takes[i%8]%count)
+  const src=ac.createBufferSource(),gain=ac.createGain()
+  src.buffer=clips[key]
+  src.playbackRate.value=kind==='fury'?1:rates[i%8]
+  gain.gain.value=level
+  src.connect(gain).connect(bus);src.start(now)
+ }
+ return {play,out}
+}
+let mix,resuming=false
 function soundInit(){
  if(muted)return
  try{
- if(!ctx){ctx=new AudioContext();noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);let q=noise.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
- if(ctx.state==='suspended')ctx.resume()
+  if(!ctx){
+   ctx=new AudioContext({latencyHint:'interactive'})
+   mix=createMix(ctx)
+  }
+  if(ctx.state==='suspended'&&!resuming){
+   resuming=true
+   ctx.resume().catch(()=>{}).finally(()=>{resuming=false})
+  }
  }catch{}
 }
-function fx(kind){
- if(!ctx||muted||ctx.state!=='running')return;
- let n=ctx.createBufferSource(),a=ctx.createGain(),b=ctx.createBiquadFilter(),now=ctx.currentTime;
- let [dur,freq,end,vol]=kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?[.068,380,100,.18]:kind==='slide'?[.33,1500,240,.12]:[.185,4600,370,.16]
- n.buffer=noise;b.type='bandpass';b.frequency.setValueAtTime(freq,now);b.frequency.exponentialRampToValueAtTime(end,now+dur);a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(vol,now+dur*.1);a.gain.exponentialRampToValueAtTime(.0001,now+dur);n.connect(b).connect(a).connect(ctx.destination);n.start();n.stop(now+dur)
+function fx(kind,level=1){
+ if(!mix||muted||document.hidden)return
+ if(ctx.state==='running'||(resuming&&navigator.userActivation?.isActive))mix.play(kind,level)
 }
-$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14');soundInit();$('sound').blur()}
+function setQuiet(){
+ if(!mix)return
+ const g=mix.out.gain,now=ctx.currentTime
+ g.cancelScheduledValues(now)
+ g.setTargetAtTime(muted||document.hidden?0:volume.valueAsNumber/100,now,.005)
+}
+document.addEventListener('visibilitychange',setQuiet)
+const soundButton=$('sound')
+function soundState(){
+ $('percent').textContent=(muted?0:volume.value)+' %'
+ soundButton.setAttribute('aria-pressed',String(!muted))
+ soundButton.title=muted?'Activer le son':'Couper le son'
+ $('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14')
+}
+function updateSound(){
+ try{
+  localStorage.setItem('sillage.volume',volume.value)
+  localStorage.setItem('sillage.muted',muted?'1':'0')
+ }catch{}
+ soundInit();setQuiet();soundState()
+}
+let hideLevels
+soundButton.onclick=()=>{
+ muted=!muted
+ if(!muted&&!volume.valueAsNumber)volume.value=65
+ updateSound();soundButton.blur()
+ controls.classList.add('open')
+ clearTimeout(hideLevels)
+ hideLevels=setTimeout(()=>controls.classList.remove('open'),2000)
+}
+volume.oninput=()=>{muted=!volume.valueAsNumber;updateSound()}
+volume.onpointerup=()=>volume.blur()
+volume.onkeydown=e=>{
+ if(e.key==='Escape'||e.key==='Enter'){volume.blur();controls.classList.remove('open')}
+ e.stopPropagation()
+}
+document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))controls.classList.remove('open')})
+soundState()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}$('full').blur()}
 if(!document.fullscreenEnabled)$('full').hidden=true
 const slide=meta.slide
@@ -161,6 +254,7 @@ function gamepad(){
  const jump=btn(3)||btn(4),reset=btn(9)
  const dodge=btn(6)||(gp.buttons[6]?.value||0)>(past[6] ? .18 : .35)
  const fury=btn(7)||(gp.buttons[7]?.value||0)>(past[7] ? .18 : .35)
+ if((axis||att||sl||jump||dodge||fury)&&!ctx)soundInit()
  if(fury&&!past[7]&&!reset)activateFury()
  if(dodge&&!past[6]&&!reset)action('dodge')
  if(axis||att||sl||jump||reset||dodge||fury)device(true)
@@ -428,7 +522,7 @@ function startJump(side,input){
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
- fx('step')
+ fx('jump',side?1.09:1)
 }
 // A single aerial stride between landings. Preserve the existing collision
 // sweep and gravity. The windup inherits velocity even on direction changes.
@@ -438,7 +532,7 @@ const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind')
+ fx('wind',furyLeft?1.09:1)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
@@ -480,7 +574,7 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('step')
+  b.braked=true;fx('brake')
   brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -549,6 +643,7 @@ function airStep(dt,input){
    if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
+    if(!previous)fx('touch')
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -563,6 +658,7 @@ function airStep(dt,input){
   runningJump=false;spentWall=0;launchLock=0;launchRise=0
  }
  if(releasedFace&&face===releasedFace)dir=-contact
+ const landingSpeed=Math.max(0,vy)
  moveY(vy*dt,BODY)
  if(ground){
   flipping=false;climbKick=0
@@ -570,7 +666,7 @@ function airStep(dt,input){
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
-  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -642,6 +738,7 @@ function stepVault(dt,input){
  v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ if(!v.touched&&j>=(v.suspended?0:5)){fx('touch',.84);v.touched=true}
  v.index=j
  const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
@@ -657,7 +754,7 @@ function stepVault(dt,input){
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
- fx('step')
+ fx('land',.64)
 }
 // Backward layout. Commit to the facing at launch. Never step through
 // an obstacle or onto a higher ledge, even when the feet clear it.
@@ -719,7 +816,7 @@ function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- fx('step')
+ fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
 const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
@@ -749,7 +846,6 @@ function enterClimb(travel){
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
  releasedFace=null;queued=''
- fx('step')
  return true
 }
 function stepCorner(dt,input){
@@ -772,6 +868,7 @@ function stepCorner(dt,input){
  const w=Math.min(1,t/60)
  px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
  const before=py
+ if(t>=18&&!c.lifted){fx('jump',.85);c.lifted=true}
  if(t<=18)py=c.y
  else if(t<60){
   const u=(t-18)/42
@@ -812,7 +909,7 @@ function stepClimb(dt,input){
   const previous=pose
   age=(age+dt*FURY_SPEED)%.48
   pose=meta.clips.ascension[Math.floor(age/.04)]
-  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  if(previous!==pose&&(pose===320||pose===326))fx('wall')
   moveY(Math.max(climbTop-py,-pace()*dt),BODY)
   if(py>climbTop+.001)return
  }
@@ -906,14 +1003,14 @@ function tick(dt){
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
-      fx('step')
+      fx('brake')
      }
      if(turnTime<turnDuration){
       pose=turnPose(turnTime/turnDuration)
       turnTime+=dt
       // Join the matching extension in the ordinary run loop.
       age=.16
-     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step',.5*stride+.5)
      if(before==='run'&&oldDir===input&&stride>=.97)
       enterClimb(approach+Math.abs(px-startX))
     }else{

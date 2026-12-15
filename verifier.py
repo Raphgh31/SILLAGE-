@@ -24,6 +24,7 @@ checks = [
     ["checkback.py"],
     ["checkclimb.py"],
     ["checkair.py"],
+    ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalGame, directory=str(root / "output"))) as server:

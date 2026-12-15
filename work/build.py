@@ -29,5 +29,6 @@ assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).d
 meta=json.loads(Path('data.json').read_text())
 meta['approach']=track
 s=Path('game.html').read_text()
+s=s.replace('@soundmap@',Path('audio/bank.json').read_text()).replace('@soundbank@',base64.b64encode(Path('audio/bank.pcm').read_bytes()).decode())
 s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps(assets)).replace('@json@',json.dumps(meta))
 Path('../output/index.html').write_text(s)

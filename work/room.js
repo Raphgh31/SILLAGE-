@@ -213,7 +213,7 @@ function startJump(side,input){
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
- fx('step')
+ fx('jump',side?1.09:1)
 }
 // A single aerial stride between landings. Preserve the existing collision
 // sweep and gravity. The windup inherits velocity even on direction changes.
@@ -223,7 +223,7 @@ const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind')
+ fx('wind',furyLeft?1.09:1)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
@@ -265,7 +265,7 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('step')
+  b.braked=true;fx('brake')
   brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -334,6 +334,7 @@ function airStep(dt,input){
    if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
+    if(!previous)fx('touch')
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -348,6 +349,7 @@ function airStep(dt,input){
   runningJump=false;spentWall=0;launchLock=0;launchRise=0
  }
  if(releasedFace&&face===releasedFace)dir=-contact
+ const landingSpeed=Math.max(0,vy)
  moveY(vy*dt,BODY)
  if(ground){
   flipping=false;climbKick=0
@@ -355,7 +357,7 @@ function airStep(dt,input){
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
-  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -427,6 +429,7 @@ function stepVault(dt,input){
  v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ if(!v.touched&&j>=(v.suspended?0:5)){fx('touch',.84);v.touched=true}
  v.index=j
  const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
@@ -442,7 +445,7 @@ function stepVault(dt,input){
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
- fx('step')
+ fx('land',.64)
 }
 // Backward layout. Commit to the facing at launch. Never step through
 // an obstacle or onto a higher ledge, even when the feet clear it.
@@ -504,7 +507,7 @@ function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- fx('step')
+ fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
 const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
@@ -534,7 +537,6 @@ function enterClimb(travel){
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
  releasedFace=null;queued=''
- fx('step')
  return true
 }
 function stepCorner(dt,input){
@@ -557,6 +559,7 @@ function stepCorner(dt,input){
  const w=Math.min(1,t/60)
  px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
  const before=py
+ if(t>=18&&!c.lifted){fx('jump',.85);c.lifted=true}
  if(t<=18)py=c.y
  else if(t<60){
   const u=(t-18)/42
@@ -597,7 +600,7 @@ function stepClimb(dt,input){
   const previous=pose
   age=(age+dt*FURY_SPEED)%.48
   pose=meta.clips.ascension[Math.floor(age/.04)]
-  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  if(previous!==pose&&(pose===320||pose===326))fx('wall')
   moveY(Math.max(climbTop-py,-pace()*dt),BODY)
   if(py>climbTop+.001)return
  }
@@ -691,14 +694,14 @@ function tick(dt){
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
-      fx('step')
+      fx('brake')
      }
      if(turnTime<turnDuration){
       pose=turnPose(turnTime/turnDuration)
       turnTime+=dt
       // Join the matching extension in the ordinary run loop.
       age=.16
-     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step',.5*stride+.5)
      if(before==='run'&&oldDir===input&&stride>=.97)
       enterClimb(approach+Math.abs(px-startX))
     }else{

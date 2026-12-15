@@ -151,4 +151,15 @@ s=s.replace('setTab(corner?12:', 'setTab(impulse?(impulse.ground?15:14):corner?1
 s=s.replace("paletteQuery.has('nuancier')?", "paletteQuery.has('nuancier')||paletteQuery.has('furies')?")
 s=s.replace('#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}', '#fury.active{background:#103949ed;border-color:var(--spark);color:#fff}#fury.active::after{background:var(--spark)}#airHint.used{opacity:.42}@media(max-width:760px){#airHint{display:none}}')
 s=s.replace('if((!ground||','if((impulse||!ground||').replace(" if(k===14)$('note')"," if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'\n if(k===14)$('note')")
+s=s[:s.index('function soundInit(){')]+Path('sound.js').read_text()+s[s.index("$('full').onclick"):]
+s=s.replace("ctx,noise,queued","ctx,queued")
+s=s.replace(' if(fury&&!past[7]'," if((axis||att||sl||jump||dodge||fury)&&!ctx)soundInit()\n if(fury&&!past[7]")
+s=s.replace('<button class="icon" id="sound"', '<div id="audioControls"><button class="icon" id="sound"').replace('<button class="icon" id="full"', '''<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full"''')
+s=s.replace('</style>',"""#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
+</style>""",1)
 Path('game.html').write_text(s)

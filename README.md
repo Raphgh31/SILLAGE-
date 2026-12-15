@@ -1,14 +1,24 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V44** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V45** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V45 · Bruitages de mouvement
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=45) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+
+Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
+
+Quatre appuis de tissu et de cuir alternent au sol. Le mur a quatre prises distinctes. La réception dépend de la vitesse verticale juste avant le contact. Un intervalle de 140 ms évite de doubler un appui rapproché avec un son de course. Le saut, les mains, le freinage, le dash, la glissade, les attaques et le déclenchement de Fury ont été traités sans boucle continue. Aucun réglage de mouvement de la V44 ne change.
+
+Les [prises CC0 et les instructions de mixage](work/audio/credits.md) accompagnent la banque PCM dans `work/audio/`. `work/sound.js` joue les échantillons par Web Audio. `work/room.js` déclenche les contacts. `python verifier.py` contrôle également le rendu audio dans Chromium, le volume, la coupure du son et les principaux événements. Définir EXPORT_AUDIO avec un chemin WAV absolu pour exporter les douze secondes du test.
+
 ## V44 · Un dash plus simple, naturel et reconnaissable
 
-[Jouer](output/index.html) · [Comparer V43 et V44, à vitesse réelle et au ralenti](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+[Jouer](versions/v44/index.html) · [Comparer V43 et V44, à vitesse réelle et au ralenti](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
 
 L2, I ou le bouton tactile ». Le dash est une foulée explosive : départ ramassé, poussée de la jambe d'appui, glisse tenue buste penché avec la cape à l'horizontale, puis freinage sur le pied avant. Seules la poussière et des rémanences unies l'accompagnent. Durée, distance, commandes et physique de la V43 sont conservées.
 
