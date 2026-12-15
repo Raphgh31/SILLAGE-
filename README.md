@@ -1,14 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V45** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V46** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V46 · Pas sur sol dur
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=46) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+
+Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
+
+Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](work/audio/credits.md).
+
 ## V45 · Bruitages de mouvement
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=45) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+[Jouer](versions/v45/index.html) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
 
 Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
 

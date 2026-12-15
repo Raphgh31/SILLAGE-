@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V45 du 14 décembre 2026**
+**Salle grise · V46 du 14 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v45`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V45 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v46`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V46 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,17 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V46 · Pas sur sol dur
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=46) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+
+Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
+
+Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](work/audio/credits.md).
+
 ## V45 · Bruitages de mouvement
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=45) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+[Jouer](versions/v45/index.html) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
 
 Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
 

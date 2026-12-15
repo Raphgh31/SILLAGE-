@@ -1,5 +1,8 @@
 // Self-contained mono PCM. One shared pair of quiet, damped reflections.
 // Source credits and processing notes in work/audio/credits.md.
+// Ground steps adapted from footstep-concrete.wav by swuing (https://freesound.org/people/swuing/sounds/38873/)
+// via congusbongus, Footsteps on different surfaces (https://opengameart.org/content/footsteps-on-different-surfaces).
+// Filtered, shortened and layered. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
 const soundMap=@soundmap@
 const soundBytes=atob('@soundbank@')
 const volume=$('volume'),controls=$('audioControls')

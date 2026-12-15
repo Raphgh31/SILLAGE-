@@ -34,6 +34,20 @@ def sw(i,rate=1,hi=2400):
     return edge(band(read(f'swish-{i}.wav',rate),90,hi),.009,.025)
 cloth=[band(read(f'step_cloth{i}.ogg',.91),70,1050) for i in [1,2,3,4]]
 leather=[band(read(f'step_lth{i}.ogg',.94),80,1550) for i in [1,2,33,4]]
+# Contact on concrete. Preserve the double heel/sole transient, no tile squeak.
+concrete=[read(f'concrete-{i}.ogg') for i in [0,4,5,2]]
+def hard_step(j,lining):
+    take=concrete[j]
+    sole=band(take,86,3350)
+    bite=band(take,960,2950)
+    t=np.arange(len(take))/sr
+    contact=sole+.14*bite*np.exp(-t/.021)
+    # 2 ms ramp keeps the recorded onset intact without a digital click.
+    x=np.zeros(n(.132))
+    x[:min(len(x),len(contact))]=contact[:len(x)]
+    x[n(.009):]+=.36*lining[:len(x)-n(.009)]
+    x+=.26*body(119+j*4)[:len(x)]
+    return edge(x,.002,.065)
 bank={}
 def save(name,x,db):
     # Match the loudest 60 ms rather than chasing individual peaks.
@@ -43,7 +57,9 @@ def save(name,x,db):
     bank[name]=x
 for j in range(4):
     c,l=cloth[j],leather[(j+1)%4]
-    step=layers(.214,(0,.78,c),(.008,.22,l),(.003,.21,body(109+j*5)),(.025,.075,grain(.15,420,1450,.018,.048)))
+    # Keep the original random stream for the unchanged non-footstep layers.
+    rng.normal(size=n(.15))
+    step=hard_step(j,l)
     save('step'+str(j),step,-40+[0,-.8,.4,-.45][j])
     save('wall'+str(j),layers(.168,(0,.52,l),(.009,.35,c),(.006,.26,body(163+j*4))),-40)
 for j in range(2):
