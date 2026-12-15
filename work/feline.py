@@ -1,4 +1,4 @@
-"""Réception V49. Coordonnées monde en pixels de l'atlas, sol à y=94.
+"""Réception V50. Coordonnées monde en pixels de l'atlas, sol à y=94.
 Les clés datées en 60es de seconde précèdent la résolution des articulations.
 """
 from math import cos,sin,radians,hypot,sqrt
@@ -37,6 +37,21 @@ def joint(x,y,u,v,r,sign):
     w=sign*sqrt(max(0,r*r-d*d/4))/max(d,.01)
     return (x+u)/2+dy*w,(y+v)/2-dx*w
 
+def landing_leg(segment,trail,knee,ankle,far,angle):
+    # Profils en demi-largeurs de pixels. Cuisse pleine, galbe haut du
+    # mollet, cheville resserrée et talon découpé comme sur la foulée 31.
+    hip=(0,0)
+    segment(9 if far else 8,hip,knee,
+            [(-.06,2.7),(.18,4.05),(.4,4.1),(.62,3.55),(.8,2.85)])
+    segment(2 if far else 3,hip,knee,
+            [(.52,3.65),(.73,3.4),(.98,2.9),(1.13,2.15)])
+    segment(2,knee,ankle,
+            [(-.12,2.1),(.06,2.55),(.29,3.15),(.48,2.85),(.84,1.95),(1.07,1.75)])
+    if not far:
+        segment(3,knee,ankle,[(-.07,1.95),(.2,2.55),(.41,2.32),(.73,1.22)])
+    trail(ankle,angle,2,(-2.2,-2),(1.9,-1.7),(2.3,.15),(4.5,1.4),
+          (6.6,1.9),(6.9,3.8),(2.8,4),(.2,3),(-.5,4),(-2,3.7),(-2.2,1.3))
+
 def frame(i,sprint=False):
     keys=np.array(fall+(run if sprint else still),float)
     j=min(len(keys)-2,np.searchsorted(keys[:,0],i,'right')-1)
@@ -57,15 +72,21 @@ def frame(i,sprint=False):
     wrist=extend(far,f,10)
     contact=4<=i<=(6 if sprint else 17)
     if contact:wy=91
-    # Garder le pan de cape au-dessus de la jambe tendue.
+    # Garder le pan de cape au-dessus du mollet.
     cloth+=np.interp(i,[0,4,7,10,12] if sprint else [0,4,7,13,20,28],
                      [0,13,17,7,0] if sprint else [0,13,28,21,14,0])
     # Raccourci de perspective au pli du genou. Garder la pointe au sol.
     rear=15-np.interp(i,[0,4,9,17,21,26],[0,.8,1,1,.6,0]) if not sprint else 15
-    pose=(a,x-66,y-57,leg(u,v),leg(m,n,rear),(*local(*elbow),*local(wx,wy)),head-a,root-a,cloth-a)
+    back=leg(m,n,rear)
+    if not sprint:
+        # Amener le genou au sol sans déplacer le bassin ni la paume.
+        weight=np.interp(i,[1,3,5,6,15,17,20,23],[0,.3,.9,1,1,.85,.25,0])
+        target=(*local(52,91),*local(38,85))
+        back=tuple(r+(s-r)*weight for r,s in zip(back,target))
+    pose=(a,x-66,y-57,leg(u,v),back,(*local(*elbow),*local(wx,wy)),head-a,root-a,cloth-a)
     cell=draw(pose,(mid,tip,25),second_arm=(far,wrist,extend(wrist,f,3)),
               point=(h-a,k-a),palm=local(wx+3,93) if contact else None,
-              narrow=np.interp(i,[-3,1,24,36],[.6,-.18,-.18,.4]),drape=(.82,1.14))
+              leg_art=landing_leg,drape=(.82,1.14))
     if contact:
         w=round(wx)
         cell[92,w-1:w+4]=8

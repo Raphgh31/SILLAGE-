@@ -1,5 +1,11 @@
 """Chute, relance et interruptions, manette simulée."""
 import os
+from feline import frame
+
+# Pointe de botte, genou, talon et paume sur la même ligne pendant la pose basse.
+for i in range(6,16):
+    cell=frame(i)
+    assert all(cell[93,x] for x in (39,52,71,85)) and not cell[94:].any(), i
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
