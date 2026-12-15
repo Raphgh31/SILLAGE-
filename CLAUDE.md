@@ -4,13 +4,13 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
-## V48 · Réception féline
+## V49 · Réception féline plus ramassée
 
-[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](output/feline-v48.mp4) · [Archive V47](versions/v47/index.html)
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
 
-Options ou R répète la chute de 425 px dans la salle d’essai. Laisser le stick au neutre pour le retour en lévitation ou maintenir une direction pour repartir en sprint. R2 ou U pendant la chute active Fury. Première proposition à faire valider par le joueur. Le dash reste inchangé et sera retravaillé plus tard.
+Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
 
-V48 sur main, tag v48. Tester work/checkfeline.py via verifier.py. Acquis V47 conservés. Réceptions sur béton plus brèves et course légèrement moins amortie. Le mixage des bruitages est documenté dans work/audio/credits.md. Volume initial de 65 % réglable sur le haut-parleur. Le dash a été simplifié en V44 : foulée explosive sur le modèle de la course, poussière et rémanences seulement (voir output/dash-v44.mp4 et la section V44 de REPRISE.md). La fin du saut sous Fury rejoint désormais la course murale sans à-coup : bras, buste, cape et cheveux convergent vers la pose 327 (voir output/appui-v41.mp4 et la section V41 de REPRISE.md). Nacre est validée. Comparer les trois Fury dans /?furies. Marée par défaut en attendant le choix. L2 ou I déclenche un dash au sol et en vol (une charge aérienne). Voir work/impulse.py, et work/filmdash.py pour le filmer pas à pas. Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. La réception passe par la paume puis la botte. Fury dure 10 s et se recharge en 30 s. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
+V49 sur main, tag v49. Tester work/checkfeline.py via verifier.py. Acquis V47 conservés. Réceptions sur béton plus brèves et course légèrement moins amortie. Le mixage des bruitages est documenté dans work/audio/credits.md. Volume initial de 65 % réglable sur le haut-parleur. Le dash a été simplifié en V44 : foulée explosive sur le modèle de la course, poussière et rémanences seulement (voir output/dash-v44.mp4 et la section V44 de REPRISE.md). La fin du saut sous Fury rejoint désormais la course murale sans à-coup : bras, buste, cape et cheveux convergent vers la pose 327 (voir output/appui-v41.mp4 et la section V41 de REPRISE.md). Nacre est validée. Comparer les trois Fury dans /?furies. Marée par défaut en attendant le choix. L2 ou I déclenche un dash au sol et en vol (une charge aérienne). Voir work/impulse.py, et work/filmdash.py pour le filmer pas à pas. Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. La réception passe par la paume puis la botte. Fury dure 10 s et se recharge en 30 s. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
 
 ## Développement
 

@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V48 du 15 décembre 2026**
+**Salle grise · V49 du 15 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v48`), servir `output` sur le port 3000 et ouvrir `/?feline`. Les notes V48 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v49`), servir `output` sur le port 3000 et ouvrir `/?feline`. Les notes V49 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,12 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v48`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V49 · Réception féline plus ramassée
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
+
+Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
 
 ## V48 · Réception féline
 

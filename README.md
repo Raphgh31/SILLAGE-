@@ -1,10 +1,16 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V48** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V49** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V49 · Réception féline plus ramassée
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
+
+Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
 
 ## V48 · Réception féline
 
