@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V50 du 15 décembre 2026**
+**Salle grise · V51 du 15 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v50`), servir `output` sur le port 3000 et ouvrir `/?feline`. Les notes V50 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v51`), servir `output` sur le port 3000 et ouvrir `/?reveil`. Les notes V51 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,16 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v50`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V51 · Réveil de Fury
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?reveil&v=51) · [Film à vitesse réelle et au quart](output/reveil-v51.mp4) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=51) · [Archive V50](versions/v50/index.html)
+
+R2 ou U au repos, en pleine course ou en vol. Options ou R pour réinitialiser entre deux essais. La couleur, le son et la vitesse répondent immédiatement. Le cercle lumineux accompagne le déploiement des bras. Les 10 s d’activité et 30 s de recharge restent inchangées.
+
+La réception féline V50 est validée. En V51, seuls les talons de ses bottes ont été adoucis. Pour la suite, faire valider le réveil de Fury à taille réelle et sur DualSense physique. Le dash reste à retravailler plus tard.
+
+work/awakening.py conserve les jambes de la pose source et dessine le haut du corps. Les cellules suivent la planche féline, après une case libre. Les 37 images du repos sont suivies de 12 foulées × 11 phases et 23 poses de vol × 12 phases. wakePose dans work/room.js substitue uniquement le dessin affiché par work/paint.js. Les actions prioritaires reprennent immédiatement leur pose. work/checkwake.py vérifie R2 simulé dans les deux sens et les interruptions.
 
 ## V50 · Genou au sol et bottes redessinées
 

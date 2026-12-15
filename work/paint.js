@@ -88,12 +88,15 @@ function embers(t){
  const sprint=!!impulse||flying||mode==='run'||mode==='climb'
  const burst=Math.max(0,1-t/.32)
  // The ignition contracts into a pair of trails. Burst is tied to ability time.
- if(burst>0){
-  g.save();g.globalAlpha=burst*.9
+ // Déployer le cercle à l'ouverture des bras. La couleur répond dès R2.
+ const delay=awakening?({idle:.17,air:.065,run:.04}[awakening.kind]||0):0
+ const pulse=delay?1-(t-delay)/.22:burst
+ if(pulse>0&&pulse<=1){
+  g.save();g.globalAlpha=pulse*.8
   for(let a=0;a<12;a++){
    const angle=a*Math.PI/6
    for(let j=0;j<5;j++){
-    const r=14+32*(1-burst)+j
+    const r=14+32*(1-pulse)+j
     rect(Math.round(Math.cos(angle)*r),-36+Math.round(Math.sin(angle)*r),2,2,j<2?flare[3]:flare[4])
    }
   }
@@ -303,7 +306,7 @@ function render(){
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
- g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+ g.drawImage(tintedCell(wakePose(),!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }
