@@ -10,3 +10,7 @@ Le dossier source conserve les prises utilisées. Le montage, les filtres, les e
 ## Pas sur sol dur · V46
 
 Les quatre prises `concrete-0/4/5/2.ogg` proviennent de « footstep-concrete.wav » par [swuing](https://freesound.org/people/swuing/sounds/38873/), décliné par [congusbongus, Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) dans le dossier boots. Licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adaptation pour Sillage par filtrage, réduction de la durée et superposition de cuir et d'une résonance grave. Le comparatif V45 puis V46 reprend ces adaptations dans sa deuxième partie.
+
+## Réceptions et course · V47
+
+Les deux réceptions utilisent les mêmes prises de swuing adaptées par congusbongus sous CC BY 3.0. Le premier contact est suivi d'un appui atténué et d'une résonance grave. La course conserve les quatre prises, avec moins de cuir. Ces sons figurent également dans le comparatif V46 puis V47.
