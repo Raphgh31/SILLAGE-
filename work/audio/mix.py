@@ -41,13 +41,26 @@ def hard_step(j,lining):
     sole=band(take,86,3350)
     bite=band(take,960,2950)
     t=np.arange(len(take))/sr
-    contact=sole+.14*bite*np.exp(-t/.021)
+    contact=sole+.16*bite*np.exp(-t/.021)
     # 2 ms ramp keeps the recorded onset intact without a digital click.
     x=np.zeros(n(.132))
     x[:min(len(x),len(contact))]=contact[:len(x)]
-    x[n(.009):]+=.36*lining[:len(x)-n(.009)]
+    x[n(.009):]+=.31*lining[:len(x)-n(.009)]
     x+=.26*body(119+j*4)[:len(x)]
     return edge(x,.002,.065)
+def hard_landing(j):
+    # Direct sole contact followed by a quieter roll onto the second foot.
+    # No fabric or granular tail. Keep the low body behind the first transient.
+    take=concrete[2*j]
+    t=np.arange(len(take))/sr
+    heel=band(take,72,3600)+.26*band(take,920,3100)*np.exp(-t/.022)
+    roll=band(concrete[2*j+1],85,1300)
+    x=np.zeros(n(.166))
+    for delay,gain,source in [(0,1,heel),(.023+.003*j,.30,roll),(.003,.45,body(93+6*j))]:
+        start=n(delay)
+        size=min(len(source),len(x)-start)
+        x[start:start+size]+=gain*source[:size]
+    return edge(np.tanh(1.35*x),.002,.083)
 bank={}
 def save(name,x,db):
     # Match the loudest 60 ms rather than chasing individual peaks.
@@ -63,7 +76,8 @@ for j in range(4):
     save('step'+str(j),step,-40+[0,-.8,.4,-.45][j])
     save('wall'+str(j),layers(.168,(0,.52,l),(.009,.35,c),(.006,.26,body(163+j*4))),-40)
 for j in range(2):
-    save('land'+str(j),layers(.29,(0,.82,leather[j]),(.022,.57,cloth[j+2]),(.002,.58,body(86+j*8)),(.036,.16,grain(.23,190,1150,.022,.077))),-33.8)
+    rng.normal(size=n(.23))  # Keep later effects sample-identical to V46.
+    save('land'+str(j),hard_landing(j),-33.8)
     save('touch'+str(j),layers(.16,(0,.6,cloth[j]),(.006,.38,grain(.108,260,1500,.006,.03))),-39)
     save('jump'+str(j),layers(.215,(0,.42,cloth[3-j]),(.008,.5,sw([1,3][j],.87)),(.027,.14,grain(.16,450,1900,.028,.05))),-37.6)
     save('slash'+str(j),layers(.22,(0,.62,sw([10,12][j],.84)),(.008,.41,sw([1,7][j],.95)),(.016,.13,grain(.19,950,3400,.022,.035))),-35.4)

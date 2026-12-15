@@ -1,14 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V46** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V47** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V47 · Réceptions de saut et course sur béton
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=47) · [Comparer deux sauts et huit pas, V46 puis V47 à 5 s](output/appuis-v47.wav) · [Rejouer la V46](versions/v46/index.html)
+
+Les deux réceptions passent de 290 à 166 ms. Un premier contact de semelle sur béton est suivi d’un appui plus discret après 23 ou 26 ms. Le grave conserve le poids de la chute. La vitesse verticale module toujours l’intensité du contact. Le même son accompagne la fin du franchissement à volume réduit.
+
+Les quatre prises de course conservent leur durée et leur niveau de référence, avec un peu moins de cuir. Les 15 autres sons sont inchangés. Voir [les prises et les crédits](work/audio/credits.md) et le script de mixage `work/audio/mix.py`.
+
 ## V46 · Pas sur sol dur
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=46) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+[Jouer](versions/v46/index.html) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
 
 Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
 
