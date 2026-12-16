@@ -1,9 +1,10 @@
 Pour Claude Code ou Codex, lire également CLAUDE.md pour le lancement, les tests et la publication.
 
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V56 priment) et lance la V56 : https://raphgh31.github.io/SILLAGE-/?v=56.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V57 priment) et lance la V57 : https://raphgh31.github.io/SILLAGE-/?boss&v=57.
 
 Où on en est :
-- La pirouette au sabre (V52 à V55, d'après la première ligne de ma planche de coups) est suspendue : elle ne montait pas assez haut et restait difficile à lire. Ses dessins restent dans Planches → Pirouette et dans work/pirouette.py ; SPIN_ON dans work/room.js la réactive. L'attaque en vol ne fait plus rien, comme avant la V52.
+- V57 : premier combat de boss. La salle grise s'élargit à droite sur une arène. Le boss est la copie au pixel près de mon GIF (77 images, devant le gris du GIF). Deux secondes après son apparition, il joue l'animation. À l'ouverture des mains, puis pendant la transformation, des météorites tombent selon des motifs annoncés au sol. On le frappe au sabre depuis les corniches. Il a 24 points de vie, le joueur 5 cœurs. Films : output/boss-v57.mp4 et output/comparatif-boss-v57.mp4.
+- La pirouette au sabre (V52 à V55) reste suspendue. Ses dessins restent dans Planches → Pirouette et dans work/pirouette.py ; SPIN_ON dans work/room.js la réactive. L'attaque en vol ne fait rien.
 - Acquis à préserver : course, sauts, rebonds et prise murale, voltige, franchissement, glissade, double attaque au sol, réception féline (V50-V51), dash au sol et en vol (L2 ou I, une charge par saut, V44), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord sans à-coup (V41), tenue Nacre validée, trois Fury à comparer dans /?furies (Marée par défaut), sons de mouvement avec volume réglable. Réveil de Fury et saltos en pause. Le dash reste à retravailler plus tard.
 - Je veux travailler d'autres coups (poings, coups de pied, variantes au sabre) à partir de planches de référence que je fournirai.
 

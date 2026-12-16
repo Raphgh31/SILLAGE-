@@ -5,7 +5,8 @@ function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:t
 // Short practice shaft to the left, steps, sprint, low ceiling, then a taller shaft.
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
-block(2280,-1500,4300,1500)
+// V57 : la salle s'ouvre sur l'arène du boss, fermée par un mur à 3400.
+block(3400,-1500,3180,1500)
 block(-4100,-1700,10500,940)
 const dropTest=new URLSearchParams(location.search).has('feline')
 const spinTest=new URLSearchParams(location.search).has('sabre')
@@ -29,6 +30,12 @@ block(902,-470,112,40)
 block(666,-392,110,40)
 block(454,-365,108,40)
 block(184,-458,124,36)
+// Corniches de l'arène : la haute de gauche fait face au torse du boss,
+// celle du centre passe sous sa cape, celles de droite servent à l'esquive.
+// Les basses laissent passer le personnage debout dessous (82 px au moins).
+for(const [l,t,w] of [[2440,-120,120],[2600,-222,120],[2760,-126,140],[2964,-222,120],[3150,-120,124]]){
+ block(l,t,w,34);blocks[blocks.length-1].arena=true
+}
 }
 let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
 let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
@@ -141,7 +148,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -164,6 +171,7 @@ function resetRoom(){
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
  dropStart()
+ bossReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -834,10 +842,10 @@ function tick(dt){
  // The camera leaves headroom for a jump and moves up only near the next floor.
  const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
  look+=(aim*Math.min(66,wide*.113)-look)*(1-Math.exp(-dt*5.2))
- const focus=px+look
+ const focus=arenaFocus(px+look)
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,3400-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -851,6 +859,7 @@ function tick(dt){
  stepSpin(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
- base+=(groundLevel-base)*(1-Math.exp(-dt*7))
- base=clamp(base,py-50,py+164)
+ base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
+ base=clamp(base,py-50-4*arenaWeight(),py+164+90*arenaWeight())
+ bossTick(dt)
 }

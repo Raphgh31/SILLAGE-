@@ -1,0 +1,141 @@
+"""Film du combat contre le boss, à vitesse réelle et au ralenti, avec le son.
+
+Servir output sur le port 3000 (ou définir SILLAGE_URL), puis :
+  python filmboss.py [secondes] [sortie.mp4]
+Le personnage est piloté par un petit automate : il esquive les impacts
+annoncés au sol, saute les ondes de choc et monte frapper le boss sur la
+corniche haute pendant les pauses. Les images sont calculées pas à pas
+(1/240 s), indépendamment de la vitesse de la machine.
+FRAMES=dossier enregistre aussi quelques images fixes pour contrôle.
+"""
+import os, sys, base64, subprocess, tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+SECONDS = float(sys.argv[1]) if len(sys.argv) > 1 else 24
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[1] / 'output' / 'boss-v57.mp4'
+FRAMES = os.getenv('FRAMES')
+SLOW = os.getenv('SLOW')  # "debut:fin" en secondes : passage repris au quart de la vitesse
+
+BOT = r"""
+(()=>{
+ const held=new Set()
+ const press=(k,on)=>{if(on&&!held.has(k)){held.add(k);keys.add(k);if(k==='Space')jumpPress()}if(!on&&held.has(k)){held.delete(k);keys.delete(k)}}
+ let plan='enter',cool=0,attackAt=-1,jumpAt=-1
+ // Zone dangereuse : point d'impact élargi du côté d'où vient la pierre.
+ function zones(soon){
+  const z=[]
+  for(const m of meteors){
+   if(!m.top||Math.abs(m.ly-py)>2||m.T-m.t>soon)continue
+   const lean=(m.sx-m.lx)/(m.ly-m.sy)*90,r=m.d*1.3+HALF+8
+   z.push([m.lx-r+Math.min(0,lean),m.lx+r+Math.max(0,lean),m.T-m.t])
+  }
+  return z
+ }
+ function danger(x,soon){return zones(soon).some(([l,r])=>x>l&&x<r)}
+ function safeTarget(){
+  const z=zones(1.7)
+  let best=px,cost=1e9
+  for(let x=ARENA_L+40;x<ARENA_R-30;x+=6){
+   if(blocks.some(b=>b.t<py-1&&b.b>py-BODY&&x+HALF>b.l&&x-HALF<b.r))continue
+   const travel=Math.abs(x-px)/300
+   if(z.some(([l,r,t])=>x>l&&x<r))continue
+   // Le chemin ne doit pas croiser une zone sur le point de tomber.
+   if(z.some(([l,r,t])=>Math.min(px,x)<r&&Math.max(px,x)>l&&t<travel*((Math.min(Math.abs(l-px),Math.abs(r-px)))/Math.max(1,Math.abs(x-px)))+.12))continue
+   if(travel<cost){cost=travel;best=x}
+  }
+  return best
+ }
+ window.botStep=(time)=>{
+  cool-=1/60
+  let want=0,jump=false,attack=false
+  const casting=boss.state==='cast'||meteors.length||events.length
+  if(plan==='enter'){want=px<2400?1:0;if(px>=2400)plan='fight'}
+  else if(casting){
+   // Esquive : rester hors des zones annoncées, sauter les ondes.
+   if(danger(px,1.6)){const x=safeTarget();want=Math.abs(x-px)>4?Math.sign(x-px):0}
+   for(const w of waves){const r=w.t*300;for(const s of [-1,1]){const x=w.x+s*r;if(Math.abs(px-x)<70&&(px-x)*s>0&&ground)jump=true}}
+   plan=py<-150?'strike':'fight'
+  }else{
+   // Pause : monter sur la corniche haute de gauche puis frapper.
+   if(py>-50){want=px<2410?1:px>2430?-1:0;if(Math.abs(px-2420)<12&&ground)jump=true;if(!ground&&vy<0)want=1}
+   else if(py>-160){want=px<2556?1:0;if(px>2530&&ground)jump=true}
+   else{want=px<2626?1:px>2650?-1:0;if(Math.abs(px-2638)<14&&ground&&mode==='idle'&&cool<=0){attack=true;cool=.9;attackAt=time}}
+  }
+  if(attackAt>=0&&time-attackAt>.2&&time-attackAt<.26)attack=true
+  press('ArrowRight',want>0);press('ArrowLeft',want<0)
+  press('Space',jump)
+  if(want===0&&!jump&&py<-160&&ground&&dir<0&&mode==='idle')press('ArrowRight',true)
+  if(attack&&mode!=='air')action('attack')
+ }
+})()
+"""
+
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
+    p = br.new_page(viewport={'width': 1280, 'height': 720})
+    p.goto(os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?boss')
+    p.wait_for_function('last>0')
+    p.evaluate("""()=>{
+     resetRoom();px=cam=2190
+     window.ac57=new OfflineAudioContext(1,24000*Math.ceil(%f+2),24000)
+     const demo=createMix(ac57)
+     let time=0
+     fx=(kind,gain=1)=>demo.play(kind,gain,time)
+     window.filmAudio={ctx:ac57,out:demo.out,time:()=>time}
+     window.film=()=>{
+      const result=[],c=document.querySelector('canvas')
+      for(let j=0;j<20;j++){
+       botStep(time)
+       const hp=boss.hp,h=hearts
+       for(let n=0;n<4;n++){tick(1/240);time+=1/240}
+       if(boss.hp<hp)(window.hits??=[]).push('coup '+time.toFixed(2))
+       if(hearts<h)(window.hits??=[]).push('touché '+time.toFixed(2))
+       render();result.push(c.toDataURL('image/png').split(',')[1])
+      }
+      return result
+     }
+     window.requestAnimationFrame=()=>0
+    }""" % SECONDS)
+    p.evaluate(BOT)
+    p.wait_for_timeout(80)
+    v = Path(tmp) / 'video.mp4'
+    proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
+                             '-pix_fmt', 'yuv420p', '-preset', 'fast', '-crf', '16', str(v)], stdin=subprocess.PIPE)
+    n = 0
+    for _ in range(int(SECONDS * 3)):
+        for frame in p.evaluate('film()'):
+            data = base64.b64decode(frame)
+            proc.stdin.write(data)
+            if FRAMES and n % 30 == 0:
+                Path(FRAMES).mkdir(parents=True, exist_ok=True)
+                (Path(FRAMES) / f'f{n:05d}.png').write_bytes(data)
+            n += 1
+    proc.stdin.close()
+    assert proc.wait() == 0
+    print(p.evaluate("JSON.stringify({hp:boss.hp,hearts,state:boss.state,cycle:boss.cycle,hits:window.hits})"))
+    audio = p.evaluate("""async()=>{
+      const a=(await ac57.startRendering()).getChannelData(0)
+      let bytes=''
+      for(const v of a){const s=Math.max(-32767,Math.min(32767,Math.round(v*32767)));bytes+=String.fromCharCode(s&255,(s>>8)&255)}
+      return btoa(bytes)
+    }""")
+    real = Path(tmp) / 'real.mp4'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(v), '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '-',
+                    '-shortest', '-c:v', 'copy', '-c:a', 'aac', str(real)], input=base64.b64decode(audio), check=True)
+    if SLOW:
+        a, b = SLOW.split(':')
+        slow = Path(tmp) / 'slow.mp4'
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', a, '-to', b, '-i', str(v),
+                        '-vf', 'setpts=4*PTS,drawtext=text=\'Ralenti ×0,25\':x=24:y=h-48:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.45:boxborderw=8',
+                        '-r', '60', '-an', '-pix_fmt', 'yuv420p', '-crf', '16', str(slow)], check=True)
+        silent = Path(tmp) / 'slowa.mp4'
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(slow), '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono',
+                        '-shortest', '-c:v', 'copy', '-c:a', 'aac', str(silent)], check=True)
+        lst = Path(tmp) / 'list.txt'
+        lst.write_text(f"file '{real}'\nfile '{silent}'\n")
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst),
+                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-c:a', 'aac', '-movflags', '+faststart', str(OUT)], check=True)
+    else:
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(real), '-c', 'copy', '-movflags', '+faststart', str(OUT)], check=True)
+    print(OUT)

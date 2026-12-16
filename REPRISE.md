@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V56 du 16 décembre 2026**
+**Salle grise · V57 du 16 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v56`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V56 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v57`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V57 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,44 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v56`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V57 · Boss de la salle grise
+
+[Jouer le combat](https://raphgh31.github.io/SILLAGE-/?boss&v=57) · [Salle complète](https://raphgh31.github.io/SILLAGE-/?v=57) · [Combat à vitesse réelle puis au ralenti](output/boss-v57.mp4) · [GIF et jeu côte à côte](output/comparatif-boss-v57.mp4) · [Archive V56](versions/v56/index.html)
+
+La salle grise s'ouvre à droite sur l'arène du boss : le mur passe de x = 2280 à x = 3400 et cinq corniches plus claires sont ajoutées. `/?boss` place le personnage à l'entrée de l'arène.
+
+- **Copie du GIF.** Les 77 images de `references/boss.gif` sont ramenées à leurs pixels d'origine : le GIF est agrandi trois fois, chaque bloc de 3 × 3 redevient un pixel, ce qui annule le tramage des noirs. En jeu, un pixel du boss vaut deux pixels du jeu. Le boss est peint devant le gris exact du GIF (89, 89, 89), si bien que les halos, les orbes et les flammes restent identiques. Le flash des images 29 à 32 est rendu par un voile plein écran de la teinte et de l'opacité mesurées. L'écart reste sous 5,4/255 sur toutes les images (`work/checkboss.py`), avec 2,4 en moyenne dans le comparatif. Le sol et le reflet du GIF ne sont pas repris. Une lévitation lente de ±1 pixel d'origine est ajoutée.
+- **Déroulé.** Le boss attend bras croisés. Deux secondes après son apparition à l'écran, il joue l'animation entière (77 × 60 ms, soit 4,62 s). L'ouverture des mains (image 3) lance la première pluie de pierres, la transformation (image 34) la seconde. Après une pause de 2,9 s (1,9 s sous la moitié de sa vie), il recommence tant qu'on le voit. Sinon, il revient au repos et attend de nouveau 2 s.
+- **Motifs.** Ils suivent un cycle de trois :
+  - **Rideau.** Sept chutes simultanées, avec une seule brèche à environ 240 px du joueur.
+  - **Traque.** Cinq pierres visent tour à tour sa position.
+  - **Tenaille.** Deux colonnes avancent depuis les bords et s'arrêtent avant le joueur, puis une pierre tombe sur sa place.
+  - **Seconde vague.** Elle alterne le **Grand bloc** (gros rocher, préavis long, onde de choc au sol à sauter) et l'**Averse** (petites pierres éparses, jamais deux voisines à la fois).
+
+  Chaque impact est annoncé au sol par une marque qui s'intensifie, de 0,75 à 1,7 s à l'avance. Sous la moitié de sa vie, les vagues sont plus fournies.
+- **Météorites** (`work/meteors.py`). Quatre styles de la planche sont repris :
+  - **A, magmatique :** plaques et fissures de lave ;
+  - **C, runique :** ardoise, glyphe et liseré turquoise ;
+  - **D, cristalline :** couronne de cristaux qui traîne derrière la chute ;
+  - **B, anneau :** réservé aux grosses pierres.
+
+  Le vortex E n'est pas repris. Il y a trois tailles (18, 26 et 38 pixels d'origine, soit 36 à 76 px de jeu) et deux variantes par taille. Chaque roche a douze dessins de rotation en 3D, avec la lumière fixe en haut à gauche, et la palette est relevée sur la planche. Les chutes sont inclinées de 7° à 26°, des deux côtés, avec des vitesses de rotation variées. Traînée incandescente, étincelles et éclats détachés accompagnent la chute. L'impact enchaîne un éclair, une couronne de flammes, des braises, de la fumée, des fissures au sol et des débris qui rebondissent.
+- **Combat.**
+  - **Le boss.** On le frappe au sabre depuis la corniche haute de gauche, face au torse, ou depuis la corniche centrale, sous la cape. Prendre de l'élan en retrait : l'attaque avance d'environ 60 px avant le premier coup. Il a 24 points de vie et perd un point par coup. Touché, il devient une silhouette blanche pendant 70 ms, comme dans les images blanches du GIF, recule d'un pixel et projette les étincelles cyan des images 69 à 76.
+  - **Le joueur.** Il a 5 cœurs. Touché, il recule et clignote, invulnérable pendant 1,4 s. Sans cœur, il revient à l'entrée de l'arène et le combat recommence.
+  - **Défaite du boss.** Il clignote en blanc, déclenche un flash puis disparaît. R ou Options relance tout.
+- **Sons.** Ils sont synthétisés en Web Audio : grondement, crépitements, flash, sifflement des chutes, impacts, onde de choc, coup porté et coup reçu. Ils suivent le volume du haut-parleur.
+
+Fichiers :
+- `work/boss.py` produit `boss.png` et `boss.json` à partir du GIF ;
+- `work/meteors.py` produit `meteors.png` et `meteors.json` ;
+- `work/boss.js` gère le combat, les dessins et les sons ;
+- les planches de contrôle sont `work/boss-planche.png` et `work/meteors-planche.png` ;
+- `work/filmboss.py` et `work/filmcompare.py` refont les films ;
+- `work/checkboss.py` entre dans `python verifier.py`, qui passe entièrement.
+
+Le personnage, ses poses et ses commandes ne changent pas. À confirmer avec le joueur : le placement du boss et des corniches, la difficulté des motifs et le ressenti sur DualSense physique. Le portrait mobile est trop étroit pour voir le boss en entier.
 
 ## V56 · Pirouette au sabre suspendue
 
@@ -284,7 +322,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39 et la V40 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39, la V40 et les versions suivantes jusqu’à la V56 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.

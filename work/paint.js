@@ -193,13 +193,14 @@ function render(){
  button.classList.toggle('active',!!furyLeft)
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
- const ox=wide/2-cam,oy=VIEW*.75-base
+ const ox=wide/2-cam+quake[0],oy=VIEW*.75-base+quake[1]
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)
  // Seams give a stationary scale reference while running.
  for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,.58,VIEW,'#2123261c')
  for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,.58,'#2123261c')
+ bossBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
@@ -208,8 +209,9 @@ function render(){
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
   rect(x,y,w,h,'#444648')
-  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':'#5f6164')
-  rect(x+1,y+1,w-2,2,'#848689')
+  // Les corniches de l'arène sont plus claires pour se détacher du gris du boss.
+  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':b.arena?'#76787d':'#5f6164')
+  rect(x+1,y+1,w-2,2,b.arena?'#a6a8ac':'#848689')
   rect(x+1,y+3,1,h-4,'#ffffff28')
   rect(x+w-3,y+1,2,h-2,'#0000001c')
   rect(x+1,y+h-4,w-2,3,'#00000022')
@@ -218,6 +220,7 @@ function render(){
    for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,.7,'#1516183a')
   }
  }
+ drawMarks(ox,oy)
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
@@ -303,8 +306,10 @@ function render(){
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
+ g.globalAlpha=playerAlpha()
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
+ bossFront(ox,oy)
  $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }
