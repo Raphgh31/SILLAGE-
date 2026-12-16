@@ -29,41 +29,41 @@ def pose(**k): return k
 # cloth : cape (relative au buste) ; hair : racine, milieu, pointe (angles absolus) ;
 # behind : la lame passe derrière le corps ; mirror : dessin retourné (passage de dos).
 POSES = [
-    # 1 · Armé. Le genou proche remonte contre la poitrine, l'autre jambe file vers le bas,
-    # pointe tendue. Le sabre est levé au-dessus de la tête, lame pointée vers l'arrière.
-    pose(x=64, y=52, a=-10, head=-8,
-         near=(72, 63, 1), far=(58, 82, 1), toes=(70, 85),
-         wrist=(57, 25), elbow=-1, sword=172, behind=True,
-         free=((77, 40), -1), cloth=-58, hair=(-45, -72, -88)),
-    # 2 · Bascule. Le buste part vers l'avant, le bras armé passe au-dessus de la tête,
-    # la lame vers le haut. Les jambes commencent à se replier vers l'arrière.
-    pose(x=66, y=50, a=30, head=36,
-         near=(66, 70, 1), far=(50, 70, 1), toes=(95, 110),
-         wrist=(84, 24), elbow=-1, sword=74,
-         free=((52, 54), 1), cloth=-25, hair=(-5, -25, -45)),
-    # 3 · Plongée. Buste penché à 58°, regard vers le bas, genoux repliés sous le corps.
-    # La lame tranche en diagonale devant et vers le bas ; le bras libre rejeté en arrière.
-    pose(x=67, y=49, a=58, head=72,
-         near=(56, 70, 1), far=(49, 62, 1), toes=(125, 135),
-         wrist=(94, 56), elbow=1, sword=-50,
-         free=((50, 30), 1), cloth=12, hair=(12, 18, 30)),
-    # 4 · Tour, passage de dos (dessin retourné : le personnage regarde en arrière).
-    # Les bras s'ouvrent à l'horizontale, la lame balaie à hauteur de taille.
-    pose(x=66, y=53, a=8, head=12, mirror=True,
-         near=(78, 74, 1), far=(54, 80, 1), toes=(60, 110),
-         wrist=(46, 55), elbow=1, sword=184,
-         free=((86, 38), -1), cloth=-35, hair=(-15, -35, -50)),
-    # 5 · Retour face à droite : la lame revient devant, à plat, et ferme le tour.
-    pose(x=66, y=53, a=12, head=14,
-         near=(76, 73, 1), far=(52, 79, 1), toes=(70, 110),
-         wrist=(88, 56), elbow=1, sword=-2,
-         free=((47, 40), 1), cloth=-30, hair=(0, -18, -35)),
-    # 6 · Garde. Redressée, genou proche levé haut, jambe éloignée tendue vers le bas.
-    # Le sabre est ramené contre la poitrine, pointe vers l'avant ; le bras libre en arrière.
-    pose(x=64, y=52, a=-4, head=-2,
-         near=(74, 62, 1), far=(60, 82, 1), toes=(65, 88),
-         wrist=(74, 41), elbow=-1, sword=8,
-         free=((51, 30), 1), cloth=-55, hair=(-45, -70, -88)),
+    # 1 · Armé pendant la montée. Le buste s'incline déjà, les deux genoux se replient
+    # sous le corps, le sabre est armé au-dessus de l'épaule, lame vers l'arrière.
+    pose(x=64, y=54, a=14, head=10,
+         near=(71, 67, 1), far=(55, 73, 1), toes=(80, 100),
+         wrist=(60, 30), elbow=-1, sword=160, behind=True,
+         free=((77, 57), 1), cloth=-40, hair=(-30, -60, -80)),
+    # 2 · Bascule au sommet. Le buste plonge à 48°, le bras armé passe au-dessus
+    # de la tête, lame vers le haut ; les jambes se déplient vers l'arrière.
+    pose(x=66, y=50, a=48, head=56,
+         near=(55, 66, 1), far=(46, 58, 1), toes=(140, 150),
+         wrist=(83, 25), elbow=-1, sword=80,
+         free=((51, 51), 1), cloth=0, hair=(4, -10, -26)),
+    # 3 · Plongée tête la première. Le buste dépasse l'horizontale vers le sol, les jambes
+    # filent en arrière et vers le haut, la lame tranche vers le sol devant elle.
+    pose(x=62, y=46, a=96, head=108,
+         near=(40, 34, 1), far=(37, 45, 1), toes=(200, 210),
+         wrist=(88, 60), elbow=1, sword=-72,
+         free=((58, 55), 1), cloth=-40, hair=(22, 14, 6)),
+    # 4 · Vrille, passage de dos. Toujours couchée dans l'axe de la plongée,
+    # la lame passe sous le corps, le visage est caché par la chevelure.
+    pose(x=63, y=48, a=82, head=96, back=True,
+         near=(41, 39, 1), far=(40, 51, 1), toes=(190, 200),
+         wrist=(70, 66), elbow=1, sword=-150,
+         free=((86, 40), -1), cloth=-30, hair=(18, 8, -2)),
+    # 5 · Retour de face, la lame remonte devant et ferme la vrille.
+    pose(x=64, y=50, a=62, head=70,
+         near=(47, 62, 1), far=(42, 52, 1), toes=(170, 185),
+         wrist=(89, 45), elbow=1, sword=12,
+         free=((50, 46), 1), cloth=-25, hair=(12, 0, -14)),
+    # 6 · Garde, toujours penchée vers l'avant : genou proche levé, jambe éloignée
+    # tendue en arrière, sabre contre la poitrine pointe en avant, bras libre en arrière.
+    pose(x=64, y=52, a=28, head=30,
+         near=(71, 66, 1), far=(47, 74, 1), toes=(85, 140),
+         wrist=(80, 44), elbow=-1, sword=4,
+         free=((50, 36), 1), cloth=-30, hair=(-5, -25, -45)),
 ]
 MS = [80, 40, 64, 42, 48, 90]
 
@@ -108,11 +108,25 @@ def body(p):
     fh = (fw[0] + 3 * (fw[0] - fe[0]) / 10, fw[1] + 3 * (fw[1] - fe[1]) / 10)
     key = (a, p['x'] - 66, p['y'] - 57, near, far, (*local(*elbow), *local(wx, wy)),
            p['head'] - a, p['hair'][0] - a, p['cloth'])
-    cell = draw(key, (p['hair'][1], p['hair'][2], 25),
-                second_arm=(local(*fe), local(*fw), local(*fh)),
+    if p.get('back'):
+        # De dos : le bras armé passe derrière le corps, le bras libre devant.
+        key = key[:5] + ((*local(*fe), *local(*fw)),) + key[6:]
+        far_arm = (local(*elbow), local(wx, wy), local(*grip))
+    else:
+        far_arm = (local(*fe), local(*fw), local(*fh))
+    cell = draw(key, (p['hair'][1], p['hair'][2], 25), second_arm=far_arm,
                 point=(p['toes'][0] - a, p['toes'][1] - a),
-                palm=local(*grip), leg_art=landing_leg, drape=(.82, 1.14))
-    return cell, (wx, wy)
+                palm=None if p.get('back') else local(*grip), leg_art=landing_leg, drape=(.82, 1.14))
+    if p.get('back'):
+        # La chevelure couvre le visage : on ne voit que l'arrière de la tête.
+        nod = p['head'] - a
+        hx, hy = world(1 + nod * .09, -21 + nod * .09)
+        ys, xs = np.mgrid[0:112, 0:160]
+        near_head = (xs - hx) ** 2 + (ys - hy) ** 2 < 7.5 ** 2
+        skin = near_head & np.isin(cell, (8, 9))
+        cell[skin] = 7
+        cell[skin & ((xs + ys) % 3 == 0)] = 6
+    return cell, (wx, wy), (sx, sy)
 
 def blade(cell, hand, angle, behind=False, length=BLADE):
     """Lame blanche de deux pixels, effilée, garde sombre contre le poing."""
@@ -167,35 +181,35 @@ def mirror(cell):
 
 def frame(i):
     p = POSES[i]
-    cell, hand = body(p)
+    cell, hand, shoulder = body(p)
     s = p['sword']
+    tip = (hand[0] + (BLADE + 2.5) * cos(radians(s)), hand[1] - (BLADE + 2.5) * sin(radians(s)))
+    R = hypot(tip[0] - shoulder[0], tip[1] - shoulder[1])
+    end = degrees(atan2(shoulder[1] - tip[1], tip[0] - shoulder[0]))
+    def smear(sweep, width, behind=False):
+        # Croissant tracé autour de l'épaule, jusqu'à la pointe réelle de la lame.
+        stamp(cell, crescent(shoulder, R + 1, end + sweep, end, width), behind=behind)
+    waist = (p['x'] + 6 * sin(radians(p['a'])), p['y'] - 6 * cos(radians(p['a'])))
+    ring = dict(sx=.34, tilt=p['a'] - 90)
     if i == 0:
         blade(cell, hand, s, behind=True)
     elif i == 1:
-        # Le croissant part de la lame armée derrière la tête et passe au-dessus.
-        c = (hand[0] - 4, hand[1] + 10)
-        stamp(cell, crescent(c, 30, 175, 78, 13), behind=True)
+        smear(95, 13, behind=True)
         blade(cell, hand, s)
     elif i == 2:
-        # La diagonale : grand croissant de l'arrière-haut jusqu'à la pointe, devant en bas.
-        c = (hand[0] - 12, hand[1] - 8)
-        stamp(cell, crescent(c, 36, 100, -48, 16))
+        smear(150, 16)
         blade(cell, hand, s)
     elif i == 3:
-        # Anneau horizontal : la moitié arrière passe derrière le corps, la traîne devant.
-        blade(cell, hand, s)
-        cell = mirror(cell)
-        c = (66, 58)
-        stamp(cell, crescent(c, 46, 195, 345, 11, 'mid', sy=.28, tilt=-5), behind=True)
-        stamp(cell, crescent(c, 46, -40, 8, 9, 'head', sy=.28, tilt=-5), behind=True)
+        # Vrille : anneau autour de la taille, perpendiculaire à l'axe du corps.
+        blade(cell, hand, s, behind=True)
+        stamp(cell, crescent(waist, 30, 100, 260, 9, 'mid', **ring), behind=True)
+        stamp(cell, crescent(waist, 30, 260, 300, 8, 'head', **ring))
     elif i == 4:
-        c = (64, 58)
-        stamp(cell, crescent(c, 47, 150, -4, 12, 'head', sy=.3, tilt=-4))
+        stamp(cell, crescent(waist, 30, 270, 420, 11, 'head', **ring))
         blade(cell, hand, s)
     elif i == 5:
-        # Traîne du tour : fin croissant qui remonte de l'arrière jusqu'à la lame.
-        c = (hand[0] - 22, hand[1] + 2)
-        stamp(cell, crescent(c, 40, 200, 12, 6, 'head', sy=.32, tilt=-4), behind=True)
+        # Traîne : fin croissant derrière la lame, qui s'efface.
+        smear(-70, 5, behind=True)
         blade(cell, hand, s)
     cell[96:] = 0
     return cell

@@ -241,6 +241,9 @@ const CAT_FIRST=GROUND_FIRST+76
 // pour le tour entier, à la première apparition du blanc.
 const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
 let spin=null
+// Armé prolongé au plus jusqu'à 300 ms. Pendant le coup, la gravité s'allège
+// (le personnage plane au sommet) et la plongée file vers l'avant.
+const SPIN_HOLD=300,SPIN_FLOAT=[1,.45,.45,.7,.7,.85],SPIN_GLIDE=[0,90,220,180,140,0]
 function startSpin(){
  if(spin||wall||vault||corner||impulse||flipping)return
  const hop=ground
@@ -249,7 +252,8 @@ function startSpin(){
   const raw=direction()
   stride=Math.abs(raw)
   startJump(0,Math.sign(raw))
-  vy=-318
+  // Bond plus haut (≈ 70 px) : l'armé se prolonge pendant la montée.
+  vy=-470
  }else if(mode!=='air'||pose>=CAT_FIRST&&pose<SPIN_FIRST)return
  spin={time:0,index:0,hop,side:dir}
  pose=SPIN_FIRST
@@ -260,6 +264,10 @@ function stepSpin(dt){
   spin=null;return
  }
  spin.time+=dt*1000
+ // L'armé dure tant que le personnage monte : le coup part près du sommet.
+ if(spin.index===0&&vy<-200&&(spin.held=(spin.held||0)+dt*1000)<SPIN_HOLD){
+  spin.time=Math.min(spin.time,spinMS[0]-1e-3);pose=SPIN_FIRST;return
+ }
  while(spin.time+1e-7>=spinMS[spin.index]){
   spin.time-=spinMS[spin.index++]
   if(spin.index===1)fx('slash')
@@ -396,10 +404,14 @@ function airStep(dt,input){
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
+ if(spin){
+  const glide=SPIN_GLIDE[spin.index]
+  if(glide&&vx*spin.side<glide)vx=spin.side*glide
+ }
  const hit=moveX(vx*dt,BODY)
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=(spin?SPIN_FLOAT[spin.index]:1)*(!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY)
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
