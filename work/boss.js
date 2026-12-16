@@ -6,7 +6,8 @@
 // transformation (image 34), il fait tomber des météorites selon des motifs
 // annoncés au sol. Les deux coups au sabre le touchent depuis les corniches.
 const BOSS=meta.boss,ROCKS=meta.meteors
-const ARENA_L=2280,ARENA_R=3400,BX=2780,BY=-156,BP=2
+// V59 · Grille unique : un pixel du GIF = un pixel de jeu (BP=1).
+const ARENA_L=2280,ARENA_R=3400,BX=2800,BY=-160,BP=1
 const BOSS_HP=24,HEARTS=5,REST=[2.9,1.9]
 const bossTest=new URLSearchParams(location.search)
 const boss={state:'dormant',frame:0,clock:0,watch:0,time:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0}
@@ -68,8 +69,8 @@ function arenaBackdrop(){
  const x=c.getContext('2d'),img=x.createImageData(W,H),d=img.data
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const wx=ARENA_L+i*10+5,wy=-780+j*10+5
-  const h=Math.min(1,Math.max(0,(wx-ARENA_L)/170))
-  const v=Math.min(1,Math.max(0,(-40-wy)/120))
+  const h=Math.min(1,Math.max(0,(wx-ARENA_L)/170),Math.max(0,(ARENA_R-wx)/110))
+  const v=Math.min(1,Math.max(0,(-20-wy)/100))
   const a=h*h*(3-2*h)*v*v*(3-2*v),k=(j*W+i)*4
   d[k]=d[k+1]=d[k+2]=BOSS.grey;d[k+3]=Math.round(a*255)
  }
@@ -78,13 +79,14 @@ function arenaBackdrop(){
 }
 const groups={}
 for(const [n,m] of ROCKS.entries()){(groups[m.kind+m.d]??=[]).push(n)}
+// Les tailles de jeu (14, 20, 29) désignent des pierres de 28, 40 et 58 pixels de diamètre.
 function rockCell(m){return ROCKS[m.group]}
 
 // ---- Commandes de combat ------------------------------------------------------
 function bossVisible(){
- const sx=BX+14+wide/2-cam
+ const sx=BX+5+Math.round(wide/2-cam)
  const top=base-VIEW*.75,bottom=base+VIEW*.25
- return sx>40&&sx<wide-40&&BY-150>top&&BY-150<bottom
+ return sx>30&&sx<wide-30&&BY-70>top&&BY-70<bottom
 }
 function bossReset(){
  Object.assign(boss,{state:'dormant',frame:0,clock:0,watch:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0})
@@ -102,34 +104,34 @@ const arenaX=x=>clamp(x,ARENA_L+70,ARENA_R-40)
 function phase2(){return boss.hp<=BOSS_HP/2}
 function rockKind(d){
  const r=rand()
- if(d>=38&&r<.3)return 'anneau'
- if(d>=26&&r<.55&&r>=.3)return 'cristal'
+ if(d>=29&&r<.3)return 'anneau'
+ if(d>=20&&r<.55&&r>=.3)return 'cristal'
  return r<.78?'magma':'rune'
 }
 function waveOne(){
  const k=boss.cycle%3, side=rand()<.5?-1:1, lean=side*(.24+rand()*.2)
  if(k===0){
   // Rideau : six ou sept chutes simultanées, une seule brèche loin du joueur.
-  const n=phase2()?8:7,step=(ARENA_R-60-(ARENA_L+90))/(n-1)
+  const n=phase2()?10:9,step=(ARENA_R-60-(ARENA_L+90))/(n-1)
   const slots=Array.from({length:n},(_,i)=>ARENA_L+90+i*step)
   const far=slots.map((x,i)=>[Math.abs(Math.abs(x-px)-240),i]).sort((a,b)=>a[0]-b[0])[0][1]
   slots.forEach((x,i)=>{
    if(i===far)return
-   rain(x+(rand()-.5)*20,26,rockKind(26),lean+(rand()-.5)*.06,1.25+(rand()-.5)*.08)
+   rain(x+(rand()-.5)*20,20,rockKind(20),lean+(rand()-.5)*.06,1.25+(rand()-.5)*.08)
   })
  }else if(k===1){
   // Traque : chaque pierre vise la position du joueur au moment de son départ.
   const n=phase2()?6:5
-  for(let i=0;i<n;i++)later(i*.3,()=>rain(arenaX(px+vx*.25),i%2?18:26,rockKind(26),lean*(i%2?1:-1),1))
+  for(let i=0;i<n;i++)later(i*.3,()=>rain(arenaX(px+vx*.25),i%2?14:20,rockKind(20),lean*(i%2?1:-1),1))
  }else{
   // Tenaille : deux colonnes avancent depuis les bords et s'arrêtent avant le joueur.
   const stop=110,gap=118
   const target=arenaX(px)
   let i=0
-  for(let x=ARENA_L+80;x<target-stop;x+=gap,i++)later(i*.12,()=>rain(x,18,'magma',.34,1))
+  for(let x=ARENA_L+80;x<target-stop;x+=gap,i++)later(i*.12,()=>rain(x,14,'magma',.34,1))
   i=0
-  for(let x=ARENA_R-50;x>target+stop;x-=gap,i++)later(i*.12,()=>rain(x,18,'rune',-.34,1))
-  later(.95,()=>rain(arenaX(px),26,rockKind(26),lean*.5,1.05))
+  for(let x=ARENA_R-50;x>target+stop;x-=gap,i++)later(i*.12,()=>rain(x,14,'rune',-.34,1))
+  later(.95,()=>rain(arenaX(px),20,rockKind(20),lean*.5,1.05))
  }
 }
 function waveTwo(){
@@ -145,15 +147,15 @@ function waveTwo(){
      if(recent.every(r=>Math.abs(r-x)>120))break
     }
     recent.push(x);if(recent.length>3)recent.shift()
-    rain(x,rand()<.3?26:18,rockKind(18),(rand()<.5?-1:1)*(.12+rand()*.36),.95+rand()*.2)
+    rain(x,rand()<.3?20:14,rockKind(14),(rand()<.5?-1:1)*(.12+rand()*.36),.95+rand()*.2)
    })
   }
  }else{
   // Grand bloc : long avertissement, onde de choc au sol qu'il faut sauter.
   const x=arenaX(px)
-  rain(x,38,rand()<.5?'anneau':pick(['magma','cristal']),(rand()<.5?-1:1)*(.1+rand()*.14),1.45)
-  later(.5,()=>{rain(ARENA_L+100,18,'magma',.38,1);rain(ARENA_R-70,18,'rune',-.38,1)})
-  if(phase2())later(.8,()=>rain(arenaX(px+(rand()<.5?-1:1)*160),26,rockKind(26),0,1))
+  rain(x,29,rand()<.5?'anneau':pick(['magma','cristal']),(rand()<.5?-1:1)*(.1+rand()*.14),1.45)
+  later(.5,()=>{rain(ARENA_L+100,14,'magma',.38,1);rain(ARENA_R-70,14,'rune',-.38,1)})
+  if(phase2())later(.8,()=>rain(arenaX(px+(rand()<.5?-1:1)*160),20,rockKind(20),0,1))
  }
 }
 // Trajectoire droite, de plus en plus rapide. Le point d'impact est connu au départ.
@@ -173,11 +175,11 @@ function impactPoint(x,lean){
 function rain(x,d,kind,lean,time){
  if(boss.state==='gone'||boss.state==='dying')return
  const L=impactPoint(x,lean)
- const list=groups[kind+d]||groups['magma'+d]
+ const list=groups[kind+d*2]||groups['magma'+d*2]
  const dist=Math.hypot(L.lx-L.sx,L.ly-L.sy)
  meteors.push({kind,d,group:pick(list),sx:L.sx,sy:L.sy,lx:L.lx,ly:L.ly,top:L.top,block:L.block,
   t:0,T:time*Math.min(1.2,Math.max(.75,dist/520)),spin:(7+rand()*7)*(rand()<.5?-1:1),f0:rand()*12,lean,
-  chips:Array.from({length:d>=26?3:2},()=>({a:rand()*6.28,r:.6+rand()*.5,s:2+rand()*3,f:Math.floor(rand()*8),big:rand()<.4}))})
+  chips:Array.from({length:d>=20?3:2},()=>({a:rand()*6.28,r:.6+rand()*.5,s:2+rand()*3,f:Math.floor(rand()*8),big:rand()<.4}))})
  if(meteors.length%3===1)bossSound('whoosh',.5)
 }
 // ---- Boucle -------------------------------------------------------------------
@@ -201,11 +203,14 @@ function hurtPlayer(from){
  if(hearts<=0)downTime=1.1
 }
 function respawn(){
- const keepFury=furyLeft
+ // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
+ const keepFury=furyLeft,inDuel=px>DUEL_L-40
+ const keepBoss={...boss},keepDuel={...duel}
  resetRoom()
  furyLeft=keepFury
- px=cam=ARENA_L+90;dir=1
- bossReset()
+ if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
+ else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
+ hearts=HEARTS
 }
 function shake(time,power){shakeTime=Math.max(shakeTime,time);shakePower=Math.max(shakeTime>time?shakePower:0,power)}
 function slashBox(){
@@ -229,7 +234,7 @@ function strikeBoss(){
  let hit=null
  for(const [x,y] of hurtMask()){
   const wx=ox+x*BP,wy=oy+y*BP
-  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){hit=[wx+1,wy+1];break}
+  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){hit=[wx,wy];break}
  }
  if(!hit)return
  struck.add(key);if(struck.size>40)struck.clear(),struck.add(key)
@@ -332,25 +337,51 @@ function bossTick(dt){
 }
 function impact(m){
  const b={x:m.lx,y:m.ly,d:m.d,kind:m.kind,top:m.top,t:0,
-  spikes:Array.from({length:m.d>=38?12:m.d>=26?9:7},()=>({a:-Math.PI*(.07+rand()*.86),l:.9+rand()*1.3,w:.22+rand()*.14})),
-  chips:Array.from({length:m.d>=38?9:m.d>=26?6:4},()=>{const a=-Math.PI*(.12+rand()*.76),v=120+rand()*260;return {x:m.lx,y:m.ly-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,f:Math.floor(rand()*8),big:rand()<.45}}),
+  spikes:Array.from({length:m.d>=29?12:m.d>=20?9:7},()=>({a:-Math.PI*(.07+rand()*.86),l:.9+rand()*1.3,w:.22+rand()*.14})),
+  chips:Array.from({length:m.d>=29?9:m.d>=20?6:4},()=>{const a=-Math.PI*(.12+rand()*.76),v=120+rand()*260;return {x:m.lx,y:m.ly-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,f:Math.floor(rand()*8),big:rand()<.45}}),
   embers:Array.from({length:14},()=>{const a=-Math.PI*(.1+rand()*.8),v=60+rand()*180;return {x:m.lx+(rand()-.5)*m.d,y:m.ly-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:rand()<.5}}),
-  smoke:Array.from({length:m.d>=26?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
+  smoke:Array.from({length:m.d>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
   cracks:Array.from({length:4},(_,i)=>({side:i%2?1:-1,len:m.d*(1+rand()),j:Array.from({length:8},()=>Math.round((rand()-.5)*2))}))}
  blasts.push(b)
- shake(m.d>=38?.3:.14,m.d>=38?4:m.d>=26?2:1)
- bossSound('boom',m.d>=38?1:m.d>=26?.75:.5)
- if(m.d>=38&&m.top&&m.block){
+ shake(m.d>=29?.3:.14,m.d>=29?4:m.d>=20?2:1)
+ bossSound('boom',m.d>=29?1:m.d>=20?.75:.5)
+ if(m.d>=29&&m.top&&m.block){
   waves.push({x:m.lx,y:m.ly,l:m.block.l,r:m.block.r,t:0})
   bossSound('wave',.7)
  }
 }
 // ---- Dessin -------------------------------------------------------------------
-// Un pixel du boss vaut deux pixels du jeu : les effets suivent cette grille.
+// Calque de pixels : chaque effet s'écrit pixel par pixel dans une image à la
+// résolution du jeu, puis se pose en une fois. Rien n'est plus gros qu'un pixel.
+const layer={c:null,x:null,img:null,u32:null,w:0,h:0,used:false}
+const inks=new Map()
+function ink(hex,a){
+ const q=Math.round(clamp(a,0,1)*15),key=hex+q
+ let v=inks.get(key)
+ if(v===undefined){
+  const n=parseInt(hex.slice(1,7),16),al=hex.length>7?parseInt(hex.slice(7,9),16)/255:1
+  v=((Math.round(q/15*al*255)<<24)|((n&255)<<16)|(n&0xff00)|(n>>16&255))>>>0
+  inks.set(key,v)
+ }
+ return v
+}
+function layerReady(){
+ if(!layer.c){layer.c=document.createElement('canvas');layer.x=layer.c.getContext('2d')}
+ if(layer.w!==W.width||layer.h!==W.height){
+  layer.c.width=layer.w=W.width;layer.c.height=layer.h=W.height
+  layer.img=layer.x.createImageData(layer.w,layer.h);layer.u32=new Uint32Array(layer.img.data.buffer)
+ }
+}
 function dot(x,y,c,a=1){
- const gx=Math.round(x/2)*2,gy=Math.round(y/2)*2
- if(a<1){g.globalAlpha=a;rect(gx,gy,2,2,c);g.globalAlpha=1}
- else rect(gx,gy,2,2,c)
+ if(a<=0)return
+ x=Math.round(x);y=Math.round(y)
+ if(x<0||y<0||x>=layer.w||y>=layer.h)return
+ layer.u32[y*layer.w+x]=ink(c,a);layer.used=true
+}
+function flushLayer(){
+ if(!layer.used)return
+ layer.x.putImageData(layer.img,0,0);g.drawImage(layer.c,0,0)
+ layer.u32.fill(0);layer.used=false
 }
 function bossBack(ox,oy){
  if(!BOSS||ox+ARENA_R<0||ox+ARENA_L>wide)return
@@ -380,39 +411,42 @@ function drawBoss(ox,oy){
  else g.drawImage(imgs.boss,f%cols*w,Math.floor(f/cols)*h,w,h,x,y,dw,dh)
 }
 function drawMarks(ox,oy){
+ layerReady()
  for(const m of meteors){
   if(!m.top)continue
-  const k=Math.min(1,m.t/m.T),half=m.d*1.25,y=oy+m.ly-2
+  const k=Math.min(1,m.t/m.T),half=m.d*1.25,y=oy+m.ly-1
   const blink=k>.78&&Math.floor(m.t*16)%2
-  for(let x=-half;x<=half;x+=2){
+  for(let x=-half;x<=half;x++){
    const edge=Math.abs(x)/half
-   if(k<.4&&(x/2)%2)continue
+   if(k<.4&&Math.round(x)%3)continue
    const c=k<.4?PAL.ember:k<.75?(edge>.7?PAL.ember:PAL.orange):(edge<.3&&!blink?PAL.pale:edge<.7?PAL.gold:PAL.orange)
    dot(ox+m.lx+x,y,c,k<.4?.55+k:1)
-   if(k>.6&&edge<.55)dot(ox+m.lx+x,y-2,PAL.orange,(k-.6)*1.6)
+   if(k>.6&&edge<.55)dot(ox+m.lx+x,y-1,PAL.orange,(k-.6)*1.6)
   }
  }
+ flushLayer()
 }
+
 function trail(m,ox,oy){
  const ux=m.lx-m.sx,uy=m.ly-m.sy,len=Math.hypot(ux,uy)||1
  const dx=ux/len,dy=uy/len,nx=-dy,ny=dx
  const s=Math.min(1,m.t/m.T),speed=.38+1.24*s
- const n=Math.round(Math.pow(m.d,.72)*(5.2+3.4*speed)/2)
+ const n=Math.round(Math.pow(m.d,.72)*(5.2+3.4*speed))
  for(let i=n-1;i>=0;i--){
   const q=i/n
-  const hw=m.d*.86*Math.pow(1-q,.85)*(1+.12*Math.sin(m.t*31+i*.9))
-  const wob=Math.sin(m.t*17+i*.55)*q*m.d*.35
-  const cx=m.x-dx*(m.d*.45+i*2)+nx*wob,cy=m.y-dy*(m.d*.45+i*2)+ny*wob
-  for(let j=-hw;j<=hw;j+=2){
+  const hw=m.d*.86*Math.pow(1-q,.85)*(1+.12*Math.sin(m.t*31+i*.45))
+  const wob=Math.sin(m.t*17+i*.28)*q*m.d*.35
+  const cx=m.x-dx*(m.d*.45+i)+nx*wob,cy=m.y-dy*(m.d*.45+i)+ny*wob
+  for(let j=-hw;j<=hw;j++){
    const k=Math.abs(j)/Math.max(1,hw)
-   if(k>.82&&((i*7+Math.round(j))%7===0))continue
+   if(k>.82&&((i*7+Math.round(j)*3)%11===0))continue
    let c
    if(q>.78)c=PAL.slate
    else if(k<.34&&q<.42)c=PAL.pale
    else if(k<.62&&q<.6)c=PAL.gold
    else if(q<.66)c=PAL.orange
    else c=q<.72?PAL.edge:PAL.ember
-   if(m.kind==='rune'&&k>.68&&q<.6&&(i%3===0))c=i%2?PAL.cyan:PAL.teal
+   if(m.kind==='rune'&&k>.68&&q<.6&&(i%6<2))c=i%12<6?PAL.cyan:PAL.teal
    dot(ox+cx+nx*j,oy+cy+ny*j,c,q>.78?.5*(1-q)/.22:1)
   }
  }
@@ -434,13 +468,12 @@ function drawRock(m,ox,oy){
   r.crown.forEach((a,i)=>{const e=Math.abs(Math.atan2(Math.sin(a-want),Math.cos(a-want)));if(e<err){err=e;best=i}})
   f=best
  }
- const x=Math.round((ox+Math.round(m.x/2)*2-C)*scale),y=Math.round((oy+Math.round(m.y/2)*2-C)*scale),s=Math.round(C*BP*scale)
- g.drawImage(imgs.meteors,f*C,r.y,C,C,x,y,s,s)
+ g.drawImage(imgs.meteors,f*C,r.y,C,C,Math.round(ox+m.x-C/2),Math.round(oy+m.y-C/2),C,C)
 }
 function chipCell(big,f,x,y,ox,oy,a=1){
- const r=ROCKS[groups[big?'eclat7':'eclat5'][0]],C=r.c
+ const r=ROCKS[groups[big?'eclat11':'eclat8'][0]],C=r.c
  g.globalAlpha=a
- g.drawImage(imgs.meteors,(f%r.n)*C,r.y,C,C,Math.round((ox+Math.round(x/2)*2-C)*scale),Math.round((oy+Math.round(y/2)*2-C)*scale),Math.round(C*BP*scale),Math.round(C*BP*scale))
+ g.drawImage(imgs.meteors,(f%r.n)*C,r.y,C,C,Math.round(ox+x-C/2),Math.round(oy+y-C/2),C,C)
  g.globalAlpha=1
 }
 function drawBlast(b,ox,oy){
@@ -448,40 +481,40 @@ function drawBlast(b,ox,oy){
  // Lueur et fissures sur la surface touchée.
  if(b.top){
   const glow=Math.max(0,1-t/.8),half=d*(1.1+t*1.4)
-  for(let x=-half;x<=half;x+=2){
+  for(let x=-half;x<=half;x++){
    const e=Math.abs(x)/half
-   if(glow>0)dot(X+x,Y-2,e<.35?PAL.gold:e<.7?PAL.orange:PAL.ember,glow*(1-e*.6))
+   if(glow>0)dot(X+x,Y-1,e<.35?PAL.gold:e<.7?PAL.orange:PAL.ember,glow*(1-e*.6))
   }
   const crack=Math.max(0,1-t/1.25)
   if(crack>0)for(const c of b.cracks){
-   for(let i=0;i<c.len;i+=2){
+   for(let i=0;i<c.len;i++){
     const j=c.j[Math.floor(i/c.len*8)]
-    dot(X+c.side*(d*.4+i),Y+2+j*2,i<c.len*.4?PAL.gold:PAL.orange,crack*(1-i/c.len*.7))
+    dot(X+c.side*(d*.4+i),Y+1+j,i<c.len*.4?PAL.gold:PAL.orange,crack*(1-i/c.len*.7))
    }
   }
  }
  // Éclair blanc puis couronne de flammes.
  if(t<.07){
   const r=d*(.7+t*8)
-  for(let y=-r;y<=0;y+=2)for(let x=-r;x<=r;x+=2)if(x*x+y*y<r*r)dot(X+x,Y-2+y,x*x+y*y<r*r*.4?'#fffdf2':PAL.pale)
+  for(let y=-r;y<=0;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<r*r)dot(X+x,Y-1+y,x*x+y*y<r*r*.4?'#fffdf2':PAL.pale)
  }
  const life=t<.08?t/.08:Math.max(0,1-(t-.08)/.36)
  if(life>0)for(const s of b.spikes){
   const L=d*s.l*1.15*life,W=d*s.w*1.6*(.6+.4*life),ca=Math.cos(s.a),sa=Math.sin(s.a)
-  for(let u=0;u<L;u+=2){
+  for(let u=0;u<L;u++){
    const half=W*(1-u/L)
-   for(let v=-half;v<=half;v+=2){
+   for(let v=-half;v<=half;v++){
     const k=Math.abs(v)/Math.max(1,half)
     const c=k<.35&&u<L*.6?PAL.pale:k<.7?PAL.gold:PAL.orange
-    dot(X+ca*u-sa*v,Y-2+sa*u+ca*v,c)
+    dot(X+ca*u-sa*v,Y-1+sa*u+ca*v,c)
    }
   }
  }
  if(t<.3){
   const r=d*.95*(1-t/.3)
-  for(let y=-r;y<=0;y+=2)for(let x=-r;x<=r;x+=2){
+  for(let y=-r;y<=0;y++)for(let x=-r;x<=r;x++){
    const q=(x*x+y*y)/(r*r)
-   if(q<1)dot(X+x,Y-2+y,q<.3?PAL.pale:q<.65?PAL.gold:PAL.orange)
+   if(q<1)dot(X+x,Y-1+y,q<.3?PAL.pale:q<.65?PAL.gold:PAL.orange)
   }
  }
  // Fumée, braises et éclats de roche.
@@ -489,7 +522,7 @@ function drawBlast(b,ox,oy){
   const q=(t-s.dl)/1.05
   if(q<0||q>1)continue
   const r=4+d*s.r*q,cx=X+s.x*(1+q),cy=Y-6-s.v*q*1.6-d*.3*q
-  for(let y=-r;y<=r;y+=2)for(let x=-r;x<=r;x+=2)if(x*x+y*y<r*r)dot(cx+x,cy+y,y<-r*.3?PAL.mauve:PAL.slate,.62*(1-q))
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<r*r)dot(cx+x,cy+y,y<-r*.3?PAL.mauve:PAL.slate,.62*(1-q))
  }
  for(const p of b.embers){
   if(t>.9)continue
@@ -504,11 +537,11 @@ function drawWaves(ox,oy){
   for(const side of [-1,1]){
    const x=w.x+side*reach
    if(x<w.l||x>w.r)continue
-   for(let k=0;k<8;k+=2){
+   for(let k=0;k<8;k++){
     const h=(14-k*1.2)*fade*(1+.2*Math.sin(w.t*40+k))
-    for(let y=0;y<h;y+=2)dot(ox+x-side*k,oy+w.y-2-y,y<h*.35?PAL.gold:y<h*.75?PAL.orange:PAL.edge,fade)
+    for(let y=0;y<h;y++)dot(ox+x-side*k,oy+w.y-1-y,y<h*.35?PAL.gold:y<h*.75?PAL.orange:PAL.edge,fade)
    }
-   for(let k=8;k<70;k+=2)if((k+Math.floor(w.t*20))%6)dot(ox+x-side*k,oy+w.y-2,PAL.ember,fade*(1-k/70))
+   for(let k=8;k<70;k++)if((k+Math.floor(w.t*40))%9>2)dot(ox+x-side*k,oy+w.y-1,PAL.ember,fade*(1-k/70))
   }
  }
 }
@@ -516,14 +549,16 @@ function drawSparks(ox,oy){
  // Étincelles cyan des images 69 à 76 : cœur clair, halo bleu d'un pixel.
  for(const p of sparks){
   const q=p.t/p.life,a=1-q*q,x=ox+p.x,y=oy+p.y
-  for(const [dx,dy] of [[-2,0],[4,0],[0,-2],[2,-2],[0,4],[2,4]])dot(x+dx,y+dy,PAL.glow,.55*a)
-  for(const [dx,dy] of [[0,0],[2,0],[0,2],[2,2]])dot(x+dx,y+dy,q<.35?PAL.spark:PAL.bolt,a)
-  if(p.big&&q<.5){dot(x-4,y+1,PAL.bolt,a);dot(x+6,y+1,PAL.bolt,a);dot(x+1,y-4,PAL.bolt,a);dot(x+1,y+6,PAL.bolt,a)}
+  for(const [dx,dy] of [[-1,0],[2,0],[0,-1],[1,-1],[0,2],[1,2]])dot(x+dx,y+dy,PAL.glow,.55*a)
+  for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]])dot(x+dx,y+dy,q<.35?PAL.spark:PAL.bolt,a)
+  if(p.big&&q<.5){dot(x-3,y,PAL.bolt,a);dot(x+4,y,PAL.bolt,a);dot(x,y-3,PAL.bolt,a);dot(x,y+4,PAL.bolt,a)}
  }
 }
 function bossFront(ox,oy){
  if(!BOSS)return
+ layerReady()
  for(const m of meteors)trail(m,ox,oy)
+ flushLayer()
  for(const m of meteors){
   drawRock(m,ox,oy)
   const ux=m.lx-m.sx,uy=m.ly-m.sy,l=Math.hypot(ux,uy)||1
@@ -535,6 +570,9 @@ function bossFront(ox,oy){
  for(const b of blasts)drawBlast(b,ox,oy)
  drawWaves(ox,oy)
  drawSparks(ox,oy)
+ duelFront(ox,oy)
+ flushLayer()
+ duelVeil(ox,oy)
  if(veil){
   // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
   g.globalAlpha=veil;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
@@ -546,27 +584,38 @@ function bossFront(ox,oy){
   g.globalAlpha=clamp(1-downTime/1.1,0,1)*.92;g.fillStyle='#131416';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
  }
 }
-const HEART=['.##.##.','#######','#######','.#####.','..###..','...#...']
+// Interface au pixel : jauge de l'adversaire en vue et cœurs du joueur.
+// Chaque adversaire s'inscrit dans foes avec sa jauge, sa vie et ses couleurs.
+const foes=[{bar:()=>boss.bar,hp:()=>boss.hp,lag:()=>boss.lag,max:BOSS_HP,fill:PAL.orange,top:PAL.gold,chip:PAL.pale}]
+const HEART=['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....']
 function drawHud(){
- const a=boss.bar
- if(a<.02)return
- g.save();g.globalAlpha=a
- const w=Math.min(232,Math.round(wide*.27/2)*2),x=Math.round((wide-w)/4)*2,y=wide<620?Math.round(78*W.width/innerWidth/scale)+20:22
- rect(x-2,y-2,w+4,10,PAL.ink)
- rect(x,y,w,6,PAL.deep)
- rect(x,y,Math.round(w*boss.lag/BOSS_HP),6,PAL.pale)
- const fill=Math.round(w*boss.hp/BOSS_HP)
- rect(x,y,fill,6,PAL.orange)
- rect(x,y,fill,2,PAL.gold)
- for(let i=1;i<4;i++)rect(x+Math.round(w*i/4),y,1,6,'#1d1d1c88')
- // Vies du joueur.
- for(let i=0;i<HEARTS;i++){
-  // Sous l'en-tête, quelle que soit la taille de l'écran (78 px CSS).
-  const full=i<hearts,hx=14+i*18,hy=Math.max(44,Math.round(78*W.width/innerWidth/scale))
-  HEART.forEach((row,j)=>{for(let k=0;k<7;k++)if(row[k]==='#'){
-   const edge=j===0||k===0||k===6||HEART[j-1]?.[k]!=='#'||row[k-1]!=='#'||row[k+1]!=='#'||HEART[j+1]?.[k]!=='#'
-   rect(hx+k*2,hy+j*2,2,2,full?(edge?'#104059':j<2&&k<3?'#fffaf2':'#f9f3e5'):(edge?'#104059':'#1040594d'))
-  }})
+ const foe=foes.reduce((a,f)=>f.bar()>a.bar()?f:a,foes[0]),a=foe.bar()
+ const css=W.width/innerWidth,under=Math.round(70*css)
+ const wideScreen=innerWidth>=900
+ g.save()
+ if(a>.02){
+  g.globalAlpha=a
+  const w=Math.min(190,Math.round(wide*.28)),x=Math.round((wide-w)/2),y=wideScreen?Math.round(20*css):under+3
+  rect(x-1,y-1,w+2,6,PAL.ink)
+  rect(x,y,w,4,PAL.deep)
+  rect(x,y,Math.round(w*foe.lag()/foe.max),4,foe.chip)
+  const fill=Math.round(w*foe.hp()/foe.max)
+  rect(x,y,fill,4,foe.fill)
+  rect(x,y,fill,1,foe.top)
+  for(let i=1;i<4;i++)rect(x+Math.round(w*i/4),y,1,4,'#1d1d1c88')
+ }
+ // Cœurs du joueur, sous l'en-tête, dès qu'un combat est engagé.
+ const shown=Math.max(...foes.map(f=>f.bar()))
+ if(shown>.02){
+  g.globalAlpha=shown
+  const hy=under+(wideScreen?2:10)
+  for(let i=0;i<HEARTS;i++){
+   const full=i<hearts,hx=8+i*11
+   HEART.forEach((row,j)=>{for(let k=0;k<9;k++)if(row[k]==='#'){
+    const edge=j===0||k===0||k===8||HEART[j-1]?.[k]!=='#'||row[k-1]!=='#'||row[k+1]!=='#'||HEART[j+1]?.[k]!=='#'
+    rect(hx+k,hy+j,1,1,edge?'#104059':full?(j<3&&k>0&&k<3?'#fffaf2':'#f0e6d2'):'#1040594d')
+   }})
+  }
  }
  g.restore()
 }
@@ -574,11 +623,16 @@ function drawHud(){
 function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 // Vue : dans l'arène, la caméra garde le boss et le sol dans le cadre.
 // Le cadre glisse vers le boss, dans la limite déjà fixée autour du joueur.
-function arenaFocus(x){return x+(BX+14-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)}
+function arenaFocus(x){
+ // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
+ if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
+ return x+(BX+25-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
+}
 function arenaWeight(){return BOSS?clamp((px-ARENA_L+120)/240,0,1)**2:0}
 function arenaBase(goal){
  const w=arenaWeight()
- return goal+(clamp(-54,py-100,py+250)-goal)*w
+ // Sol au-dessus de la barre d'aide, boss dans le cadre, quelle que soit la hauteur de vue.
+ return goal+(clamp(48-VIEW*.25,py-100,py+250)-goal)*w
 }
 
 // ---- Sons de synthèse ----------------------------------------------------------
@@ -620,4 +674,13 @@ function bossSound(kind,level=1){
  else if(kind==='hurt'){noise(.26,'lowpass',950,140,.7,.75);tone(.25,'sine',170,68,.5)}
  else if(kind==='whoosh'){noise(.9,'bandpass',420,1500,1.6,.22,.4)}
  else if(kind==='wave'){noise(.65,'lowpass',520,110,.8,.5,.03)}
+ // Bretteur : lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles.
+ else if(kind==='swish'){noise(.28,'bandpass',900,3400,1.3,.5,.05);noise(.12,'highpass',5200,3000,.7,.18,.02)}
+ else if(kind==='spin'){noise(.42,'bandpass',600,2400,1.6,.45,.08);tone(.3,'triangle',300,700,.08,.05)}
+ else if(kind==='charge'){noise(.8,'bandpass',300,2200,2.5,.22,.5);tone(.8,'sine',220,660,.08,.4)}
+ else if(kind==='rush'){noise(.55,'bandpass',1800,400,1.1,.6,.02);tone(.3,'sine',90,45,.35)}
+ else if(kind==='slam'){noise(.8,'lowpass',2200,70,.7,.95,.005);tone(.55,'sine',70,30,1)}
+ else if(kind==='clang'){tone(.32,'square',1560,1490,.07);tone(.4,'triangle',2350,2280,.16);tone(.28,'sine',780,760,.2);noise(.05,'highpass',5000,5000,.6,.35)}
+ else if(kind==='glint'){tone(.22,'sine',2640,3520,.08,.02);tone(.18,'sine',3960,3960,.04,.04)}
+ else if(kind==='star'){tone(.14,'sine',1760,1320,.07);noise(.08,'highpass',4500,4500,.7,.08)}
 }

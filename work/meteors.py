@@ -73,7 +73,7 @@ class Rock:
         self.kind, self.d = kind, d
         rng = np.random.default_rng(seed)
         self.R = d / 2
-        count = {18: 8, 26: 11, 38: 15}.get(d, int(d * 0.4))
+        count = {28: 8, 40: 11, 58: 15}.get(d, max(4, int(d * 0.4)))
         self.seeds = sphere_points(count, rng)
         self.bumps = rng.normal(0, 1, (7, 3))
         self.bumps /= np.linalg.norm(self.bumps, axis=1, keepdims=True)
@@ -121,7 +121,7 @@ class Rock:
             return int(self.d * 2.1) // 2 * 2
         if self.kind == 'anneau':
             return int(self.d * 1.9) // 2 * 2
-        return int(self.d + 8) // 2 * 2
+        return int(self.d + 10) // 2 * 2
 
     def render(self, frame):
         C = self.canvas()
@@ -156,7 +156,7 @@ class Rock:
         steps = np.digitize(lum, [-0.05, 0.22, 0.47, 0.7])
         rgb = np.array(tones)[steps]
         cracked = self.cracked[i1, i2]
-        w = {18: 0.85, 26: 1.0, 38: 1.2}.get(self.d, 1.0)
+        w = {28: 1.1, 40: 1.35, 58: 1.7}.get(self.d, 1.0)
         if self.kind == 'rune':
             w *= 0.8
         w = w * self.width[i1, i2]
@@ -252,18 +252,23 @@ class Rock:
         zf = pts[:, 2]
         res = out.copy()
         glint = (frame / FRAMES) * 2 * np.pi
-        for thick in (0, 1):
+        # Anneau épais de plusieurs pixels : bord clair devant, ombre derrière.
+        band = max(1, round(self.R / 12))
+        for thick in range(band + 1):
             for xi, yi, zi, ti in zip(x, y, zf, t):
+                if thick and zi <= 0 and thick >= band:
+                    continue
                 px = int(round(c + xi))
-                py = int(round(c + yi + (thick if zi > 0 else -thick) * 0.0)) + (thick if thick and zi > 0 else 0)
+                py = int(round(c + yi)) + (thick if zi > 0 else -thick)
                 if not (0 <= px < out.shape[1] and 0 <= py < out.shape[0]):
                     continue
                 if zi < 0 and inside[py, px]:
                     continue
                 bright = 0.5 + 0.5 * np.cos(ti - glint)
-                col = PALE if (zi > 0 and bright > 0.8 and not thick) else GOLD if zi > 0 and not thick else ORANGE if zi > 0 else EDGE
-                if thick and zi <= 0:
-                    continue
+                if zi > 0:
+                    col = (PALE if bright > 0.8 else GOLD) if thick == 0 else ORANGE if thick < band else EDGE
+                else:
+                    col = EDGE
                 res[py, px, :3] = col
                 res[py, px, 3] = 255
         return res
@@ -286,7 +291,8 @@ def halo(img):
 
 
 GROUPS = []
-for kind, sizes in (('magma', (18, 26, 38)), ('rune', (18, 26, 38)), ('cristal', (26, 38)), ('anneau', (26, 38))):
+# V59 · Grille unique : diamètres de 28, 40 et 58 pixels, à l'échelle du Gardien (89 px).
+for kind, sizes in (('magma', (28, 40, 58)), ('rune', (28, 40, 58)), ('cristal', (40, 58)), ('anneau', (40, 58))):
     for d in sizes:
         for variant in range(2):
             GROUPS.append((kind, d, variant))
@@ -307,7 +313,7 @@ def build():
                 crown.append(round(float(np.arctan2(v[1], v[0])), 3))
         tiles.append((kind, d, variant, frames, crown))
     # Éclats détachés : petites pierres de 5 et 7 pixels, huit dessins.
-    for d in (5, 7):
+    for d in (8, 11):
         rock = Rock('magma', d, 400 + d)
         rock.cracked[:] = False
         frames = [rock.render(f * 3 // 2) for f in range(8)]

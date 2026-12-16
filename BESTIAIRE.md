@@ -8,6 +8,8 @@ L'exigence se mesure, elle ne se devine pas. Chaque ennemi reçoit une note de 0
 
 | Capacité | Valeur (V58) |
 | --- | --- |
+| Grille | un seul pixel pour tous : un pixel de dessin = un pixel de jeu (V59) |
+| Héroïne | 68 px de haut |
 | Course | 316 px/s (395 px/s sous Fury) |
 | Saut | 132 px de haut, environ 0,8 s en l'air |
 | Dash | une charge au sol, une en vol par saut |
@@ -65,15 +67,15 @@ Les rangs suivent la mer, comme le nom du jeu : du vent qui ride la surface à l
 
 ### Le Gardien des météores · rang III, Houle · 13 sur 24
 
-*Nom provisoire, à choisir. Prototype V57, attaque du personnage revue en V58. Arène de la salle grise, `/?boss`.*
+*Nom provisoire, à choisir. Prototype V57, attaque du personnage revue en V58, ramené à la grille unique en V59 : 89 px de haut, pierres de 28, 40 et 58 px. Première arène de la salle grise, `/?boss`.*
 
 Le boss flotte au-dessus de l'arène, bras croisés. Deux secondes après être apparu à l'écran, il ouvre les mains et fait tomber des météorites, puis se transforme et déclenche une seconde pluie. Il se frappe au sabre depuis la corniche haute de gauche, face au torse, ou depuis la corniche centrale, sous la cape.
 
 | Critère | Note | Mesure |
 | --- | --- | --- |
 | Préavis | 2 | 0,75 s au plus court (une pierre visant une corniche haute), 1 à 1,3 s au sol, 1,45 s et plus pour le grand bloc |
-| Marge | 2 | environ 70 px entre deux impacts voisins d'un rideau, 150 px dans la tenaille avant la dernière pierre |
-| Densité | 3 | 7 pierres simultanées dans le rideau |
+| Marge | 2 | brèche d'environ 170 px dans le rideau, 150 px dans la tenaille avant la dernière pierre ; entre deux impacts voisins, 47 px seulement |
+| Densité | 3 | 8 pierres simultanées dans le rideau (9 en seconde phase) |
 | Mobilité | 2 | sauter l'onde de choc, monter sur les corniches pour frapper |
 | Endurance | 3 | 24 coups à donner, environ 45 à 90 s de combat |
 | Sanction | 1 | un cœur sur cinq, recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de l'arène |
@@ -89,10 +91,47 @@ Les deux pics (densité et endurance) respectent la règle 2. Sous la moitié de
 | Grand bloc | transformation | 1,45 s et plus | s'éloigner, puis sauter l'onde de choc |
 | Averse | transformation | 0,95 à 1,25 s | se faufiler, jamais deux pierres voisines à la fois |
 
+Sous la nouvelle grille, la frappe se donne depuis le bord de la corniche haute de gauche (face au torse) ou depuis la corniche centrale, sous la cape.
+
 **Pour le rendre plus accessible** (vers II) : 18 coups au lieu de 24, un rideau de cinq pierres, pas de traque sur les corniches.
 **Pour une version Tempête** (variante tardive ou facultative) : préavis de 0,6 s, tenaille suivie d'une traque sans pause, deux cœurs par grand bloc.
 
 Fichiers : `work/boss.js` (combat), `work/boss.py` (copie du GIF), `work/meteors.py` (pierres), `work/checkboss.py` (contrôles).
+
+### Le Bretteur · rang III, Houle · 12 sur 24 (13 en seconde phase)
+
+*Nom provisoire, à choisir. Prototype V59, copie au pixel près des 79 images du GIF, à la taille de l'héroïne (67 px). Seconde arène de la salle grise, `/?duel`.*
+
+Un duel au sol. Une herse ferme l'arène quand il salue d'une levée de sabre. En garde, il pare tout coup venu de face : l'héroïne recule d'un pas, et deux parades d'affilée déclenchent sa riposte. On le touche pendant ses gestes et surtout pendant ses retours en garde. Avant chaque coup, la pointe de sa lame scintille (0,45 à 0,5 s). Parfois elle scintille pour rien : c'est une feinte.
+
+| Critère | Note | Mesure |
+| --- | --- | --- |
+| Préavis | 3 | scintillement de 0,45 s avant la riposte, 0,5 s avant la coupe et le salto ; concentration de 0,84 s avant la ruée ; ombre d'arrivée pendant tout le salto (0,77 s) |
+| Marge | 2 | la coupe porte à 117 px devant lui, le balayage à 90 px de chaque côté ; la ruée (44 px de haut) se franchit d'un saut |
+| Densité | 1 | lui seul, plus l'onde de la frappe ; six étoiles filantes en seconde phase (note 2) |
+| Mobilité | 2 | saut au bon moment (ruée, onde au sol), recul hors de portée, retour au contact |
+| Endurance | 3 | 28 coups à donner, environ trois par ouverture, 60 à 90 s de combat |
+| Sanction | 1 | un cœur sur cinq, recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de son arène |
+| **Total** | **12** | rang III : exigeant par la lecture plus que par la quantité |
+
+Ce qui fait sa difficulté n'apparaît qu'en partie dans la note : il faut lire ses feintes et respecter sa parade. Les essais de jeu diront s'il doit monter d'un rang (règle 6).
+
+| Geste | Images du GIF | Préavis | Réponse attendue |
+| --- | --- | --- | --- |
+| Salut | 72 à 78 | — | se placer |
+| Coupe céleste | 3 à 11 | 0,5 s | reculer hors de portée, puis frapper pendant le retour |
+| Balayage tournant | 12 à 21 | 0,45 s | s'écarter de 90 px, frapper quand il se relève |
+| Concentration puis ruée | 22 à 35, puis 36 à 50 | 0,84 s | sauter au passage ; elle traverse 200 à 470 px en 0,72 s |
+| Salto puis frappe au sol | 51 à 61, puis 62 à 71 | 0,5 s et ombre d'arrivée | quitter l'ombre, sauter l'onde, frapper pendant le retour |
+| Feinte | 2 (scintillement) | 0,55 s | ne pas frapper sa garde |
+| Chancellement | 22 et 23 | — | après quatre coups en moins de 1,8 s (une fois toutes les 7 s) ; sinon, trois coups déclenchent un balayage |
+
+En seconde phase (14 coups restants), il joue une fois sur trois l'animation entière du GIF, dans l'ordre : coupe, balayage, concentration, ruée, salto, frappe et retour. Après une ruée, il enchaîne toujours salto et frappe, et la coupe fait tomber six étoiles. Ses pauses passent de 0,75 à 0,45 s.
+
+**Pour le rendre plus accessible** (vers II) : pas de feinte, préavis de 0,6 s, 20 coups.
+**Pour une version Tempête** : enchaînement complet une fois sur deux, préavis de 0,45 s partout, parade aussi de dos.
+
+Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
 
 ## Places à prendre
 
@@ -100,8 +139,8 @@ Pistes pour remplir les rangs autour du Gardien, à valider avec les planches de
 
 - **I · Brise.** Un ennemi lent qui avance vers le joueur et tombe en un ou deux coups. Il apprend la portée de l'attaque.
 - **II · Courant.** Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
-- **III · Houle.** Le Gardien des météores.
-- **IV · Tempête.** Un adversaire qui pare de face et oblige à passer derrière lui au dash ou par un rebond mural.
+- **III · Houle.** Le Gardien des météores et le Bretteur.
+- **IV · Tempête.** Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
 - **V · Lame de fond.** Le Gardien en épreuve facultative, ses deux pluies enchaînées sans pause.
 
 Pour classer un nouvel ennemi : relever ses six mesures, noter chaque critère, vérifier les règles de cohérence, puis ajouter sa fiche dans l'ordre des rangs.

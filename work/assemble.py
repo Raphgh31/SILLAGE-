@@ -33,7 +33,7 @@ s=s.replace('if(att&&!past[0])action', 'if((btn(2)&&!past[4])||(btn(raw?0:1)&&!p
 s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?0:1)]')
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
 s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
-s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+Path('boss.js').read_text()+s[s.index('let tab=0'):]
+s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+Path('boss.js').read_text()+Path('duel.js').read_text()+s[s.index('let tab=0'):]
 s=s.replace('tab===4','tab===11').replace('tab!==4','tab!==11').replace('k===4','k===11')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
 s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','Minutage du premier")
@@ -177,4 +177,14 @@ s=s.replace('</style>',"""@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5p
 s=s.replace('<button>Dash au sol</button>', '<button>Dash au sol</button><button>Pirouette</button>')
 s=s.replace('ids=k>=14?', 'ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?').replace(' if(k>=14)durations=', ' if(k===16)durations=spinMS\n else if(k>=14)durations=')
 s=s.replace('setTab(impulse?', 'setTab(spin?16:impulse?').replace(" if(k===15)$('note')"," if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'\n if(k===15)$('note')")
+
+# V59 · Grille unique. Le canvas a la résolution du jeu (un pixel = un pixel de
+# jeu) et l'écran l'agrandit d'un facteur entier, au plus proche voisin : tous
+# les pixels ont exactement la même taille, effets et dégradés compris.
+s=s.replace("let scale=1,wide=640,","let VIEW=464,zoom=1,scale=1,wide=640,")
+s=s.replace(""" let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false""",""" const ratio=devicePixelRatio||1,dw=Math.round(innerWidth*ratio),dh=Math.round(innerHeight*ratio)
+ zoom=Math.max(1,Math.round(dh/420))
+ W.width=Math.ceil(dw/zoom);W.height=Math.ceil(dh/zoom)
+ W.style.width=W.width*zoom/ratio+'px';W.style.height=W.height*zoom/ratio+'px'
+ scale=1;wide=W.width;VIEW=W.height;g.imageSmoothingEnabled=false""")
 Path('game.html').write_text(s)

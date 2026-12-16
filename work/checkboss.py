@@ -48,7 +48,7 @@ with sync_playwright() as pw:
      check(boss.state==='cast'&&Math.abs(seen-2)<.01,'déclenchement 2 s après l apparition ('+seen.toFixed(3)+' s)')
      run(.17);check(boss.frame===2&&!meteors.length&&!events.length,'mains croisées')
      run(.03);check(boss.frame===3&&meteors.length+events.length>0,'pierres à l ouverture des mains')
-     check(meteors.every(m=>m.d>=18&&m.T>=.7),'taille et préavis')
+     check(meteors.every(m=>m.d>=14&&m.T>=.7),'taille et préavis')
      while(boss.frame<30)run(1/240)
      check(Math.abs(veil-.526)<.01,'voile du flash')
      run(.07);check(boss.frame===31,'rythme du GIF')
@@ -57,24 +57,24 @@ with sync_playwright() as pw:
      // Coups au sabre : depuis la corniche haute vers la droite, la centrale vers la gauche.
      meteors=[];events=[]
      const hp=boss.hp
-     place(2712,-222,1);action('attack');run(.15)
+     place(2755,-190,1);action('attack');run(.15)
      check(boss.hp===hp-1&&boss.hurt>=0,'coup vers la droite, 65 ms après l appui');run(.5)
-     place(2895,-126,-1);action('attack');run(.62)
+     place(2905,-112,-1);action('attack');run(.62)
      check(boss.hp===hp-2,'coup vers la gauche')
-     place(2895,-126,-1);action('attack');run(.62)
+     place(2905,-112,-1);action('attack');run(.62)
      check(boss.hp===hp-3,'un seul dégât par coup')
      // Une pierre sur le joueur : un cœur en moins, recul, invulnérabilité.
      place(2400,0,1);meteors=[];events=[];invuln=0
      const h=hearts
-     rain(2400,26,'magma',0,1);run(1.3)
+     rain(2400,20,'magma',0,1);run(1.3)
      check(hearts===h-1&&invuln>0,'dégât reçu')
-     const left=hearts;rain(2400,26,'magma',0,.9);run(.8)
+     const left=hearts;rain(2400,20,'magma',0,.9);run(.8)
      check(hearts===left,'invulnérabilité')
      // Plus de cœur : retour à l'entrée de l'arène, combat remis à zéro.
      hearts=1;invuln=0;hurtPlayer(px+5);run(1.3)
      check(hearts===5&&boss.hp===24&&boss.state==='dormant'&&Math.abs(px-2370)<1,'reprise')
      // Défaite.
-     boss.hp=1;boss.seen=1;place(2712,-222,1);action('attack');run(.62)
+     boss.hp=1;boss.seen=1;place(2755,-190,1);action('attack');run(.62)
      check(boss.state==='dying','défaite');run(2)
      check(boss.state==='gone','disparition')
      render()

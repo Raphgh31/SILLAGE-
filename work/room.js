@@ -1,12 +1,13 @@
 // Fixed world coordinates in sprite pixels. py is the bottom of the collision box.
-const VIEW=464, HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
+const HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
 const blocks=[]
 function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:top+height})}
 // Short practice shaft to the left, steps, sprint, low ceiling, then a taller shaft.
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
-// V57 : la salle s'ouvre sur l'arène du boss, fermée par un mur à 3400.
-block(3400,-1500,3180,1500)
+// V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
+// V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
+block(4600,-1500,1980,1500)
 block(-4100,-1700,10500,940)
 const dropTest=new URLSearchParams(location.search).has('feline')
 const spinTest=new URLSearchParams(location.search).has('sabre')
@@ -33,7 +34,7 @@ block(184,-458,124,36)
 // Corniches de l'arène : la haute de gauche fait face au torse du boss,
 // celle du centre passe sous sa cape, celles de droite servent à l'esquive.
 // Les basses laissent passer le personnage debout dessous (82 px au moins).
-for(const [l,t,w] of [[2440,-120,120],[2600,-222,120],[2760,-126,140],[2964,-222,120],[3150,-120,124]]){
+for(const [l,t,w] of [[2500,-112,110],[2650,-190,110],[2800,-112,110],[2950,-190,110],[3100,-112,110]]){
  block(l,t,w,34);blocks[blocks.length-1].arena=true
 }
 }
@@ -176,7 +177,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -200,6 +201,7 @@ function resetRoom(){
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
  dropStart()
  bossReset()
+ duelReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -873,7 +875,7 @@ function tick(dt){
  const focus=arenaFocus(px+look)
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,3400-wide*.34))
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,4600-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -888,6 +890,7 @@ function tick(dt){
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
- base=clamp(base,py-50-4*arenaWeight(),py+164+90*arenaWeight())
+ base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
  bossTick(dt)
+ duelTick(dt)
 }

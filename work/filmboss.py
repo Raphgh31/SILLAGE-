@@ -1,10 +1,14 @@
-"""Film du combat contre le boss, à vitesse réelle et au ralenti, avec le son.
+"""Films des combats, à vitesse réelle et au ralenti, avec le son.
 
 Servir output sur le port 3000 (ou définir SILLAGE_URL), puis :
-  python filmboss.py [secondes] [sortie.mp4]
-Le personnage est piloté par un petit automate : il esquive les impacts
-annoncés au sol, saute les ondes de choc et monte frapper le boss sur la
-corniche haute pendant les pauses. Les images sont calculées pas à pas
+  python filmboss.py [secondes] [sortie.mp4]            Gardien des météores
+  ARENE=duel python filmboss.py [secondes] [sortie.mp4] Bretteur
+Le personnage est piloté par un petit automate. Contre le Gardien, il esquive
+les impacts annoncés, saute les ondes de choc et monte frapper le boss sur la
+corniche haute pendant les pauses. Contre le Bretteur, il garde ses distances,
+saute la ruée et l'onde, recule devant la coupe et frappe pendant les retours
+en garde. Le canvas est à la résolution du jeu : le film l'agrandit ×2 au plus
+proche voisin, chaque pixel du jeu devient un carré de 2 × 2. Les images sont calculées pas à pas
 (1/240 s), indépendamment de la vitesse de la machine.
 FRAMES=dossier enregistre aussi quelques images fixes pour contrôle.
 """
@@ -13,7 +17,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SECONDS = float(sys.argv[1]) if len(sys.argv) > 1 else 24
-OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[1] / 'output' / 'boss-v57.mp4'
+ARENA = os.getenv('ARENE', 'boss')
+START = 3480 if ARENA == 'duel' else 2190
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[1] / 'output' / ('duel-v59.mp4' if ARENA == 'duel' else 'boss-v59.mp4')
 FRAMES = os.getenv('FRAMES')
 SLOW = os.getenv('SLOW')  # "debut:fin" en secondes : passage repris au quart de la vitesse
 
@@ -55,12 +61,12 @@ BOT = r"""
    // Esquive : rester hors des zones annoncées, sauter les ondes.
    if(danger(px,1.6)){const x=safeTarget();want=Math.abs(x-px)>4?Math.sign(x-px):0}
    for(const w of waves){const r=w.t*300;for(const s of [-1,1]){const x=w.x+s*r;if(Math.abs(px-x)<70&&(px-x)*s>0&&ground)jump=true}}
-   plan=py<-150?'strike':'fight'
+   plan=py<-140?'strike':'fight'
   }else{
    // Pause : monter sur la corniche haute de gauche puis frapper.
-   if(py>-50){want=px<2410?1:px>2430?-1:0;if(Math.abs(px-2420)<12&&ground)jump=true;if(!ground&&vy<0)want=1}
-   else if(py>-160){want=px<2556?1:0;if(px>2530&&ground)jump=true}
-   else{want=px<2700?1:px>2714?-1:0;if(Math.abs(px-2707)<8&&ground&&mode==='idle'&&cool<=0){attack=true;cool=.9;attackAt=time}}
+   if(py>-50){want=px<2462?1:px>2482?-1:0;if(Math.abs(px-2472)<12&&ground)jump=true;if(!ground&&vy<0)want=1}
+   else if(py>-150){want=px<2604?1:0;if(px>2580&&ground)jump=true}
+   else{want=px<2744?1:px>2758?-1:0;if(Math.abs(px-2751)<8&&ground&&mode==='idle'&&cool<=0){attack=true;cool=.9;attackAt=time}}
   }
   if(attackAt>=0&&time-attackAt>.2&&time-attackAt<.26)attack=true
   press('ArrowRight',want>0);press('ArrowLeft',want<0)
@@ -71,13 +77,40 @@ BOT = r"""
 })()
 """
 
+
+DUEL_BOT = r"""
+(()=>{
+ const held=new Set()
+ const press=(k,on)=>{if(on&&!held.has(k)){held.add(k);keys.add(k);if(k==='Space')jumpPress()}if(!on&&held.has(k)){held.delete(k);keys.delete(k)}}
+ let cool=0,second=-1
+ window.botStep=(time)=>{
+  cool-=1/60
+  const d=duel.x-px,dist=Math.abs(d),side=Math.sign(d)||1,mv=duel.move,f=duel.frame
+  let want=0,jump=false,attack=false
+  const open=duel.state==='act'&&(mv==='back'||mv==='brake'||mv==='stagger'||(mv==='arc'&&f>=9)||(mv==='sweep'&&f>=19)||(mv==='slam'&&f>=67)||mv==='focus')
+  if(duel.state==='idle')want=dist>150?side:0
+  else if(open){want=dist>70?side:0;if(dist<84&&cool<=0&&ground&&mode!=='attack'){attack=true;cool=.55;second=time}}
+  else if(duel.state==='tell'&&(duel.pending==='arc'||duel.pending==='sweep'))want=dist<175?-side:0
+  else if(duel.state==='tell'&&duel.pending==='salto')want=-side
+  else if(mv==='salto'){const away=Math.sign(px-duel.to)||-side;want=Math.abs(px-duel.to)<110?away:0}
+  else if(mv==='dash'){if(ground&&dist<125&&f>=37)jump=true}
+  else if(mv==='slam'){for(const w of shocks)for(const sd of [-1,1]){const x=w.x+sd*(26+w.t*360);if(Math.abs(px-x)<60&&(px-x)*sd>0&&ground)jump=true}}
+  else if(duel.state==='guard')want=dist>190?side:dist<120?-side:0
+  if(px<DUEL_L+20)want=Math.max(want,0);if(px>DUEL_R-20)want=Math.min(want,0)
+  if(second>=0&&time-second>.12&&time-second<.15)attack=true
+  press('ArrowRight',want>0);press('ArrowLeft',want<0);press('Space',jump)
+  if(attack&&(mode==='idle'||mode==='run'||mode==='attack')){if(mode!=='attack')dir=side;action('attack')}
+ }
+})()
+"""
+
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
     p = br.new_page(viewport={'width': 1280, 'height': 720})
-    p.goto(os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?boss')
+    p.goto(os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000') + ('/?duel' if ARENA == 'duel' else '/?boss'))
     p.wait_for_function('last>0')
     p.evaluate("""()=>{
-     resetRoom();px=cam=2190
+     resetRoom();px=cam=%d
      window.ac57=new OfflineAudioContext(1,24000*Math.ceil(%f+2),24000)
      const demo=createMix(ac57)
      let time=0
@@ -87,21 +120,21 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
       const result=[],c=document.querySelector('canvas')
       for(let j=0;j<20;j++){
        botStep(time)
-       const hp=boss.hp,h=hearts
+       const hp=boss.hp,dh=duel.hp,h=hearts
        for(let n=0;n<4;n++){tick(1/240);time+=1/240}
-       if(boss.hp<hp)(window.hits??=[]).push('coup '+time.toFixed(2))
+       if(boss.hp<hp||duel.hp<dh)(window.hits??=[]).push('coup '+time.toFixed(2))
        if(hearts<h)(window.hits??=[]).push('touché '+time.toFixed(2))
        render();result.push(c.toDataURL('image/png').split(',')[1])
       }
       return result
      }
      window.requestAnimationFrame=()=>0
-    }""" % SECONDS)
-    p.evaluate(BOT)
+    }""" % (START, SECONDS))
+    p.evaluate(DUEL_BOT if ARENA == 'duel' else BOT)
     p.wait_for_timeout(80)
     v = Path(tmp) / 'video.mp4'
     proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
-                             '-pix_fmt', 'yuv420p', '-preset', 'fast', '-crf', '16', str(v)], stdin=subprocess.PIPE)
+                             '-vf', 'scale=iw*2:ih*2:flags=neighbor', '-pix_fmt', 'yuv420p', '-preset', 'fast', '-crf', '16', str(v)], stdin=subprocess.PIPE)
     n = 0
     for _ in range(int(SECONDS * 3)):
         for frame in p.evaluate('film()'):
@@ -113,7 +146,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             n += 1
     proc.stdin.close()
     assert proc.wait() == 0
-    print(p.evaluate("JSON.stringify({hp:boss.hp,hearts,state:boss.state,cycle:boss.cycle,hits:window.hits})"))
+    print(p.evaluate("JSON.stringify({boss:boss.hp,duel:duel.hp,hearts,state:boss.state,duelState:duel.state,hits:window.hits})"))
     audio = p.evaluate("""async()=>{
       const a=(await ac57.startRendering()).getChannelData(0)
       let bytes=''

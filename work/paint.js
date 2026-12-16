@@ -193,14 +193,16 @@ function render(){
  button.classList.toggle('active',!!furyLeft)
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
- const ox=wide/2-cam+quake[0],oy=VIEW*.75-base+quake[1]
+ // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
+ const ox=Math.round(wide/2-cam)+quake[0],oy=Math.round(VIEW*.75-base)+quake[1]
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)
  // Seams give a stationary scale reference while running.
- for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,.58,VIEW,'#2123261c')
- for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,.58,'#2123261c')
+ for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,1,VIEW,'#21232612')
+ for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,1,'#21232612')
  bossBack(ox,oy)
+ duelBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
@@ -216,8 +218,8 @@ function render(){
   rect(x+w-3,y+1,2,h-2,'#0000001c')
   rect(x+1,y+h-4,w-2,3,'#00000022')
   if(b.t===0){
-   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,.7,h,'#1516183a')
-   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,.7,'#1516183a')
+   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,1,h,'#15161826')
+   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,1,'#15161826')
   }
  }
  drawMarks(ox,oy)
