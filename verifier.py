@@ -27,6 +27,7 @@ checks = [
     ["checkfeline.py"],
     ["checkspiral.py"],
     ["checkboss.py"],
+    ["checkattack.py"],
     ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]

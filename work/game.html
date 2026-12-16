@@ -239,17 +239,17 @@ function action(m){
  }
  if(m==='jump'){jumpPress();return}
  if(!ground||mode==='low')return
- if(mode==='attack'&&m==='attack'&&age<.76){
+ if(mode==='attack'&&m==='attack'&&!followUp){
   followUp=true
   return
  }
  if(mode==='slide'||mode==='attack'){
  if(mode==='slide' && m==='attack' && !holdingSlide() && age>=releaseMin-.04){
    queued=m;ttl=.23
- }else if(mode==='slide'?age>=Math.min(risingAt,releaseMax):age>attackEnd()-.16){queued=m;ttl=.18}
+ }else if(mode==='slide'?age>=Math.min(risingAt,releaseMax):attackOpen()){queued=m;ttl=.18}
  return
  }
- dir=Math.sign(direction())||dir;mode=m;age=0;queued='';followUp=false;if(m==='slide'){risingAt=Infinity;slideReleased=false;fx('slide')}
+ dir=Math.sign(direction())||dir;mode=m;age=0;queued='';followUp=false;if(m==='attack')startAttack();if(m==='slide'){risingAt=Infinity;slideReleased=false;fx('slide')}
 }
 function gamepad(){
  let gp;try{gp=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected)}catch{}
@@ -371,16 +371,44 @@ function stickCurve(stick){
 function supported(b){
  return px+FOOT>b.l&&px-FOOT<b.r
 }
-function attackEnd(){return followUp?1.04:.96}
-// The first cut follows through to pose 18. The return is interruptible.
-function attackStep(dt,old){
- const recovery=!followUp&&age>=.76
- const speed=recovery?40*clamp(1-(age-.76)/.1,0,1):
-   age<.16?188:age<.4?55:age<.56?370:age<.72||!followUp?40:age<.88?425:133
- moveX(dir*dt*speed,BODY)
- pose=recovery?meta.return_clip[Math.min(4,Math.floor((age-.76)/.04))]:Math.min(25,Math.floor(age/.04))
- if((old<.44&&age>=.44)||(followUp&&old<.74&&age>=.74))fx('slash')
- if(age>=attackEnd())mode='idle'
+// V58 · Attaque réactive. Les dessins d'origine sont conservés ; seul leur
+// minutage change. L'ouverture du film (course et pirouette, poses 0 à 9,
+// 400 ms) est retirée : l'attaque part de la garde (10) et de l'appel (11),
+// le premier arc (12) sort après 65 ms au lieu de 480. La poussée a lieu
+// pendant l'arc, plus avant (27 px au lieu de 110). Un second appui, à tout
+// moment du premier coup, enchaîne le second arc (19) 35 ms après la garde.
+// [pose, durée en ms, vitesse en px/s]
+const CUT1=[[10,30,0],[11,35,80],[12,60,280],[13,45,120],[14,40,40]]
+const GUARD=[[15,40,30],[16,40,20],[17,40,10],[18,40,0]]
+const CUT2=[[18,35,60],[19,60,380],[20,45,200],[21,40,80],[22,40,40],[23,40,30],[24,40,20],[25,40,10]]
+const RETURN=meta.return_clip.map((p,i)=>[p,40,i<2?20:0])
+const ARC_END={cut1:210,cut2:180}
+let atk={seq:'cut1',t:0}
+function startAttack(){atk={seq:'cut1',t:0}}
+function attackSeq(){return atk.seq==='cut1'?CUT1:atk.seq==='guard'?GUARD:atk.seq==='cut2'?CUT2:RETURN}
+// Saut, dash et nouvel appui en file dès que l'arc en cours est achevé.
+function attackOpen(){return mode!=='attack'||!(atk.seq in ARC_END)||atk.t>=ARC_END[atk.seq]}
+function attackStep(dt,old,input=0){
+ if(followUp&&(atk.seq==='guard'||atk.seq==='ret'||(atk.seq==='cut1'&&atk.t>=ARC_END.cut1))){
+  atk={seq:'cut2',t:0}
+ }
+ const seq=attackSeq()
+ let t=atk.t+dt*1000,k=0,start=0
+ while(k<seq.length-1&&t>=start+seq[k][1])start+=seq[k++][1]
+ if(t>=start+seq[k][1]){
+  // Fin de séquence : garde puis retour, ou fin du second coup.
+  if(atk.seq==='cut1'){atk={seq:followUp?'cut2':'guard',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  if(atk.seq==='guard'){atk={seq:'ret',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  mode='idle';return
+ }
+ const before=atk.t
+ atk.t=t
+ moveX(dir*dt*seq[k][2],BODY)
+ pose=seq[k][0]
+ const arc=atk.seq==='cut1'?65:atk.seq==='cut2'?35:-1
+ if(before<=arc&&t>arc||(before===0&&arc===0))fx('slash')
+ // Pousser le stick pendant le retour en garde relance la course.
+ if(input&&(atk.seq==='ret'||(atk.seq==='cut2'&&t>=ARC_END.cut2+40)))mode='idle'
 }
 // Latch the animation before startJump assigns horizontal air velocity.
 let runningJump=false,runSpeed=0,compactLanding=false,launchRise=0
@@ -884,7 +912,7 @@ const dodgeRise=meta.back_rise
 let retreat=0,dodgeFloor=0,dodgeHover=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
- if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
+ if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&attackOpen())))return
  let distance=208
  for(const b of blocks){
   if(b.t>=py||b.b<=py-BODY-dodgeRise)continue
@@ -1073,7 +1101,7 @@ function tick(dt){
   stepVault(dt,input)
  }else{
   if(jumpRequest>0){
-   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
+   if((ground||grace>0)&&!overhead()&&attackOpen())startJump(0,input)
    else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
    jumpRequest=Math.max(0,jumpRequest-dt)
   }
@@ -1099,7 +1127,7 @@ function tick(dt){
     else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
     else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
    }else if(mode==='attack'){
-    attackStep(dt,old)
+    attackStep(dt,old,input)
    }else if(mode==='low'){
     if(input)dir=input
     moveX(rawInput*172*dt,LOW);pose=54

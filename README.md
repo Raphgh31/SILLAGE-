@@ -1,10 +1,25 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V57** sert à régler le personnage, les animations et les déplacements à la DualSense.
-[Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
+Jeu de plateforme 2D en pixel art. La salle grise de la **V58** sert à régler le personnage, les animations et les déplacements à la DualSense.
+[Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V58 · Attaque réactive et bestiaire
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=58) · [Combat du boss](https://raphgh31.github.io/SILLAGE-/?boss&v=58) · [Attaque V57 et V58 côte à côte, vitesse réelle puis ralenti, deux sens](output/comparatif-attaque-v58.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V57](versions/v57/index.html)
+
+Retour du joueur : l'attaque partait avec une latence et un petit pas vers l'avant, ce qui la rendait difficile à placer en plein combat. Les 26 dessins d'origine sont conservés, seuls leur minutage et le déplacement changent (`work/room.js`, tables CUT1, GUARD, CUT2 et RETURN) :
+
+- **Départ immédiat.** La course et la pirouette d'ouverture du film (poses 0 à 9, 400 ms) sont retirées. L'attaque part de la garde (pose 10, 30 ms) et de l'appel (pose 11, 35 ms). Le premier arc (pose 12) sort après 65 ms au lieu de 480 ms.
+- **Pas d'avancée avant le coup.** Moins de 4 px avant l'arc. La poussée a lieu pendant l'arc et totalise environ 20 px pour un coup seul, contre 110 px auparavant.
+- **Enchaînement.** Un deuxième appui, à tout moment du premier coup, de la garde ou du retour, lance le second arc (pose 19). Pressé pendant le premier arc, il sort 180 ms après l'appui. Un troisième appui, après le second arc, relance un premier coup.
+- **Récupération annulable.** Saut et dash dès la fin de l'arc. Pousser le stick pendant le retour en garde relance la course. Un coup seul dure 0,51 s au lieu de 0,96 s.
+
+Le premier arc atteint désormais le boss depuis le bord de la corniche haute de gauche, sans prendre d'élan. `work/checkattack.py` mesure ces délais dans les deux sens et entre dans `python verifier.py`, qui passe entièrement. Le test d'enchaînement de `checkv4.py` place le second appui à 417 ms au lieu de 625 ms. Les planches (Attaques) montrent toujours la séquence d'origine du film.
+
+**Bestiaire** (`BESTIAIRE.md`). Les ennemis sont classés selon six critères notés de 0 à 4 : préavis, marge, densité, mobilité requise, endurance et sanction. Le total sur 24 donne cinq rangs, de Brise à Lame de fond, avec des repères de réglage et des règles de cohérence. Le boss y figure sous un nom provisoire, Gardien des météores. Il est classé III · Houle, avec 13 sur 24 : exigeant.
 
 ## V57 · Boss de la salle grise
 

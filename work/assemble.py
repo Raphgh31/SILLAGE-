@@ -22,13 +22,13 @@ s=s.replace("['attack','slide'].includes(b.dataset.act)","['jump','attack','slid
 s=s.replace("const stick=gp.axes[0]||0, lim=axis?.17:.27", "const stick=gp.axes[0]||0")
 s=s.replace("Math.abs(stick)>lim?Math.sign(stick):0","stickCurve(stick)")
 s=s.replace("dir=direction()||dir;mode=m","dir=Math.sign(direction())||dir;mode=m")
-s=s.replace(" if(mode==='slide'||mode==='attack'){",""" if(mode==='attack'&&m==='attack'&&age<.76){
+s=s.replace(" if(mode==='slide'||mode==='attack'){",""" if(mode==='attack'&&m==='attack'&&!followUp){
   followUp=true
   return
  }
  if(mode==='slide'||mode==='attack'){""")
-s=s.replace("age>1.04-.16", "age>attackEnd()-.16")
-s=s.replace("mode=m;age=0;queued='';","mode=m;age=0;queued='';followUp=false;")
+s=s.replace("age>1.04-.16", "attackOpen()")
+s=s.replace("mode=m;age=0;queued='';","mode=m;age=0;queued='';followUp=false;if(m==='attack')startAttack();")
 s=s.replace('if(att&&!past[0])action', 'if((btn(2)&&!past[4])||(btn(raw?0:1)&&!past[5]))action')
 s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?0:1)]')
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
