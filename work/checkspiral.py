@@ -36,7 +36,7 @@ with sync_playwright() as pw:
       }
      }
      gp.axes[0]=0;gamepad();resetRoom();activateFury();action('spin');step(28);render()
-     $('sheets').click();check(tab===16&&ids.length===6&&active===pose&&durations.reduce((a,b)=>a+b)===364,'lecteur')
+     $('sheets').click();check(tab===16&&ids.length===6&&active===pose&&durations.reduce((a,b)=>a+b)===spinMS.reduce((a,b)=>a+b),'lecteur')
      gallery.close();resetRoom();check(!spin,'reset')
      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL'}));check(!!spin,'clavier')
      resetRoom();block(920,-120,100,70);px=950;action('spin');check(!spin&&ground,'plafond')
