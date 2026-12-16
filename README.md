@@ -1,10 +1,16 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V52** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V53** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V53 · Pirouette plongeante
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=53) · [Comparer V52 et V53](output/comparatif-v53.mp4) · [En jeu avec le son](output/sabre-v53.mp4) · [Les deux sens et les sauts](output/pirouette-v53.mp4) · [Archive V52](versions/v52/index.html)
+
+Au départ, la pointe de la botte repliée rejoint le genou de la jambe tendue. Pendant le premier arc blanc, le bassin remonte, le regard plonge et les épaules passent sous les hanches. Le dessin suivant amorce le redressement. Les six poses durent toujours 364 ms. R3 ou L pour le petit bond, Carré, Rond, J ou O en vol.
 
 ## V52 · Pirouette au sabre
 
