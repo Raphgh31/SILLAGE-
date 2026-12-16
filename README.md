@@ -1,14 +1,80 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V44** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V53** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V53 · Pirouette plongeante
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=53) · [Comparer V52 et V53](output/comparatif-v53.mp4) · [En jeu avec le son](output/sabre-v53.mp4) · [Les deux sens et les sauts](output/pirouette-v53.mp4) · [Archive V52](versions/v52/index.html)
+
+Au départ, la pointe de la botte repliée rejoint le genou de la jambe tendue. Pendant le premier arc blanc, le bassin remonte, le regard plonge et les épaules passent sous les hanches. Le dessin suivant amorce le redressement. Les six poses durent toujours 364 ms. R3 ou L pour le petit bond, Carré, Rond, J ou O en vol.
+
+## V52 · Pirouette au sabre
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](output/pirouette-v52.mp4) · [Archive V51](versions/v51/index.html)
+
+R3 (clic du stick droit), L ou ↻ lance la pirouette avec un petit bond. Dans un saut, Carré, Rond, J ou O déclenche aussi le geste sans déplacer le sommet du saut. Au sol ces commandes gardent les deux attaques d’origine. Planches → Pirouette donne accès aux six dessins. Valider d’abord le tour à distance et à vitesse réelle avec le joueur. La DualSense physique reste à confirmer.
+
+Les gestes du réveil de Fury sont en pause et archivés en V51. Fury retrouve son activation de V50. La réception féline validée conserve les talons adoucis en V51. Le dash reste à reprendre plus tard.
+
+## V51 · Réveil de Fury
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?reveil&v=51) · [Film à vitesse réelle et au quart](output/reveil-v51.mp4) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=51) · [Archive V50](versions/v50/index.html)
+
+R2 ou U au repos, en pleine course ou en vol. Options ou R pour réinitialiser entre deux essais. La couleur, le son et la vitesse répondent immédiatement. Le cercle lumineux accompagne le déploiement des bras. Les 10 s d’activité et 30 s de recharge restent inchangées.
+
+La réception féline V50 est validée. En V51, seuls les talons de ses bottes ont été adoucis. Pour la suite, faire valider le réveil de Fury à taille réelle et sur DualSense physique. Le dash reste à retravailler plus tard.
+
+## V50 · Genou au sol et bottes redessinées
+
+[Tester](https://raphgh31.github.io/SILLAGE-/?feline&v=50) · [Comparer V49 et V50](output/comparatif-v50.mp4) · [Film avec Fury](output/feline-v50.mp4) · [Archive V49](versions/v49/index.html)
+
+Options ou R répète la chute. Au neutre, le genou arrière vient au sol, la cheville revient de deux pixels. Le dessin des cuisses, des mollets et des bottes est propre à la réception et à la relance (landing_leg dans work/feline.py). Le test work/checkfeline.py contrôle les quatre contacts pendant la pose basse. Les autres animations, le rythme et les commandes restent inchangés. Faire valider la silhouette à taille réelle. Le dash reste à reprendre plus tard.
+
+## V49 · Réception féline plus ramassée
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
+
+Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
+
+## V48 · Réception féline
+
+[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](output/feline-v48.mp4) · [Archive V47](versions/v47/index.html)
+
+Options ou R répète la chute de 425 px dans la salle d’essai. Laisser le stick au neutre pour le retour en lévitation ou maintenir une direction pour repartir en sprint. R2 ou U pendant la chute active Fury. Première proposition à faire valider par le joueur. Le dash reste inchangé et sera retravaillé plus tard.
+
+## V47 · Réceptions de saut et course sur béton
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=47) · [Comparer deux sauts et huit pas, V46 puis V47 à 5 s](output/appuis-v47.wav) · [Rejouer la V46](versions/v46/index.html)
+
+Les deux réceptions passent de 290 à 166 ms. Un premier contact de semelle sur béton est suivi d’un appui plus discret après 23 ou 26 ms. Le grave conserve le poids de la chute. La vitesse verticale module toujours l’intensité du contact. Le même son accompagne la fin du franchissement à volume réduit.
+
+Les quatre prises de course conservent leur durée et leur niveau de référence, avec un peu moins de cuir. Les 15 autres sons sont inchangés. Voir [les prises et les crédits](work/audio/credits.md) et le script de mixage `work/audio/mix.py`.
+
+## V46 · Pas sur sol dur
+
+[Jouer](versions/v46/index.html) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+
+Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
+
+Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](work/audio/credits.md).
+
+## V45 · Bruitages de mouvement
+
+[Jouer](versions/v45/index.html) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+
+Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
+
+Quatre appuis de tissu et de cuir alternent au sol. Le mur a quatre prises distinctes. La réception dépend de la vitesse verticale juste avant le contact. Un intervalle de 140 ms évite de doubler un appui rapproché avec un son de course. Le saut, les mains, le freinage, le dash, la glissade, les attaques et le déclenchement de Fury ont été traités sans boucle continue. Aucun réglage de mouvement de la V44 ne change.
+
+Les [prises CC0 et les instructions de mixage](work/audio/credits.md) accompagnent la banque PCM dans `work/audio/`. `work/sound.js` joue les échantillons par Web Audio. `work/room.js` déclenche les contacts. `python verifier.py` contrôle également le rendu audio dans Chromium, le volume, la coupure du son et les principaux événements. Définir EXPORT_AUDIO avec un chemin WAV absolu pour exporter les douze secondes du test.
+
 ## V44 · Un dash plus simple, naturel et reconnaissable
 
-[Jouer](output/index.html) · [Comparer V43 et V44, à vitesse réelle et au ralenti](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+[Jouer](versions/v44/index.html) · [Comparer V43 et V44, à vitesse réelle et au ralenti](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
 
 L2, I ou le bouton tactile ». Le dash est une foulée explosive : départ ramassé, poussée de la jambe d'appui, glisse tenue buste penché avec la cape à l'horizontale, puis freinage sur le pied avant. Seules la poussière et des rémanences unies l'accompagnent. Durée, distance, commandes et physique de la V43 sont conservées.
 

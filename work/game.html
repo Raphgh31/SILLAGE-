@@ -64,25 +64,35 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 #fury small{font-size:11px}
 @media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
 @media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
+#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
+@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5px}}
+@media(max-width:760px){#runHint{display:none}}
+@media(max-width:435px){#touch .row{gap:3px}#touch button,#touch button[data-act=jump]{width:12vw;min-width:0;padding:0}}
 </style></head>
 <body>
 <canvas id="world" aria-label="Salle grise de test des mouvements"></canvas>
 <header><img id="brand" alt="Sillage" src="@logo@"><nav><button id="fury" title="Fury · U / R2">FURY <small id="meter">U</small></button>
 <button class="icon" id="reset" title="Retour au départ (R)" aria-label="Retour au départ"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg></button>
 <button id="sheets" title="Planches d’animation (P)" aria-label="Planches d’animation"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Planches</span></button>
-<button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
-<button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
+<div id="audioControls"><button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
 <footer>
 <div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
 <div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut / mur</div>
 <div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Dash</div><div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Attaque ×2</div>
+<div class="hint" id="spinHint"><div class="pair"><kbd>L</kbd><b class="pad">R3</b></div>Pirouette</div>
 <div class="hint" id="slideHint"><div class="pair"><kbd>K</kbd><b class="pad">×</b></div>Glissade</div>
 </footer>
 <div id="touch"><div class="row"><button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
-<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
+<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="spin" aria-label="Pirouette au sabre">↻</button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog id="gallery">
 <div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Dash en vol</button><button>Dash au sol</button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Dash en vol</button><button>Dash au sol</button><button>Pirouette</button></div>
 <div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
 <div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
 <div id="tiles"></div>
@@ -95,25 +105,115 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 'use strict';
 const $=id=>document.getElementById(id), W=$('world'),g=W.getContext('2d',{alpha:false}),meta=@json@,assets=@assets@,imgs={},gallery=$('gallery');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mod=(x,n)=>(x%n+n)%n;
-let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,noise,queued='',ttl=0,look=0;
+let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,queued='',ttl=0,look=0;
 function resize(){
  let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false
 }
 window.addEventListener('resize',resize);resize()
+// Self-contained mono PCM. One shared pair of quiet, damped reflections.
+// Source credits and processing notes in work/audio/credits.md.
+// Ground steps and landings adapted from footstep-concrete.wav by swuing (https://freesound.org/people/swuing/sounds/38873/)
+// via congusbongus, Footsteps on different surfaces (https://opengameart.org/content/footsteps-on-different-surfaces).
+// Filtered, shortened and layered. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+const soundMap=@soundmap@
+const soundBytes=atob('@soundbank@')
+const volume=$('volume'),controls=$('audioControls')
+try{
+ const saved=localStorage.getItem('sillage.volume')
+ if(saved!==null)volume.value=saved
+ muted=localStorage.getItem('sillage.muted')==='1'
+}catch{}
+function createMix(ac){
+ const clips={},bus=ac.createGain(),out=ac.createGain()
+ bus.gain.value=4
+ out.gain.value=volume.valueAsNumber/100
+ bus.connect(out);out.connect(ac.destination)
+ for(const [seconds,level] of [[.031,.105],[.059,.052]]){
+  const tap=ac.createDelay(.1),filter=ac.createBiquadFilter(),gain=ac.createGain()
+  tap.delayTime.value=seconds;filter.type='lowpass';filter.frequency.value=1050
+  gain.gain.value=level;bus.connect(tap).connect(filter).connect(gain).connect(out)
+ }
+ for(const [key,[start,length]] of Object.entries(soundMap)){
+  const clip=ac.createBuffer(1,length,24000),data=clip.getChannelData(0)
+  for(let i=0,k=start*2;i<length;i++,k+=2){
+   const q=soundBytes.charCodeAt(k)|(soundBytes.charCodeAt(k+1)<<8)
+   data[i]=(q>=32768?q-65536:q)/32768
+  }
+  clips[key]=clip
+ }
+ const voices={},takes=[0,1,2,3,2,1,0,3],rates=[1,.977,1.022,.991,1.013,.968,1.028,.989]
+ let foot=-1
+ function play(kind,level=1,now=ac.currentTime){
+  if(kind==='step'&&now-foot<.14)return
+  if(['step','wall','brake','land','plant','jump'].includes(kind))foot=now
+  const i=voices[kind]||0
+  voices[kind]=i+1
+  const count=clips[kind+'3']?4:clips[kind+'1']?2:1
+  const key=count===1?kind:kind+(takes[i%8]%count)
+  const src=ac.createBufferSource(),gain=ac.createGain()
+  src.buffer=clips[key]
+  src.playbackRate.value=kind==='fury'?1:rates[i%8]
+  gain.gain.value=level
+  src.connect(gain).connect(bus);src.start(now)
+ }
+ return {play,out}
+}
+let mix,resuming=false
 function soundInit(){
  if(muted)return
  try{
- if(!ctx){ctx=new AudioContext();noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);let q=noise.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
- if(ctx.state==='suspended')ctx.resume()
+  if(!ctx){
+   ctx=new AudioContext({latencyHint:'interactive'})
+   mix=createMix(ctx)
+  }
+  if(ctx.state==='suspended'&&!resuming){
+   resuming=true
+   ctx.resume().catch(()=>{}).finally(()=>{resuming=false})
+  }
  }catch{}
 }
-function fx(kind){
- if(!ctx||muted||ctx.state!=='running')return;
- let n=ctx.createBufferSource(),a=ctx.createGain(),b=ctx.createBiquadFilter(),now=ctx.currentTime;
- let [dur,freq,end,vol]=kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?[.068,380,100,.18]:kind==='slide'?[.33,1500,240,.12]:[.185,4600,370,.16]
- n.buffer=noise;b.type='bandpass';b.frequency.setValueAtTime(freq,now);b.frequency.exponentialRampToValueAtTime(end,now+dur);a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(vol,now+dur*.1);a.gain.exponentialRampToValueAtTime(.0001,now+dur);n.connect(b).connect(a).connect(ctx.destination);n.start();n.stop(now+dur)
+function fx(kind,level=1){
+ if(!mix||muted||document.hidden)return
+ if(ctx.state==='running'||(resuming&&navigator.userActivation?.isActive))mix.play(kind,level)
 }
-$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14');soundInit();$('sound').blur()}
+function setQuiet(){
+ if(!mix)return
+ const g=mix.out.gain,now=ctx.currentTime
+ g.cancelScheduledValues(now)
+ g.setTargetAtTime(muted||document.hidden?0:volume.valueAsNumber/100,now,.005)
+}
+document.addEventListener('visibilitychange',setQuiet)
+const soundButton=$('sound')
+function soundState(){
+ $('percent').textContent=(muted?0:volume.value)+' %'
+ soundButton.setAttribute('aria-pressed',String(!muted))
+ soundButton.title=muted?'Activer le son':'Couper le son'
+ $('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14')
+}
+function updateSound(){
+ try{
+  localStorage.setItem('sillage.volume',volume.value)
+  localStorage.setItem('sillage.muted',muted?'1':'0')
+ }catch{}
+ soundInit();setQuiet();soundState()
+}
+let hideLevels
+soundButton.onclick=()=>{
+ muted=!muted
+ if(!muted&&!volume.valueAsNumber)volume.value=65
+ updateSound();soundButton.blur()
+ controls.classList.add('open')
+ clearTimeout(hideLevels)
+ hideLevels=setTimeout(()=>controls.classList.remove('open'),2000)
+}
+volume.oninput=()=>{muted=!volume.valueAsNumber;updateSound()}
+volume.onpointerup=()=>volume.blur()
+volume.onkeydown=e=>{
+ if(e.key==='Escape'||e.key==='Enter'){volume.blur();controls.classList.remove('open')}
+ e.stopPropagation()
+}
+document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))controls.classList.remove('open')})
+soundState()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}$('full').blur()}
 if(!document.fullscreenEnabled)$('full').hidden=true
 const slide=meta.slide
@@ -130,6 +230,7 @@ function direction(){
 }
 function action(m){
  if(gallery.open)return
+ if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
  if(m==='dodge'){pressAir();return}
  if(mode==='dash'&&m!=='jump')return
  if(mode==='dodge'&&m!=='jump'){
@@ -158,16 +259,19 @@ function gamepad(){
  axis=btn(14)?-1:btn(15)?1:stickCurve(stick)
  const raw=gp.mapping===''&&/dualsense|054c|wireless controller/i.test(gp.id||'')
  let att=btn(2)||btn(raw?0:1),sl=btn(raw?1:0)||btn(5)
+ const pirouette=btn(11)
  const jump=btn(3)||btn(4),reset=btn(9)
  const dodge=btn(6)||(gp.buttons[6]?.value||0)>(past[6] ? .18 : .35)
  const fury=btn(7)||(gp.buttons[7]?.value||0)>(past[7] ? .18 : .35)
+ if((axis||att||sl||jump||dodge||fury||pirouette)&&!ctx)soundInit()
  if(fury&&!past[7]&&!reset)activateFury()
  if(dodge&&!past[6]&&!reset)action('dodge')
- if(axis||att||sl||jump||reset||dodge||fury)device(true)
+ if(axis||att||sl||jump||reset||dodge||fury||pirouette)device(true)
  if(reset&&!past[3])resetRoom()
  if(jump&&!past[2])jumpPress()
+ if(pirouette&&!past[8]&&!reset)action('spin')
  if((btn(2)&&!past[4])||(btn(raw?0:1)&&!past[5]))action('attack');else if(sl&&!past[1])action('slide')
- past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge,fury]
+ past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge,fury,pirouette]
 }
 window.addEventListener('gamepadconnected',()=>device(true))
 window.addEventListener('keydown',e=>{
@@ -181,8 +285,8 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyP'){$('sheets').click();return}
  if(k==='KeyF'){$('full').click();return}
  if(k==='KeyR'){if(!e.repeat)resetRoom();return}
- if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyU','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
- e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyU')activateFury();if(k==='KeyI')action('dodge')
+ if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyL','KeyJ','KeyU','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
+ e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyL')action('spin');if(k==='KeyU')activateFury();if(k==='KeyI')action('dodge')
  if(['Space','ArrowUp','KeyW','KeyZ'].includes(k))jumpPress();if(['KeyJ','KeyO'].includes(k))action('attack');if(['KeyK','ShiftLeft','ShiftRight'].includes(k))action('slide')
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -190,7 +294,7 @@ function clear(){keys.clear();pointers.clear();axis=0;queued='';jumpRequest=0;la
 window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear)
 document.addEventListener('pointerdown',soundInit)
 document.querySelectorAll('#touch button').forEach(b=>{
- b.onpointerdown=e=>{e.preventDefault();device(false);soundInit();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');b.classList.add('live');if(['jump','attack','slide','dodge'].includes(b.dataset.act))action(b.dataset.act)}
+ b.onpointerdown=e=>{e.preventDefault();device(false);soundInit();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');b.classList.add('live');if(['jump','attack','slide','dodge','spin'].includes(b.dataset.act))action(b.dataset.act)}
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{pointers.delete(e.pointerId);b.classList.remove('live')}
 })
 // Position in sprite pixels. All input devices share the same distance curve.
@@ -222,6 +326,9 @@ block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
 block(2280,-1500,4300,1500)
 block(-4100,-1700,10500,940)
+const dropTest=new URLSearchParams(location.search).has('feline')
+const spinTest=new URLSearchParams(location.search).has('sabre')
+if(!dropTest&&!spinTest){
 block(-208,-290,68,182)
 block(-136,-396,172,34)
 // Optional practice start for repeating an elevated catch.
@@ -241,6 +348,7 @@ block(902,-470,112,40)
 block(666,-392,110,40)
 block(454,-365,108,40)
 block(184,-458,124,36)
+}
 let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
 let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
 let entryLeft=0,landing=0,groundLevel=0
@@ -352,9 +460,17 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
+let feline=null
+function dropStart(){
+ feline=null
+ if(!dropTest)return
+ ground=false;mode='air';py=base=groundLevel=-425;vy=0;pose=106
+}
+dropStart()
 function resetRoom(){
+ spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
@@ -366,6 +482,7 @@ function resetRoom(){
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
+ dropStart()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -408,6 +525,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ spin=null
  impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
@@ -428,7 +546,7 @@ function startJump(side,input){
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
- fx('step')
+ fx('jump',side?1.09:1)
 }
 // A single aerial stride between landings. Preserve the existing collision
 // sweep and gravity. The windup inherits velocity even on direction changes.
@@ -436,9 +554,76 @@ let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
 const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
+// Les poses suivent les collisions existantes. Aucune commande en attente.
+const CAT_FIRST=GROUND_FIRST+76
+// Six expositions partagées avec le lecteur de planches. Un seul son
+// pour le tour entier, à la première apparition du blanc.
+const SPIN_FIRST=CAT_FIRST+56,spinMS=[82,68,42,55,47,70]
+let spin=null
+function startSpin(){
+ if(spin||wall||vault||corner||impulse||flipping)return
+ const hop=ground
+ if(hop){
+  if((mode!=='idle'&&mode!=='run')||overhead())return
+  const raw=direction()
+  stride=Math.abs(raw)
+  startJump(0,Math.sign(raw))
+  vy=-318
+ }else if(mode!=='air'||pose>=CAT_FIRST&&pose<SPIN_FIRST)return
+ spin={time:0,index:0,hop,side:dir}
+ pose=SPIN_FIRST
+}
+function stepSpin(dt){
+ if(!spin)return
+ if(mode!=='air'||ground||impulse||wall||vault||pose>=CAT_FIRST&&pose<SPIN_FIRST){
+  spin=null;return
+ }
+ spin.time+=dt*1000
+ while(spin.time+1e-7>=spinMS[spin.index]){
+  spin.time-=spinMS[spin.index++]
+  if(spin.index===1)fx('slash')
+  if(spin.index===spinMS.length){spin=null;return}
+ }
+ pose=SPIN_FIRST+spin.index
+}
+function catPose(dt){
+ if(!ground){
+  feline=null
+  if(mode!=='air'||wall||impulse||vy<560)return
+  let gap=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)gap=Math.min(gap,b.t-py)
+  if(gap<=65&&vy*vy+2*GRAVITY*gap>=720*720)
+   pose=CAT_FIRST+4-Math.min(4,Math.floor(gap/13))
+  return
+ }
+ const c=feline
+ if(!c)return
+ if((mode!=='idle'&&mode!=='run')||c.side!==dir||turnTime<turnDuration){
+  feline=null;return
+ }
+ const moving=mode==='run'
+ if(moving!==c.run){
+  // Conserver la phase de compression si le stick change à l'impact.
+  if(c.frame>6){
+   if(moving)c.frame=7
+   else {feline=null;return}
+  }
+  c.run=moving
+ }
+ if(c.fresh)c.fresh=false
+ else c.frame+=60*dt*(c.hot?1.25:1)
+ if(c.frame+1e-7>=(moving?13:37)){
+  feline=null
+  if(moving){age=.2;pose=31}
+  else {age=0;pose=63}
+  return
+ }
+ entryLeft=0
+ pose=CAT_FIRST+(moving?42:5)+Math.floor(c.frame+1e-7)
+}
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind')
+ fx('wind',furyLeft?1.09:1)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
@@ -480,7 +665,7 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('step')
+  b.braked=true;fx('brake')
   brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -533,7 +718,7 @@ function airStep(dt,input){
  const hit=moveX(vx*dt,BODY)
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -549,6 +734,7 @@ function airStep(dt,input){
    if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
+    if(!previous)fx('touch')
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -563,6 +749,7 @@ function airStep(dt,input){
   runningJump=false;spentWall=0;launchLock=0;launchRise=0
  }
  if(releasedFace&&face===releasedFace)dir=-contact
+ const landingSpeed=Math.max(0,vy)
  moveY(vy*dt,BODY)
  if(ground){
   flipping=false;climbKick=0
@@ -570,7 +757,10 @@ function airStep(dt,input){
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
-  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
+  if(landingSpeed>=720){
+   feline={origin:px,side:dir,frame:0,run:!!input,hot:!!furyLeft,fresh:true}
+  }
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -642,6 +832,7 @@ function stepVault(dt,input){
  v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ if(!v.touched&&j>=(v.suspended?0:5)){fx('touch',.84);v.touched=true}
  v.index=j
  const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
@@ -657,7 +848,7 @@ function stepVault(dt,input){
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
- fx('step')
+ fx('land',.64)
 }
 // Backward layout. Commit to the facing at launch. Never step through
 // an obstacle or onto a higher ledge, even when the feet clear it.
@@ -719,7 +910,7 @@ function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- fx('step')
+ fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
 const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
@@ -749,7 +940,6 @@ function enterClimb(travel){
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
  releasedFace=null;queued=''
- fx('step')
  return true
 }
 function stepCorner(dt,input){
@@ -772,6 +962,7 @@ function stepCorner(dt,input){
  const w=Math.min(1,t/60)
  px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
  const before=py
+ if(t>=18&&!c.lifted){fx('jump',.85);c.lifted=true}
  if(t<=18)py=c.y
  else if(t<60){
   const u=(t-18)/42
@@ -812,7 +1003,7 @@ function stepClimb(dt,input){
   const previous=pose
   age=(age+dt*FURY_SPEED)%.48
   pose=meta.clips.ascension[Math.floor(age/.04)]
-  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  if(previous!==pose&&(pose===320||pose===326))fx('wall')
   moveY(Math.max(climbTop-py,-pace()*dt),BODY)
   if(py>climbTop+.001)return
  }
@@ -906,14 +1097,14 @@ function tick(dt){
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
-      fx('step')
+      fx('brake')
      }
      if(turnTime<turnDuration){
       pose=turnPose(turnTime/turnDuration)
       turnTime+=dt
       // Join the matching extension in the ordinary run loop.
       age=.16
-     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step',.5*stride+.5)
      if(before==='run'&&oldDir===input&&stride>=.97)
       enterClimb(approach+Math.abs(px-startX))
     }else{
@@ -960,6 +1151,8 @@ function tick(dt){
    impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
+ catPose(dt)
+ stepSpin(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))
@@ -1211,6 +1404,12 @@ function render(){
   const k=clamp(airTime/.16,0,1)
   rise=launchRise*(1-k*k*(3-2*k))
  }
+ // Immobiliser le point d'appui entre les poses, même au stick partiel.
+ if(feline?.run&&pose>=CAT_FIRST+42){
+  const n=pose-CAT_FIRST-42
+  const offset=n*5-(px-feline.origin)*dir
+  drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
+ }
  const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
   const h=floor.t-py+height
@@ -1250,7 +1449,7 @@ function render(){
   g.translate(edge-dir*(dx+Math.round(-66*scale)),floorY-dy-Math.round(-94*scale))
   g.scale(dir,1)
  }else{
-  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
+  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(spin?spin.side:flipping?rollDir:dir,1)
  }
  if(furyLeft){
   g.save()
@@ -1267,6 +1466,7 @@ function render(){
  }
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
+ $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
@@ -1317,7 +1517,7 @@ $('solo').onclick=()=>setTab(2,true)
 function setTab(k,single=false){
  solo=single
  $('solo').classList.toggle('on',solo)
- pause();tab=k;active=-1;ids=k>=14?Array.from({length:76},(_,n)=>(k===14?AIR_FIRST:GROUND_FIRST)+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ pause();tab=k;active=-1;ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?Array.from({length:76},(_,n)=>(k===14?AIR_FIRST:GROUND_FIRST)+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
  // The gallery demonstrates a single cycle of the extended glide.
  if(solo)ids=[...meta.clips.attaques.slice(0,19),...meta.return_clip]
  if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
@@ -1329,7 +1529,8 @@ function setTab(k,single=false){
  if(k===4)durations=meta.run_jump_ms
  if(k===9)durations=meta.turn_ms
  if(k===12){ids=[...meta.approach.map((_,i)=>331+i),...ids.slice(8),...ids.slice(0,8)];durations=[...meta.approach.map(()=>1000/240),...meta.wall_run.ms]}
- if(k>=14)durations=Array(76).fill(1000/240)
+ if(k===16)durations=spinMS
+ else if(k>=14)durations=Array(76).fill(1000/240)
  if(k===11)durations=meta.back_ms
  if(k===10)durations=meta.mantle.ms
  if(k===8)durations=meta.vault.ms
@@ -1346,13 +1547,14 @@ function setTab(k,single=false){
  b.dataset.id=i;s.textContent=String(k===13?meta.starts[i]:j+1).padStart(k===13?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===13?meta.starts[i]:j)};tiles.append(b)
  })
  $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','68 poses · Archive · Salto arrière en pause.','Impulsion et foulée · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'
  if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'
  if(k===14)$('note').textContent='Dash aérien · L2 ou I en vol. Une charge par saut.'
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }
 tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
-$('sheets').onclick=()=>{clear();gallery.showModal();setTab(impulse?(impulse.ground?15:14):corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((impulse||!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(spin?16:impulse?(impulse.ground?15:14):corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((impulse||!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
 $('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
 $('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 seek.oninput=()=>{pause();show(+seek.value)}

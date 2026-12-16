@@ -24,10 +24,13 @@ sheet.save(buffer,format='PNG')
 assets={'atlas':url('atlas.png'),'approach':'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()}
 from impulse import build as impulse_sheet
 buffer=BytesIO()
-impulse_sheet().save(buffer,format='PNG')
+from feline import append
+from spiral import append as append_spiral
+append_spiral(append(impulse_sheet())).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
 meta=json.loads(Path('data.json').read_text())
 meta['approach']=track
 s=Path('game.html').read_text()
+s=s.replace('@soundmap@',Path('audio/bank.json').read_text()).replace('@soundbank@',base64.b64encode(Path('audio/bank.pcm').read_bytes()).decode())
 s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps(assets)).replace('@json@',json.dumps(meta))
 Path('../output/index.html').write_text(s)

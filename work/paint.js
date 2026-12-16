@@ -243,6 +243,12 @@ function render(){
   const k=clamp(airTime/.16,0,1)
   rise=launchRise*(1-k*k*(3-2*k))
  }
+ // Immobiliser le point d'appui entre les poses, même au stick partiel.
+ if(feline?.run&&pose>=CAT_FIRST+42){
+  const n=pose-CAT_FIRST-42
+  const offset=n*5-(px-feline.origin)*dir
+  drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
+ }
  const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
   const h=floor.t-py+height
@@ -282,7 +288,7 @@ function render(){
   g.translate(edge-dir*(dx+Math.round(-66*scale)),floorY-dy-Math.round(-94*scale))
   g.scale(dir,1)
  }else{
-  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
+  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(spin?spin.side:flipping?rollDir:dir,1)
  }
  if(furyLeft){
   g.save()
@@ -299,5 +305,6 @@ function render(){
  }
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
+ $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }

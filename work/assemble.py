@@ -151,4 +151,30 @@ s=s.replace('setTab(corner?12:', 'setTab(impulse?(impulse.ground?15:14):corner?1
 s=s.replace("paletteQuery.has('nuancier')?", "paletteQuery.has('nuancier')||paletteQuery.has('furies')?")
 s=s.replace('#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}', '#fury.active{background:#103949ed;border-color:var(--spark);color:#fff}#fury.active::after{background:var(--spark)}#airHint.used{opacity:.42}@media(max-width:760px){#airHint{display:none}}')
 s=s.replace('if((!ground||','if((impulse||!ground||').replace(" if(k===14)$('note')"," if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'\n if(k===14)$('note')")
+s=s[:s.index('function soundInit(){')]+Path('sound.js').read_text()+s[s.index("$('full').onclick"):]
+s=s.replace("ctx,noise,queued","ctx,queued")
+s=s.replace(' if(fury&&!past[7]'," if((axis||att||sl||jump||dodge||fury)&&!ctx)soundInit()\n if(fury&&!past[7]")
+s=s.replace('<button class="icon" id="sound"', '<div id="audioControls"><button class="icon" id="sound"').replace('<button class="icon" id="full"', '''<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full"''')
+s=s.replace('</style>',"""#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
+</style>""",1)
+# Pirouette aérienne et accès direct par un petit bond.
+s=s.replace(" if(m==='dodge'){pressAir()", """ if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
+ if(m==='dodge'){pressAir()""")
+s=s.replace("'KeyJ','KeyU'", "'KeyL','KeyJ','KeyU'").replace("if(k==='KeyU')activateFury()", "if(k==='KeyL')action('spin');if(k==='KeyU')activateFury()")
+s=s.replace(" const jump=btn(3)", " const pirouette=btn(11)\n const jump=btn(3)").replace("||dodge||fury)", "||dodge||fury||pirouette)")
+s=s.replace(" if(jump&&!past[2])jumpPress()", " if(jump&&!past[2])jumpPress()\n if(pirouette&&!past[8]&&!reset)action('spin')").replace(",dodge,fury]",",dodge,fury,pirouette]")
+s=s.replace('<div class="hint" id="slideHint">','<div class="hint" id="spinHint"><div class="pair"><kbd>L</kbd><b class="pad">R3</b></div>Pirouette</div>\n<div class="hint" id="slideHint">')
+s=s.replace('<button data-act="attack"', '<button data-act="spin" aria-label="Pirouette au sabre">↻</button><button data-act="attack"').replace("['jump','attack','slide','dodge']", "['jump','attack','slide','dodge','spin']")
+s=s.replace('</style>',"""@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5px}}
+@media(max-width:760px){#runHint{display:none}}
+@media(max-width:435px){#touch .row{gap:3px}#touch button,#touch button[data-act=jump]{width:12vw;min-width:0;padding:0}}
+</style>""",1)
+s=s.replace('<button>Dash au sol</button>', '<button>Dash au sol</button><button>Pirouette</button>')
+s=s.replace('ids=k>=14?', 'ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?').replace(' if(k>=14)durations=', ' if(k===16)durations=spinMS\n else if(k>=14)durations=')
+s=s.replace('setTab(impulse?', 'setTab(spin?16:impulse?').replace(" if(k===15)$('note')"," if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'\n if(k===15)$('note')")
 Path('game.html').write_text(s)
