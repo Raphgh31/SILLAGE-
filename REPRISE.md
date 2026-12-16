@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V55 du 16 décembre 2026**
+**Salle grise · V56 du 16 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v55`), servir `output` sur le port 3000 et ouvrir `/?sabre`. Les notes V55 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v56`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V56 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,19 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V56 · Pirouette au sabre suspendue
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](versions/v55/index.html?sabre) · [Comparatif V54 et V55](output/comparatif-v55.mp4)
+
+À la demande du joueur, la pirouette au sabre (V52 à V55) est retirée du jeu pour l'instant : elle ne montait toujours pas assez haut à son goût et restait difficile à lire. R3, L, le bouton tactile ↻ et l'attaque en vol (Carré, Rond, J ou O) ne déclenchent plus rien, comme avant la V52. L'indication « L / R3 Pirouette » et le bouton ↻ sont masqués. Les attaques au sol sont inchangées.
+
+Rien n'est effacé : les six dessins restent dans Planches → Pirouette, `work/pirouette.py` (poses et arcs) et les réglages de trajectoire de `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s) sont conservés. Pour la réactiver, passer `SPIN_ON` à `true` dans `work/room.js`, retirer `style="display:none"` des deux lignes « spin » de `work/assemble.py` et reprendre le test `versions/v55/checkspiral.py`. `work/checkspiral.py` vérifie désormais la suspension. `python verifier.py` passe entièrement.
+
+Pistes notées si la pirouette revient : un vrai bond plus haut (plus de 100 px), un dessin de face et de dos plutôt qu'un dessin retourné, et des arcs plus simples pour que le tour se lise d'un coup d'œil.
+
 ## V55 · Pirouette plus haute, plus couchée, plus aérienne
 
-[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=55) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
+[Essayer](versions/v55/index.html?sabre) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
 
 Retour du joueur sur la V54 : pas assez ample, pas assez haut, trop vertical. Désormais :
 

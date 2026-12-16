@@ -1,14 +1,24 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V55** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V56** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
 
+## V56 · Pirouette au sabre suspendue
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](versions/v55/index.html?sabre) · [Comparatif V54 et V55](output/comparatif-v55.mp4)
+
+À la demande du joueur, la pirouette au sabre (V52 à V55) est retirée du jeu pour l'instant : elle ne montait toujours pas assez haut à son goût et restait difficile à lire. R3, L, le bouton tactile ↻ et l'attaque en vol (Carré, Rond, J ou O) ne déclenchent plus rien, comme avant la V52. L'indication « L / R3 Pirouette » et le bouton ↻ sont masqués. Les attaques au sol sont inchangées.
+
+Rien n'est effacé : les six dessins restent dans Planches → Pirouette, `work/pirouette.py` (poses et arcs) et les réglages de trajectoire de `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s) sont conservés. Pour la réactiver, passer `SPIN_ON` à `true` dans `work/room.js`, retirer `style="display:none"` des deux lignes « spin » de `work/assemble.py` et reprendre le test `versions/v55/checkspiral.py`. `work/checkspiral.py` vérifie désormais la suspension. `python verifier.py` passe entièrement.
+
+Pistes notées si la pirouette revient : un vrai bond plus haut (plus de 100 px), un dessin de face et de dos plutôt qu'un dessin retourné, et des arcs plus simples pour que le tour se lise d'un coup d'œil.
+
 ## V55 · Pirouette plus haute, plus couchée, plus aérienne
 
-[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=55) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
+[Essayer](versions/v55/index.html?sabre) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
 
 Retour du joueur sur la V54 : pas assez ample, pas assez haut, trop vertical. Désormais :
 
