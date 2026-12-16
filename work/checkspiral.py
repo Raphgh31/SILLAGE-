@@ -1,4 +1,7 @@
-"""Pirouette V54, R3 et attaque en vol. Vérification des deux sens et de la physique."""
+"""Pirouette suspendue depuis V56 : R3, L, ↻ et l'attaque en vol ne déclenchent plus rien,
+les attaques au sol restent, la planche Pirouette garde ses six dessins.
+Pour la réactiver, passer SPIN_ON à true dans work/room.js et reprendre la version V55 de ce test
+(versions/v55/checkspiral.py)."""
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -10,45 +13,33 @@ with sync_playwright() as pw:
     p.wait_for_function('last>0')
     p.evaluate("""()=>{
      const step=n=>{for(let i=0;i<n;i++)tick(1/240)}
-     const check=(v,msg)=>{if(!v)throw Error(msg+' '+[mode,px,py,pose,spin?.index])}
+     const check=(v,msg)=>{if(!v)throw Error(msg+' '+[mode,px,py,pose,!!spin])}
      const pad=(n,pressed)=>{gp.buttons[n]={pressed};gamepad()}
+     check(SPIN_ON===false,'interrupteur')
      for(const side of [-1,1]){
-      resetRoom();gp.axes[0]=0;dir=side;pad(11,true)
-      check(spin&&pose===SPIN_FIRST&&!ground&&dir===side,'R3')
-      const poses=new Set()
-      let top=0
-      const x0=px
-      for(let j=0;j<140;j++){step(1);top=Math.min(top,py);if(spin)poses.add(pose)}
-      // Bond haut (≈ 75 px), le coup part au sommet et la plongée avance.
-      check(!spin&&poses.size===6&&top< -70&&top> -82&&(px-x0)*side>25,'petit bond')
-      step(80);gamepad();check(!spin&&ground,'R3 maintenu')
-      pad(11,false)
+      resetRoom();gp.axes[0]=0;dir=side;pad(11,true);step(4)
+      check(!spin&&ground&&mode==='idle','R3 sans effet');pad(11,false)
       for(const button of [1,2]){
        function jump(turn){
         resetRoom();gp.axes[0]=side;gamepad();step(30);pad(3,true);step(46)
         if(turn)pad(button,true)
-        let top=py
-        for(let j=0;j<40;j++){step(1);top=Math.min(top,py)}
-        if(turn)check(spin&&spin.side===side,'air')
+        step(40)
+        check(!spin,'pas de pirouette en vol')
         pad(button,false);pad(3,false)
-        for(let j=0;j<120;j++){step(1);top=Math.min(top,py)}
-        return top
+        return [px,py,vx,vy].join()
        }
-       // Le coup plane un peu au sommet, sans relancer le saut (pas de double saut).
-       const plain=jump(false),turned=jump(true)
-       check(turned>=plain-12,'pas de relance '+[plain,turned])
-       pressAir();step(1);check(!spin&&impulse,'annulation dash')
-       resetRoom();pad(button,true);check(mode==='attack'&&!spin,'sol');pad(button,false)
+       // L'attaque en vol ne fait rien, comme avant la V52 : trajectoire identique.
+       check(jump(false)===jump(true),'trajectoire')
+       resetRoom();pad(button,true);check(mode==='attack'&&!spin,'attaque au sol');pad(button,false)
       }
      }
-     gp.axes[0]=0;gamepad();resetRoom();activateFury();action('spin');step(28);render()
-     $('sheets').click();check(tab===16&&ids.length===6&&active===pose&&durations.reduce((a,b)=>a+b)===spinMS.reduce((a,b)=>a+b),'lecteur')
-     gallery.close();resetRoom();check(!spin,'reset')
-     window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL'}));check(!!spin,'clavier')
-     resetRoom();block(920,-120,100,70);px=950;action('spin');check(!spin&&ground,'plafond')
+     gp.axes[0]=0;gamepad();resetRoom()
+     window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL'}));check(!spin,'clavier L')
+     action('spin');check(!spin,'action')
+     check(getComputedStyle($('spinHint')).display==='none','indication masquée')
+     $('sheets').click();setTab(16);check(ids.length===6&&ids[0]===SPIN_FIRST,'planche conservée');gallery.close()
     }""")
     p.evaluate("resetRoom();device(false)")
     p.set_viewport_size({'width':375,'height':740})
-    p.locator('[data-act=spin]').click(timeout=3000)
-    assert p.evaluate("!!spin")
-    print('Pirouette, attaque en vol, sol, clavier, pointeur, manette simulée et lecteur vérifiés.')
+    assert not p.locator('[data-act=spin]').is_visible()
+    print('Pirouette suspendue : R3, L, ↻ et attaque en vol sans effet, attaques au sol et planche conservées.')

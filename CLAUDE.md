@@ -4,20 +4,17 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
-## V55 · Pirouette plus haute, plus couchée, plus aérienne
+## V56 · Pirouette au sabre suspendue
 
-[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=55) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](versions/v55/index.html?sabre) · [Comparatif V54 et V55](output/comparatif-v55.mp4)
 
-Retour du joueur sur la V54 : pas assez ample, pas assez haut, trop vertical. Désormais :
+À la demande du joueur, la pirouette au sabre (V52 à V55) est retirée du jeu pour l'instant : elle ne montait toujours pas assez haut à son goût et restait difficile à lire. R3, L, le bouton tactile ↻ et l'attaque en vol (Carré, Rond, J ou O) ne déclenchent plus rien, comme avant la V52. L'indication « L / R3 Pirouette » et le bouton ↻ sont masqués. Les attaques au sol sont inchangées.
 
-- **Plus haut.** Le petit bond (R3 ou L) monte à environ 76 px au lieu de 32. L'armé se tient pendant la montée (300 ms au plus) et le coup part près du sommet.
-- **Plus aérien.** Pendant la bascule et la plongée, la gravité s'allège (×0,45, puis ×0,7 pendant la vrille) : le personnage plane au sommet. La plongée file vers l'avant (jusqu'à 220 px/s), soit environ 36 px parcourus. Aucun élan vers le haut n'est ajouté en vol : ce n'est pas un double saut.
-- **Couchée vers le sol.** Armé déjà incliné à 14°, genoux repliés ; bascule à 48° ; plongée tête la première à 96° (le buste dépasse l'horizontale), jambes filant en arrière et vers le haut ; vrille couchée dans l'axe de la plongée, de dos puis de face (82° puis 62°), avec un anneau perpendiculaire au corps autour de la taille ; garde encore penchée à 28°.
-- **Arcs.** Chaque croissant tourne autour de l'épaule et s'arrête exactement à la pointe de la lame. La chevelure file le long du corps vers l'arrière.
+Rien n'est effacé : les six dessins restent dans Planches → Pirouette, `work/pirouette.py` (poses et arcs) et les réglages de trajectoire de `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s) sont conservés. Pour la réactiver, passer `SPIN_ON` à `true` dans `work/room.js`, retirer `style="display:none"` des deux lignes « spin » de `work/assemble.py` et reprendre le test `versions/v55/checkspiral.py`. `work/checkspiral.py` vérifie désormais la suspension. `python verifier.py` passe entièrement.
 
-Réglages dans `work/pirouette.py` (poses et arcs) et `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s). `work/checkspiral.py` vérifie la hauteur du bond, l'avancée de la plongée et l'absence de relance en plein saut. `python verifier.py` passe entièrement. Ressenti en mouvement et sur DualSense physique à confirmer.
+Pistes notées si la pirouette revient : un vrai bond plus haut (plus de 100 px), un dessin de face et de dos plutôt qu'un dessin retourné, et des arcs plus simples pour que le tour se lise d'un coup d'œil.
 
-V55 sur main, tag v55. La pirouette (V54, rendue plus haute et plus couchée en V55) est dessinée dans work/pirouette.py, sa trajectoire réglée dans work/room.js ; tester work/checkspiral.py et work/checkfeline.py via verifier.py. Acquis V47 conservés. Réceptions sur béton plus brèves et course légèrement moins amortie. Le mixage des bruitages est documenté dans work/audio/credits.md. Volume initial de 65 % réglable sur le haut-parleur. Le dash a été simplifié en V44 : foulée explosive sur le modèle de la course, poussière et rémanences seulement (voir output/dash-v44.mp4 et la section V44 de REPRISE.md). La fin du saut sous Fury rejoint désormais la course murale sans à-coup (voir output/appui-v41.mp4). Nacre est validée. Comparer les trois Fury dans /?furies. Marée par défaut en attendant le choix. L2 ou I déclenche un dash au sol et en vol (une charge aérienne). Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. Fury dure 10 s et se recharge en 30 s. Réveil de Fury en pause. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
+V56 sur main, tag v56. Pirouette suspendue (SPIN_ON=false dans work/room.js), dessins dans work/pirouette.py et planche conservés ; work/checkspiral.py vérifie la suspension, work/checkfeline.py la réception, via verifier.py. Acquis V47 conservés. Réceptions sur béton plus brèves et course légèrement moins amortie. Le mixage des bruitages est documenté dans work/audio/credits.md. Volume initial de 65 % réglable sur le haut-parleur. Le dash a été simplifié en V44 : foulée explosive sur le modèle de la course, poussière et rémanences seulement (voir output/dash-v44.mp4 et la section V44 de REPRISE.md). La fin du saut sous Fury rejoint désormais la course murale sans à-coup (voir output/appui-v41.mp4). Nacre est validée. Comparer les trois Fury dans /?furies. Marée par défaut en attendant le choix. L2 ou I déclenche un dash au sol et en vol (une charge aérienne). Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. Fury dure 10 s et se recharge en 30 s. Réveil de Fury en pause. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
 
 ## Développement
 

@@ -243,8 +243,11 @@ const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
 let spin=null
 // Armé prolongé au plus jusqu'à 300 ms. Pendant le coup, la gravité s'allège
 // (le personnage plane au sommet) et la plongée file vers l'avant.
+// V56 : pirouette suspendue (dessins, planche et réglages conservés). true pour la réactiver.
+const SPIN_ON=false
 const SPIN_HOLD=300,SPIN_FLOAT=[1,.45,.45,.7,.7,.85],SPIN_GLIDE=[0,90,220,180,140,0]
 function startSpin(){
+ if(!SPIN_ON)return
  if(spin||wall||vault||corner||impulse||flipping)return
  const hop=ground
  if(hop){
