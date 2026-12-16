@@ -1,10 +1,18 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V51** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V52** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V52 · Pirouette au sabre
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](output/pirouette-v52.mp4) · [Archive V51](versions/v51/index.html)
+
+R3 (clic du stick droit), L ou ↻ lance la pirouette avec un petit bond. Dans un saut, Carré, Rond, J ou O déclenche aussi le geste sans déplacer le sommet du saut. Au sol ces commandes gardent les deux attaques d’origine. Planches → Pirouette donne accès aux six dessins. Valider d’abord le tour à distance et à vitesse réelle avec le joueur. La DualSense physique reste à confirmer.
+
+Les gestes du réveil de Fury sont en pause et archivés en V51. Fury retrouve son activation de V50. La réception féline validée conserve les talons adoucis en V51. Le dash reste à reprendre plus tard.
 
 ## V51 · Réveil de Fury
 

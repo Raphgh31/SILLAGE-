@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V51 du 15 décembre 2026**
+**Salle grise · V52 du 16 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v51`), servir `output` sur le port 3000 et ouvrir `/?reveil`. Les notes V51 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v52`), servir `output` sur le port 3000 et ouvrir `/?sabre`. Les notes V52 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,16 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v51`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V52 · Pirouette au sabre
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](output/pirouette-v52.mp4) · [Archive V51](versions/v51/index.html)
+
+R3 (clic du stick droit), L ou ↻ lance la pirouette avec un petit bond. Dans un saut, Carré, Rond, J ou O déclenche aussi le geste sans déplacer le sommet du saut. Au sol ces commandes gardent les deux attaques d’origine. Planches → Pirouette donne accès aux six dessins. Valider d’abord le tour à distance et à vitesse réelle avec le joueur. La DualSense physique reste à confirmer.
+
+Les gestes du réveil de Fury sont en pause et archivés en V51. Fury retrouve son activation de V50. La réception féline validée conserve les talons adoucis en V51. Le dash reste à reprendre plus tard.
+
+La première ligne de la référence du joueur comporte quatre silhouettes principales. Deux dessins de liaison prolongent le tour. work/spiral.py reprend les têtes des poses 8, 11, 15 et 16, les profils de jambes de la réception et le blanc de l’index 11. Durées de 82, 56, 39, 55, 49 et 83 ms. Le son slash accompagne le premier blanc. work/room.js partage spinMS avec le lecteur. Le dash interrompt la rotation, les contacts de mur et de sol reprennent la priorité. work/checkspiral.py teste les entrées, les trajectoires et le lecteur. Pour refaire le film avec bruitages, lancer python work/filmspiral.py avec le serveur actif. Les scripts awakening.py et checkwake.py sont conservés hors du circuit de construction et des tests de cette version.
 
 ## V51 · Réveil de Fury
 

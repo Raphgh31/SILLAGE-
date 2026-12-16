@@ -8,8 +8,8 @@ block(-4100,-1500,3716,1500)
 block(2280,-1500,4300,1500)
 block(-4100,-1700,10500,940)
 const dropTest=new URLSearchParams(location.search).has('feline')
-const furyTest=new URLSearchParams(location.search).has('reveil')
-if(!dropTest&&!furyTest){
+const spinTest=new URLSearchParams(location.search).has('sabre')
+if(!dropTest&&!spinTest){
 block(-208,-290,68,182)
 block(-136,-396,172,34)
 // Optional practice start for repeating an elevated catch.
@@ -141,7 +141,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||furyTest?700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -151,9 +151,9 @@ function dropStart(){
 }
 dropStart()
 function resetRoom(){
+ spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
- awakening=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
  vault=null
@@ -206,6 +206,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ spin=null
  impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
@@ -236,6 +237,36 @@ const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
 // Les poses suivent les collisions existantes. Aucune commande en attente.
 const CAT_FIRST=GROUND_FIRST+76
+// Six expositions partagées avec le lecteur de planches. Un seul son
+// pour le tour entier, à la première apparition du blanc.
+const SPIN_FIRST=CAT_FIRST+56,spinMS=[82,56,39,55,49,83]
+let spin=null
+function startSpin(){
+ if(spin||wall||vault||corner||impulse||flipping)return
+ const hop=ground
+ if(hop){
+  if((mode!=='idle'&&mode!=='run')||overhead())return
+  const raw=direction()
+  stride=Math.abs(raw)
+  startJump(0,Math.sign(raw))
+  vy=-318
+ }else if(mode!=='air'||pose>=CAT_FIRST&&pose<SPIN_FIRST)return
+ spin={time:0,index:0,hop,side:dir}
+ pose=SPIN_FIRST
+}
+function stepSpin(dt){
+ if(!spin)return
+ if(mode!=='air'||ground||impulse||wall||vault||pose>=CAT_FIRST&&pose<SPIN_FIRST){
+  spin=null;return
+ }
+ spin.time+=dt*1000
+ while(spin.time+1e-7>=spinMS[spin.index]){
+  spin.time-=spinMS[spin.index++]
+  if(spin.index===1)fx('slash')
+  if(spin.index===spinMS.length){spin=null;return}
+ }
+ pose=SPIN_FIRST+spin.index
+}
 function catPose(dt){
  if(!ground){
   feline=null
@@ -368,7 +399,7 @@ function airStep(dt,input){
  const hit=moveX(vx*dt,BODY)
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -557,39 +588,9 @@ function stepDodge(dt,input){
 const FURY_TIME=10, FURY_REST=30, FURY_SPEED=1.25
 let furyLeft=0,recharge=0,approach=0,climbKick=0,climbTop=0
 function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
-// L'animation est une substitution visuelle. Les entrées et la physique
-// gardent la pose réelle, y compris au déclenchement simultané R2 + saut.
-const WAKE_FIRST=CAT_FIRST+56
-let awakening=null
-function wakeKind(){
- if(impulse||wall||flipping||feline||corner||vault)return ''
- if(mode==='idle'&&pose>=63&&pose<=86)return 'idle'
- if(mode==='run'&&pose>=26&&pose<=37)return 'run'
- if(mode==='air'&&((pose>=95&&pose<=106)||(pose>=113&&pose<=123)))return 'air'
- return ''
-}
-function wakePose(){
- if(!awakening||!furyLeft||wakeKind()!==awakening.kind)return pose
- const f=(FURY_TIME-furyLeft)*60
- if(awakening.kind==='idle')return WAKE_FIRST+Math.min(36,Math.round(f))
- const start=WAKE_FIRST+37
- if(awakening.kind==='run')return start+(pose-26)*11+Math.min(10,Math.round(f/2))
- const j=pose>=113?12+pose-113:pose-95
- return start+132+j*12+Math.min(11,Math.round(f/2))
-}
-function stepWake(){
- if(!awakening)return
- const f=(FURY_TIME-furyLeft)*60
- const kind=wakeKind()
- if(f<2&&kind)awakening.kind=kind
- if(!kind||kind!==awakening.kind||(dir!==awakening.side&&f>=2)||
-    f>=({idle:37,run:21,air:23})[kind])awakening=null
- else awakening.side=dir
-}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- awakening={kind:wakeKind(),side:dir}
  fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
@@ -832,7 +833,7 @@ function tick(dt){
   }
  }
  catPose(dt)
- stepWake()
+ stepSpin(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
  base+=(groundLevel-base)*(1-Math.exp(-dt*7))

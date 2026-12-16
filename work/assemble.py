@@ -162,4 +162,19 @@ s=s.replace('</style>',"""#audioControls{position:relative;display:flex}
 #percent{color:#86e9db;font-variant-numeric:tabular-nums}
 #volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
 </style>""",1)
+# Pirouette aérienne et accès direct par un petit bond.
+s=s.replace(" if(m==='dodge'){pressAir()", """ if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
+ if(m==='dodge'){pressAir()""")
+s=s.replace("'KeyJ','KeyU'", "'KeyL','KeyJ','KeyU'").replace("if(k==='KeyU')activateFury()", "if(k==='KeyL')action('spin');if(k==='KeyU')activateFury()")
+s=s.replace(" const jump=btn(3)", " const pirouette=btn(11)\n const jump=btn(3)").replace("||dodge||fury)", "||dodge||fury||pirouette)")
+s=s.replace(" if(jump&&!past[2])jumpPress()", " if(jump&&!past[2])jumpPress()\n if(pirouette&&!past[8]&&!reset)action('spin')").replace(",dodge,fury]",",dodge,fury,pirouette]")
+s=s.replace('<div class="hint" id="slideHint">','<div class="hint" id="spinHint"><div class="pair"><kbd>L</kbd><b class="pad">R3</b></div>Pirouette</div>\n<div class="hint" id="slideHint">')
+s=s.replace('<button data-act="attack"', '<button data-act="spin" aria-label="Pirouette au sabre">↻</button><button data-act="attack"').replace("['jump','attack','slide','dodge']", "['jump','attack','slide','dodge','spin']")
+s=s.replace('</style>',"""@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5px}}
+@media(max-width:760px){#runHint{display:none}}
+@media(max-width:435px){#touch .row{gap:3px}#touch button,#touch button[data-act=jump]{width:12vw;min-width:0;padding:0}}
+</style>""",1)
+s=s.replace('<button>Dash au sol</button>', '<button>Dash au sol</button><button>Pirouette</button>')
+s=s.replace('ids=k>=14?', 'ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?').replace(' if(k>=14)durations=', ' if(k===16)durations=spinMS\n else if(k>=14)durations=')
+s=s.replace('setTab(impulse?', 'setTab(spin?16:impulse?').replace(" if(k===15)$('note')"," if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'\n if(k===15)$('note')")
 Path('game.html').write_text(s)
