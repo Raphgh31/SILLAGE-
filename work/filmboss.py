@@ -60,7 +60,7 @@ BOT = r"""
    // Pause : monter sur la corniche haute de gauche puis frapper.
    if(py>-50){want=px<2410?1:px>2430?-1:0;if(Math.abs(px-2420)<12&&ground)jump=true;if(!ground&&vy<0)want=1}
    else if(py>-160){want=px<2556?1:0;if(px>2530&&ground)jump=true}
-   else{want=px<2626?1:px>2650?-1:0;if(Math.abs(px-2638)<14&&ground&&mode==='idle'&&cool<=0){attack=true;cool=.9;attackAt=time}}
+   else{want=px<2700?1:px>2714?-1:0;if(Math.abs(px-2707)<8&&ground&&mode==='idle'&&cool<=0){attack=true;cool=.9;attackAt=time}}
   }
   if(attackAt>=0&&time-attackAt>.2&&time-attackAt<.26)attack=true
   press('ArrowRight',want>0);press('ArrowLeft',want<0)
