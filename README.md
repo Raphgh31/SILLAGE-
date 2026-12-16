@@ -1,10 +1,24 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V53** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V54** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V54 · Pirouette au sabre redessinée sur la référence
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=54) · [Comparer V53 et V54, vitesse réelle et ralenti, deux sens](output/comparatif-v54.mp4) · [En jeu avec le son](output/sabre-v54.mp4) · [Archive V53](versions/v53/index.html)
+
+Les six dessins suivent les quatre temps de la première ligne de la planche, retournés pour attaquer vers l'avant (la V53 tranchait vers l'arrière) :
+
+- **Armé (80 ms).** Genou proche remonté, jambe éloignée tendue vers le bas, sabre levé au-dessus de la tête, lame pointée vers l'arrière et passant derrière la chevelure.
+- **Bascule (40 ms).** Le buste part à 30° vers l'avant, la lame passe à la verticale au-dessus de la tête. Un croissant blanc part de l'arrière et passe au-dessus.
+- **Plongée (64 ms).** Buste penché à 58°, regard vers le bas, genoux repliés, bras libre rejeté en arrière. Le grand croissant tranche en diagonale devant, du haut vers le bas.
+- **Tour (42 + 48 ms).** Passage de dos (dessin retourné), bras ouverts, puis retour face à droite. Un anneau blanc horizontal à hauteur de taille ferme le tour.
+- **Garde (90 ms).** Redressée, genou proche levé, sabre ramené contre la poitrine, pointe vers l'avant, avec une traîne horizontale qui s'efface.
+
+Le corps passe par l'outil de dessin du salto arrière (`salto.draw`), avec les jambes de la réception validée (`feline.landing_leg`) et les visages et chevelures qu'il échantillonne dans les dessins d'origine. Le sabre est une lame blanche de deux pixels, longue de 25 (l'arme d'origine en fait une vingtaine), avec la garde sombre. Les arcs sont des croissants pleins du même blanc que l'attaque d'origine. Tout est réglé dans `work/pirouette.py` ; `work/spiral.py` (V53) est conservé dans `versions/v53`. Les commandes, la physique et la durée totale (364 ms) ne changent pas. `python verifier.py` passe entièrement. Ressenti en mouvement à taille réelle et sur DualSense physique à confirmer.
 
 ## V53 · Pirouette plongeante
 

@@ -239,7 +239,7 @@ let echoes=[],brakeDust=null
 const CAT_FIRST=GROUND_FIRST+76
 // Six expositions partagées avec le lecteur de planches. Un seul son
 // pour le tour entier, à la première apparition du blanc.
-const SPIN_FIRST=CAT_FIRST+56,spinMS=[82,68,42,55,47,70]
+const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
 let spin=null
 function startSpin(){
  if(spin||wall||vault||corner||impulse||flipping)return

@@ -53,4 +53,4 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       }
       return btoa(bytes)
     }""")
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(v),'-f','s16le','-ar','24000','-ac','1','-i','-','-c:v','copy','-c:a','aac','-movflags','+faststart',str(Path(__file__).resolve().parents[1]/'output'/'sabre-v53.mp4')],input=base64.b64decode(audio),check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(v),'-f','s16le','-ar','24000','-ac','1','-i','-','-c:v','copy','-c:a','aac','-movflags','+faststart',str(Path(__file__).resolve().parents[1]/'output'/'sabre-v54.mp4')],input=base64.b64decode(audio),check=True)
