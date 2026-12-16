@@ -1,4 +1,4 @@
-"""Pirouette V52, R3 et attaque en vol. Vérification des deux sens et de la physique."""
+"""Pirouette V54, R3 et attaque en vol. Vérification des deux sens et de la physique."""
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -17,20 +17,26 @@ with sync_playwright() as pw:
       check(spin&&pose===SPIN_FIRST&&!ground&&dir===side,'R3')
       const poses=new Set()
       let top=0
-      for(let j=0;j<90;j++){step(1);top=Math.min(top,py);if(spin)poses.add(pose)}
-      check(!spin&&poses.size===6&&top< -31&&top> -33,'petit bond')
-      step(40);gamepad();check(!spin&&ground,'R3 maintenu')
+      const x0=px
+      for(let j=0;j<140;j++){step(1);top=Math.min(top,py);if(spin)poses.add(pose)}
+      // Bond haut (≈ 75 px), le coup part au sommet et la plongée avance.
+      check(!spin&&poses.size===6&&top< -70&&top> -82&&(px-x0)*side>25,'petit bond')
+      step(80);gamepad();check(!spin&&ground,'R3 maintenu')
       pad(11,false)
       for(const button of [1,2]){
        function jump(turn){
         resetRoom();gp.axes[0]=side;gamepad();step(30);pad(3,true);step(46)
         if(turn)pad(button,true)
-        step(40)
+        let top=py
+        for(let j=0;j<40;j++){step(1);top=Math.min(top,py)}
         if(turn)check(spin&&spin.side===side,'air')
         pad(button,false);pad(3,false)
-        return [px,py,vx,vy].join()
+        for(let j=0;j<120;j++){step(1);top=Math.min(top,py)}
+        return top
        }
-       check(jump(false)===jump(true),'trajectoire')
+       // Le coup plane un peu au sommet, sans relancer le saut (pas de double saut).
+       const plain=jump(false),turned=jump(true)
+       check(turned>=plain-12,'pas de relance '+[plain,turned])
        pressAir();step(1);check(!spin&&impulse,'annulation dash')
        resetRoom();pad(button,true);check(mode==='attack'&&!spin,'sol');pad(button,false)
       }
