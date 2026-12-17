@@ -202,6 +202,7 @@ function resetRoom(){
  dropStart()
  bossReset()
  duelReset()
+ scarabReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -893,4 +894,5 @@ function tick(dt){
  base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
  bossTick(dt)
  duelTick(dt)
+ scarabTick(dt)
 }

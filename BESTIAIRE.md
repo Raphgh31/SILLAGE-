@@ -65,7 +65,7 @@ Les rangs suivent la mer, comme le nom du jeu : du vent qui ride la surface à l
 
 ## Fiches
 
-### Le Gardien des météores · rang III, Houle · 13 sur 24
+### Le Gardien des météores · rang IV, Tempête (au seuil) · 14 sur 24
 
 *Nom provisoire, à choisir. Prototype V57, attaque du personnage revue en V58, affiché à ×1,5 en V60 : 135 px de haut, pierres de 42, 60 et 87 px, 30 points de vie. Première arène de la salle grise, `/?boss`.*
 
@@ -78,10 +78,10 @@ Le boss flotte au-dessus de l'arène, bras croisés. Deux secondes après être 
 | Densité | 3 | 8 pierres simultanées dans le rideau (9 en seconde phase) |
 | Mobilité | 2 | sauter l'onde de choc, monter sur les corniches pour frapper |
 | Endurance | 3 | 30 coups à donner, environ 45 à 90 s de combat |
-| Sanction | 1 | un cœur sur cinq, recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de l'arène |
-| **Total** | **13** | haut du rang III : exigeant, comme ressenti |
+| Sanction | 2 | un cœur sur cinq (barème : un cœur = 2), recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de l'arène |
+| **Total** | **14** | seuil du rang IV. Corrigé en V61 : la sanction avait été notée 1 au lieu de 2. Les essais de jeu diront s'il faut l'adoucir d'un point pour revenir en Houle (règle 6) |
 
-Les deux pics (densité et endurance) respectent la règle 2. Sous la moitié de sa vie, ses vagues sont plus fournies et ses pauses passent de 2,9 à 1,9 s : la seconde phase reste en Houle, à la limite de la Tempête.
+Ses trois points forts (densité, endurance, sanction) restent compatibles avec la Tempête. Sous la moitié de sa vie, ses vagues sont plus fournies et ses pauses passent de 2,9 à 1,9 s : la seconde phase reste en Houle, à la limite de la Tempête.
 
 | Motif | Quand | Préavis | Réponse attendue |
 | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Sous la nouvelle grille, la frappe se donne depuis le bord de la corniche haute 
 
 Fichiers : `work/boss.js` (combat), `work/boss.py` (copie du GIF), `work/meteors.py` (pierres), `work/checkboss.py` (contrôles).
 
-### Le Bretteur · rang III, Houle · 12 sur 24 (13 en seconde phase)
+### Le Bretteur · rang III, Houle · 13 sur 24 (14 en seconde phase)
 
 *Nom provisoire, à choisir. Prototype V59, copie au pixel près des 79 images du GIF, affichée à ×1,5 en V60 : 102 px de haut, une fois et demie l'héroïne. Seconde arène de la salle grise, `/?duel`.*
 
@@ -111,8 +111,8 @@ Un duel au sol. Une herse ferme l'arène quand il salue d'une levée de sabre. E
 | Densité | 1 | lui seul, plus l'onde de la frappe ; six étoiles filantes en seconde phase (note 2) |
 | Mobilité | 2 | saut au bon moment (ruée, onde au sol), recul hors de portée, retour au contact |
 | Endurance | 3 | 28 coups à donner, environ trois par ouverture, 60 à 90 s de combat |
-| Sanction | 1 | un cœur sur cinq, recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de son arène |
-| **Total** | **12** | rang III : exigeant par la lecture plus que par la quantité |
+| Sanction | 2 | un cœur sur cinq (barème : un cœur = 2), recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de son arène |
+| **Total** | **13** | haut du rang III : exigeant par la lecture plus que par la quantité. Corrigé en V61 : la sanction avait été notée 1 au lieu de 2 |
 
 Ce qui fait sa difficulté n'apparaît qu'en partie dans la note : il faut lire ses feintes et respecter sa parade. Les essais de jeu diront s'il doit monter d'un rang (règle 6).
 
@@ -133,14 +133,42 @@ En seconde phase (14 coups restants), il joue une fois sur trois l'animation ent
 
 Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
 
+### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
+
+*Ennemi de base du monde du feu, prototype V61. Planche du joueur (`references/scarabraise.png`) remise sur grille : 35 × 23 pixels, affiché à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
+
+Il patrouille son rebord sans jamais le quitter. S'il voit l'héroïne de face sur son niveau (230 px), il se tourne vers elle, gratte le sol et prépare sa charge pendant 1 s, puis fonce à 330 px/s jusqu'au bout de sa piste. Il freine dans la poussière et reste vulnérable 1,1 s. Seules la charge et la glissade du freinage blessent ; on peut le croiser à pied quand il marche. Trois coups au sabre le brisent en braises.
+
+| Critère | Note | Mesure |
+| --- | --- | --- |
+| Préavis | 1 | 1 s de préparation (six images de 150 ms et une pause) avec deux bouffées de poussière |
+| Marge | 1 | la charge balaie sa piste ; on l'évite en sautant (35 px de haut) ou en quittant son rebord. Sous un plafond bas, il faut fuir |
+| Densité | 0 | seul ; 1 quand deux sont en vue dans le couloir |
+| Mobilité | 1 | un saut au bon moment |
+| Endurance | 0 | 3 coups, quelques secondes |
+| Sanction | 2 | un cœur, recul |
+| **Total** | **5** | rang I : il apprend à lire une préparation et à punir un freinage |
+
+| Animation | Images | Durée | Rôle |
+| --- | --- | --- | --- |
+| Repos | 6 | 150 ms | respiration, cornes qui se lèvent |
+| Marche | 6 | 105 ms | patrouille à 34 px/s |
+| Préparation | 6 | 150 ms, puis 100 ms tenue | l'annonce de la charge, poussière aux images 4 et 6 |
+| Charge | 6 en boucle | 55 ms | traits de vitesse, poussière |
+| Freinage | 6 | 80 ms | glissade de 30 à 60 px, poussière crème |
+| Dégâts | 6 | 55 ms | éclair blanc, étincelles, recul |
+| Mort | 6 | 95 ms | effondrement, débris, braises, fondu de 1,4 s |
+
+Fichiers : `work/scarab.js` (comportement), `work/scarabraise.py` (remise sur grille), `work/checkscarab.py` (contrôles), `work/filmscarab.py` (films).
+
 ## Places à prendre
 
 Pistes pour remplir les rangs autour du Gardien, à valider avec les planches de référence :
 
-- **I · Brise.** Un ennemi lent qui avance vers le joueur et tombe en un ou deux coups. Il apprend la portée de l'attaque.
+- **I · Brise.** Le Scarabraise. D'autres petites bêtes du feu pourront l'accompagner : un ennemi lent qui avance vers le joueur et tombe en un ou deux coups, pour apprendre la portée de l'attaque.
 - **II · Courant.** Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
-- **III · Houle.** Le Gardien des météores et le Bretteur.
-- **IV · Tempête.** Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
+- **III · Houle.** Le Bretteur.
+- **IV · Tempête.** Le Gardien des météores, au seuil. Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
 - **V · Lame de fond.** Le Gardien en épreuve facultative, ses deux pluies enchaînées sans pause.
 
 Pour classer un nouvel ennemi : relever ses six mesures, noter chaque critère, vérifier les règles de cohérence, puis ajouter sa fiche dans l'ordre des rangs.

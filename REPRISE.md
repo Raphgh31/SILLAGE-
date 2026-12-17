@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V60 du 17 décembre 2026**
+**Salle grise · V61 du 17 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v60`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V60 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v61`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V61 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,36 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v60`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V61 · Scarabraise, ennemi de base du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
+
+- **Remise sur grille.** La planche du joueur (`references/scarabraise.png`, 7 rangées de 6 images) n'est pas en pixel art exact : bords adoucis, pixels d'environ 3,5 points. `work/scarabraise.py` détoure chaque cellule et la replace sur une grille de 3,5 points, ancrée au centre de la cellule et à la ligne des pieds de sa rangée, pour que l'animation ne tremble pas. Chaque pixel prend la couleur qui domine son bloc, dans une palette commune relevée par familles : trois turquoise, quatre orange, deux crème pour la poussière et huit gris. Les points isolés sont effacés. Résultat : 35 × 23 pixels, affichés à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne.
+- **Animations.**
+  - Repos et marche en boucle.
+  - Préparation de 1 s, avec deux bouffées de poussière ajoutées en jeu.
+  - Charge en boucle, avec traits de vitesse et poussière.
+  - Freinage avec glissade et poussière crème.
+  - Dégâts : éclair blanc, étincelles et recul.
+  - Mort : effondrement, débris, braises qui montent ajoutées en jeu, fondu.
+- **Comportement.**
+  - Il patrouille son rebord sans jamais le quitter.
+  - Il repère l'héroïne de face sur son niveau (230 px), prépare sa charge pendant 1 s, fonce à 330 px/s jusqu'au bout de sa piste, freine et reste vulnérable 1,1 s.
+  - Seules la charge et la glissade blessent (un cœur). Trois coups le brisent.
+  - Quatre Scarabraises jalonnent la route de l'arène du Gardien : au sol (x 1030 à 1550), sur la marche haute, dans le couloir et en hauteur.
+  - Sous le bloc bas de x = 1340, on ne peut pas sauter la charge : il faut fuir.
+  - Hors des arènes, les cœurs s'affichent autour d'une rencontre. Si on tombe dans le couloir, on repart au début de la salle.
+- **Tests.** Les Scarabraises n'apparaissent pas dans les modes d'essai (`?mur`, `?feline`, `?sabre`, `?salto`, `?essai`, `?boss`, `?duel`) ni dans les contrôles automatiques, sauf avec `?scarabees`. `work/checkscarab.py` vérifie dans les deux sens :
+  - la planche ;
+  - la patrouille ;
+  - le préavis de 1 s ;
+  - la charge qui blesse et s'arrête au bord ;
+  - le saut ;
+  - les trois coups et la mort.
+
+  `python verifier.py` passe entièrement.
+- **Bestiaire.** Le Scarabraise est classé I · Brise, avec 5 sur 24. Correction des fiches : la sanction d'un cœur vaut 2 dans le barème, et non 1 comme je l'avais noté. Le Gardien passe donc à 14 (IV · Tempête, au seuil) et le Bretteur à 13 (III · Houle). Les essais de jeu trancheront.
 
 ## V60 · Adversaires à ×1,5
 
@@ -398,7 +428,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39, la V40 et les versions suivantes jusqu’à la V59 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39, la V40 et les versions suivantes jusqu’à la V60 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.

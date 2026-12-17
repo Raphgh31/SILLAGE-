@@ -1,10 +1,40 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V60** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V61** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)
 
 
 ![La salle grise de Sillage](references/Salle-grise.png)
+
+## V61 · Scarabraise, ennemi de base du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
+
+- **Remise sur grille.** La planche du joueur (`references/scarabraise.png`, 7 rangées de 6 images) n'est pas en pixel art exact : bords adoucis, pixels d'environ 3,5 points. `work/scarabraise.py` détoure chaque cellule et la replace sur une grille de 3,5 points, ancrée au centre de la cellule et à la ligne des pieds de sa rangée, pour que l'animation ne tremble pas. Chaque pixel prend la couleur qui domine son bloc, dans une palette commune relevée par familles : trois turquoise, quatre orange, deux crème pour la poussière et huit gris. Les points isolés sont effacés. Résultat : 35 × 23 pixels, affichés à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne.
+- **Animations.**
+  - Repos et marche en boucle.
+  - Préparation de 1 s, avec deux bouffées de poussière ajoutées en jeu.
+  - Charge en boucle, avec traits de vitesse et poussière.
+  - Freinage avec glissade et poussière crème.
+  - Dégâts : éclair blanc, étincelles et recul.
+  - Mort : effondrement, débris, braises qui montent ajoutées en jeu, fondu.
+- **Comportement.**
+  - Il patrouille son rebord sans jamais le quitter.
+  - Il repère l'héroïne de face sur son niveau (230 px), prépare sa charge pendant 1 s, fonce à 330 px/s jusqu'au bout de sa piste, freine et reste vulnérable 1,1 s.
+  - Seules la charge et la glissade blessent (un cœur). Trois coups le brisent.
+  - Quatre Scarabraises jalonnent la route de l'arène du Gardien : au sol (x 1030 à 1550), sur la marche haute, dans le couloir et en hauteur.
+  - Sous le bloc bas de x = 1340, on ne peut pas sauter la charge : il faut fuir.
+  - Hors des arènes, les cœurs s'affichent autour d'une rencontre. Si on tombe dans le couloir, on repart au début de la salle.
+- **Tests.** Les Scarabraises n'apparaissent pas dans les modes d'essai (`?mur`, `?feline`, `?sabre`, `?salto`, `?essai`, `?boss`, `?duel`) ni dans les contrôles automatiques, sauf avec `?scarabees`. `work/checkscarab.py` vérifie dans les deux sens :
+  - la planche ;
+  - la patrouille ;
+  - le préavis de 1 s ;
+  - la charge qui blesse et s'arrête au bord ;
+  - le saut ;
+  - les trois coups et la mort.
+
+  `python verifier.py` passe entièrement.
+- **Bestiaire.** Le Scarabraise est classé I · Brise, avec 5 sur 24. Correction des fiches : la sanction d'un cœur vaut 2 dans le barème, et non 1 comme je l'avais noté. Le Gardien passe donc à 14 (IV · Tempête, au seuil) et le Bretteur à 13 (III · Houle). Les essais de jeu trancheront.
 
 ## V60 · Adversaires à ×1,5
 

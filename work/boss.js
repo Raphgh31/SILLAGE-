@@ -194,7 +194,7 @@ function circleHits(cx,cy,r,box){
 }
 function hurtPlayer(from){
  if(invuln>0||downTime>0||gallery.open)return
- hearts--;invuln=1.4
+ hearts--;invuln=1.4;scarHud=4
  const side=Math.sign(px-from)||-dir
  vault=null;corner=null;impulse=null;spin=null;feline=null;flipping=false
  mode='air';ground=false;wall=wallGrace=lastWall=spentWall=0;releasedFace=null
@@ -205,11 +205,13 @@ function hurtPlayer(from){
 }
 function respawn(){
  // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
- const keepFury=furyLeft,inDuel=px>DUEL_L-40
+ const keepFury=furyLeft,inDuel=px>DUEL_L-40,inRoom=px<ARENA_L-120
  const keepBoss={...boss},keepDuel={...duel}
  resetRoom()
  furyLeft=keepFury
- if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
+ // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
+ if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
+ else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
  else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
  hearts=HEARTS
 }
@@ -577,6 +579,7 @@ function bossFront(ox,oy){
  drawWaves(ox,oy)
  drawSparks(ox,oy)
  duelFront(ox,oy)
+ scarabFront(ox,oy)
  flushLayer()
  duelVeil(ox,oy)
  if(veil){
@@ -611,7 +614,7 @@ function drawHud(){
   for(let i=1;i<4;i++)rect(x+Math.round(w*i/4),y,1,4,'#1d1d1c88')
  }
  // Cœurs du joueur, sous l'en-tête, dès qu'un combat est engagé.
- const shown=Math.max(...foes.map(f=>f.bar()))
+ const shown=Math.max(...foes.map(f=>f.bar()),heartsShown())
  if(shown>.02){
   g.globalAlpha=shown
   const hy=under+(wideScreen?2:10)
@@ -688,6 +691,7 @@ function bossSound(kind,level=1){
  else if(kind==='rush'){noise(.55,'bandpass',1800,400,1.1,.6,.02);tone(.3,'sine',90,45,.35)}
  else if(kind==='slam'){noise(.8,'lowpass',2200,70,.7,.95,.005);tone(.55,'sine',70,30,1)}
  else if(kind==='clang'){tone(.32,'square',1560,1490,.07);tone(.4,'triangle',2350,2280,.16);tone(.28,'sine',780,760,.2);noise(.05,'highpass',5000,5000,.6,.35)}
+ else if(kind==='growl'){noise(.7,'lowpass',260,700,1.2,.4,.2);tone(.6,'sawtooth',70,110,.05,.3)}
  else if(kind==='glint'){tone(.22,'sine',2640,3520,.08,.02);tone(.18,'sine',3960,3960,.04,.04)}
  else if(kind==='star'){tone(.14,'sine',1760,1320,.07);noise(.08,'highpass',4500,4500,.7,.08)}
 }
