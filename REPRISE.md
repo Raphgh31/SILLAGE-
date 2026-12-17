@@ -16,6 +16,27 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## En cours · Fauche-Astre, mesure des planches (pas encore en jeu)
+
+Planches du joueur : `references/fauche-astre-01-deplacements.png`, `-02-attaques.png`, `-03-reactions.png` (4 rangées × 6 images chacune ; la marche ne sera pas utilisée).
+
+- **Grille.** Chaque planche est un dessin de 768 × 512 pixels agrandi ×2 puis adouci : un vrai pixel = 2 × 2 points (sous-pixels flous). Calage pair ou impair selon la cellule. Les cellules sont espacées de 230,3 points (et non 229 : avec 229, les pieds du repos glissaient de 7 points).
+- **Taille.** Au repos, 56 × 98 pixels.
+- **Relecture** (`work/faucheastre.py`) :
+  - découpe par taches sur toute la rangée ;
+  - moyenne de chaque bloc 2 × 2 ;
+  - palette de 17 couleurs (6 gris, 4 orange, 3 crème, 4 vert) ;
+  - stabilisation des teintes ;
+  - au repos, ancrage sur le milieu des pieds.
+
+  Clignotement du repos : 21 % de pixels qui changent sans que le mouvement l'explique, car la planche elle-même change de nuances d'une image à l'autre. La stabilisation devra suivre le mouvement.
+- **À corriger à l'intégration.** Les effets détachés (traits de vitesse de la charge, poussière, étincelles) sont parfois rattachés à la colonne voisine.
+- **À voir.**
+  - [Échelles](output/echelles-faucheastre.png) : A ×1 (98 px), B ×1,5 (147 px), C ×1,5 sur un dessin réduit aux 2/3, D ×2. Outil réutilisable : `work/echelles.py`.
+  - [Relecture, planche contre grille](output/faucheastre-relecture.mp4), à vitesse réelle puis au ralenti (`work/filmfauche.py relecture`).
+  - [Planche relue](output/faucheastre-relecture.png).
+- **En attente du joueur** : échelle, comportement et rang, emplacement, images intermédiaires.
+
 ## V62 · Scarabraise plus petit et sans clignotement
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v62.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V61](versions/v61/index.html)
