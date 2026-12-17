@@ -4,6 +4,24 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
+## V62 · Scarabraise plus petit et sans clignotement
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v62.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V61](versions/v61/index.html)
+
+Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clignotent plus pendant les animations.
+
+- **Cause du clignotement.** La planche n'est pas du pixel art exact : chaque image a des nuances légèrement différentes au même endroit du corps. Avec 17 couleurs proches (huit gris notamment), un même pixel tombait d'une image à l'autre sur un gris voisin. En V61, 41 à 50 % des pixels présents dans deux images successives changeaient de teinte sans que le dessin bouge.
+- **Correction** (`work/scarabraise.py`) :
+  - grille de 4,2 points au lieu de 3,5 : le corps passe de 35 × 23 à 29 × 19 pixels, soit 44 × 29 px en jeu à ×1,5 (contre 53 × 35), 43 % de la hauteur de l'héroïne ;
+  - palette réduite à 11 couleurs (2 turquoise, 3 orange, 2 crème, 4 gris), donc des aplats plus francs ;
+  - stabilisation dans le temps : un pixel garde la couleur de l'image précédente s'il reste dans la même famille et que la nuance mesurée n'a pas vraiment changé (boucles refermées de la dernière image vers la première) ;
+  - un pixel isolé au milieu d'un aplat prend la couleur de ses voisins, les points sans voisin sont effacés.
+
+  Résultat : 14 à 22 % de pixels qui changent, ce qui correspond au vrai mouvement (pattes, cornes, souffle).
+- **Charge.** Les images 1 et 2, où le corps est encore haut, servent d'élan. La boucle tourne ensuite sur les images 3 à 6, sans à-coup.
+- **Tests.** `work/checkscarab.py` mesure aussi le clignotement du repos et de la marche (moins de 30 % par image, moins de 20 % en moyenne). `work/filmscarab.py avant-apres` filme V61 et V62 côte à côte, pieds alignés ; il garde la planche V61 dans `work/scarabraise-v61.png`. `python verifier.py` passe entièrement.
+- **Bestiaire.** Pas de changement de rang : I · Brise, 5 sur 24. La charge se saute un peu plus facilement (29 px de haut), mais aucune mesure ne change de case.
+
 ## V61 · Scarabraise, ennemi de base du monde du feu
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
@@ -64,38 +82,7 @@ Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le 
 
 Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
 
-## V59 · Grille unique et Bretteur
-
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=59) · [Duel, vitesse réelle puis ralenti](output/duel-v59.mp4) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Bretteur](output/comparatif-bretteur-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
-
-**Grille unique.** Demande du joueur : un jeu construit entièrement en pixels égaux. Le canvas a désormais la résolution du jeu (un pixel = un pixel de jeu). L'écran l'agrandit d'un facteur entier, au plus proche voisin (×2 en 720p, ×3 en 1080p, ×4 sur iPad). La hauteur de vue varie ainsi de 360 à 480 pixels selon l'écran, au lieu de 464 fixes. Dégradés, effets, rotations et traits du quadrillage tombent tous sur la même grille, et la caméra se cale sur des pixels entiers. Réglage : `resize` dans `work/assemble.py`, `VIEW` devient variable.
-
-**Gardien à ×1.** Il mesure 89 px au lieu de 178. Les météorites sont regénérées à 28, 40 et 58 px de diamètre, à l'échelle du boss. Traînées, impacts, étincelles et marques s'écrivent pixel par pixel dans un calque à la résolution du jeu (`dot` et `flushLayer` dans `work/boss.js`). L'arène est réajustée :
-- boss à x = 2800 et y = −160 ;
-- corniches basses à −112, assez hautes pour passer dessous debout ;
-- corniches hautes à −190 ;
-- rideau de 9 pierres.
-
-Les cœurs et la jauge sont dessinés au pixel.
-
-**Bretteur.** Copie au pixel près des 79 images de `references/bretteur.gif` (`work/duel.py`). Il mesure 67 px, comme l'héroïne. Le fond du GIF, qui s'éclaircit vers le sol, est repeint ligne par ligne derrière lui : écart moyen de 0,7/255 dans le comparatif. La salle s'étend jusqu'au mur à x = 4600. Une herse ferme la seconde arène quand il salue (images 72 à 78). `/?duel` place l'héroïne à l'entrée.
-
-- **Gestes tirés du GIF :** coupe céleste (3 à 11), balayage tournant (12 à 21), concentration (22 à 35), ruée (36 à 50), salto (51 à 61), frappe au sol avec flash (62 à 71) et retour en garde (72 à 78). Ils s'orientent vers l'héroïne par effet miroir.
-- **Ruée.** Dans le GIF, elle reste sur place. En jeu, elle traverse 200 à 470 px en 0,72 s et finit derrière l'héroïne. Sa zone de contact (44 px de haut) se franchit d'un saut.
-- **Salto.** Il retombe là où se trouvait l'héroïne, annoncé par une ombre au sol. La frappe envoie une onde de poussière des deux côtés.
-- **Duel.**
-  - En garde, il pare les coups de face, et deux parades déclenchent sa riposte.
-  - La pointe de sa lame scintille 0,45 à 0,5 s avant chaque geste, et il feinte parfois.
-  - Ses choix sont pondérés selon la distance, avec une pénalité quand il répète le même geste.
-  - Quatre coups rapides le font chanceler (au plus une fois toutes les 7 s). Sinon, trois coups déclenchent un balayage.
-- **Points de vie et seconde phase.** Il a 28 points de vie. Sous 14, il joue une fois sur trois l'animation entière dans l'ordre du GIF. Ses pauses raccourcissent et sa coupe fait tomber six étoiles.
-- **Coups reçus.** Silhouette blanche, recul d'un pixel et étincelles. Les zones de coup sont relevées image par image dans le GIF.
-
-**Bestiaire.** Le Bretteur est classé III · Houle, 12 sur 24 (13 en seconde phase), à côté du Gardien (13). Il est exigeant surtout par la lecture (feintes, parade), ce que la note ne mesure qu'en partie : les essais de jeu trancheront.
-
-Contrôles : `work/checkduel.py` et `work/checkboss.py` dans `python verifier.py`, qui passe entièrement. Films : `work/filmboss.py` (`ARENE=duel` pour le duel) et `work/filmcompare.py [duel]`. Les tests simulés sont faits. Restent à confirmer avec le joueur : le ressenti sur DualSense physique, la difficulté réelle des deux combats et le cadrage plus serré en 720p.
-
-V61 sur main et sur gh-pages. Scarabraise : `work/scarab.js`, `work/scarabraise.py`, `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60 et v61 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
+V62 sur main et sur gh-pages. Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61 et v62 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
 
 ## Développement
 

@@ -23,7 +23,7 @@ def animations():
     src = Image.open(HERE.parent / 'references' / 'scarabraise.png').convert('RGB')
     rows = [(118, 240), (243, 362), (365, 487), (490, 600), (603, 715), (718, 836), (839, 965)]
     W, H, Z = meta['w'], meta['h'], 9
-    out = OUTDIR / 'scarabraise-animations-v61.mp4'
+    out = OUTDIR / 'scarabraise-animations-v62.mp4'
     proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
                              '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', str(out)],
                             stdin=subprocess.PIPE)
@@ -34,7 +34,7 @@ def animations():
             for f in range(int(total / 1000 * 60 * (4 if slow else 1))):
                 t = f / 60 * 1000 / (4 if slow else 1)
                 k = int(t // ms)
-                k = k % 6 if loop else min(5, k)
+                k = (k if k < 6 else 2 + (k - 2) % 4) if name == 'Charge' else k % 6 if loop else min(5, k)
                 canvas = Image.new('RGB', (W * Z * 2 + 90, H * Z + 110), (40, 40, 42))
                 y0, y1 = rows[r]
                 cx = 320 + k * 217.6
@@ -46,7 +46,7 @@ def animations():
                 canvas.paste(back.convert('RGB'), (W * Z + 60, 60))
                 d = ImageDraw.Draw(canvas)
                 d.text((30, 16), f'{name} · image {k + 1}/6', fill=(245, 245, 240), font=bold)
-                d.text((W * Z + 60, 20), 'Jeu · grille de 3,5 points, palette commune', fill=(220, 220, 214), font=font)
+                d.text((W * Z + 60, 20), f"Jeu · grille de {str(meta['grid']).replace('.', ',')} points, sans clignotement", fill=(220, 220, 214), font=font)
                 d.text((30, H * Z + 72), ('Ralenti ×0,25' if slow else 'Vitesse réelle') + f' · {ms} ms par image · planche du joueur à gauche', fill=(190, 190, 186), font=font)
                 buf = io.BytesIO(); canvas.save(buf, 'PNG'); proc.stdin.write(buf.getvalue())
     proc.stdin.close(); assert proc.wait() == 0
@@ -88,7 +88,7 @@ SCRIPT = r"""
 
 def rencontre(seconds=8, slow=(1.4, 4.4)):
     from playwright.sync_api import sync_playwright
-    out = OUTDIR / 'scarabraise-v61.mp4'
+    out = OUTDIR / 'scarabraise-v62.mp4'
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
         p = br.new_page(viewport={'width': 1280, 'height': 720})
@@ -119,8 +119,44 @@ def rencontre(seconds=8, slow=(1.4, 4.4)):
     print(out)
 
 
+def avant_apres():
+    """V61 (grille de 3,5 points) et V62 (4,2 points, stabilisée) côte à côte, à la même taille d'écran."""
+    # Planche V61 conservée à côté pour la comparaison.
+    old = Image.open(HERE / 'scarabraise-v61.png').convert('RGBA')
+    old_meta = json.load(open(HERE / 'scarabraise-v61.json'))
+    meta = json.load(open(HERE / 'scarabraise.json')); new = Image.open(HERE / 'scarabraise.png').convert('RGBA')
+    Z = 6  # points d'écran par pixel de l'héroïne : ×1,5 → 9 points par pixel du Scarabraise
+    out = OUTDIR / 'comparatif-scarabraise-v62.mp4'
+    proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
+                             '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
+    pw = int(old_meta['w'] * 1.5 * Z); ph = int(old_meta['h'] * 1.5 * Z)
+    for slow in (False, True):
+        for r, (name, ms, loop) in enumerate(ANIM):
+            total = 6 * ms * (2 if loop and not slow else 1) + (400 if not loop else 0)
+            for f in range(int(total / 1000 * 60 * (4 if slow else 1))):
+                t = f / 60 * 1000 / (4 if slow else 1)
+                k = int(t // ms)
+                k = (k if k < 6 else 2 + (k - 2) % 4) if name == 'Charge' else k % 6 if loop else min(5, k)
+                canvas = Image.new('RGB', (pw * 2 + 90, ph + 110), (40, 40, 42))
+                for n, (img, m, label) in enumerate(((old, old_meta, 'V61 · avant'), (new, meta, 'V62 · net, plus petit'))):
+                    cell = img.crop((k * m['w'], r * m['h'], (k + 1) * m['w'], (r + 1) * m['h']))
+                    s = 1.5 * Z
+                    cell = cell.resize((int(m['w'] * s), int(m['h'] * s)), Image.NEAREST)
+                    back = Image.new('RGBA', (pw, ph), (150, 152, 155, 255))
+                    # Pieds sur la même ligne dans les deux cadres.
+                    back.alpha_composite(cell, (pw // 2 - int(m['anchor'][0] * s), ph - 30 - int(m['anchor'][1] * s)))
+                    canvas.paste(back.convert('RGB'), (30 + n * (pw + 30), 60))
+                    ImageDraw.Draw(canvas).text((30 + n * (pw + 30), 18), label, fill=(245, 245, 240), font=bold)
+                ImageDraw.Draw(canvas).text((30, ph + 72), f'{name} · image {k + 1}/6 · ' + ('ralenti ×0,25' if slow else 'vitesse réelle'), fill=(190, 190, 186), font=font)
+                buf = io.BytesIO(); canvas.save(buf, 'PNG'); proc.stdin.write(buf.getvalue())
+    proc.stdin.close(); assert proc.wait() == 0
+    print(out)
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] == 'animations':
         animations()
     if len(sys.argv) < 2 or sys.argv[1] == 'rencontre':
         rencontre()
+    if len(sys.argv) > 1 and sys.argv[1] == 'avant-apres':
+        avant_apres()

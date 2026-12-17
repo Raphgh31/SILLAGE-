@@ -135,14 +135,14 @@ Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup 
 
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 
-*Ennemi de base du monde du feu, prototype V61. Planche du joueur (`references/scarabraise.png`) remise sur grille : 35 × 23 pixels, affiché à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
+*Ennemi de base du monde du feu, prototype V61, redessiné plus petit et plus net en V62. Planche du joueur (`references/scarabraise.png`) remise sur une grille de 4,2 points : corps de 29 × 19 pixels, affiché à ×1,5 (44 × 29 px), sous la hanche de l'héroïne (43 % de sa hauteur, contre 53 × 35 px en V61). Palette de 11 couleurs, teintes stabilisées d'une image à l'autre pour qu'aucun pixel ne clignote. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
 
 Il patrouille son rebord sans jamais le quitter. S'il voit l'héroïne de face sur son niveau (230 px), il se tourne vers elle, gratte le sol et prépare sa charge pendant 1 s, puis fonce à 330 px/s jusqu'au bout de sa piste. Il freine dans la poussière et reste vulnérable 1,1 s. Seules la charge et la glissade du freinage blessent ; on peut le croiser à pied quand il marche. Trois coups au sabre le brisent en braises.
 
 | Critère | Note | Mesure |
 | --- | --- | --- |
 | Préavis | 1 | 1 s de préparation (six images de 150 ms et une pause) avec deux bouffées de poussière |
-| Marge | 1 | la charge balaie sa piste ; on l'évite en sautant (35 px de haut) ou en quittant son rebord. Sous un plafond bas, il faut fuir |
+| Marge | 1 | la charge balaie sa piste ; on l'évite en sautant (29 px de haut, plus facile qu'en V61) ou en quittant son rebord. Sous un plafond bas, il faut fuir |
 | Densité | 0 | seul ; 1 quand deux sont en vue dans le couloir |
 | Mobilité | 1 | un saut au bon moment |
 | Endurance | 0 | 3 coups, quelques secondes |
@@ -154,12 +154,14 @@ Il patrouille son rebord sans jamais le quitter. S'il voit l'héroïne de face s
 | Repos | 6 | 150 ms | respiration, cornes qui se lèvent |
 | Marche | 6 | 105 ms | patrouille à 34 px/s |
 | Préparation | 6 | 150 ms, puis 100 ms tenue | l'annonce de la charge, poussière aux images 4 et 6 |
-| Charge | 6 en boucle | 55 ms | traits de vitesse, poussière |
+| Charge | 2 d'élan, puis 4 en boucle | 55 ms | traits de vitesse, poussière ; la boucle tourne sur les images 3 à 6 (corps bas) |
 | Freinage | 6 | 80 ms | glissade de 30 à 60 px, poussière crème |
 | Dégâts | 6 | 55 ms | éclair blanc, étincelles, recul |
 | Mort | 6 | 95 ms | effondrement, débris, braises, fondu de 1,4 s |
 
-Fichiers : `work/scarab.js` (comportement), `work/scarabraise.py` (remise sur grille), `work/checkscarab.py` (contrôles), `work/filmscarab.py` (films).
+Le rang ne bouge pas en V62 : la créature rapetisse, mais aucune mesure ne change de case (la charge reste à sauter, le préavis à 1 s, un cœur de sanction). Elle reste l'ennemi d'entrée du monde du feu.
+
+Fichiers : `work/scarab.js` (comportement), `work/scarabraise.py` (remise sur grille et stabilisation), `work/checkscarab.py` (contrôles, dont le taux de clignotement), `work/filmscarab.py` (films, dont `avant-apres`).
 
 ## Places à prendre
 

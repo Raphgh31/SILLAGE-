@@ -6,8 +6,11 @@ art exact : bords adoucis, pixels d'environ 3,5 points. Chaque cellule est
 détourée par remplissage depuis ses bords, puis remise sur une grille de 3,5
 points ancrée au centre de la cellule et à la ligne des pieds de sa rangée :
 l'animation ne tremble pas d'une image à l'autre. La couleur de chaque pixel
-est celle qui domine son bloc, dans une palette commune relevée par familles
-(turquoise, orange, crème, gris). Les points isolés sont ensuite effacés.
+est celle qui domine son bloc, dans une palette resserrée relevée par familles
+(2 turquoise, 3 orange, 2 crème, 4 gris). V62 : grille de 4,2 points (créature
+plus petite), et stabilisation d'une image à l'autre : un pixel garde sa couleur
+tant que la planche ne change pas vraiment à cet endroit, ce qui supprime le
+clignotement des nuances. Les pixels isolés sont fondus dans leur aplat.
 
   python scarabraise.py   écrit scarabraise.png, scarabraise.json et scarabraise-planche.png
 """
@@ -55,61 +58,89 @@ def cells():
     return im, masks, info
 
 
-def build():
+def build(P=4.2):
+    """P : points de la planche par pixel du jeu (4,2 : créature un peu plus petite et plus simple)."""
     A, masks, info = cells()
-    cols=[320+i*217.6 for i in range(6)]
-    names=['repos','marche','preparation','charge','freinage','degats','mort']
-    base=[max(info[f'{r}_{c}']['box'][3] for c in range(6)) for r in range(7)]
-    # palette commune sur tous les pixels des sprites
-    pix=[]
+    cols = [320 + i * 217.6 for i in range(6)]
+    base = [max(info[f'{r}_{c}']['box'][3] for c in range(6)) for r in range(7)]
+    full = {}
+    pix = []
+    for key, m in masks.items():
+        ox, oy = info[key]['origin']
+        f = np.zeros(A.shape[:2], bool); f[oy:oy + m.shape[0], ox:ox + m.shape[1]] = m
+        full[key] = f
+        pix.append(A[f])
+    pix = np.concatenate(pix)
+    r_, g_, b_ = pix[:, 0], pix[:, 1], pix[:, 2]
+    teal = (g_ - r_ > 45) & (g_ > b_ - 10); orange = (r_ - b_ > 90) & (r_ > 150)
+    light = (~teal) & (~orange) & (pix.mean(1) > 140); dark = ~(teal | orange | light)
+
+    def qz(sel, n):
+        img = Image.fromarray(pix[sel].reshape(-1, 1, 3).astype(np.uint8))
+        q = img.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
+        return np.array(q.getpalette()[:n * 3]).reshape(-1, 3)
+    # Palette resserrée : 2 turquoise, 3 orange, 2 crème, 4 gris francs.
+    pal = np.concatenate([qz(teal, 2), qz(orange, 3), qz(light, 2), qz(dark, 4)])
+    family = np.array([0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 3])
+    CW, CH = int(np.ceil(220 / P)) + 1, int(np.ceil(118 / P)) + 1
+    AX, AY = CW // 2, CH - 2
+    frames = {}
     for r in range(7):
-      for c in range(6):
-        m=masks[f'{r}_{c}']; ox,oy=info[f'{r}_{c}']['origin']
-        ys,xs=np.where(m); pix.append(A[ys+oy,xs+ox])
-    pix=np.concatenate(pix)
-    r_,g_,b_=pix[:,0],pix[:,1],pix[:,2]
-    teal=(g_-r_>45)&(g_>b_-10); orange=(r_-b_>90)&(r_>150); light=(~teal)&(~orange)&(pix.mean(1)>140); dark=~(teal|orange|light)
-    def qz(sel,n):
-        img=Image.fromarray(pix[sel].reshape(-1,1,3).astype(np.uint8))
-        q=img.quantize(colors=n,method=Image.Quantize.MEDIANCUT)
-        return np.array(q.getpalette()[:n*3]).reshape(-1,3)
-    pal=np.concatenate([qz(teal,3),qz(orange,4),qz(light,2),qz(dark,8)])
-    P=3.5; CW,CH=66,34; AX,AY=33,31   # cadre natif, ancre (milieu, ligne des pieds)
-    frames={}
-    for r in range(7):
-      for c in range(6):
-        m=masks[f'{r}_{c}']; ox,oy=info[f'{r}_{c}']['origin']
-        full=np.zeros(A.shape[:2],bool); full[oy:oy+m.shape[0],ox:ox+m.shape[1]]=m
-        cx,by=cols[c],base[r]+1
-        out=np.zeros((CH,CW,4),np.uint8)
-        for j in range(CH):
-          for i in range(CW):
-            x0=cx+(i-AX)*P; y0=by+(j-AY)*P
-            xa,xb=int(round(x0)),int(round(x0+P)); ya,yb=int(round(y0)),int(round(y0+P))
-            if xa<0 or ya<0 or xb>A.shape[1] or yb>A.shape[0]:continue
-            blk=full[ya:yb,xa:xb]
-            if blk.size==0 or blk.mean()<.5:continue
-            cols_=A[ya:yb,xa:xb][blk]
-            d=((cols_[:,None,:]-pal[None])**2).sum(-1).argmin(1)
-            k=np.bincount(d,minlength=len(pal)).argmax()
-            out[j,i,:3]=pal[k];out[j,i,3]=255
-        # Points isolés : un pixel dont les quatre voisins pleins s'accordent sur une autre couleur la prend.
-        for _ in range(2):
-          a=out.copy()
-          for j in range(1,CH-1):
-            for i in range(1,CW-1):
-              if not out[j,i,3]:continue
-              nb=[tuple(out[j+dy,i+dx,:3]) for dy,dx in ((1,0),(-1,0),(0,1),(0,-1)) if out[j+dy,i+dx,3]]
-              if len(nb)==4 and nb.count(nb[0])>=3 and tuple(out[j,i,:3]) not in nb:a[j,i,:3]=nb[0]
-          out=a
-        # Pixel plein sans aucun voisin : poussière de rééchantillonnage, sauf éclats et étincelles (rangées 3 à 6).
-        if r<3:
-          a=out.copy()
-          for j in range(CH):
-            for i in range(CW):
-              if out[j,i,3] and not any(0<=j+dy<CH and 0<=i+dx<CW and out[j+dy,i+dx,3] for dy in (-1,0,1) for dx in (-1,0,1) if dy or dx):a[j,i,3]=0
-          out=a
-        frames[f'{r}_{c}']=out
+        rows = []
+        for c in range(6):
+            fm = full[f'{r}_{c}']; cx, by = cols[c], base[r] + 1
+            cov = np.zeros((CH, CW)); mean = np.zeros((CH, CW, 3)); lab = np.full((CH, CW), -1)
+            for j in range(CH):
+                for i in range(CW):
+                    xa, xb = int(round(cx + (i - AX) * P)), int(round(cx + (i - AX + 1) * P))
+                    ya, yb = int(round(by + (j - AY) * P)), int(round(by + (j - AY + 1) * P))
+                    if xa < 0 or ya < 0 or xb > A.shape[1] or yb > A.shape[0]:
+                        continue
+                    blk = fm[ya:yb, xa:xb]
+                    if not blk.size:
+                        continue
+                    cov[j, i] = blk.mean()
+                    if cov[j, i] < .5:
+                        continue
+                    cs = A[ya:yb, xa:xb][blk]
+                    mean[j, i] = cs.mean(0)
+                    d = ((cs[:, None, :] - pal[None]) ** 2).sum(-1).argmin(1)
+                    lab[j, i] = np.bincount(d, minlength=len(pal)).argmax()
+            rows.append((cov, mean, lab))
+        # Stabilisation : un pixel garde la couleur de l'image précédente tant que la
+        # planche ne change pas vraiment à cet endroit (même famille, teinte proche).
+        loop = r in (0, 1, 3)
+        def settle(prev, cur):
+            pc, pm, pl = prev; cc, cm, cl = cur
+            same = (pl >= 0) & (cl >= 0) & (np.abs(cm - pm).max(-1) < 26) & (family[np.maximum(pl, 0)] == family[np.maximum(cl, 0)])
+            cl[same] = pl[same]
+        for c in range(1, 6):
+            settle(rows[c - 1], rows[c])
+        if loop:
+            settle(rows[5], rows[0])
+            for c in range(1, 6):
+                settle(rows[c - 1], rows[c])
+        for c in range(6):
+            lab = rows[c][2].copy()
+            # Aplats : un pixel isolé prend la couleur que portent au moins 5 de ses 8 voisins.
+            for j in range(1, CH - 1):
+                for i in range(1, CW - 1):
+                    if lab[j, i] < 0:
+                        continue
+                    nb = lab[j - 1:j + 2, i - 1:i + 2].ravel(); nb = np.delete(nb, 4); nb = nb[nb >= 0]
+                    if len(nb) >= 6:
+                        v, n = np.unique(nb, return_counts=True)
+                        if n.max() >= 5 and v[n.argmax()] != lab[j, i] and not (lab[j, i] == nb).any():
+                            lab[j, i] = v[n.argmax()]
+            out = np.zeros((CH, CW, 4), np.uint8)
+            on = lab >= 0
+            out[on, :3] = pal[lab[on]]; out[on, 3] = 255
+            if r < 3:
+                # Poussière de rééchantillonnage : pixel plein sans voisin.
+                pad = np.pad(on, 1)
+                alone = on & ~(sum(np.roll(np.roll(pad, dy, 0), dx, 1)[1:-1, 1:-1] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx) > 0)
+                out[alone, 3] = 0
+            frames[f'{r}_{c}'] = out
     order = [frames[f'{r}_{c}'] for r in range(7) for c in range(6)]
     sheet = np.zeros((7 * CH, 6 * CW, 4), np.uint8)
     boxes = []
@@ -134,7 +165,7 @@ def build():
                 best = pts
         ys, xs = zip(*best)
         boxes.append([int(min(xs)) - AX, int(min(ys)) - AY, int(max(xs)) + 1 - AX, int(max(ys)) + 1 - AY])
-    meta = {'w': CW, 'h': CH, 'anchor': [AX, AY], 'rows': ROWS, 'cols': 6, 'boxes': boxes,
+    meta = {'w': CW, 'h': CH, 'anchor': [AX, AY], 'rows': ROWS, 'cols': 6, 'boxes': boxes, 'grid': P,
             'palette': [list(map(int, p)) for p in pal]}
     return Image.fromarray(sheet, 'RGBA'), meta
 

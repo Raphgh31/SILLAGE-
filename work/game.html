@@ -2607,6 +2607,7 @@ function duelVeil(ox,oy){
 }
 // V61 · Scarabraise, ennemi de base du monde du feu (planche du joueur remise
 // sur grille par work/scarabraise.py), affiché à ×1,5 comme les adversaires.
+// V62 : grille de 4,2 points (44 × 29 px en jeu), dessin stabilisé sans clignotement.
 // Il patrouille son rebord, repère l'héroïne de face sur son niveau, prépare sa
 // charge en grattant le sol (1 s), fonce sans quitter son rebord, freine dans
 // la poussière puis reste un instant vulnérable. Seule la charge blesse.
@@ -2651,7 +2652,9 @@ function scarabTick(dt){
   s.t+=dt*1000
   while(s.t>=ms){s.t-=ms;s.k++}
   const loop=s.anim==='repos'||s.anim==='marche'||s.anim==='charge'
-  if(loop)s.k%=6
+  // Charge : les images 1 et 2 (corps encore haut) servent d'entrée, la boucle tourne sur 3 à 6.
+  if(s.anim==='charge'){if(s.k>=6)s.k=2+(s.k-2)%4}
+  else if(loop)s.k%=6
   const done=!loop&&s.k>=6
   if(s.hurt>=0&&(s.hurt+=dt)>.12)s.hurt=-1
   const near=Math.abs(px-s.x)<320&&Math.abs(py-s.y)<120

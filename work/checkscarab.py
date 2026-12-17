@@ -14,7 +14,17 @@ for n, b in enumerate(meta['boxes']):
     # Pieds sur la ligne commune (rangées debout), sauf la mort qui s'effondre.
     if r < 6:
         assert abs(b[3]) <= 1, f'pieds décalés {r}·{c}'
-print('Planche : 7 rangées × 6 images, pieds alignés, zones de contact relevées.')
+# V62 · Pas de clignotement : d'une image à l'autre du repos et de la marche,
+# peu de pixels communs changent de teinte (le vrai mouvement seulement).
+def churn(r, a, b):
+    A = sheet[r * meta['h']:(r + 1) * meta['h'], a * meta['w']:(a + 1) * meta['w']].astype(int)
+    B = sheet[r * meta['h']:(r + 1) * meta['h'], b * meta['w']:(b + 1) * meta['w']].astype(int)
+    both = (A[..., 3] > 0) & (B[..., 3] > 0)
+    return ((np.abs(A[..., :3] - B[..., :3]).max(-1) > 0) & both).sum() / both.sum()
+for r in (0, 1):
+    values = [churn(r, k, (k + 1) % 6) for k in range(6)]
+    assert max(values) < .3 and sum(values) / 6 < .2, f'clignotement rangée {r} : {values}'
+print('Planche : 7 rangées × 6 images, pieds alignés, zones de contact relevées, sans clignotement.')
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
