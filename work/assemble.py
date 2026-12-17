@@ -183,8 +183,13 @@ s=s.replace('setTab(impulse?', 'setTab(spin?16:impulse?').replace(" if(k===15)$(
 # les pixels ont exactement la même taille, effets et dégradés compris.
 s=s.replace("let scale=1,wide=640,","let VIEW=464,zoom=1,scale=1,wide=640,")
 s=s.replace(""" let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false""",""" const ratio=devicePixelRatio||1,dw=Math.round(innerWidth*ratio),dh=Math.round(innerHeight*ratio)
- zoom=Math.max(1,Math.round(dh/420))
- W.width=Math.ceil(dw/zoom);W.height=Math.ceil(dh/zoom)
- W.style.width=W.width*zoom/ratio+'px';W.style.height=W.height*zoom/ratio+'px'
- scale=1;wide=W.width;VIEW=W.height;g.imageSmoothingEnabled=false""")
+ // V60 · Grille fine : un pixel de l'héroïne = 2 points du canvas, un pixel des
+ // adversaires à ×1,5 = 3 points. L'écran agrandit le canvas d'un facteur entier
+ // (zoom pair en points d'écran par pixel de l'héroïne), vue d'environ 380 pixels.
+ let z=2,best=1e9
+ for(let k=2;k<=12;k+=2){const e=Math.abs(dh/k-380);if(e<best){best=e;z=k}}
+ zoom=z
+ W.width=Math.ceil(dw/(z/2));W.height=Math.ceil(dh/(z/2))
+ W.style.width=W.width*(z/2)/ratio+'px';W.style.height=W.height*(z/2)/ratio+'px'
+ scale=2;wide=W.width/2;VIEW=W.height/2;g.imageSmoothingEnabled=false""")
 Path('game.html').write_text(s)

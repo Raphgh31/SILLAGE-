@@ -4,6 +4,36 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
+## V60 · Adversaires à ×1,5
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+
+- **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
+  - 720p : ×2, vue de 360 px ;
+  - iPad : ×4, vue de 410 px ;
+  - 1080p : ×4, vue de 270 px ;
+  - 1440p : ×4, vue de 360 px ;
+  - 4K : ×6, vue de 360 px.
+
+  Réglage : `resize` dans `work/assemble.py`, `scale` vaut 2.
+- **Gardien.** Il mesure 135 px. Ses pierres font 42, 60 et 87 px, et leurs effets s'écrivent avec les pixels du Gardien (`dot` à 3 points). Il flotte en x = 2800, y = −135. Les corniches hautes passent à −170 (x 2640 et 2940), les basses restent à −112. Il a 30 points de vie au lieu de 24, plus grand donc plus facile à toucher.
+- **Bretteur.** Il mesure 102 px. Ses zones de coup, sa coupe (175 px), son balayage (135 px), sa ruée (66 px de haut, 260 à 520 px), son salto, son onde et ses étoiles suivent le facteur 1,5. Sa ruée se saute en partant un peu plus tôt.
+
+`python verifier.py` passe entièrement. Les tests de duel sautent la ruée à 220 px au lieu de 150.
+
+**Scarabraise (prochaine étape, en attente du choix de taille).** La planche `references/scarabraise.png` n'est pas sur une grille exacte : les bords sont adoucis et les pixels font environ 3,5 points. Le dessin correspond à environ 35 × 23 pixels d'origine. Comparatif dans `output/echelles-scarabraise.png` :
+
+| Option | Échelle | Taille | Hauteur par rapport à l'héroïne |
+| --- | --- | --- | --- |
+| A | ×1 | 35 × 23 px | 34 %, au genou |
+| B | ×1,5 | 53 × 35 px | 52 %, à la hanche |
+| C | ×2 | 71 × 47 px | 69 % |
+| D | ×3 | 106 × 70 px | sa taille |
+
+Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
+
 ## V59 · Grille unique et Bretteur
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=59) · [Duel, vitesse réelle puis ralenti](output/duel-v59.mp4) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Bretteur](output/comparatif-bretteur-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
@@ -35,7 +65,7 @@ Les cœurs et la jauge sont dessinés au pixel.
 
 Contrôles : `work/checkduel.py` et `work/checkboss.py` dans `python verifier.py`, qui passe entièrement. Films : `work/filmboss.py` (`ARENE=duel` pour le duel) et `work/filmcompare.py [duel]`. Les tests simulés sont faits. Restent à confirmer avec le joueur : le ressenti sur DualSense physique, la difficulté réelle des deux combats et le cadrage plus serré en 720p.
 
-V59 sur main et sur gh-pages. Grille unique : canvas à la résolution du jeu, agrandissement CSS entier (`resize` dans `work/assemble.py`), `VIEW` variable (360 à 480). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58 et v59 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
+V60 sur main et sur gh-pages. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Scarabraise : taille à choisir (A ×1, B ×1,5, C ×2, D ×3), puis nettoyage sur la grille et création. Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59 et v60 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
 
 ## Développement
 

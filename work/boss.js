@@ -6,9 +6,9 @@
 // transformation (image 34), il fait tomber des météorites selon des motifs
 // annoncés au sol. Les deux coups au sabre le touchent depuis les corniches.
 const BOSS=meta.boss,ROCKS=meta.meteors
-// V59 · Grille unique : un pixel du GIF = un pixel de jeu (BP=1).
-const ARENA_L=2280,ARENA_R=3400,BX=2800,BY=-160,BP=1
-const BOSS_HP=24,HEARTS=5,REST=[2.9,1.9]
+// V60 · Le Gardien et ses pierres à ×1,5 : un pixel du GIF = 1,5 pixel de l'héroïne.
+const ARENA_L=2280,ARENA_R=3400,BX=2800,BY=-135,BP=1.5,GS=1.5
+const BOSS_HP=30,HEARTS=5,REST=[2.9,1.9]
 const bossTest=new URLSearchParams(location.search)
 const boss={state:'dormant',frame:0,clock:0,watch:0,time:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0}
 let meteors=[],blasts=[],sparks=[],waves=[],events=[]
@@ -86,7 +86,7 @@ function rockCell(m){return ROCKS[m.group]}
 function bossVisible(){
  const sx=BX+5+Math.round(wide/2-cam)
  const top=base-VIEW*.75,bottom=base+VIEW*.25
- return sx>30&&sx<wide-30&&BY-70>top&&BY-70<bottom
+ return sx>30&&sx<wide-30&&BY-100>top&&BY-100<bottom
 }
 function bossReset(){
  Object.assign(boss,{state:'dormant',frame:0,clock:0,watch:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0})
@@ -175,11 +175,12 @@ function impactPoint(x,lean){
 function rain(x,d,kind,lean,time){
  if(boss.state==='gone'||boss.state==='dying')return
  const L=impactPoint(x,lean)
- const list=groups[kind+d*2]||groups['magma'+d*2]
+ const list=groups[kind+d*2]||groups['magma'+d*2],nd=d
+ d*=GS
  const dist=Math.hypot(L.lx-L.sx,L.ly-L.sy)
- meteors.push({kind,d,group:pick(list),sx:L.sx,sy:L.sy,lx:L.lx,ly:L.ly,top:L.top,block:L.block,
+ meteors.push({kind,d,nd,group:pick(list),sx:L.sx,sy:L.sy,lx:L.lx,ly:L.ly,top:L.top,block:L.block,
   t:0,T:time*Math.min(1.2,Math.max(.75,dist/520)),spin:(7+rand()*7)*(rand()<.5?-1:1),f0:rand()*12,lean,
-  chips:Array.from({length:d>=20?3:2},()=>({a:rand()*6.28,r:.6+rand()*.5,s:2+rand()*3,f:Math.floor(rand()*8),big:rand()<.4}))})
+  chips:Array.from({length:nd>=20?3:2},()=>({a:rand()*6.28,r:.6+rand()*.5,s:2+rand()*3,f:Math.floor(rand()*8),big:rand()<.4}))})
  if(meteors.length%3===1)bossSound('whoosh',.5)
 }
 // ---- Boucle -------------------------------------------------------------------
@@ -337,15 +338,15 @@ function bossTick(dt){
 }
 function impact(m){
  const b={x:m.lx,y:m.ly,d:m.d,kind:m.kind,top:m.top,t:0,
-  spikes:Array.from({length:m.d>=29?12:m.d>=20?9:7},()=>({a:-Math.PI*(.07+rand()*.86),l:.9+rand()*1.3,w:.22+rand()*.14})),
-  chips:Array.from({length:m.d>=29?9:m.d>=20?6:4},()=>{const a=-Math.PI*(.12+rand()*.76),v=120+rand()*260;return {x:m.lx,y:m.ly-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,f:Math.floor(rand()*8),big:rand()<.45}}),
+  spikes:Array.from({length:m.nd>=29?12:m.nd>=20?9:7},()=>({a:-Math.PI*(.07+rand()*.86),l:.9+rand()*1.3,w:.22+rand()*.14})),
+  chips:Array.from({length:m.nd>=29?9:m.nd>=20?6:4},()=>{const a=-Math.PI*(.12+rand()*.76),v=120+rand()*260;return {x:m.lx,y:m.ly-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,f:Math.floor(rand()*8),big:rand()<.45}}),
   embers:Array.from({length:14},()=>{const a=-Math.PI*(.1+rand()*.8),v=60+rand()*180;return {x:m.lx+(rand()-.5)*m.d,y:m.ly-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:rand()<.5}}),
-  smoke:Array.from({length:m.d>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
+  smoke:Array.from({length:m.nd>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
   cracks:Array.from({length:4},(_,i)=>({side:i%2?1:-1,len:m.d*(1+rand()),j:Array.from({length:8},()=>Math.round((rand()-.5)*2))}))}
  blasts.push(b)
- shake(m.d>=29?.3:.14,m.d>=29?4:m.d>=20?2:1)
- bossSound('boom',m.d>=29?1:m.d>=20?.75:.5)
- if(m.d>=29&&m.top&&m.block){
+ shake(m.nd>=29?.3:.14,m.nd>=29?4:m.nd>=20?2:1)
+ bossSound('boom',m.nd>=29?1:m.nd>=20?.75:.5)
+ if(m.nd>=29&&m.top&&m.block){
   waves.push({x:m.lx,y:m.ly,l:m.block.l,r:m.block.r,t:0})
   bossSound('wave',.7)
  }
@@ -372,11 +373,14 @@ function layerReady(){
   layer.img=layer.x.createImageData(layer.w,layer.h);layer.u32=new Uint32Array(layer.img.data.buffer)
  }
 }
-function dot(x,y,c,a=1){
+// Taille du point en points du canvas : 3 pour le Gardien et le Bretteur (×1,5).
+function dot(x,y,c,a=1,k=3){
  if(a<=0)return
- x=Math.round(x);y=Math.round(y)
- if(x<0||y<0||x>=layer.w||y>=layer.h)return
- layer.u32[y*layer.w+x]=ink(c,a);layer.used=true
+ const cx=Math.floor(x*scale/k)*k,cy=Math.floor(y*scale/k)*k
+ if(cx<0||cy<0||cx+k>layer.w||cy+k>layer.h)return
+ const v=ink(c,a)
+ for(let j=0;j<k;j++){const row=(cy+j)*layer.w+cx;for(let i=0;i<k;i++)layer.u32[row+i]=v}
+ layer.used=true
 }
 function flushLayer(){
  if(!layer.used)return
@@ -468,12 +472,14 @@ function drawRock(m,ox,oy){
   r.crown.forEach((a,i)=>{const e=Math.abs(Math.atan2(Math.sin(a-want),Math.cos(a-want)));if(e<err){err=e;best=i}})
   f=best
  }
- g.drawImage(imgs.meteors,f*C,r.y,C,C,Math.round(ox+m.x-C/2),Math.round(oy+m.y-C/2),C,C)
+ const k=GS*scale
+ g.drawImage(imgs.meteors,f*C,r.y,C,C,Math.round((ox+m.x)*scale-C*k/2),Math.round((oy+m.y)*scale-C*k/2),C*k,C*k)
 }
 function chipCell(big,f,x,y,ox,oy,a=1){
  const r=ROCKS[groups[big?'eclat11':'eclat8'][0]],C=r.c
  g.globalAlpha=a
- g.drawImage(imgs.meteors,(f%r.n)*C,r.y,C,C,Math.round(ox+x-C/2),Math.round(oy+y-C/2),C,C)
+ const k=GS*scale
+ g.drawImage(imgs.meteors,(f%r.n)*C,r.y,C,C,Math.round((ox+x)*scale-C*k/2),Math.round((oy+y)*scale-C*k/2),C*k,C*k)
  g.globalAlpha=1
 }
 function drawBlast(b,ox,oy){
@@ -590,7 +596,7 @@ const foes=[{bar:()=>boss.bar,hp:()=>boss.hp,lag:()=>boss.lag,max:BOSS_HP,fill:P
 const HEART=['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....']
 function drawHud(){
  const foe=foes.reduce((a,f)=>f.bar()>a.bar()?f:a,foes[0]),a=foe.bar()
- const css=W.width/innerWidth,under=Math.round(70*css)
+ const css=W.width/innerWidth/scale,under=Math.round(70*css)
  const wideScreen=innerWidth>=900
  g.save()
  if(a>.02){
@@ -624,9 +630,10 @@ function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 // Vue : dans l'arène, la caméra garde le boss et le sol dans le cadre.
 // Le cadre glisse vers le boss, dans la limite déjà fixée autour du joueur.
 function arenaFocus(x){
+ // Cadre tiré vers le centre du Gardien (torse et cape).
  // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
  if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
- return x+(BX+25-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
+ return x+(BX+38-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
 }
 function arenaWeight(){return BOSS?clamp((px-ARENA_L+120)/240,0,1)**2:0}
 function arenaBase(goal){

@@ -5,7 +5,8 @@
 // frappe au sol et retour en garde. Les gestes s'orientent vers l'héroïne par
 // effet miroir. Dans le GIF, la ruée reste sur place : en jeu, elle traverse
 // l'arène à grande vitesse. Le salto retombe là où se trouvait l'héroïne.
-const DUEL=meta.duel,DUEL_L=3440,DUEL_R=4600,DUEL_HP=28,DUEL_START=3960
+// V60 · Le Bretteur à ×1,5 : un pixel du GIF = 1,5 pixel de l'héroïne (102 px de haut).
+const DUEL=meta.duel,DUEL_L=3440,DUEL_R=4600,DUEL_HP=28,DUEL_START=3960,DS=1.5
 // [images, durée par image en ms, sens d'origine (+1 droite, -1 gauche)]
 const MOVES={
  guard:{frames:[0,1,2,1],ms:150,face:1},
@@ -55,12 +56,12 @@ function startMove(name,tell=0){
  duel.tell=tell;duel.frame=m.frames[0];duel.struck.clear()
  if(name==='dash'){
   // La ruée dépasse l'héroïne pour finir derrière elle.
-  const dist=clamp(Math.abs(px-duel.x)+95,200,470)
+  const dist=clamp(Math.abs(px-duel.x)+140,260,520)
   duel.from=duel.x;duel.to=clamp(duel.x+duel.s*dist,DUEL_L+30,DUEL_R-30)
  }
  if(name==='salto'){
   duel.from=duel.x;duel.to=clamp(px+vx*.25,DUEL_L+30,DUEL_R-30)
-  if(Math.abs(duel.to-duel.from)>340)duel.to=duel.from+Math.sign(duel.to-duel.from)*340
+  if(Math.abs(duel.to-duel.from)>400)duel.to=duel.from+Math.sign(duel.to-duel.from)*400
  }
  if(name==='arc')bossSound('swish',.9)
  if(name==='sweep')bossSound('spin',.9)
@@ -93,9 +94,9 @@ function decide(){
  const d=Math.abs(px-duel.x),p2=duelPhase2()
  // Seconde phase : l'animation entière du GIF, enchaînée, environ une fois sur trois.
  if(p2&&duel.last!=='full'&&rand()<.33){duel.last='full';return plan(PLANS.full)}
- const options=d<80?[['sweep',4],['arc',3],['salto',2],['feint',1]]:
-  d<170?[['arc',4],[p2?'cross':'sweep',2.5],['salto',3],[p2?'rush':'dash',1.5],['feint',1]]:
-  d<330?[['salto',4],[p2?'rush':'dash',4],['feint',.6]]:[[p2?'rush':'dash',1]]
+ const options=d<115?[['sweep',4],['arc',3],['salto',2],['feint',1]]:
+  d<250?[['arc',4],[p2?'cross':'sweep',2.5],['salto',3],[p2?'rush':'dash',1.5],['feint',1]]:
+  d<440?[['salto',4],[p2?'rush':'dash',4],['feint',.6]]:[[p2?'rush':'dash',1]]
  const weight=([n,w])=>n===duel.last?w*.3:w
  let x=rand()*options.reduce((a,o)=>a+weight(o),0)
  for(const o of options)if((x-=weight(o))<=0){duel.last=o[0];return plan(PLANS[o[0]])}
@@ -112,7 +113,7 @@ function duelStep(dt){
  // Déplacements : pas en avant de la coupe, recul du balayage, ruée et salto.
  if(m.step){
   const [a,b,dist]=m.step,i0=m.frames.indexOf(a),i1=m.frames.indexOf(b)
-  if(k>=i0&&k<=i1)duel.x=clamp(duel.x+duel.s*dist*dt*1000/((i1-i0+1)*msOf(m,0)),DUEL_L+30,DUEL_R-30)
+  if(k>=i0&&k<=i1)duel.x=clamp(duel.x+duel.s*dist*DS*dt*1000/((i1-i0+1)*msOf(m,0)),DUEL_L+30,DUEL_R-30)
  }
  if(name==='dash'&&k>=1){
   const total=m.ms.slice(1).reduce((a,b)=>a+b,0),done=m.ms.slice(1,k).reduce((a,b)=>a+b,0)+duel.t
@@ -140,8 +141,8 @@ let veilDuel=0
 function fallStars(){
  // Seconde phase : les étoiles de la coupe céleste retombent devant le bretteur.
  for(let i=0;i<6;i++){
-  const x=clamp(duel.x+duel.s*(40+i*34+rand()*18),DUEL_L+10,DUEL_R-10)
-  stars.push({x,y:-120-rand()*30,vy:20+rand()*20,t:0,delay:i*.12,land:0})
+  const x=clamp(duel.x+duel.s*(60+i*50+rand()*26),DUEL_L+10,DUEL_R-10)
+  stars.push({x,y:-180-rand()*40,vy:20+rand()*20,t:0,delay:i*.12,land:0})
  }
 }
 function duelBox(){
@@ -149,7 +150,7 @@ function duelBox(){
  return mirrorBox(b)
 }
 function mirrorBox(b){
- return duel.face>0?{l:duel.x+b[0],r:duel.x+b[2],t:b[1],b:b[3]}:{l:duel.x-b[2],r:duel.x-b[0],t:b[1],b:b[3]}
+ return duel.face>0?{l:duel.x+b[0]*DS,r:duel.x+b[2]*DS,t:b[1]*DS,b:b[3]*DS}:{l:duel.x-b[2]*DS,r:duel.x-b[0]*DS,t:b[1]*DS,b:b[3]*DS}
 }
 const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
 function duelTick(dt){
@@ -198,7 +199,7 @@ function duelTick(dt){
  for(const w of shocks){
   w.t+=dt
   for(const side of [-1,1]){
-   const x=w.x+side*(26+w.t*360)
+   const x=w.x+side*(39+w.t*400)
    if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x)
   }
  }
@@ -284,9 +285,10 @@ function duelWhiteCell(f){
 }
 function duelBack(ox,oy){
  if(!DUEL||ox+DUEL_R<0||ox+3400>wide)return
- const b=duelBackdropCanvas(),top=-(DUEL.floor.length-1)-140
+ const b=duelBackdropCanvas(),top=(-(DUEL.floor.length-1)-140)*DS
  g.imageSmoothingEnabled=true
- g.drawImage(b,0,0,b.width,b.height,Math.round(ox+3400),Math.round(oy+top),DUEL_R-3400,b.height)
+ // Une ligne du fond du GIF = 3 points du canvas, alignée sur les pieds.
+ g.drawImage(b,0,0,b.width,b.height,Math.round((ox+3400)*scale),Math.round((oy+top)*scale),Math.round((DUEL_R-3400)*scale),b.height*DS*scale)
  g.imageSmoothingEnabled=false
  if(!veilDuel)drawDuel(ox,oy)
 }
@@ -294,8 +296,9 @@ function drawDuel(ox,oy){
  if(duel.state==='gone')return
  const f=duel.frame,{w,h,cols}=DUEL,[ax,ay]=DUEL.anchor
  g.save()
- g.translate(Math.round(ox+duel.x+(duel.hurt>=0&&duel.hurt<.1?duel.recoil:0)),Math.round(oy))
- if(duel.face<0)g.scale(-1,1)
+ g.translate(Math.round((ox+duel.x+(duel.hurt>=0&&duel.hurt<.1?duel.recoil*DS:0))*scale),Math.round(oy*scale))
+ // Chaque pixel du GIF devient un carré de 3 points du canvas.
+ g.scale(duel.face<0?-DS*scale:DS*scale,DS*scale)
  if(duel.state==='dying'){
   const c=duel.t
   if(c>.8){g.globalAlpha=Math.max(0,1-(c-.8)/.9);g.translate(0,-Math.round((c-.8)*16))}
@@ -308,7 +311,7 @@ function drawDuel(ox,oy){
 function duelMarks(ox,oy){
  // Ombre d'arrivée du salto et points d'impact des étoiles.
  if(duel.state==='act'&&duel.move==='salto'){
-  const u=clamp((duel.k*70+duel.t)/770,0,1),half=Math.round(14+16*u)
+  const u=clamp((duel.k*70+duel.t)/770,0,1),half=Math.round(21+24*u)
   for(let x=-half;x<=half;x++)if(Math.abs(x)<half*.6||(x+Math.floor(duel.clock*30))%3)dot(ox+duel.to+x,oy-1,Math.abs(x)<half*.3?'#e8fbff':'#7ff0e0',.35+.6*u)
  }
  if(duel.state==='tell'&&duel.pending==='salto'){
@@ -324,7 +327,7 @@ function duelFront(ox,oy){
  if(!DUEL)return
  // Scintillement d'alerte à la pointe de la lame, avant chaque geste.
  if(duel.state==='tell'){
-  const [tx,ty]=DUEL.tip,x=ox+duel.x+(duel.face>0?tx:-tx),y=oy+ty,p=Math.min(1,duel.glint/Math.max(.1,duel.tell))
+  const [tx,ty]=DUEL.tip,x=ox+duel.x+(duel.face>0?tx:-tx)*DS,y=oy+ty*DS,p=Math.min(1,duel.glint/Math.max(.1,duel.tell))
   const r=Math.round(2+4*Math.sin(p*Math.PI))
   for(let i=-r;i<=r;i++){dot(x+i,y,'#ffffff',1-Math.abs(i)/(r+1));dot(x,y+i,'#ffffff',1-Math.abs(i)/(r+1))}
   dot(x-1,y-1,'#7ff0e0');dot(x+1,y-1,'#7ff0e0');dot(x-1,y+1,'#7ff0e0');dot(x+1,y+1,'#7ff0e0')
@@ -343,7 +346,7 @@ function duelFront(ox,oy){
  for(const w of shocks){
   const q=w.t/.8
   for(const side of [-1,1]){
-   const x=w.x+side*(26+w.t*360),h=Math.round(14*(1-q))
+   const x=w.x+side*(39+w.t*400),h=Math.round(21*(1-q))
    for(let k=0;k<9;k++)for(let y=0;y<h-k*.8;y++)dot(ox+x-side*k,oy-1-y,y<h*.4?'#efe7d9':y<h*.8?'#c9bfae':'#9c9486',(1-q)*.95)
   }
  }

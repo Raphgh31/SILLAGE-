@@ -60,7 +60,7 @@ with sync_playwright() as pw:
       check(Math.abs(duel.x-x0)>=200&&t0<.75,'ruée rapide ('+Math.round(Math.abs(duel.x-x0))+' px)')
       fresh(hx,side,dx+side*260);plan([['focus'],['dash'],['brake']])
       until(()=>duel.move==='dash')
-      until(()=>{if(ground&&Math.abs(duel.x-px)<120&&duel.frame>=37)jumpPress();return duel.move!=='dash'})
+      until(()=>{if(ground&&Math.abs(duel.x-px)<220&&duel.frame>=38)jumpPress();return duel.move!=='dash'})
       check(hearts===5,'sauter par-dessus la ruée')
       // Parade en garde, riposte après deux parades.
       fresh(dx-side*40,side,dx);duel.wait=99

@@ -34,7 +34,7 @@ block(184,-458,124,36)
 // Corniches de l'arène : la haute de gauche fait face au torse du boss,
 // celle du centre passe sous sa cape, celles de droite servent à l'esquive.
 // Les basses laissent passer le personnage debout dessous (82 px au moins).
-for(const [l,t,w] of [[2500,-112,110],[2650,-190,110],[2800,-112,110],[2950,-190,110],[3100,-112,110]]){
+for(const [l,t,w] of [[2490,-112,110],[2640,-170,110],[2790,-112,110],[2940,-170,110],[3090,-112,110]]){
  block(l,t,w,34);blocks[blocks.length-1].arena=true
 }
 }

@@ -8,7 +8,7 @@ L'exigence se mesure, elle ne se devine pas. Chaque ennemi reçoit une note de 0
 
 | Capacité | Valeur (V58) |
 | --- | --- |
-| Grille | un seul pixel pour tous : un pixel de dessin = un pixel de jeu (V59) |
+| Échelles | héroïne ×1 (pixel de référence), adversaires à ×1,5 : leurs pixels valent 1,5 pixel de l'héroïne (V60) |
 | Héroïne | 68 px de haut |
 | Course | 316 px/s (395 px/s sous Fury) |
 | Saut | 132 px de haut, environ 0,8 s en l'air |
@@ -67,7 +67,7 @@ Les rangs suivent la mer, comme le nom du jeu : du vent qui ride la surface à l
 
 ### Le Gardien des météores · rang III, Houle · 13 sur 24
 
-*Nom provisoire, à choisir. Prototype V57, attaque du personnage revue en V58, ramené à la grille unique en V59 : 89 px de haut, pierres de 28, 40 et 58 px. Première arène de la salle grise, `/?boss`.*
+*Nom provisoire, à choisir. Prototype V57, attaque du personnage revue en V58, affiché à ×1,5 en V60 : 135 px de haut, pierres de 42, 60 et 87 px, 30 points de vie. Première arène de la salle grise, `/?boss`.*
 
 Le boss flotte au-dessus de l'arène, bras croisés. Deux secondes après être apparu à l'écran, il ouvre les mains et fait tomber des météorites, puis se transforme et déclenche une seconde pluie. Il se frappe au sabre depuis la corniche haute de gauche, face au torse, ou depuis la corniche centrale, sous la cape.
 
@@ -77,7 +77,7 @@ Le boss flotte au-dessus de l'arène, bras croisés. Deux secondes après être 
 | Marge | 2 | brèche d'environ 170 px dans le rideau, 150 px dans la tenaille avant la dernière pierre ; entre deux impacts voisins, 47 px seulement |
 | Densité | 3 | 8 pierres simultanées dans le rideau (9 en seconde phase) |
 | Mobilité | 2 | sauter l'onde de choc, monter sur les corniches pour frapper |
-| Endurance | 3 | 24 coups à donner, environ 45 à 90 s de combat |
+| Endurance | 3 | 30 coups à donner, environ 45 à 90 s de combat |
 | Sanction | 1 | un cœur sur cinq, recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de l'arène |
 | **Total** | **13** | haut du rang III : exigeant, comme ressenti |
 
@@ -100,14 +100,14 @@ Fichiers : `work/boss.js` (combat), `work/boss.py` (copie du GIF), `work/meteors
 
 ### Le Bretteur · rang III, Houle · 12 sur 24 (13 en seconde phase)
 
-*Nom provisoire, à choisir. Prototype V59, copie au pixel près des 79 images du GIF, à la taille de l'héroïne (67 px). Seconde arène de la salle grise, `/?duel`.*
+*Nom provisoire, à choisir. Prototype V59, copie au pixel près des 79 images du GIF, affichée à ×1,5 en V60 : 102 px de haut, une fois et demie l'héroïne. Seconde arène de la salle grise, `/?duel`.*
 
 Un duel au sol. Une herse ferme l'arène quand il salue d'une levée de sabre. En garde, il pare tout coup venu de face : l'héroïne recule d'un pas, et deux parades d'affilée déclenchent sa riposte. On le touche pendant ses gestes et surtout pendant ses retours en garde. Avant chaque coup, la pointe de sa lame scintille (0,45 à 0,5 s). Parfois elle scintille pour rien : c'est une feinte.
 
 | Critère | Note | Mesure |
 | --- | --- | --- |
 | Préavis | 3 | scintillement de 0,45 s avant la riposte, 0,5 s avant la coupe et le salto ; concentration de 0,84 s avant la ruée ; ombre d'arrivée pendant tout le salto (0,77 s) |
-| Marge | 2 | la coupe porte à 117 px devant lui, le balayage à 90 px de chaque côté ; la ruée (44 px de haut) se franchit d'un saut |
+| Marge | 2 | la coupe porte à 175 px devant lui, le balayage à 135 px de chaque côté ; la ruée (66 px de haut) se franchit d'un saut lancé tôt |
 | Densité | 1 | lui seul, plus l'onde de la frappe ; six étoiles filantes en seconde phase (note 2) |
 | Mobilité | 2 | saut au bon moment (ruée, onde au sol), recul hors de portée, retour au contact |
 | Endurance | 3 | 28 coups à donner, environ trois par ouverture, 60 à 90 s de combat |
@@ -119,9 +119,9 @@ Ce qui fait sa difficulté n'apparaît qu'en partie dans la note : il faut lire 
 | Geste | Images du GIF | Préavis | Réponse attendue |
 | --- | --- | --- | --- |
 | Salut | 72 à 78 | — | se placer |
-| Coupe céleste | 3 à 11 | 0,5 s | reculer hors de portée, puis frapper pendant le retour |
-| Balayage tournant | 12 à 21 | 0,45 s | s'écarter de 90 px, frapper quand il se relève |
-| Concentration puis ruée | 22 à 35, puis 36 à 50 | 0,84 s | sauter au passage ; elle traverse 200 à 470 px en 0,72 s |
+| Coupe céleste | 3 à 11 | 0,5 s | reculer hors de portée (175 px), puis frapper pendant le retour |
+| Balayage tournant | 12 à 21 | 0,45 s | s'écarter de 135 px, frapper quand il se relève |
+| Concentration puis ruée | 22 à 35, puis 36 à 50 | 0,84 s | sauter tôt au passage ; elle traverse 260 à 520 px en 0,72 s |
 | Salto puis frappe au sol | 51 à 61, puis 62 à 71 | 0,5 s et ombre d'arrivée | quitter l'ombre, sauter l'onde, frapper pendant le retour |
 | Feinte | 2 (scintillement) | 0,55 s | ne pas frapper sa garde |
 | Chancellement | 22 et 23 | — | après quatre coups en moins de 1,8 s (une fois toutes les 7 s) ; sinon, trois coups déclenchent un balayage |

@@ -1,9 +1,10 @@
 Pour Claude Code ou Codex, lire également CLAUDE.md pour le lancement, les tests et la publication.
 
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V59 priment) et lance la V59 : https://raphgh31.github.io/SILLAGE-/?duel&v=59.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V60 priment) et lance la V60 : https://raphgh31.github.io/SILLAGE-/?duel&v=60.
 
 Où on en est :
 - V57 : premier combat de boss. La salle grise s'élargit à droite sur une arène. Le boss est la copie au pixel près de mon GIF (77 images, devant le gris du GIF). Deux secondes après son apparition, il joue l'animation. À l'ouverture des mains, puis pendant la transformation, des météorites tombent selon des motifs annoncés au sol. On le frappe au sabre depuis les corniches. Il a 24 points de vie, le joueur 5 cœurs. Films : output/boss-v57.mp4 et output/comparatif-boss-v57.mp4.
+- V60 : le Gardien et le Bretteur sont affichés à ×1,5 (pixels égaux à l'intérieur de chaque personnage), le décor ne sera pas en pixel art. Prochain ennemi : le Scarabraise, ennemi de base du monde du feu, taille à choisir (output/echelles-scarabraise.png).
 - V59 : jeu entier sur une grille de pixels égaux (agrandissement entier), Gardien ramené à ×1 avec des météorites à son échelle, second adversaire : le Bretteur, copie au pixel près de mon GIF, duel au sol dans une seconde arène (/?duel), parade, feintes, ruée qui traverse l'arène, salto et frappe au sol, 28 points de vie. Les deux sont en III · Houle dans le bestiaire.
 - V58 : attaque au sol réactive (premier arc en 65 ms, plus de petit pas avant le coup, enchaînement et annulations), mêmes dessins. Bestiaire dans BESTIAIRE.md : six critères, cinq rangs (Brise, Courant, Houle, Tempête, Lame de fond) ; le boss est en III · Houle.
 - La pirouette au sabre (V52 à V55) reste suspendue. Ses dessins restent dans Planches → Pirouette et dans work/pirouette.py ; SPIN_ON dans work/room.js la réactive. L'attaque en vol ne fait rien.
