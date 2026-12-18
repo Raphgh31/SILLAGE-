@@ -1,10 +1,20 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V66 du 18 décembre 2026**
+**Salle grise · V67 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v66`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V66 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v67`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V67 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V67 · Impacts
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+
+[Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
+
+Les deux arcs du sabre conservent leurs portées. Un arc ne peut toucher une même cible qu’une fois, même si elle change de pose. La garde du Bastion absorbe trois quarts du dégât. Le cinquième blocage la brise si le Bastion survit. Le noyau pulse pendant la fenêtre de double dégât.
+
+Le moteur appelle `impactFrame(dt)` après la lecture de la manette. Les tests de logique qui appellent `tick` directement ignorent la pause. Pour vérifier le temps réel, utiliser `work/checkimpacts.py`. Le jeu autonome embarque les effets. Les exports HD optionnels peuvent être recherchés avec `?hd` après restauration locale.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |

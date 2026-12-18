@@ -70,7 +70,7 @@ const CUT2=[[18,35,60],[19,60,380],[20,45,200],[21,40,80],[22,40,40],[23,40,30],
 const RETURN=meta.return_clip.map((p,i)=>[p,40,i<2?20:0])
 const ARC_END={cut1:210,cut2:180}
 let atk={seq:'cut1',t:0}
-function startAttack(){atk={seq:'cut1',t:0}}
+function startAttack(){attackCount++;atk={seq:'cut1',t:0}}
 function attackSeq(){return atk.seq==='cut1'?CUT1:atk.seq==='guard'?GUARD:atk.seq==='cut2'?CUT2:RETURN}
 // Saut, dash et nouvel appui en file dès que l'arc en cours est achevé.
 function attackOpen(){return mode!=='attack'||!(atk.seq in ARC_END)||atk.t>=ARC_END[atk.seq]}
@@ -181,7 +181,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -191,6 +191,7 @@ function dropStart(){
 }
 dropStart()
 function resetRoom(){
+ resetHits()
  spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null

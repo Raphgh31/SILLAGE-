@@ -33,7 +33,7 @@ s=s.replace('if(att&&!past[0])action', 'if((btn(2)&&!past[4])||(btn(raw?0:1)&&!p
 s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?0:1)]')
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
 s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
-s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+Path('boss.js').read_text()+Path('duel.js').read_text()+Path('scarab.js').read_text()+Path('fauche.js').read_text()+Path('bastion.js').read_text()+s[s.index('let tab=0'):]
+s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+Path('boss.js').read_text()+Path('duel.js').read_text()+Path('scarab.js').read_text()+Path('fauche.js').read_text()+Path('bastion.js').read_text()+Path('impacts.js').read_text()+s[s.index('let tab=0'):]
 s=s.replace('tab===4','tab===11').replace('tab!==4','tab!==11').replace('k===4','k===11')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
 s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','Minutage du premier")
@@ -75,7 +75,7 @@ s=s.replace("mode==='idle'?3:0);if(!ground&&ids.includes(pose))","mode==='idle'?
 # The optional HD frames are restored separately in a Git checkout.
 s=s.replace("if(location.protocol==='file:'){$('offline').hidden=true;$('images').hidden=true}", """$('images').hidden=$('hd').hidden=true
 if(location.protocol==='file:')$('offline').hidden=true
-else {
+else if(new URLSearchParams(location.search).has('hd')){
  const optional=(id,path)=>fetch(path,{method:'HEAD'}).then(r=>{
   if(r.ok&&!r.headers.get('content-type')?.includes('text/html'))$(id).hidden=false
  }).catch(()=>{})
@@ -192,4 +192,10 @@ s=s.replace(""" let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(inn
  W.width=Math.ceil(dw/(z/2));W.height=Math.ceil(dh/(z/2))
  W.style.width=W.width*(z/2)/ratio+'px';W.style.height=W.height*(z/2)/ratio+'px'
  scale=2;wide=W.width/2;VIEW=W.height/2;g.imageSmoothingEnabled=false""")
+s=s.replace("gamepad();while(dt>0){let d=Math.min(dt,1/240);tick(d);dt-=d}render()", "gamepad();impactFrame(dt);render()")
+s=s.replace("function action(m){", """function action(m){
+ if(hits.locked&&hits.stop>0&&!gallery.open){
+  if(hits.inputs.length<6)hits.inputs.push(m)
+  return
+ }""")
 Path('game.html').write_text(s)

@@ -13,7 +13,7 @@ const bossTest=new URLSearchParams(location.search)
 const boss={state:'dormant',frame:0,clock:0,watch:0,time:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0}
 let meteors=[],blasts=[],sparks=[],waves=[],events=[]
 let hearts=HEARTS,invuln=0,quake=[0,0],shakeTime=0,shakePower=0,downTime=0,veil=0
-let lastAttackAge=Infinity,attackCount=0,struck=new Set()
+let attackCount=0,struck=new Set()
 let seed=0x51a6e
 function rand(){
  seed=seed+0x6D2B79F5|0
@@ -27,7 +27,7 @@ const PAL={ink:'#1d1d1c',deep:'#2b2a2f',slate:'#3c3d42',mauve:'#644e54',warm:'#7
  teal:'#419275',cyan:'#52d8bc',spark:'#b1fcfb',bolt:'#78f7ef',glow:'#52698e'}
 
 // ---- Feuilles d'images -------------------------------------------------------
-let bossMask=null,whiteCells=[],sheetData=null
+let whiteCells=[],sheetData=null
 function bossSheet(){
  if(sheetData)return sheetData
  const c=document.createElement('canvas')
@@ -40,11 +40,13 @@ function bossSheet(){
 function solidAt(d,i){
  return d[i+3]&&Math.max(Math.abs(d[i]-BOSS.grey),Math.abs(d[i+1]-BOSS.grey),Math.abs(d[i+2]-BOSS.grey))>30
 }
+const movingMasks=[]
 function hurtMask(){
- if(bossMask)return bossMask
+ const f=boss.frame
+ if(movingMasks[f])return movingMasks[f]
  const {data,width}=bossSheet(),pts=[]
- for(let y=0;y<BOSS.h;y++)for(let x=0;x<BOSS.w;x++)if(solidAt(data,(y*width+x)*4))pts.push([x,y])
- return bossMask=pts
+ for(let y=0;y<BOSS.h;y++)for(let x=0;x<BOSS.w;x++)if(solidAt(data,((Math.floor(f/BOSS.cols)*BOSS.h+y)*width+f%BOSS.cols*BOSS.w+x)*4))pts.push([x,y])
+ return movingMasks[f]=pts
 }
 // Silhouette blanche de l'image courante, comme les éclairs blancs du GIF.
 function whiteCell(f){
@@ -192,15 +194,18 @@ function circleHits(cx,cy,r,box){
  const x=clamp(cx,box.l,box.r),y=clamp(cy,box.t,box.b)
  return (x-cx)**2+(y-cy)**2<r*r
 }
-function hurtPlayer(from){
+function hurtPlayer(from,source='lame',kind='blessure'){
  if(invuln>0||downTime>0||gallery.open)return
+ const beforeHit=mode
  hearts--;invuln=1.4;scarHud=4
  const side=Math.sign(px-from)||-dir
  vault=null;corner=null;impulse=null;spin=null;feline=null;flipping=false
  mode='air';ground=false;wall=wallGrace=lastWall=spentWall=0;releasedFace=null
  age=airTime=entryLeft=landing=0;runningJump=compactLanding=false;launchRise=0;slideHeight=false;risingAt=Infinity
  vx=side*200;vy=-310;launchLock=.24;queued='';jumpRequest=0;followUp=false;dir=-side
- shake(.22,3);bossSound('hurt',.9)
+ feedback(kind,px-side*8,py-39,side,source,'héroïne',1,beforeHit,'chair')
+ hits.last.origin=[from,py-39]
+ bossSound('hurt',.52)
  if(hearts<=0)downTime=1.1
 }
 function respawn(){
@@ -231,27 +236,28 @@ function slashBox(){
  return {cut,l,r,t:py+top,b:py+bottom}
 }
 function strikeBoss(){
- if(mode==='attack'&&age<lastAttackAge)attackCount++
- lastAttackAge=mode==='attack'?age:Infinity
  if(boss.state==='dying'||boss.state==='gone')return
  const s=slashBox()
  if(!s)return
  const key=attackCount*4+s.cut
  if(struck.has(key))return
  const bob=bossBob(),ox=BX-BOSS.anchor[0]*BP,oy=BY-BOSS.anchor[1]*BP+bob*BP
+ if(s.r<=ox||s.l>=ox+BOSS.w*BP||s.b<=oy||s.t>=oy+BOSS.h*BP)return
  let hit=null
  for(const [x,y] of hurtMask()){
   const wx=ox+x*BP,wy=oy+y*BP
-  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){hit=[wx,wy];break}
+  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){
+   hit=contact(s,{l:wx,r:wx+BP,t:wy,b:wy+BP})
+   if(hit)break
+  }
  }
  if(!hit)return
  struck.add(key);if(struck.size>40)struck.clear(),struck.add(key)
- boss.hp=Math.max(0,boss.hp-1);boss.hurt=0;boss.recoil=dir;boss.lagWait=.45
+ blade(boss,s,hit,'Gardien','astre',1);boss.hurt=0;boss.recoil=dir;boss.lagWait=.45
  if(boss.state==='dormant'){boss.watch=Math.max(boss.watch,1.6)}
- burst(hit[0],hit[1],dir)
- shake(.09,2);bossSound('hit',1)
+
  if(!boss.hp){
-  boss.state='dying';boss.clock=0;events=[]
+  boss.state='dying';boss.clock=0;events=[];meteors=[];waves=[];blasts=[]
   bossSound('flash',1)
  }
 }
@@ -267,7 +273,11 @@ function bossTick(dt){
  if(!BOSS)return
  boss.time+=dt
  invuln=Math.max(0,invuln-dt)
- if(shakeTime>0){shakeTime-=dt;quake=[Math.round((rand()-.5)*2*shakePower),Math.round((rand()-.5)*2*shakePower)]}else{quake=[0,0];shakePower=0}
+ if(shakeTime>0){
+  shakeTime=Math.max(0,shakeTime-dt)
+  const k=shakePower*Math.min(1,shakeTime/.14)
+  quake=[Math.round(Math.sin(shakeTime*84)*k),Math.round(Math.sin(shakeTime*125)*k*.6)]
+ }else{quake=[0,0];shakePower=0}
  if(boss.hurt>=0&&(boss.hurt+=dt)>.2)boss.hurt=-1
  if(boss.lagWait>0)boss.lagWait-=dt
  else boss.lag+=(boss.hp-boss.lag)*(1-Math.exp(-dt*5))
@@ -316,13 +326,13 @@ function bossTick(dt){
   m.t+=dt
   const s=Math.min(1,m.t/m.T),e=.38*s+.62*s*s
   m.x=m.sx+(m.lx-m.sx)*e;m.y=m.sy+(m.ly-m.sy)*e
-  if(circleHits(m.x,m.y,m.d*.82,box))hurtPlayer(m.x)
+  if(circleHits(m.x,m.y,m.d*.82,box))hurtPlayer(m.x,'météore','charge')
   if(s>=1)impact(m)
  }
  meteors=meteors.filter(m=>m.t<m.T)
  for(const b of blasts){
   b.t+=dt
-  if(b.t<.13&&circleHits(b.x,b.y-b.d*.5,b.d*1.25,box))hurtPlayer(b.x)
+  if(b.t<.13&&circleHits(b.x,b.y-b.d*.5,b.d*1.25,box))hurtPlayer(b.x,'explosion')
   for(const c of b.chips){
    c.vy+=1300*dt;c.x+=c.vx*dt;c.y+=c.vy*dt
    if(c.y>b.y&&c.vy>0&&b.top&&Math.abs(c.x-b.x)<400){c.y=b.y;c.vy*=-.34;c.vx*=.6}
@@ -335,7 +345,7 @@ function bossTick(dt){
   const reach=w.t*300
   for(const side of [-1,1]){
    const x=w.x+side*reach
-   if(w.t<1.3&&x>w.l&&x<w.r&&ground&&Math.abs(py-w.y)<1&&Math.abs(px-x)<14)hurtPlayer(w.x)
+   if(w.t<1.3&&x>w.l&&x<w.r&&ground&&Math.abs(py-w.y)<1&&Math.abs(px-x)<14)hurtPlayer(w.x,'onde')
   }
  }
  waves=waves.filter(w=>w.t<1.5)
@@ -351,7 +361,7 @@ function impact(m){
   smoke:Array.from({length:m.nd>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
   cracks:Array.from({length:4},(_,i)=>({side:i%2?1:-1,len:m.d*(1+rand()),j:Array.from({length:8},()=>Math.round((rand()-.5)*2))}))}
  blasts.push(b)
- shake(m.nd>=29?.3:.14,m.nd>=29?4:m.nd>=20?2:1)
+ if(Math.abs(m.lx-px)<155)feedback(m.nd>=29?'sol':'projectile',m.lx,m.ly,Math.sign(px-m.lx),'météore','sol',0,'chute','roche')
  bossSound('boom',m.nd>=29?1:m.nd>=20?.75:.5)
  if(m.nd>=29&&m.top&&m.block){
   waves.push({x:m.lx,y:m.ly,l:m.block.l,r:m.block.r,t:0})
@@ -417,7 +427,7 @@ function drawBoss(ox,oy){
   g.restore()
   return
  }
- const white=boss.hurt>=0&&boss.hurt<.07
+ const white=boss.hurt>=0&&boss.hurt<.035*hits.flash
  if(white)g.drawImage(whiteCell(f),0,0,w,h,x,y,dw,dh)
  else g.drawImage(imgs.boss,f%cols*w,Math.floor(f/cols)*h,w,h,x,y,dw,dh)
 }
@@ -591,10 +601,11 @@ function bossFront(ox,oy){
  duelVeil(ox,oy)
  if(veil){
   // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
-  g.globalAlpha=veil;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
+  g.globalAlpha=veil*hits.flash;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
   g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
   if(boss.state==='cast')drawBoss(ox,oy)
  }
+ drawHits(ox,oy)
  drawHud()
  if(downTime>0){
   g.globalAlpha=clamp(1-downTime/1.1,0,1)*.92;g.fillStyle='#131416';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
@@ -658,7 +669,7 @@ function arenaBase(goal){
 
 // ---- Sons de synthèse ----------------------------------------------------------
 const bossAudio={}
-function bossSound(kind,level=1){
+function bossSound(kind,level=1,info=null){
  // Les films du jeu passent un contexte hors ligne et leur propre horloge.
  const film=window.filmAudio
  if(!film&&(!mix||muted||document.hidden||!ctx||ctx.state!=='running'))return
@@ -687,7 +698,17 @@ function bossSound(kind,level=1){
   o.type=type;o.frequency.setValueAtTime(f0,now);o.frequency.exponentialRampToValueAtTime(f1,now+dur)
   env(gn,peak,attack,dur);o.connect(gn).connect(out);o.start(now);o.stop(now+dur+.05)
  }
- if(kind==='boom'){noise(.75,'lowpass',1500,80,.8,.9);tone(.5,'sine',78,32,.9);noise(.3,'bandpass',2600,700,1.3,.22)}
+ if(kind==='contact'){
+  const {hz,type,material}=info
+  const metal=['bloc','bris','parade','armure'].includes(type)
+  noise(.054,'bandpass',metal?5500:2800,640,1.1,.42)
+  tone(.14,'sine',hz,hz*.43,.48)
+  if(metal)tone(.21,'triangle',hz*2.7,hz*2.4,.15)
+  if(type==='bris'||type==='mort'||type==='final')noise(.26,'lowpass',2200,140,.9,.42)
+  if(type==='noyau'||material==='astre')tone(.36,'sine',hz*3,hz*2.9,.26)
+  if(material==='braise')noise(.13,'highpass',3500,1700,.7,.18)
+ }
+ else if(kind==='boom'){noise(.75,'lowpass',1500,80,.8,.9);tone(.5,'sine',78,32,.9);noise(.3,'bandpass',2600,700,1.3,.22)}
  else if(kind==='rumble'){noise(1.7,'lowpass',180,55,.9,.45,.5);tone(1.6,'sine',48,38,.22,.4)}
  else if(kind==='zap'){noise(.1,'highpass',4200,2600,.8,.32);tone(.08,'square',1400,520,.06)}
  else if(kind==='flash'){noise(1,'lowpass',3600,160,.6,.6,.03);tone(.9,'sine',96,30,.55,.02)}

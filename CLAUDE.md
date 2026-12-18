@@ -4,6 +4,16 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
+## V67 · Impacts
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+
+[Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
+
+Les deux arcs du sabre conservent leurs portées. Un arc ne peut toucher une même cible qu’une fois, même si elle change de pose. La garde du Bastion absorbe trois quarts du dégât. Le cinquième blocage la brise si le Bastion survit. Le noyau pulse pendant la fenêtre de double dégât.
+
+Les notes V67 priment. Les profils et le laboratoire sont dans `work/impacts.js`. Après tout changement, exécuter `python reconstruire.py` puis `python verifier.py`. Les notes de publication V66 ci-dessous sont historiques. Vérifier les références distantes avec Git avant de créer un tag.
+
 ## V66 · Le Bastion
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=66) · [Son passage](https://raphgh31.github.io/SILLAGE-/?bastion&v=66) · [Rencontre](output/bastion-v66.mp4) · [Gestes](output/bastion-gestes-v66.mp4) · [Relecture](output/bastion-relecture.mp4) · [Archive V65](versions/v65/index.html)

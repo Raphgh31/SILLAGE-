@@ -133,6 +133,8 @@ En seconde phase (14 coups restants), il joue une fois sur trois l'animation ent
 
 Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
 
+La V67 conserve les rangs et les PV. [Profils et situations de test](IMPACTS.md).
+
 ### Le Fauche-Astre · rang III, Houle (haut du rang) · 13 sur 24
 
 *Duelliste du monde du feu, V63, rendu plus offensif en V64, saut de survie en V65. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
@@ -198,7 +200,11 @@ Fichiers :
 - `work/filmfauche.py` : films ;
 - `work/echelles.py` : planche d'échelles.
 
+En V67, le Fauche-Astre conserve la mémoire du dernier arc à travers ses changements de pose. La rupture de posture suspend le jeu 50 ms. Sa mort dissipe ses ondes et arcs actifs.
+
 ### Le Bastion · rang II, Courant (haut du rang) · 9 sur 24
+
+En V67, un blocage à 0,25 PV déclenche la mort avant toute riposte. Quand toutes les attaques proches sont en recharge, il observe pendant 0,3 s.
 
 *Créature blindée du monde du feu, V66. Trois planches du joueur (`references/bastion-0*.png`), relues sur une grille de 2,37 points par pixel par `work/bastion.py`. Il mesure 76 × 56 pixels au repos, affiché à ×1 : moins haut que l'héroïne, nettement plus petit que le Fauche-Astre. Il occupe le passage qui suit la terrasse du Fauche-Astre (5440 à 6280), derrière une porte qui s'ouvre à la chute du Fauche-Astre ; `/?bastion` y mène directement.*
 

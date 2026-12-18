@@ -105,8 +105,9 @@ function baDecide(){
   [['marche',2],['charge',2.4]]
  const w=([n,v])=>n==='marche'?v:!ready(n)?0:n===ba.last?v*.3:v
  const total=opts.reduce((a,o)=>a+w(o),0)
+ if(total<=0)return baObserve(.3)
  let x=rand()*total
- for(const o of opts)if((x-=w(o))<=0){
+ for(const o of opts)if((x-=w(o))<0){
   if(o[0]==='marche'){ba.state='marche';baPlay('marche');ba.walkFor=.7+rand()*.8;return}
   return baStart(o[0])
  }
@@ -129,6 +130,7 @@ function bastionTick(dt){
  if(mode==='attack'&&attackCount!==ba.seenAtk){ba.seenAtk=attackCount;if(Math.abs(px-ba.x)<130)ba.pressure.push(ba.clock)}
  ba.pressure=ba.pressure.filter(t=>ba.clock-t<1.6)
  ba.hitsTaken=ba.hitsTaken.filter(t=>ba.clock-t<1.6)
+ const exposedBefore=baExposed()
  const list=BA_MOVES[ba.move],before=ba.k
  ba.t+=dt*1000
  while(ba.k<list.length&&ba.t>=list[ba.k][1]){ba.t-=list[ba.k][1];ba.k++}
@@ -185,8 +187,8 @@ function bastionTick(dt){
    if(ba.move==='pilon'){
     // Impact : pattes qui se tassent, éclats d'obsidienne et étincelles du noyau.
     const tx=ba.x+ba.face*40
-    shake(.22,3);bossSound('slam',.85)
-    for(let i=0;i<12;i++)ba.fx.push({x:tx+(rand()-.5)*20,y:-2,vx:(rand()-.5)*170,vy:-70-rand()*140,t:0,life:.45+rand()*.3,kind:rand()<.6?'chip':'spark'})
+    feedback('sol',tx,0,ba.face,'Bastion','sol',0,ba.move,'pierre');bossSound('slam',.85)
+    for(let i=0;i<8*hits.particles;i++)ba.fx.push({x:tx+(rand()-.5)*20,y:-2,vx:(rand()-.5)*170,vy:-70-rand()*140,t:0,life:.45+rand()*.3,kind:rand()<.6?'chip':'spark'})
     baDust(tx,6,0)
    }else bossSound(ba.move==='balayage'?'spin':'swish',.7)
   }
@@ -207,6 +209,7 @@ function bastionTick(dt){
   if(ba.k>=3&&Math.random()<dt*(ba.fade>0?6:10))ba.fx.push({x:ba.x+(rand()-.5)*60,y:-3-rand()*8,vx:(rand()-.5)*16,vy:-24-rand()*30,t:0,life:.7+rand()*.6,kind:'ember'})
   if(ba.fade>1.8)ba.state='gone'
  }
+ if(!exposedBefore&&baExposed())bossSound('glint',.22)
  baEffects(dt)
  if(ba.state==='gone'||ba.state==='mort'||ba.state==='wait')return
  // Coups portés : halo blanc, ou le corps pendant la charge. Une seule fois par attaque.
@@ -217,7 +220,7 @@ function bastionTick(dt){
   if(role==='dash'||(role==='brake'&&ba.t<110)){const b=baBox('body',baFrame());hit=hit||(!!b&&overlap(b,box))}
   if(hit){
    ba.hitDone=true
-   const h=hearts;hurtPlayer(ba.x)
+   const h=hearts;hurtPlayer(ba.x,'Bastion · '+ba.move,ba.move==='charge'?'charge':ba.move==='poussee'?'poussée':'blessure')
    // Poussée et charge : l'héroïne est projetée plus loin.
    if(hearts<h&&(ba.move==='poussee'||ba.move==='charge'))vx=Math.sign(px-ba.x||ba.face)*(ba.move==='charge'?380:340)
   }
@@ -230,28 +233,29 @@ function strikeBastion(){
  const key=attackCount*4+s.cut
  if(ba.struck.has(key))return
  const body=baBox('body',baFrame())
- if(!body||!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt||!ba.hp)return
  ba.struck.add(key);if(ba.struck.size>30){ba.struck.clear();ba.struck.add(key)}
  const front=Math.sign(px-ba.x)===ba.face
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
- // Garde : de face, la pince bloque (dégâts réduits au quart) ; cinq blocages la brisent.
- // Après deux blocages, il peut répondre d'un coup de bouclier (poussée).
- if(baGuarding()&&front){
-  ba.hp=Math.max(0,ba.hp-.25);ba.guardHits++
-  bossSound('clang',.9);shake(.06,1)
-  for(let i=0;i<8;i++)ba.fx.push({x:hx,y:hy,vx:-dir*(50+rand()*140),vy:-50-rand()*110,t:0,life:.22+rand()*.18,kind:'spark'})
+ const guard=baGuarding()&&front,core=!guard&&baExposed()
+ const kind=guard?(ba.guardHits>=4?'bris':'bloc'):core?'noyau':'armure'
+ const dead=blade(ba,s,pt,'Bastion',guard?'pince':core?'cristal':'carapace',guard?.25:core?2:1,kind)
+ ba.lagWait=.45
+ if(dead){
+  ba.state='mort';baPlay('mort');ba.fade=0;ba.arcs=[];ba.guardHits=0
+  bossSound('boom',.55);return
+ }
+ if(guard){
+  ba.guardHits++
+  ba.clangAt=ba.clock
+  if(ba.guardHits===4)bossSound('clang',.35)
   moveX(-dir*14,BODY)
-  if(ba.guardHits>=5){ba.state='bris';baPlay('bris');ba.guardHits=0;bossSound('wave',.6);shake(.15,2)}
+  if(ba.guardHits>=5){ba.state='bris';baPlay('bris');ba.guardHits=0;bossSound('wave',.6)}
   else if(ba.guardHits>=2&&rand()<.35&&ba.clock-(ba.cool.poussee??-99)>1){baStart('poussee')}
   else{ba.state='blocage';baPlay('blocage')}
   return
  }
- // Noyau exposé (après le pilon, la charge, un bris de garde) : double dégât.
- const dmg=baExposed()?2:1
- ba.hp=Math.max(0,ba.hp-dmg);ba.hurt=0;ba.lagWait=.45;ba.hitsTaken.push(ba.clock)
- for(let i=0;i<(dmg>1?12:8);i++)ba.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:rand()<.5?'chip':'spark'})
- shake(dmg>1?.12:.08,dmg>1?2:1.5);bossSound('hit',1)
- if(!ba.hp){ba.state='mort';baPlay('mort');ba.fade=0;ba.arcs=[];bossSound('boom',.6);return}
+ ba.hurt=0;ba.hitsTaken.push(ba.clock)
  // Pendant ses gestes et ses ouvertures, il encaisse sans broncher ; au repos, il flanche.
  if(ba.state==='observe'||ba.state==='marche'||ba.state==='wait'||(baGuarding()&&!front)){
   if(!front)ba.face=baToward()
@@ -294,6 +298,9 @@ function baWhiteCell(f){
  x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,BA.w,BA.h)
  return baWhite[f]=c
 }
+// Centre de la plage ambre sur chaque pose vulnérable de la planche.
+const coreCenters={28:[-2,-15],34:[2,-20],40:[1,-12],46:[-1,-15],
+ 49:[-3,-16],50:[-5,-13],51:[-4,-13],52:[-4,-16],63:[-6,-13]}
 function bastionDraw(ox,oy){
  if(!BA||ba.state==='off'||ba.state==='gone')return
  if(ba.x+ox<-120||ba.x+ox>wide+120)return
@@ -307,8 +314,27 @@ function bastionDraw(ox,oy){
  g.translate(Math.round((ox+ba.x)*scale),Math.round(oy*scale))
  g.scale(ba.face*scale,scale)
  if(ba.fade>0)g.globalAlpha=Math.max(0,1-ba.fade/1.8)
- if(ba.hurt>=0&&ba.hurt<.07)g.drawImage(baWhiteCell(f),-ax,-ay)
- else g.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,-ax,-ay,BA.w,BA.h)
+ g.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,-ax,-ay,BA.w,BA.h)
+ if(baGuarding()&&ba.guardHits>0&&ba.clock-ba.clangAt<.105){
+  const k=Math.round(Math.sin((ba.clock-ba.clangAt)*114)*(1+ba.guardHits*.35))
+  g.fillStyle='#ffdc92';g.fillRect(30+k,-30,1,7);g.fillRect(32+k,-28,1,4)
+ }
+ if(baGuarding()&&ba.guardHits>=2){
+  g.fillStyle=ba.guardHits>=4?'#fff1c0':'#ffb255'
+  for(let i=0;i<ba.guardHits*2;i++)g.fillRect(25-(i>>1)+(i%3===0?2:0),-35+i,2,1)
+  if(ba.guardHits>=4)g.fillRect(20,-29,5,1)
+ }
+ if(baExposed()&&ba.hp){
+  const [cx,cy]=coreCenters[f]||[-3,-15]
+  g.save();g.translate(cx-7,cy+25)
+  g.globalAlpha=.76+hits.flash*.2*Math.sin(ba.clock*12)
+  g.fillStyle='#ffaf42';g.fillRect(3,-26,9,3)
+  g.fillStyle='#fff7bd';g.fillRect(6,-28,3,7);g.restore()
+ }
+  if(ba.hurt>=0&&ba.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.28*(1-ba.hurt/.052)
+   g.drawImage(baWhiteCell(f),-ax,-ay);g.restore()
+  }
  g.restore()
 }
 function bastionFront(ox,oy){

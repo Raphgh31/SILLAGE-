@@ -69,11 +69,11 @@ function scarabTick(dt){
    if(Math.random()<dt*14)scarDust(s,1,true)
    const edge=s.dir>0?s.r-s.x:s.x-s.l
    if(edge<26||s.run>390||(px-s.x)*s.dir<-70){s.state='freinage';scarAnim(s,'freinage');scarDust(s,6,false);bossSound('wave',.3)}
-   if(overlap(scarBox(s),box))hurtPlayer(s.x)
+   if(overlap(scarBox(s),box))hurtPlayer(s.x,'Scarabraise','charge')
   }else if(s.state==='freinage'){
    s.speed=Math.max(0,s.speed-1100*dt)
    s.x=clamp(s.x+s.dir*s.speed*dt,s.l,s.r)
-   if(s.speed>60&&overlap(scarBox(s),box))hurtPlayer(s.x)
+   if(s.speed>60&&overlap(scarBox(s),box))hurtPlayer(s.x,'Scarabraise','charge')
    if(done){s.state='repos';scarAnim(s,'repos');s.wait=1.1}
   }else if(s.state==='degats'){
    s.x=clamp(s.x-s.dir*40*dt*(1-s.k/6),s.l,s.r)
@@ -87,14 +87,11 @@ function scarabTick(dt){
   // Coups de l'héroïne : un dégât par arc.
   if(sl){
    const key=attackCount*4+sl.cut
-   if(!s.struck.has(key)&&overlap(sl,scarBox(s))){
+   if(!s.struck.has(key)&&contact(sl,scarBox(s))){
     s.struck.add(key);if(s.struck.size>20){s.struck.clear();s.struck.add(key)}
-    s.hp--;s.hurt=0;scarHud=3
-    const b=scarBox(s),hx=clamp(dir>0?sl.r:sl.l,b.l,b.r),hy=clamp((sl.t+sl.b)/2,b.t,b.b)
-    for(let i=0;i<8;i++)scarFx.push({x:hx,y:hy,vx:dir*(40+rand()*140)*(rand()<.8?1:-1),vy:-40-rand()*120,t:0,life:.25+rand()*.2,kind:'spark'})
-    shake(.07,1)
+    blade(s,sl,contact(sl,scarBox(s)),'Scarabraise '+scarabs.indexOf(s),'braise',1,sl.cut===1?'léger':'revers');s.hurt=0;scarHud=3
     if(s.hp<=0){s.state='mort';scarAnim(s,'mort');bossSound('boom',.45);bossSound('star',.5)}
-    else{if(Math.sign(px-s.x))s.dir=Math.sign(px-s.x);s.state='degats';scarAnim(s,'degats');bossSound('hit',.55)}
+    else{if(Math.sign(px-s.x))s.dir=Math.sign(px-s.x);s.state='degats';scarAnim(s,'degats')}
    }
   }
  }
@@ -125,9 +122,13 @@ function scarabsDraw(ox,oy){
   g.save()
   g.translate(Math.round((ox+s.x)*scale),Math.round((oy+s.y)*scale))
   g.scale(s.dir*SCS*scale,SCS*scale)
+  if(s.state==='degats')g.translate(reaction(s)*s.dir,0)
   if(s.fade>0)g.globalAlpha=Math.max(0,1-s.fade/1.4)
-  if(s.hurt>=0&&s.hurt<.06)g.drawImage(scarWhiteCell(f),-ax,-ay)
-  else g.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,-ax,-ay,SCAR.w,SCAR.h)
+  g.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,-ax,-ay,SCAR.w,SCAR.h)
+  if(s.hurt>=0&&s.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.48*(1-s.hurt/.052)
+   g.drawImage(scarWhiteCell(f),-ax,-ay);g.restore()
+  }
   g.restore()
  }
 }

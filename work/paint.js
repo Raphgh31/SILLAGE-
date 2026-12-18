@@ -194,7 +194,7 @@ function render(){
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
  // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
- const ox=Math.round(wide/2-cam)+quake[0],oy=Math.round(VIEW*.75-base)+quake[1]
+ const ox=Math.round(wide/2-cam)+kick(false),oy=Math.round(VIEW*.75-base)+kick(true)
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)

@@ -53,7 +53,7 @@ function msOf(m,i){return Array.isArray(m.ms)?m.ms[i]:m.ms}
 function startMove(name,tell=0){
  const m=MOVES[name]
  duel.move=name;duel.k=0;duel.t=0;duel.s=towards();duel.face=m.face*duel.s
- duel.tell=tell;duel.frame=m.frames[0];duel.struck.clear()
+ duel.tell=tell;duel.frame=m.frames[0]
  if(name==='dash'){
   // La ruée dépasse l'héroïne pour finir derrière elle.
   const dist=clamp(Math.abs(px-duel.x)+140,260,520)
@@ -193,14 +193,14 @@ function duelTick(dt){
   if(s.t<s.delay||s.land)continue
   s.vy+=320*dt;s.y+=s.vy*dt
   if(s.y>=-1){s.y=-1;s.land=s.t;bossSound('star',.35)}
-  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x)
+  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x,'étoile')
  }
  stars=stars.filter(s=>!s.land||s.t-s.land<.35)
  for(const w of shocks){
   w.t+=dt
   for(const side of [-1,1]){
    const x=w.x+side*(39+w.t*400)
-   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x)
+   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x,'onde')
   }
  }
  shocks=shocks.filter(w=>w.t<.8)
@@ -214,7 +214,7 @@ function duelTick(dt){
   let hurt=false
   if(m.hit&&f>=m.hit[0]&&f<=m.hit[1])hurt=DUEL.blades[f].some(b=>overlap(mirrorBox(b),box))
   if(!hurt&&m.body&&f>=m.body[0]&&f<=m.body[1]&&(m.box||DUEL.bodies[f]))hurt=overlap(mirrorBox(m.box||DUEL.bodies[f]),box)
-  if(hurt)hurtPlayer(duel.x)
+  if(hurt)hurtPlayer(duel.x,'Bretteur')
  }
  // Coups de l'héroïne : parés en garde, portés pendant les gestes.
  strikeDuel()
@@ -225,22 +225,22 @@ function strikeDuel(){
  const key=attackCount*4+s.cut
  if(duel.struck.has('p'+key))return
  const body=mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])
- if(!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt)return
+ duel.struck.clear()
  duel.struck.add('p'+key)
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
  if(duel.state==='guard'||duel.state==='tell'){
   // Parade : étincelle, recul de l'héroïne, et riposte après deux parades.
   duel.parries.push(duel.clock)
-  bossSound('clang',1);shake(.08,1)
-  for(let i=0;i<9;i++)flecks.push({x:hx,y:hy,vx:-dir*(60+rand()*160),vy:-60-rand()*120,t:0,life:.25+rand()*.2,spark:true})
+  blade(duel,s,pt,'Bretteur','acier',0,'parade')
   moveX(-dir*16,BODY)
   if(duel.parries.length>=2){duel.parries=[];plan([['sweep',.45],['back']])}
   return
  }
- duel.hp=Math.max(0,duel.hp-1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
+ blade(duel,s,pt,'Bretteur','acier',1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
  duel.hits.push(duel.clock)
- burst(hx,hy,dir);shake(.09,2);bossSound('hit',1)
- if(!duel.hp){duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
+
+ if(!duel.hp){stars=[];shocks=[];duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
  // Quatre coups en moins de 1,8 s : il chancelle (au plus une fois toutes les 7 s),
  // puis se dégage d'un balayage. Sinon, trois coups suffisent à déclencher la riposte.
  if(duel.move==='stagger'||duel.move==='slam')return
@@ -304,7 +304,7 @@ function drawDuel(ox,oy){
   if(c>.8){g.globalAlpha=Math.max(0,1-(c-.8)/.9);g.translate(0,-Math.round((c-.8)*16))}
   if(c>.8||Math.floor(c/.08)%2===0)g.drawImage(duelWhiteCell(f),-ax,-ay)
   else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
- }else if(duel.hurt>=0&&duel.hurt<.07)g.drawImage(duelWhiteCell(f),-ax,-ay)
+ }else if(duel.hurt>=0&&duel.hurt<.035*hits.flash)g.drawImage(duelWhiteCell(f),-ax,-ay)
  else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
  g.restore()
 }
@@ -359,7 +359,7 @@ function duelFront(ox,oy){
 function duelVeil(ox,oy){
  // Image 62 du GIF : flash blanc plein écran, le bretteur par-dessus.
  if(veilDuel){
-  g.globalAlpha=veilDuel;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
+  g.globalAlpha=veilDuel*hits.flash;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
   g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
   drawDuel(ox,oy)
  }

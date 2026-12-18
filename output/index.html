@@ -324,6 +324,10 @@ function direction(){
  return (Number(keys.has('ArrowRight')||keys.has('KeyD')||v.includes('right'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')||keys.has('KeyQ')||v.includes('left')))||axis
 }
 function action(m){
+ if(hits.locked&&hits.stop>0&&!gallery.open){
+  if(hits.inputs.length<6)hits.inputs.push(m)
+  return
+ }
  if(gallery.open)return
  if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
  if(m==='dodge'){pressAir();return}
@@ -484,7 +488,7 @@ const CUT2=[[18,35,60],[19,60,380],[20,45,200],[21,40,80],[22,40,40],[23,40,30],
 const RETURN=meta.return_clip.map((p,i)=>[p,40,i<2?20:0])
 const ARC_END={cut1:210,cut2:180}
 let atk={seq:'cut1',t:0}
-function startAttack(){atk={seq:'cut1',t:0}}
+function startAttack(){attackCount++;atk={seq:'cut1',t:0}}
 function attackSeq(){return atk.seq==='cut1'?CUT1:atk.seq==='guard'?GUARD:atk.seq==='cut2'?CUT2:RETURN}
 // Saut, dash et nouvel appui en file dès que l'arc en cours est achevé.
 function attackOpen(){return mode!=='attack'||!(atk.seq in ARC_END)||atk.t>=ARC_END[atk.seq]}
@@ -595,7 +599,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -605,6 +609,7 @@ function dropStart(){
 }
 dropStart()
 function resetRoom(){
+ resetHits()
  spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
@@ -1515,7 +1520,7 @@ function render(){
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
  // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
- const ox=Math.round(wide/2-cam)+quake[0],oy=Math.round(VIEW*.75-base)+quake[1]
+ const ox=Math.round(wide/2-cam)+kick(false),oy=Math.round(VIEW*.75-base)+kick(true)
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)
@@ -1654,7 +1659,7 @@ const bossTest=new URLSearchParams(location.search)
 const boss={state:'dormant',frame:0,clock:0,watch:0,time:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0}
 let meteors=[],blasts=[],sparks=[],waves=[],events=[]
 let hearts=HEARTS,invuln=0,quake=[0,0],shakeTime=0,shakePower=0,downTime=0,veil=0
-let lastAttackAge=Infinity,attackCount=0,struck=new Set()
+let attackCount=0,struck=new Set()
 let seed=0x51a6e
 function rand(){
  seed=seed+0x6D2B79F5|0
@@ -1668,7 +1673,7 @@ const PAL={ink:'#1d1d1c',deep:'#2b2a2f',slate:'#3c3d42',mauve:'#644e54',warm:'#7
  teal:'#419275',cyan:'#52d8bc',spark:'#b1fcfb',bolt:'#78f7ef',glow:'#52698e'}
 
 // ---- Feuilles d'images -------------------------------------------------------
-let bossMask=null,whiteCells=[],sheetData=null
+let whiteCells=[],sheetData=null
 function bossSheet(){
  if(sheetData)return sheetData
  const c=document.createElement('canvas')
@@ -1681,11 +1686,13 @@ function bossSheet(){
 function solidAt(d,i){
  return d[i+3]&&Math.max(Math.abs(d[i]-BOSS.grey),Math.abs(d[i+1]-BOSS.grey),Math.abs(d[i+2]-BOSS.grey))>30
 }
+const movingMasks=[]
 function hurtMask(){
- if(bossMask)return bossMask
+ const f=boss.frame
+ if(movingMasks[f])return movingMasks[f]
  const {data,width}=bossSheet(),pts=[]
- for(let y=0;y<BOSS.h;y++)for(let x=0;x<BOSS.w;x++)if(solidAt(data,(y*width+x)*4))pts.push([x,y])
- return bossMask=pts
+ for(let y=0;y<BOSS.h;y++)for(let x=0;x<BOSS.w;x++)if(solidAt(data,((Math.floor(f/BOSS.cols)*BOSS.h+y)*width+f%BOSS.cols*BOSS.w+x)*4))pts.push([x,y])
+ return movingMasks[f]=pts
 }
 // Silhouette blanche de l'image courante, comme les éclairs blancs du GIF.
 function whiteCell(f){
@@ -1833,15 +1840,18 @@ function circleHits(cx,cy,r,box){
  const x=clamp(cx,box.l,box.r),y=clamp(cy,box.t,box.b)
  return (x-cx)**2+(y-cy)**2<r*r
 }
-function hurtPlayer(from){
+function hurtPlayer(from,source='lame',kind='blessure'){
  if(invuln>0||downTime>0||gallery.open)return
+ const beforeHit=mode
  hearts--;invuln=1.4;scarHud=4
  const side=Math.sign(px-from)||-dir
  vault=null;corner=null;impulse=null;spin=null;feline=null;flipping=false
  mode='air';ground=false;wall=wallGrace=lastWall=spentWall=0;releasedFace=null
  age=airTime=entryLeft=landing=0;runningJump=compactLanding=false;launchRise=0;slideHeight=false;risingAt=Infinity
  vx=side*200;vy=-310;launchLock=.24;queued='';jumpRequest=0;followUp=false;dir=-side
- shake(.22,3);bossSound('hurt',.9)
+ feedback(kind,px-side*8,py-39,side,source,'héroïne',1,beforeHit,'chair')
+ hits.last.origin=[from,py-39]
+ bossSound('hurt',.52)
  if(hearts<=0)downTime=1.1
 }
 function respawn(){
@@ -1872,27 +1882,28 @@ function slashBox(){
  return {cut,l,r,t:py+top,b:py+bottom}
 }
 function strikeBoss(){
- if(mode==='attack'&&age<lastAttackAge)attackCount++
- lastAttackAge=mode==='attack'?age:Infinity
  if(boss.state==='dying'||boss.state==='gone')return
  const s=slashBox()
  if(!s)return
  const key=attackCount*4+s.cut
  if(struck.has(key))return
  const bob=bossBob(),ox=BX-BOSS.anchor[0]*BP,oy=BY-BOSS.anchor[1]*BP+bob*BP
+ if(s.r<=ox||s.l>=ox+BOSS.w*BP||s.b<=oy||s.t>=oy+BOSS.h*BP)return
  let hit=null
  for(const [x,y] of hurtMask()){
   const wx=ox+x*BP,wy=oy+y*BP
-  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){hit=[wx,wy];break}
+  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){
+   hit=contact(s,{l:wx,r:wx+BP,t:wy,b:wy+BP})
+   if(hit)break
+  }
  }
  if(!hit)return
  struck.add(key);if(struck.size>40)struck.clear(),struck.add(key)
- boss.hp=Math.max(0,boss.hp-1);boss.hurt=0;boss.recoil=dir;boss.lagWait=.45
+ blade(boss,s,hit,'Gardien','astre',1);boss.hurt=0;boss.recoil=dir;boss.lagWait=.45
  if(boss.state==='dormant'){boss.watch=Math.max(boss.watch,1.6)}
- burst(hit[0],hit[1],dir)
- shake(.09,2);bossSound('hit',1)
+
  if(!boss.hp){
-  boss.state='dying';boss.clock=0;events=[]
+  boss.state='dying';boss.clock=0;events=[];meteors=[];waves=[];blasts=[]
   bossSound('flash',1)
  }
 }
@@ -1908,7 +1919,11 @@ function bossTick(dt){
  if(!BOSS)return
  boss.time+=dt
  invuln=Math.max(0,invuln-dt)
- if(shakeTime>0){shakeTime-=dt;quake=[Math.round((rand()-.5)*2*shakePower),Math.round((rand()-.5)*2*shakePower)]}else{quake=[0,0];shakePower=0}
+ if(shakeTime>0){
+  shakeTime=Math.max(0,shakeTime-dt)
+  const k=shakePower*Math.min(1,shakeTime/.14)
+  quake=[Math.round(Math.sin(shakeTime*84)*k),Math.round(Math.sin(shakeTime*125)*k*.6)]
+ }else{quake=[0,0];shakePower=0}
  if(boss.hurt>=0&&(boss.hurt+=dt)>.2)boss.hurt=-1
  if(boss.lagWait>0)boss.lagWait-=dt
  else boss.lag+=(boss.hp-boss.lag)*(1-Math.exp(-dt*5))
@@ -1957,13 +1972,13 @@ function bossTick(dt){
   m.t+=dt
   const s=Math.min(1,m.t/m.T),e=.38*s+.62*s*s
   m.x=m.sx+(m.lx-m.sx)*e;m.y=m.sy+(m.ly-m.sy)*e
-  if(circleHits(m.x,m.y,m.d*.82,box))hurtPlayer(m.x)
+  if(circleHits(m.x,m.y,m.d*.82,box))hurtPlayer(m.x,'météore','charge')
   if(s>=1)impact(m)
  }
  meteors=meteors.filter(m=>m.t<m.T)
  for(const b of blasts){
   b.t+=dt
-  if(b.t<.13&&circleHits(b.x,b.y-b.d*.5,b.d*1.25,box))hurtPlayer(b.x)
+  if(b.t<.13&&circleHits(b.x,b.y-b.d*.5,b.d*1.25,box))hurtPlayer(b.x,'explosion')
   for(const c of b.chips){
    c.vy+=1300*dt;c.x+=c.vx*dt;c.y+=c.vy*dt
    if(c.y>b.y&&c.vy>0&&b.top&&Math.abs(c.x-b.x)<400){c.y=b.y;c.vy*=-.34;c.vx*=.6}
@@ -1976,7 +1991,7 @@ function bossTick(dt){
   const reach=w.t*300
   for(const side of [-1,1]){
    const x=w.x+side*reach
-   if(w.t<1.3&&x>w.l&&x<w.r&&ground&&Math.abs(py-w.y)<1&&Math.abs(px-x)<14)hurtPlayer(w.x)
+   if(w.t<1.3&&x>w.l&&x<w.r&&ground&&Math.abs(py-w.y)<1&&Math.abs(px-x)<14)hurtPlayer(w.x,'onde')
   }
  }
  waves=waves.filter(w=>w.t<1.5)
@@ -1992,7 +2007,7 @@ function impact(m){
   smoke:Array.from({length:m.nd>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
   cracks:Array.from({length:4},(_,i)=>({side:i%2?1:-1,len:m.d*(1+rand()),j:Array.from({length:8},()=>Math.round((rand()-.5)*2))}))}
  blasts.push(b)
- shake(m.nd>=29?.3:.14,m.nd>=29?4:m.nd>=20?2:1)
+ if(Math.abs(m.lx-px)<155)feedback(m.nd>=29?'sol':'projectile',m.lx,m.ly,Math.sign(px-m.lx),'météore','sol',0,'chute','roche')
  bossSound('boom',m.nd>=29?1:m.nd>=20?.75:.5)
  if(m.nd>=29&&m.top&&m.block){
   waves.push({x:m.lx,y:m.ly,l:m.block.l,r:m.block.r,t:0})
@@ -2058,7 +2073,7 @@ function drawBoss(ox,oy){
   g.restore()
   return
  }
- const white=boss.hurt>=0&&boss.hurt<.07
+ const white=boss.hurt>=0&&boss.hurt<.035*hits.flash
  if(white)g.drawImage(whiteCell(f),0,0,w,h,x,y,dw,dh)
  else g.drawImage(imgs.boss,f%cols*w,Math.floor(f/cols)*h,w,h,x,y,dw,dh)
 }
@@ -2232,10 +2247,11 @@ function bossFront(ox,oy){
  duelVeil(ox,oy)
  if(veil){
   // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
-  g.globalAlpha=veil;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
+  g.globalAlpha=veil*hits.flash;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
   g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
   if(boss.state==='cast')drawBoss(ox,oy)
  }
+ drawHits(ox,oy)
  drawHud()
  if(downTime>0){
   g.globalAlpha=clamp(1-downTime/1.1,0,1)*.92;g.fillStyle='#131416';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
@@ -2299,7 +2315,7 @@ function arenaBase(goal){
 
 // ---- Sons de synthèse ----------------------------------------------------------
 const bossAudio={}
-function bossSound(kind,level=1){
+function bossSound(kind,level=1,info=null){
  // Les films du jeu passent un contexte hors ligne et leur propre horloge.
  const film=window.filmAudio
  if(!film&&(!mix||muted||document.hidden||!ctx||ctx.state!=='running'))return
@@ -2328,7 +2344,17 @@ function bossSound(kind,level=1){
   o.type=type;o.frequency.setValueAtTime(f0,now);o.frequency.exponentialRampToValueAtTime(f1,now+dur)
   env(gn,peak,attack,dur);o.connect(gn).connect(out);o.start(now);o.stop(now+dur+.05)
  }
- if(kind==='boom'){noise(.75,'lowpass',1500,80,.8,.9);tone(.5,'sine',78,32,.9);noise(.3,'bandpass',2600,700,1.3,.22)}
+ if(kind==='contact'){
+  const {hz,type,material}=info
+  const metal=['bloc','bris','parade','armure'].includes(type)
+  noise(.054,'bandpass',metal?5500:2800,640,1.1,.42)
+  tone(.14,'sine',hz,hz*.43,.48)
+  if(metal)tone(.21,'triangle',hz*2.7,hz*2.4,.15)
+  if(type==='bris'||type==='mort'||type==='final')noise(.26,'lowpass',2200,140,.9,.42)
+  if(type==='noyau'||material==='astre')tone(.36,'sine',hz*3,hz*2.9,.26)
+  if(material==='braise')noise(.13,'highpass',3500,1700,.7,.18)
+ }
+ else if(kind==='boom'){noise(.75,'lowpass',1500,80,.8,.9);tone(.5,'sine',78,32,.9);noise(.3,'bandpass',2600,700,1.3,.22)}
  else if(kind==='rumble'){noise(1.7,'lowpass',180,55,.9,.45,.5);tone(1.6,'sine',48,38,.22,.4)}
  else if(kind==='zap'){noise(.1,'highpass',4200,2600,.8,.32);tone(.08,'square',1400,520,.06)}
  else if(kind==='flash'){noise(1,'lowpass',3600,160,.6,.6,.03);tone(.9,'sine',96,30,.55,.02)}
@@ -2402,7 +2428,7 @@ function msOf(m,i){return Array.isArray(m.ms)?m.ms[i]:m.ms}
 function startMove(name,tell=0){
  const m=MOVES[name]
  duel.move=name;duel.k=0;duel.t=0;duel.s=towards();duel.face=m.face*duel.s
- duel.tell=tell;duel.frame=m.frames[0];duel.struck.clear()
+ duel.tell=tell;duel.frame=m.frames[0]
  if(name==='dash'){
   // La ruée dépasse l'héroïne pour finir derrière elle.
   const dist=clamp(Math.abs(px-duel.x)+140,260,520)
@@ -2542,14 +2568,14 @@ function duelTick(dt){
   if(s.t<s.delay||s.land)continue
   s.vy+=320*dt;s.y+=s.vy*dt
   if(s.y>=-1){s.y=-1;s.land=s.t;bossSound('star',.35)}
-  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x)
+  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x,'étoile')
  }
  stars=stars.filter(s=>!s.land||s.t-s.land<.35)
  for(const w of shocks){
   w.t+=dt
   for(const side of [-1,1]){
    const x=w.x+side*(39+w.t*400)
-   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x)
+   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x,'onde')
   }
  }
  shocks=shocks.filter(w=>w.t<.8)
@@ -2563,7 +2589,7 @@ function duelTick(dt){
   let hurt=false
   if(m.hit&&f>=m.hit[0]&&f<=m.hit[1])hurt=DUEL.blades[f].some(b=>overlap(mirrorBox(b),box))
   if(!hurt&&m.body&&f>=m.body[0]&&f<=m.body[1]&&(m.box||DUEL.bodies[f]))hurt=overlap(mirrorBox(m.box||DUEL.bodies[f]),box)
-  if(hurt)hurtPlayer(duel.x)
+  if(hurt)hurtPlayer(duel.x,'Bretteur')
  }
  // Coups de l'héroïne : parés en garde, portés pendant les gestes.
  strikeDuel()
@@ -2574,22 +2600,22 @@ function strikeDuel(){
  const key=attackCount*4+s.cut
  if(duel.struck.has('p'+key))return
  const body=mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])
- if(!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt)return
+ duel.struck.clear()
  duel.struck.add('p'+key)
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
  if(duel.state==='guard'||duel.state==='tell'){
   // Parade : étincelle, recul de l'héroïne, et riposte après deux parades.
   duel.parries.push(duel.clock)
-  bossSound('clang',1);shake(.08,1)
-  for(let i=0;i<9;i++)flecks.push({x:hx,y:hy,vx:-dir*(60+rand()*160),vy:-60-rand()*120,t:0,life:.25+rand()*.2,spark:true})
+  blade(duel,s,pt,'Bretteur','acier',0,'parade')
   moveX(-dir*16,BODY)
   if(duel.parries.length>=2){duel.parries=[];plan([['sweep',.45],['back']])}
   return
  }
- duel.hp=Math.max(0,duel.hp-1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
+ blade(duel,s,pt,'Bretteur','acier',1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
  duel.hits.push(duel.clock)
- burst(hx,hy,dir);shake(.09,2);bossSound('hit',1)
- if(!duel.hp){duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
+
+ if(!duel.hp){stars=[];shocks=[];duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
  // Quatre coups en moins de 1,8 s : il chancelle (au plus une fois toutes les 7 s),
  // puis se dégage d'un balayage. Sinon, trois coups suffisent à déclencher la riposte.
  if(duel.move==='stagger'||duel.move==='slam')return
@@ -2653,7 +2679,7 @@ function drawDuel(ox,oy){
   if(c>.8){g.globalAlpha=Math.max(0,1-(c-.8)/.9);g.translate(0,-Math.round((c-.8)*16))}
   if(c>.8||Math.floor(c/.08)%2===0)g.drawImage(duelWhiteCell(f),-ax,-ay)
   else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
- }else if(duel.hurt>=0&&duel.hurt<.07)g.drawImage(duelWhiteCell(f),-ax,-ay)
+ }else if(duel.hurt>=0&&duel.hurt<.035*hits.flash)g.drawImage(duelWhiteCell(f),-ax,-ay)
  else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
  g.restore()
 }
@@ -2708,7 +2734,7 @@ function duelFront(ox,oy){
 function duelVeil(ox,oy){
  // Image 62 du GIF : flash blanc plein écran, le bretteur par-dessus.
  if(veilDuel){
-  g.globalAlpha=veilDuel;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
+  g.globalAlpha=veilDuel*hits.flash;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
   g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
   drawDuel(ox,oy)
  }
@@ -2784,11 +2810,11 @@ function scarabTick(dt){
    if(Math.random()<dt*14)scarDust(s,1,true)
    const edge=s.dir>0?s.r-s.x:s.x-s.l
    if(edge<26||s.run>390||(px-s.x)*s.dir<-70){s.state='freinage';scarAnim(s,'freinage');scarDust(s,6,false);bossSound('wave',.3)}
-   if(overlap(scarBox(s),box))hurtPlayer(s.x)
+   if(overlap(scarBox(s),box))hurtPlayer(s.x,'Scarabraise','charge')
   }else if(s.state==='freinage'){
    s.speed=Math.max(0,s.speed-1100*dt)
    s.x=clamp(s.x+s.dir*s.speed*dt,s.l,s.r)
-   if(s.speed>60&&overlap(scarBox(s),box))hurtPlayer(s.x)
+   if(s.speed>60&&overlap(scarBox(s),box))hurtPlayer(s.x,'Scarabraise','charge')
    if(done){s.state='repos';scarAnim(s,'repos');s.wait=1.1}
   }else if(s.state==='degats'){
    s.x=clamp(s.x-s.dir*40*dt*(1-s.k/6),s.l,s.r)
@@ -2802,14 +2828,11 @@ function scarabTick(dt){
   // Coups de l'héroïne : un dégât par arc.
   if(sl){
    const key=attackCount*4+sl.cut
-   if(!s.struck.has(key)&&overlap(sl,scarBox(s))){
+   if(!s.struck.has(key)&&contact(sl,scarBox(s))){
     s.struck.add(key);if(s.struck.size>20){s.struck.clear();s.struck.add(key)}
-    s.hp--;s.hurt=0;scarHud=3
-    const b=scarBox(s),hx=clamp(dir>0?sl.r:sl.l,b.l,b.r),hy=clamp((sl.t+sl.b)/2,b.t,b.b)
-    for(let i=0;i<8;i++)scarFx.push({x:hx,y:hy,vx:dir*(40+rand()*140)*(rand()<.8?1:-1),vy:-40-rand()*120,t:0,life:.25+rand()*.2,kind:'spark'})
-    shake(.07,1)
+    blade(s,sl,contact(sl,scarBox(s)),'Scarabraise '+scarabs.indexOf(s),'braise',1,sl.cut===1?'léger':'revers');s.hurt=0;scarHud=3
     if(s.hp<=0){s.state='mort';scarAnim(s,'mort');bossSound('boom',.45);bossSound('star',.5)}
-    else{if(Math.sign(px-s.x))s.dir=Math.sign(px-s.x);s.state='degats';scarAnim(s,'degats');bossSound('hit',.55)}
+    else{if(Math.sign(px-s.x))s.dir=Math.sign(px-s.x);s.state='degats';scarAnim(s,'degats')}
    }
   }
  }
@@ -2840,9 +2863,13 @@ function scarabsDraw(ox,oy){
   g.save()
   g.translate(Math.round((ox+s.x)*scale),Math.round((oy+s.y)*scale))
   g.scale(s.dir*SCS*scale,SCS*scale)
+  if(s.state==='degats')g.translate(reaction(s)*s.dir,0)
   if(s.fade>0)g.globalAlpha=Math.max(0,1-s.fade/1.4)
-  if(s.hurt>=0&&s.hurt<.06)g.drawImage(scarWhiteCell(f),-ax,-ay)
-  else g.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,-ax,-ay,SCAR.w,SCAR.h)
+  g.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,-ax,-ay,SCAR.w,SCAR.h)
+  if(s.hurt>=0&&s.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.48*(1-s.hurt/.052)
+   g.drawImage(scarWhiteCell(f),-ax,-ay);g.restore()
+  }
   g.restore()
  }
 }
@@ -2953,7 +2980,7 @@ function faPhase2(){return fa.hp<=FA_HP/2}
 function faStep(){return FA_MOVES[fa.move][Math.min(fa.k,FA_MOVES[fa.move].length-1)]}
 function faFrame(){return fa.state==='saut'?fa.jump.frame:faStep()[0]}
 function faRole(){return fa.state==='saut'?'':faStep()[2]||''}
-function faPlay(name){fa.move=name;fa.k=0;fa.t=0;fa.struck.clear()}
+function faPlay(name){fa.move=name;fa.k=0;fa.t=0}
 function faBox(list,f){
  const b=FA[list][f]
  if(!b)return null
@@ -2961,7 +2988,7 @@ function faBox(list,f){
 }
 function faToward(){return Math.sign(px-fa.x)||fa.face}
 // Un coup porté par le Fauche-Astre rompt l'enchaînement de l'héroïne.
-function faHurts(){const h=hearts;hurtPlayer(fa.x);if(hearts<h)fa.chainHits=0}
+function faHurts(){const h=hearts;hurtPlayer(fa.x,'Fauche-Astre · '+fa.move,fa.move==='charge'?'charge':fa.move==='ascension'?'ascension':'blessure');if(hearts<h)fa.chainHits=0}
 // ---- Saut de survie --------------------------------------------------------------
 // Repère du corps : le crâne de l'image (y depuis les pieds de l'ancre).
 function faHead(f){return (FA.head[f]||[0,-78])[1]}
@@ -3087,7 +3114,7 @@ function faDecide(){
  const total=options.reduce((a,o)=>a+weight(o),0)
  if(total<=0){fa.state='garde';fa.wait=.25;return}
  let x=rand()*total
- for(const o of options)if((x-=weight(o))<=0){
+ for(const o of options)if((x-=weight(o))<0){
   if(o[0]==='course'){fa.state='course';faPlay('course');return}
   if(o[0][0]==='*'){fa.last=o[0];return faPattern(o[0].slice(1))}
   return faStart(o[0])
@@ -3164,7 +3191,7 @@ function faucheTick(dt){
   // Frappe lourde : à l'impact, une onde de choc file au sol des deux côtés.
   if(fa.move==='frappe'&&before<4&&fa.k>=4){
    const tipX=fa.x+fa.face*38
-   fa.shocks.push({x:tipX,t:0});shake(.25,3);bossSound('slam',.95)
+   fa.shocks.push({x:tipX,t:0});feedback('sol',tipX,0,fa.face,'Fauche-Astre','sol',0,fa.move,'pierre');bossSound('slam',.95)
    for(let i=0;i<10;i++)fa.fx.push({x:tipX+(rand()-.5)*14,y:-2,vx:(rand()-.5)*160,vy:-60-rand()*120,t:0,life:.35+rand()*.25,kind:'spark'})
   }
   if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit'){
@@ -3224,16 +3251,16 @@ function strikeFauche(){
  // En plein saut de survie, il est hors d'atteinte ; le petit saut, lui, se punit.
  if(fa.state==='saut'&&fa.jump.kind!=='hop')return
  const body=faBox('body',faFrame())
- if(!body||!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt)return
+ fa.struck.clear()
  fa.struck.add(key)
  const role=faRole()
- fa.hp=Math.max(0,fa.hp-1);fa.hurt=0;fa.lagWait=.45
+ const breakStance=role==='open'&&fa.posture+(fa.move==='frappe'?2:1)>=4
+ blade(fa,s,pt,'Fauche-Astre','lame',1,breakStance?'rupture':null);fa.hurt=0;fa.lagWait=.45
  // Coups enchaînés : moins d'une seconde d'écart entre deux coups reçus.
  fa.chainHits=fa.clock-fa.chainLast<=FA_CHAIN_GAP?fa.chainHits+1:1;fa.chainLast=fa.clock
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
- for(let i=0;i<9;i++)fa.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:'spark'})
- shake(.08,1.5);bossSound('hit',1)
- if(!fa.hp){fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
+ if(!fa.hp){fa.arcs=[];fa.shocks=[];fa.cut=null;fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
  // Instinct de survie : au septième coup d'affilée, il bondit hors de portée.
  if(fa.chainHits>=FA_ESCAPE&&fa.clock-fa.escaped>FA_ESCAPE_COOL){faEscape();return}
  if(fa.state==='saut')return
@@ -3284,7 +3311,7 @@ function faEffects(dt){
   w.t+=dt
   for(const side of [-1,1]){
    const x=w.x+side*(10+w.t*320)
-   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x)
+   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x,'onde')
   }
  }
  fa.shocks=fa.shocks.filter(w=>w.t<.6)
@@ -3315,9 +3342,13 @@ function faucheDraw(ox,oy){
  g.translate(Math.round((ox+fa.x)*scale),Math.round((oy+fa.y)*scale))
  // Un pixel du dessin = un pixel de l'héroïne (2 points du canvas).
  g.scale(fa.face*FAS*scale,FAS*scale)
+ if(fa.state==='degats'||fa.state==='desequilibre')g.translate(reaction(fa)*fa.face,0)
  if(fa.fade>0)g.globalAlpha=Math.max(0,1-fa.fade/1.6)
- if(fa.hurt>=0&&fa.hurt<.07)g.drawImage(faWhiteCell(f),-ax,-ay)
- else g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+ g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+  if(fa.hurt>=0&&fa.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.48*(1-fa.hurt/.052)
+   g.drawImage(faWhiteCell(f),-ax,-ay);g.restore()
+  }
  g.restore()
 }
 function faucheFront(ox,oy){
@@ -3478,8 +3509,9 @@ function baDecide(){
   [['marche',2],['charge',2.4]]
  const w=([n,v])=>n==='marche'?v:!ready(n)?0:n===ba.last?v*.3:v
  const total=opts.reduce((a,o)=>a+w(o),0)
+ if(total<=0)return baObserve(.3)
  let x=rand()*total
- for(const o of opts)if((x-=w(o))<=0){
+ for(const o of opts)if((x-=w(o))<0){
   if(o[0]==='marche'){ba.state='marche';baPlay('marche');ba.walkFor=.7+rand()*.8;return}
   return baStart(o[0])
  }
@@ -3502,6 +3534,7 @@ function bastionTick(dt){
  if(mode==='attack'&&attackCount!==ba.seenAtk){ba.seenAtk=attackCount;if(Math.abs(px-ba.x)<130)ba.pressure.push(ba.clock)}
  ba.pressure=ba.pressure.filter(t=>ba.clock-t<1.6)
  ba.hitsTaken=ba.hitsTaken.filter(t=>ba.clock-t<1.6)
+ const exposedBefore=baExposed()
  const list=BA_MOVES[ba.move],before=ba.k
  ba.t+=dt*1000
  while(ba.k<list.length&&ba.t>=list[ba.k][1]){ba.t-=list[ba.k][1];ba.k++}
@@ -3558,8 +3591,8 @@ function bastionTick(dt){
    if(ba.move==='pilon'){
     // Impact : pattes qui se tassent, éclats d'obsidienne et étincelles du noyau.
     const tx=ba.x+ba.face*40
-    shake(.22,3);bossSound('slam',.85)
-    for(let i=0;i<12;i++)ba.fx.push({x:tx+(rand()-.5)*20,y:-2,vx:(rand()-.5)*170,vy:-70-rand()*140,t:0,life:.45+rand()*.3,kind:rand()<.6?'chip':'spark'})
+    feedback('sol',tx,0,ba.face,'Bastion','sol',0,ba.move,'pierre');bossSound('slam',.85)
+    for(let i=0;i<8*hits.particles;i++)ba.fx.push({x:tx+(rand()-.5)*20,y:-2,vx:(rand()-.5)*170,vy:-70-rand()*140,t:0,life:.45+rand()*.3,kind:rand()<.6?'chip':'spark'})
     baDust(tx,6,0)
    }else bossSound(ba.move==='balayage'?'spin':'swish',.7)
   }
@@ -3580,6 +3613,7 @@ function bastionTick(dt){
   if(ba.k>=3&&Math.random()<dt*(ba.fade>0?6:10))ba.fx.push({x:ba.x+(rand()-.5)*60,y:-3-rand()*8,vx:(rand()-.5)*16,vy:-24-rand()*30,t:0,life:.7+rand()*.6,kind:'ember'})
   if(ba.fade>1.8)ba.state='gone'
  }
+ if(!exposedBefore&&baExposed())bossSound('glint',.22)
  baEffects(dt)
  if(ba.state==='gone'||ba.state==='mort'||ba.state==='wait')return
  // Coups portés : halo blanc, ou le corps pendant la charge. Une seule fois par attaque.
@@ -3590,7 +3624,7 @@ function bastionTick(dt){
   if(role==='dash'||(role==='brake'&&ba.t<110)){const b=baBox('body',baFrame());hit=hit||(!!b&&overlap(b,box))}
   if(hit){
    ba.hitDone=true
-   const h=hearts;hurtPlayer(ba.x)
+   const h=hearts;hurtPlayer(ba.x,'Bastion · '+ba.move,ba.move==='charge'?'charge':ba.move==='poussee'?'poussée':'blessure')
    // Poussée et charge : l'héroïne est projetée plus loin.
    if(hearts<h&&(ba.move==='poussee'||ba.move==='charge'))vx=Math.sign(px-ba.x||ba.face)*(ba.move==='charge'?380:340)
   }
@@ -3603,28 +3637,29 @@ function strikeBastion(){
  const key=attackCount*4+s.cut
  if(ba.struck.has(key))return
  const body=baBox('body',baFrame())
- if(!body||!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt||!ba.hp)return
  ba.struck.add(key);if(ba.struck.size>30){ba.struck.clear();ba.struck.add(key)}
  const front=Math.sign(px-ba.x)===ba.face
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
- // Garde : de face, la pince bloque (dégâts réduits au quart) ; cinq blocages la brisent.
- // Après deux blocages, il peut répondre d'un coup de bouclier (poussée).
- if(baGuarding()&&front){
-  ba.hp=Math.max(0,ba.hp-.25);ba.guardHits++
-  bossSound('clang',.9);shake(.06,1)
-  for(let i=0;i<8;i++)ba.fx.push({x:hx,y:hy,vx:-dir*(50+rand()*140),vy:-50-rand()*110,t:0,life:.22+rand()*.18,kind:'spark'})
+ const guard=baGuarding()&&front,core=!guard&&baExposed()
+ const kind=guard?(ba.guardHits>=4?'bris':'bloc'):core?'noyau':'armure'
+ const dead=blade(ba,s,pt,'Bastion',guard?'pince':core?'cristal':'carapace',guard?.25:core?2:1,kind)
+ ba.lagWait=.45
+ if(dead){
+  ba.state='mort';baPlay('mort');ba.fade=0;ba.arcs=[];ba.guardHits=0
+  bossSound('boom',.55);return
+ }
+ if(guard){
+  ba.guardHits++
+  ba.clangAt=ba.clock
+  if(ba.guardHits===4)bossSound('clang',.35)
   moveX(-dir*14,BODY)
-  if(ba.guardHits>=5){ba.state='bris';baPlay('bris');ba.guardHits=0;bossSound('wave',.6);shake(.15,2)}
+  if(ba.guardHits>=5){ba.state='bris';baPlay('bris');ba.guardHits=0;bossSound('wave',.6)}
   else if(ba.guardHits>=2&&rand()<.35&&ba.clock-(ba.cool.poussee??-99)>1){baStart('poussee')}
   else{ba.state='blocage';baPlay('blocage')}
   return
  }
- // Noyau exposé (après le pilon, la charge, un bris de garde) : double dégât.
- const dmg=baExposed()?2:1
- ba.hp=Math.max(0,ba.hp-dmg);ba.hurt=0;ba.lagWait=.45;ba.hitsTaken.push(ba.clock)
- for(let i=0;i<(dmg>1?12:8);i++)ba.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:rand()<.5?'chip':'spark'})
- shake(dmg>1?.12:.08,dmg>1?2:1.5);bossSound('hit',1)
- if(!ba.hp){ba.state='mort';baPlay('mort');ba.fade=0;ba.arcs=[];bossSound('boom',.6);return}
+ ba.hurt=0;ba.hitsTaken.push(ba.clock)
  // Pendant ses gestes et ses ouvertures, il encaisse sans broncher ; au repos, il flanche.
  if(ba.state==='observe'||ba.state==='marche'||ba.state==='wait'||(baGuarding()&&!front)){
   if(!front)ba.face=baToward()
@@ -3667,6 +3702,9 @@ function baWhiteCell(f){
  x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,BA.w,BA.h)
  return baWhite[f]=c
 }
+// Centre de la plage ambre sur chaque pose vulnérable de la planche.
+const coreCenters={28:[-2,-15],34:[2,-20],40:[1,-12],46:[-1,-15],
+ 49:[-3,-16],50:[-5,-13],51:[-4,-13],52:[-4,-16],63:[-6,-13]}
 function bastionDraw(ox,oy){
  if(!BA||ba.state==='off'||ba.state==='gone')return
  if(ba.x+ox<-120||ba.x+ox>wide+120)return
@@ -3680,8 +3718,27 @@ function bastionDraw(ox,oy){
  g.translate(Math.round((ox+ba.x)*scale),Math.round(oy*scale))
  g.scale(ba.face*scale,scale)
  if(ba.fade>0)g.globalAlpha=Math.max(0,1-ba.fade/1.8)
- if(ba.hurt>=0&&ba.hurt<.07)g.drawImage(baWhiteCell(f),-ax,-ay)
- else g.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,-ax,-ay,BA.w,BA.h)
+ g.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,-ax,-ay,BA.w,BA.h)
+ if(baGuarding()&&ba.guardHits>0&&ba.clock-ba.clangAt<.105){
+  const k=Math.round(Math.sin((ba.clock-ba.clangAt)*114)*(1+ba.guardHits*.35))
+  g.fillStyle='#ffdc92';g.fillRect(30+k,-30,1,7);g.fillRect(32+k,-28,1,4)
+ }
+ if(baGuarding()&&ba.guardHits>=2){
+  g.fillStyle=ba.guardHits>=4?'#fff1c0':'#ffb255'
+  for(let i=0;i<ba.guardHits*2;i++)g.fillRect(25-(i>>1)+(i%3===0?2:0),-35+i,2,1)
+  if(ba.guardHits>=4)g.fillRect(20,-29,5,1)
+ }
+ if(baExposed()&&ba.hp){
+  const [cx,cy]=coreCenters[f]||[-3,-15]
+  g.save();g.translate(cx-7,cy+25)
+  g.globalAlpha=.76+hits.flash*.2*Math.sin(ba.clock*12)
+  g.fillStyle='#ffaf42';g.fillRect(3,-26,9,3)
+  g.fillStyle='#fff7bd';g.fillRect(6,-28,3,7);g.restore()
+ }
+  if(ba.hurt>=0&&ba.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.28*(1-ba.hurt/.052)
+   g.drawImage(baWhiteCell(f),-ax,-ay);g.restore()
+  }
  g.restore()
 }
 function bastionFront(ox,oy){
@@ -3716,6 +3773,317 @@ function bastionFront(ox,oy){
   else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a,2)
  }
 }
+// V67. Durées en ms, déplacement en pixels, moteurs faible / fort,
+// fréquence du corps sonore, nombre de fragments, teinte du tranchant.
+const profiles={
+ vide:[0,0,0,0,0,0,'#fff'],
+ léger:[13,.5,.16,.03,360,4,'#ffb151'],
+ sabre:[26,1,.28,.13,260,6,'#ffe4ae'],
+ revers:[34,1.4,.4,.21,210,8,'#fff2ce'],
+ armure:[22,1,.32,.18,128,5,'#ffa358'],
+ parade:[16,.8,.42,.07,880,6,'#cce8ff'],
+ bloc:[18,1,.46,.12,620,7,'#ffd182'],
+ noyau:[44,2,.34,.46,176,9,'#fff697'],
+ bris:[59,2.6,.6,.54,110,14,'#ffc450'],
+ blessure:[41,2,.32,.48,145,7,'#ff8793'],
+ rupture:[50,2,.48,.41,226,10,'#ffe7a4'],
+ poussée:[36,1.8,.46,.25,195,5,'#ffb875'],
+ ascension:[40,1.7,.34,.37,310,6,'#ffd7bc'],
+ charge:[47,2.4,.23,.58,106,8,'#ffac80'],
+ sol:[30,1.8,.12,.4,86,9,'#ebc8a9'],
+ projectile:[12,.7,.21,.08,185,4,'#ffc083'],
+ mort:[55,2,.48,.48,134,11,'#ffcc7c'],
+ final:[79,3,.54,.67,93,15,'#fff1c0']
+}
+const iq=new URLSearchParams(location.search),lab=iq.has('impacts')
+function option(k){return iq.has(k)?clamp(Number(iq.get(k))||0,0,1):1}
+const hits={stop:0,time:0,events:[],last:null,serial:0,pulse:-1,sound:-1,
+ freeze:1,particles:option('particules'),camera:option('secousse'),flash:option('flash'),
+ vibration:option('vibration'),speed:1,step:false,infinite:false,debug:iq.get('impacts')==='debug',inputs:[]}
+function resetHits(){
+ hits.stop=0;hits.locked=false;hits.last=null;hits.events.length=hits.inputs.length=0
+ quake=[0,0]
+}
+function impactFrame(dt){
+ hits.locked=false
+ if(lab)dt=hits.step?1/60:dt*hits.speed
+ hits.step=false
+ while(dt>1e-9){
+  // Consommer le temps suspendu, sans le restituer à la simulation.
+  if(hits.stop>0){
+   const d=Math.min(dt,hits.stop)
+   hits.stop-=d;dt-=d
+   if(!hits.stop)for(const m of hits.inputs.splice(0))action(m)
+   continue
+  }
+  const d=Math.min(dt,1/240)
+  hits.time+=d
+  while(hits.events.length&&hits.time-hits.events[0].at>.36)hits.events.shift()
+  tick(d);dt-=d
+  if(lab&&hits.infinite){hearts=HEARTS;downTime=0}
+ }
+ hits.locked=hits.stop>0
+}
+function feedback(type,x,y,side,source,target,damage,state,material,id){
+ const [ms,power,weak,strong,hz,count,color]=profiles[type]
+ const e={type,x,y,side,source,target,damage,state,material,id:id??'e'+(++hits.serial),
+  origin:source==='sabre'?[px,py]:[x-side*12,y],moving:!!direction(),fury:!!furyLeft,
+  weak:type==='noyau',broken:type==='bris',fatal:type==='mort'||type==='final'||(target==='héroïne'&&!hearts),
+  at:hits.time,ms,power,count,color}
+ hits.last=e
+ if(hits.events.length>=12)hits.events.shift()
+ hits.events.push(e)
+ hits.stop=Math.max(hits.stop,ms*.001*hits.freeze)
+ if(hits.time-hits.sound>.025||ms>=40){
+  hits.sound=hits.time
+  bossSound('contact',.62,{hz:hz*(1+.025*Math.sin(hits.serial+attackCount)),type,material})
+ }
+ if(padMode&&hits.vibration&&hits.time-hits.pulse>.088){
+  try{
+   const a=Array.from(navigator.getGamepads()).find(p=>p?.vibrationActuator?.playEffect)?.vibrationActuator
+   if(a){
+    hits.pulse=hits.time
+    Promise.resolve(a.playEffect('dual-rumble',{duration:Math.min(110,ms+28),
+     weakMagnitude:weak*hits.vibration,strongMagnitude:strong*hits.vibration})).catch(()=>{})
+   }
+  }catch{}
+ }
+}
+// Premier bord du corps rencontré par la lame. Tester le segment jusqu'au contact.
+function contact(s,b){
+ if(!b||!overlap(s,b))return null
+ const x=clamp(px,Math.max(s.l,b.l),Math.min(s.r,b.r))
+ const y=(Math.max(s.t,b.t)+Math.min(s.b,b.b))/2
+ if(blocks.some(o=>o.t<y&&o.b>y&&o.l<Math.max(x,px)&&o.r>Math.min(x,px)))return null
+ return [x,y]
+}
+// Translation sur la grille native, uniquement sur les poses de réaction.
+function reaction(obj){
+ if(obj.hurt<0||obj.hurt>.14||!obj.kick)return 0
+ return Math.round(obj.kick*Math.sin(obj.hurt*32)*(1-obj.hurt/.14))
+}
+// Rapprocher le point graphique du premier pixel opaque sans élargir les
+// boîtes de dégâts. Chaque planche est lue une seule fois.
+const contactSheets=new WeakMap()
+function onSurface(obj,s,point){
+ if(obj===boss)return point
+ const [sheet,data,f,k,b]=obj===ba?[imgs.bastion,BA,baFrame(),1,baBox('body',baFrame())]:
+  obj===fa?[imgs.fauche,FA,faFrame(),FAS,faBox('body',faFrame())]:
+  obj===duel?[imgs.duel,DUEL,duel.frame,DS,mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])]:
+  [imgs.scar,SCAR,scarFrame(obj),SCS,scarBox(obj)]
+ if(!sheet?.naturalWidth||!b)return point
+ let rgba=contactSheets.get(sheet)
+ if(!rgba){
+  const c=document.createElement('canvas')
+  c.width=sheet.naturalWidth;c.height=sheet.naturalHeight
+  const ctx=c.getContext('2d');ctx.drawImage(sheet,0,0)
+  rgba=ctx.getImageData(0,0,c.width,c.height).data
+  contactSheets.set(sheet,rgba)
+ }
+ const {w,h,cols=6,anchor:[ax,ay]}=data,face=obj.face||obj.dir
+ let best=Infinity,at=point
+ for(let y=Math.ceil(Math.max(s.t,b.t));y<=Math.min(s.b,b.b);y++){
+  const row=Math.floor(ay+(y-(obj.y||0))/k)
+  if(row<0||row>=h)continue
+  const offset=(Math.floor(f/cols)*h+row)*sheet.naturalWidth+f%cols*w
+  for(let x=Math.ceil(Math.max(s.l,b.l));x<=Math.min(s.r,b.r);x++){
+   const cost=(x-point[0])**2+(y-point[1])**2
+   if(cost>=best)continue
+   const col=Math.floor(ax+face*(x-obj.x)/k)
+   if(col>=0&&col<w&&rgba[4*(offset+col)+3]>150){best=cost;at=[x,y]}
+  }
+ }
+ return at
+}
+function blade(obj,s,point,name,material,amount,kind){
+ point=onSurface(obj,s,point)
+ obj.kick=dir*(s.cut===2?5:3)
+ const damage=Math.min(obj.hp,amount)
+ obj.hp-=damage
+ const type=!obj.hp?(obj===boss?'final':'mort'):kind||(s.cut===2?'revers':'sabre')
+ feedback(type,...point,kind==='bloc'||kind==='parade'?-dir:dir,'sabre',name,damage,obj.state,material,attackCount*4+s.cut)
+ hits.last.weak=kind==='noyau'
+ hits.last.blocked=kind==='bloc'||kind==='bris'||kind==='parade'
+ return !obj.hp
+}
+function kick(vertical){
+ let v=0
+ for(const e of hits.events){
+  const u=(hits.time-e.at)/.135
+  if(u>=1)continue
+  const k=e.power*(1-u)**2*Math.cos(u*10)*(vertical?(e.type==='sol'?1:-.42):e.side)
+  if(Math.abs(k)>Math.abs(v))v=k
+ }
+ return Math.round(clamp(v+quake[+vertical],-3,3)*hits.camera)
+}
+function drawHits(ox,oy){
+ g.save()
+ for(const e of hits.events){
+  const age=hits.time-e.at,x=ox+e.x,y=oy+e.y,d=e.side
+  if(e.broken||e.weak||e.fatal){
+   const r=Math.round(5+age*115)
+   g.globalAlpha=Math.max(0,1-age/.145)*.85
+   for(let j=0;j<9;j++){
+    const a=j*.14-.56
+    for(const sign of [-1,1])rect(x+sign*Math.round(r*Math.cos(a)),y+Math.round(r*Math.sin(a)),1,2,e.color)
+   }
+   g.globalAlpha=1
+  }
+  const length=Math.round((7+e.power*4)*(1-age/.09))
+  if(length>0){
+   // Deux filets décalés comme les rubans de l'héroïne.
+   for(let j=0;j<length;j++){
+    const dy=Math.floor(j*.5)
+    rect(x+d*j,y-dy,1,2,e.color)
+    if(j<length*.65)rect(x-d*j,y+dy,1,1,'#fff3dc')
+   }
+   if(hits.flash&&age<.045){
+    g.globalAlpha=hits.flash
+    rect(x-3,y-1,7,2,'#fffbea');rect(x-1,y-4,2,8,'#fffbea')
+    g.globalAlpha=1
+   }
+   if(e.weak)rect(x-3,y+5,7,1,e.color)
+  }
+  for(let i=0;i<e.count*hits.particles;i++){
+   const life=.15+(i%5)*.043
+   if(age>life)continue
+   const speed=55+(i*47)%137,dx=d*(i%4===3?-.46:1)*age*speed
+   const dy=age*(age*295-(e.type==='ascension'?120:26)-(i*71)%132)
+   g.globalAlpha=1-(age/life)**2
+   rect(x+dx,y+dy,age<.09?3:2,i%3?1:2,i%3?e.color:'#674046')
+  }
+  g.globalAlpha=1
+ }
+ if(lab){if(hits.debug)diagnose(ox,oy);hits.readout()}
+ g.restore()
+}
+
+function diagnose(ox,oy){
+ function box(b,c){
+  if(!b)return
+  g.strokeStyle=c;g.lineWidth=2
+  g.strokeRect((ox+b.l)*scale,(oy+b.t)*scale,(b.r-b.l)*scale,(b.b-b.t)*scale)
+ }
+ const ally='#6efcde',danger='#ff4146',guard='#ffe05d'
+ box(playerBox(),invuln?'#9999ff':ally);box(slashBox(),'white')
+ for(const [obj,test] of [[ba,baArcAt],[fa,faArcAt]]){
+  if(obj.state!=='act')continue
+  for(const a of obj.arcs){
+   if(a.hit||obj===ba&&ba.hitDone||a.t*1000>=a.sweep+a.fade*.5)continue
+   const cx=obj.x+a.face*a.cx
+   for(let y=a.cy-a.R;y<=a.cy+a.R;y+=3)
+    for(let x=cx-a.R;x<=cx+a.R;x+=3)if(test(a,x,y))rect(ox+x,oy+y,2,2,danger)
+  }
+ }
+ if(ba.hp&&ba.state!=='off'){
+  box(baBox('body',baFrame()),baGuarding()?guard:baRole()==='dash'?danger:ally)
+ }
+ if(fa.hp&&fa.state!=='off'){
+  box(faBox('body',faFrame()),faRole()==='dash'?danger:ally)
+  if(faRole()==='hit')box(faBox('blade',faFrame()),danger)
+ }
+ for(const s of scarabs)if(s.hp)box(scarBox(s),s.state==='charge'?danger:ally)
+ if(duel.hp){
+  box(mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0]),['guard','tell'].includes(duel.state)?guard:ally)
+  const m=MOVES[duel.move]
+  if(duel.state==='act'&&m?.hit&&duel.frame>=m.hit[0]&&duel.frame<=m.hit[1])
+   for(const b of DUEL.blades[duel.frame])box(mirrorBox(b),danger)
+ }
+ if(boss.hp&&bossVisible()){
+  g.globalAlpha=.35
+  for(const [x,y] of hurtMask())rect(ox+BX+(x-BOSS.anchor[0])*BP,oy+BY+(y-BOSS.anchor[1]+bossBob())*BP,BP,BP,ally)
+  g.globalAlpha=1
+ }
+ for(const m of meteors){
+  g.strokeStyle=danger;g.beginPath();g.moveTo((ox+m.x)*scale,(oy+m.y)*scale)
+  g.lineTo((ox+m.lx)*scale,(oy+m.ly)*scale);g.stroke()
+ }
+ for(const e of hits.events)rect(ox+e.x-1,oy+e.y-1,3,3,'#e527ff')
+}
+function impactLab(){
+ const panel=document.createElement('section')
+ panel.id='atelier'
+ panel.innerHTML=`<style>
+ #atelier{position:fixed;z-index:90;top:56px;left:8px;max-width:min(94vw,560px);background:#19191ff0;color:#ffefcf;padding:8px;border:1px solid #736753;border-radius:6px;font:13px/1.7 system-ui;pointer-events:auto}
+ #atelier :is(select,button){display:inline-block;width:auto;height:auto;background:#37373d;color:white;padding:4px 6px;font:inherit;border:0;border-radius:3px;cursor:pointer}
+ #atelier label{white-space:nowrap;margin-right:6px}#atelier output{display:block;font:12px/1.5 monospace}
+ #fury{position:relative;width:112px;padding:0;gap:7px;overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#fury::after{content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--fill,100%);background:#ffbb89}
+#fury.active{background:#103949ed;border-color:var(--spark);color:#fff}#fury.active::after{background:var(--spark)}#airHint.used{opacity:.42}@media(max-width:760px){#airHint{display:none}}
+#fury.cool{color:#ddd;background:#292930c9}
+#fury.cool::after{background:#bbc6de}
+#fury small{font-size:11px}
+@media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
+@media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
+</style><details open><summary style="cursor:pointer">SILLAGE · Impacts</summary>
+ <select aria-label="Adversaire"><option>Bastion</option><option>Fauche-Astre</option><option>Scarabraise</option><option>Bretteur</option><option>Gardien</option></select>
+ <select aria-label="Situation"></select>
+ <button>Rejouer</button>
+ <select aria-label="Vitesse"><option value="1">×1</option><option value=".5">×½</option><option value=".25">×¼</option><option value="0">Pause</option></select>
+ <button>+1 image</button><br></details>`
+ document.body.append(panel)
+ const details=panel.querySelector('details'),[foe,scene,speed]=panel.querySelectorAll('select')
+ const [retry,step]=panel.querySelectorAll('button')
+ const output=document.createElement('output')
+ for(const [key,name] of Object.entries({debug:'Collisions',infinite:'Vie infinie',freeze:'Hitstop',camera:'Caméra',particles:'Éclats',flash:'Flash',vibration:'Vibrations'})){
+  const label=document.createElement('label'),input=document.createElement('input')
+  input.type='checkbox';input.checked=!!hits[key]
+  input.onchange=()=>{hits[key]=+input.checked;input.blur()}
+  label.append(input,name);details.append(label)
+ }
+ details.append(output)
+ function start(){
+  resetRoom();seed=0x51a6e
+  const n=foe.selectedIndex,choice=scene.value
+  ba.state=fa.state='off';duel.state='gone';scarabs=[]
+  if(n===0){
+   fa.state='gone';faDoor(true);baDoor(true)
+   baObserve(3)
+   if(['Blocage','Bris'].includes(choice)){
+    ba.state='garde';baPlay('gardeTiens');ba.guardUntil=5;ba.guardHits=choice==='Bris'?4:0
+   }
+   if(choice==='Noyau'){ba.state='bris';baPlay('bris');ba.k=3}
+  }
+  if(n===1){
+   faDoor(true);faGuard(3);fa.cool.recul=0
+   if(choice==='Survie'){fa.chainHits=6;fa.chainLast=0}
+   if(choice==='Déséquilibre'){
+    faStart('frappe');fa.k=FA_MOVES.frappe.findIndex(step=>step[2]==='open');fa.posture=3
+   }
+  }
+  if(n===2)scarabs=[{...SCAR_SPOTS[0],dir:-1,state:'repos',anim:'repos',k:0,t:0,wait:2,hp:SCAR_HP,hurt:-1,struck:new Set(),speed:0,run:0,fade:0,from:1300}]
+  if(n===3){duel.state='act';startMove('stagger')}
+  const obj=[ba,fa,scarabs[0],duel,boss][n]
+  px=cam=(obj.x||BX)-55;py=base=n===4?-170:0;dir=1
+  if(choice==='Fatal')obj.hp=1
+  if(choice==='Pilon')baStart('pilon')
+  else if(choice==='Fauchage')faStart('fauchage')
+  else if(choice!=='Libre'){action('attack');if(choice==='Double')action('attack')}
+  panel.querySelector(':focus')?.blur()
+ }
+ foe.onchange=()=>{
+  const names=['Simple','Double','Fatal','Libre']
+  if(!foe.selectedIndex)names.push('Blocage','Bris','Noyau','Pilon')
+  if(foe.selectedIndex===1)names.push('Fauchage','Survie','Déséquilibre')
+  scene.replaceChildren(...names.map(s=>new Option(s,s)))
+  start()
+ }
+ scene.onchange=retry.onclick=start
+ speed.onchange=()=>{hits.speed=+speed.value;speed.blur()}
+ step.onclick=()=>{speed.value='0';hits.speed=0;hits.step=true;step.blur()}
+ panel.onkeydown=e=>e.stopPropagation()
+ hits.readout=()=>{
+  const e=hits.last,s=slashBox()
+  const info=(e?'#'+e.id+' '+e.source+' → '+e.target+' · '+e.type+' · −'+e.damage+' PV · '+e.ms+' ms':'En attente de contact')+
+   ' | gel '+Math.ceil(hits.stop*1000)+' ms · inv. '+invuln.toFixed(2)+' s'+(s?' · arc '+s.cut+' / 105 ms':'')
+  if(output.textContent!==info)output.textContent=info
+ }
+ foe.onchange()
+}
+if(lab)impactLab()
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)hits.inputs.length=0
+})
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
 const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true}),tiles=$('tiles'),seek=$('seek'),tabs=[...$('tabs').children].filter(b=>b.id!=='solo')
 function stamp(c,i){c.clearRect(0,0,160,112)
@@ -3814,7 +4182,7 @@ detail.onpointermove=e=>{
 detail.onpointerleave=()=>$('pixel').hidden=true
 $('images').hidden=$('hd').hidden=true
 if(location.protocol==='file:')$('offline').hidden=true
-else {
+else if(new URLSearchParams(location.search).has('hd')){
  const optional=(id,path)=>fetch(path,{method:'HEAD'}).then(r=>{
   if(r.ok&&!r.headers.get('content-type')?.includes('text/html'))$(id).hidden=false
  }).catch(()=>{})
@@ -3904,7 +4272,7 @@ function loop(now){
  }
  }
  }else{
- gamepad();while(dt>0){let d=Math.min(dt,1/240);tick(d);dt-=d}render()
+ gamepad();impactFrame(dt);render()
  }
  requestAnimationFrame(loop)
 }
