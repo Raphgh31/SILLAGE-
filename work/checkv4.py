@@ -99,7 +99,8 @@ with sync_playwright() as pw:
   check(frames[0]===95&&frames.includes(98)&&frames.includes(104),'jump')
   log.push([x,Math.round(speed),frames.filter(i=>i>=97&&i<=101).length])
  }
- for(const second of [-1,24,150]){
+ // V58 : attaque de 570 ms. Second appui pendant l'ouverture (24) ou le retour en garde (100).
+ for(const second of [-1,24,100]){
   reset();px=590
   const frames=[]
   for(let i=0;i<270;i++){

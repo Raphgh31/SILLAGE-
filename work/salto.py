@@ -41,7 +41,7 @@ FLOW = [
     (367,464,23),(393,526,21),
 ]
 
-def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None,drape=(1,1)):
+def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None,drape=(1,1),leg_art=None):
     angle,hx,hy,front,back,arm,nod,hair,cape=key
     im=Image.new('L',(160,112)); d=ImageDraw.Draw(im)
     def turn(x,y,a):
@@ -75,6 +75,9 @@ def draw(key,flow,*,second_arm=None,point=0,arch=0,look=0,narrow=0,palm=None,dra
     def leg(points,far):
         x,y,u,v=points
         knee=(x,y);ankle=(u,v)
+        if leg_art:
+            leg_art(segment,trail,knee,ankle,far,point[int(far)])
+            return
         if second_arm:
             def taper(color,start,end,profile):
                 segment(color,start,end,[(t,w*(1-.15*narrow)) for t,w in profile])

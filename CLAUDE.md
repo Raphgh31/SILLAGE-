@@ -4,7 +4,115 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
-V44 sur main, tag v44. Le dash a été simplifié en V44 : foulée explosive sur le modèle de la course, poussière et rémanences seulement (voir output/dash-v44.mp4 et la section V44 de REPRISE.md). La fin du saut sous Fury rejoint désormais la course murale sans à-coup : bras, buste, cape et cheveux convergent vers la pose 327 (voir output/appui-v41.mp4 et la section V41 de REPRISE.md). Nacre est validée. Comparer les trois Fury dans /?furies. Marée par défaut en attendant le choix. L2 ou I déclenche un dash au sol et en vol (une charge aérienne). Voir work/impulse.py, et work/filmdash.py pour le filmer pas à pas. Tester /?mur en activant Fury (R2 ou U) puis en maintenant la droite à fond. La réception passe par la paume puis la botte. Fury dure 10 s et se recharge en 30 s. Les deux saltos restent suspendus. La sensation sur DualSense physique reste à confirmer.
+## V65 · Saut de survie du Fauche-Astre
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie](output/faucheastre-saut-v65.mp4) · [Archive V64](versions/v64/index.html)
+
+- **Déclenchement.** Au 7e coup reçu d'affilée (moins de 1 s d'écart), il bondit en arrière, intouchable. Dos au mur, il passe par-dessus l'héroïne.
+- **Saut.** Le crâne suit une parabole (`head` dans `faucheastre.json`), avec les poses de la rangée « recul » dans l'ordre du dessinateur, une réception amortie et une ombre au sol (`faJump`, `faJumpTick` dans `work/fauche.js`).
+- **Petit recul.** Il passe par le même système.
+- **Film.** `work/filmfauche.py saut`.
+
+## V64 · Fauche-Astre plus dynamique
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre](output/faucheastre-v64.mp4) · [Gestes](output/faucheastre-gestes-v64.mp4) · [Archive V63](versions/v63/index.html)
+
+- **Arcs blancs** (`FA_ARCS`, couleur des arcs de l'héroïne) : ce sont les zones qui blessent.
+- **Charge scindante** : 980 px/s sur 380 px, entaille blanche le long de la trajectoire, coupe de sortie.
+- **Gestes plus vifs** : préavis de 0,46 à 0,57 s, pauses de 0,75 puis 0,5 s.
+- **Enchaînements** (`FA_PATTERNS`) : moisson, ruée, tempête, ciel, brèche, éclair.
+- **Bestiaire** : 13 sur 24, haut du rang III.
+
+## V63 · Fauche-Astre, duelliste du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=63) · [Sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=63) · [Rencontre](output/faucheastre-v63.mp4) · [Gestes](output/faucheastre-gestes-v63.mp4) · [Planche contre relecture](output/faucheastre-relecture.mp4) · [Archive V62](versions/v62/index.html)
+
+- **Planches.** Les planches du joueur sont des dessins de 768 × 512 pixels agrandis ×2 (2 × 2 sous-pixels par pixel). Le monstre est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px.
+- **Netteté** demandée par le joueur : palette de 11 couleurs en rampes, aplats, contours sans pixels noirs qui traînent sur l'orange, stabilisation (9 % de clignotement au repos). Script : `work/faucheastre.py`.
+- **Comportement** (`work/fauche.js`) : duelliste qui garde ses distances et répond à la position de l'héroïne (fauchage, frappe lourde avec onde, ascension, charge, revers). Préavis de 0,48 à 0,82 s, ouvertures, déséquilibre, habitudes, seconde phase.
+- **Terrasse.** Il occupe la terrasse de 4600 à 5440, après le Bretteur. Une porte s'ouvre quand le Bretteur tombe ; `?fauche` mène directement à la terrasse.
+- **Contrôles et films.** `work/checkfauche.py` est dans `verifier.py`. Films : `work/filmfauche.py gestes|rencontre|relecture`. Planche d'échelles : `work/echelles.py`.
+- **Bestiaire.** III · Houle, 12 sur 24.
+
+## V62 · Scarabraise plus petit et sans clignotement
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v62.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V61](versions/v61/index.html)
+
+Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clignotent plus pendant les animations.
+
+- **Cause du clignotement.** La planche n'est pas du pixel art exact : chaque image a des nuances légèrement différentes au même endroit du corps. Avec 17 couleurs proches (huit gris notamment), un même pixel tombait d'une image à l'autre sur un gris voisin. En V61, 41 à 50 % des pixels présents dans deux images successives changeaient de teinte sans que le dessin bouge.
+- **Correction** (`work/scarabraise.py`) :
+  - grille de 4,2 points au lieu de 3,5 : le corps passe de 35 × 23 à 29 × 19 pixels, soit 44 × 29 px en jeu à ×1,5 (contre 53 × 35), 43 % de la hauteur de l'héroïne ;
+  - palette réduite à 11 couleurs (2 turquoise, 3 orange, 2 crème, 4 gris), donc des aplats plus francs ;
+  - stabilisation dans le temps : un pixel garde la couleur de l'image précédente s'il reste dans la même famille et que la nuance mesurée n'a pas vraiment changé (boucles refermées de la dernière image vers la première) ;
+  - un pixel isolé au milieu d'un aplat prend la couleur de ses voisins, les points sans voisin sont effacés.
+
+  Résultat : 14 à 22 % de pixels qui changent, ce qui correspond au vrai mouvement (pattes, cornes, souffle).
+- **Charge.** Les images 1 et 2, où le corps est encore haut, servent d'élan. La boucle tourne ensuite sur les images 3 à 6, sans à-coup.
+- **Tests.** `work/checkscarab.py` mesure aussi le clignotement du repos et de la marche (moins de 30 % par image, moins de 20 % en moyenne). `work/filmscarab.py avant-apres` filme V61 et V62 côte à côte, pieds alignés ; il garde la planche V61 dans `work/scarabraise-v61.png`. `python verifier.py` passe entièrement.
+- **Bestiaire.** Pas de changement de rang : I · Brise, 5 sur 24. La charge se saute un peu plus facilement (29 px de haut), mais aucune mesure ne change de case.
+
+## V61 · Scarabraise, ennemi de base du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
+
+- **Remise sur grille.** La planche du joueur (`references/scarabraise.png`, 7 rangées de 6 images) n'est pas en pixel art exact : bords adoucis, pixels d'environ 3,5 points. `work/scarabraise.py` détoure chaque cellule et la replace sur une grille de 3,5 points, ancrée au centre de la cellule et à la ligne des pieds de sa rangée, pour que l'animation ne tremble pas. Chaque pixel prend la couleur qui domine son bloc, dans une palette commune relevée par familles : trois turquoise, quatre orange, deux crème pour la poussière et huit gris. Les points isolés sont effacés. Résultat : 35 × 23 pixels, affichés à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne.
+- **Animations.**
+  - Repos et marche en boucle.
+  - Préparation de 1 s, avec deux bouffées de poussière ajoutées en jeu.
+  - Charge en boucle, avec traits de vitesse et poussière.
+  - Freinage avec glissade et poussière crème.
+  - Dégâts : éclair blanc, étincelles et recul.
+  - Mort : effondrement, débris, braises qui montent ajoutées en jeu, fondu.
+- **Comportement.**
+  - Il patrouille son rebord sans jamais le quitter.
+  - Il repère l'héroïne de face sur son niveau (230 px), prépare sa charge pendant 1 s, fonce à 330 px/s jusqu'au bout de sa piste, freine et reste vulnérable 1,1 s.
+  - Seules la charge et la glissade blessent (un cœur). Trois coups le brisent.
+  - Quatre Scarabraises jalonnent la route de l'arène du Gardien : au sol (x 1030 à 1550), sur la marche haute, dans le couloir et en hauteur.
+  - Sous le bloc bas de x = 1340, on ne peut pas sauter la charge : il faut fuir.
+  - Hors des arènes, les cœurs s'affichent autour d'une rencontre. Si on tombe dans le couloir, on repart au début de la salle.
+- **Tests.** Les Scarabraises n'apparaissent pas dans les modes d'essai (`?mur`, `?feline`, `?sabre`, `?salto`, `?essai`, `?boss`, `?duel`) ni dans les contrôles automatiques, sauf avec `?scarabees`. `work/checkscarab.py` vérifie dans les deux sens :
+  - la planche ;
+  - la patrouille ;
+  - le préavis de 1 s ;
+  - la charge qui blesse et s'arrête au bord ;
+  - le saut ;
+  - les trois coups et la mort.
+
+  `python verifier.py` passe entièrement.
+- **Bestiaire.** Le Scarabraise est classé I · Brise, avec 5 sur 24. Correction des fiches : la sanction d'un cœur vaut 2 dans le barème, et non 1 comme je l'avais noté. Le Gardien passe donc à 14 (IV · Tempête, au seuil) et le Bretteur à 13 (III · Houle). Les essais de jeu trancheront.
+
+## V60 · Adversaires à ×1,5
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+
+- **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
+  - 720p : ×2, vue de 360 px ;
+  - iPad : ×4, vue de 410 px ;
+  - 1080p : ×4, vue de 270 px ;
+  - 1440p : ×4, vue de 360 px ;
+  - 4K : ×6, vue de 360 px.
+
+  Réglage : `resize` dans `work/assemble.py`, `scale` vaut 2.
+- **Gardien.** Il mesure 135 px. Ses pierres font 42, 60 et 87 px, et leurs effets s'écrivent avec les pixels du Gardien (`dot` à 3 points). Il flotte en x = 2800, y = −135. Les corniches hautes passent à −170 (x 2640 et 2940), les basses restent à −112. Il a 30 points de vie au lieu de 24, plus grand donc plus facile à toucher.
+- **Bretteur.** Il mesure 102 px. Ses zones de coup, sa coupe (175 px), son balayage (135 px), sa ruée (66 px de haut, 260 à 520 px), son salto, son onde et ses étoiles suivent le facteur 1,5. Sa ruée se saute en partant un peu plus tôt.
+
+`python verifier.py` passe entièrement. Les tests de duel sautent la ruée à 220 px au lieu de 150.
+
+**Scarabraise (prochaine étape, en attente du choix de taille).** La planche `references/scarabraise.png` n'est pas sur une grille exacte : les bords sont adoucis et les pixels font environ 3,5 points. Le dessin correspond à environ 35 × 23 pixels d'origine. Comparatif dans `output/echelles-scarabraise.png` :
+
+| Option | Échelle | Taille | Hauteur par rapport à l'héroïne |
+| --- | --- | --- | --- |
+| A | ×1 | 35 × 23 px | 34 %, au genou |
+| B | ×1,5 | 53 × 35 px | 52 %, à la hanche |
+| C | ×2 | 71 × 47 px | 69 % |
+| D | ×3 | 106 × 70 px | sa taille |
+
+Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
+
+V65 sur main et sur gh-pages. Fauche-Astre : `work/fauche.js`, `work/faucheastre.py`, `work/checkfauche.py`, `work/filmfauche.py`, `work/echelles.py`, terrasse 4600 à 5440 derrière une porte (`FA_DOOR`). Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61, v62, v63, v64 et v65 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
 
 ## Développement
 
@@ -16,4 +124,4 @@ V44 sur main, tag v44. Le dash a été simplifié en V44 : foulée explosive sur
 
 ## GitHub Pages
 
-La branche gh-pages est indépendante de main. Elle contient le fichier .nojekyll, le jeu index.html autonome et les aperçus V42 et V43. Pour publier une nouvelle version validée, récupérer gh-pages depuis origin, ouvrir cette branche dans un worktree séparé, y copier output/index.html à la racine, comparer les fichiers puis committer et pousser sans forcer. Vérifier le déploiement HTTPS, /?mur et /?nuancier sous le chemin du projet. Une branche poussée ne suffit pas à confirmer la mise en ligne. Le dépôt était public lors de la reprise V42. Ne pas modifier sa visibilité.
+La branche gh-pages est indépendante de main. Elle contient le fichier .nojekyll, le jeu index.html autonome et les aperçus des versions récentes. Pour publier une nouvelle version validée, récupérer gh-pages depuis origin, ouvrir cette branche dans un worktree séparé, y copier output/index.html à la racine, comparer les fichiers puis committer et pousser sans forcer. Vérifier le déploiement HTTPS, /?mur et /?nuancier sous le chemin du projet. Une branche poussée ne suffit pas à confirmer la mise en ligne. Le dépôt était public lors de la reprise V42. Ne pas modifier sa visibilité.

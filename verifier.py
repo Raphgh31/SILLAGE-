@@ -9,7 +9,7 @@ import sys
 from threading import Thread
 
 root = Path(__file__).resolve().parent
-browser = os.environ.get("CHROMIUM") or shutil.which("chromium") or shutil.which("chromium-browser")
+browser = os.environ.get("CHROMIUM") or shutil.which("chromium") or shutil.which("chromium-browser") or next((p for p in ["/opt/pw-browsers/chromium"] if Path(p).exists()), None)
 if not browser:
     sys.exit("Chromium introuvable. Définir CHROMIUM avec le chemin de son exécutable.")
 
@@ -24,6 +24,14 @@ checks = [
     ["checkback.py"],
     ["checkclimb.py"],
     ["checkair.py"],
+    ["checkfeline.py"],
+    ["checkspiral.py"],
+    ["checkboss.py"],
+    ["checkattack.py"],
+    ["checkduel.py"],
+    ["checkscarab.py"],
+    ["checkfauche.py"],
+    ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalGame, directory=str(root / "output"))) as server:

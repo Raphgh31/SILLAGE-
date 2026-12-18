@@ -4,3 +4,8 @@
 *.zip binary
 *.npy binary
 *.ttf binary
+
+*.wav binary
+*.ogg binary
+*.pcm binary
+*.mp4 binary

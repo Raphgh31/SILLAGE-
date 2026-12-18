@@ -1,12 +1,19 @@
 // Fixed world coordinates in sprite pixels. py is the bottom of the collision box.
-const VIEW=464, HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
+const HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
 const blocks=[]
 function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:top+height})}
 // Short practice shaft to the left, steps, sprint, low ceiling, then a taller shaft.
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
-block(2280,-1500,4300,1500)
+// V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
+// V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
+// V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
+// Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
+block(5440,-1500,1140,1500)
 block(-4100,-1700,10500,940)
+const dropTest=new URLSearchParams(location.search).has('feline')
+const spinTest=new URLSearchParams(location.search).has('sabre')
+if(!dropTest&&!spinTest){
 block(-208,-290,68,182)
 block(-136,-396,172,34)
 // Optional practice start for repeating an elevated catch.
@@ -26,6 +33,13 @@ block(902,-470,112,40)
 block(666,-392,110,40)
 block(454,-365,108,40)
 block(184,-458,124,36)
+// Corniches de l'arène : la haute de gauche fait face au torse du boss,
+// celle du centre passe sous sa cape, celles de droite servent à l'esquive.
+// Les basses laissent passer le personnage debout dessous (82 px au moins).
+for(const [l,t,w] of [[2490,-112,110],[2640,-170,110],[2790,-112,110],[2940,-170,110],[3090,-112,110]]){
+ block(l,t,w,34);blocks[blocks.length-1].arena=true
+}
+}
 let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
 let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
 let entryLeft=0,landing=0,groundLevel=0
@@ -41,16 +55,44 @@ function stickCurve(stick){
 function supported(b){
  return px+FOOT>b.l&&px-FOOT<b.r
 }
-function attackEnd(){return followUp?1.04:.96}
-// The first cut follows through to pose 18. The return is interruptible.
-function attackStep(dt,old){
- const recovery=!followUp&&age>=.76
- const speed=recovery?40*clamp(1-(age-.76)/.1,0,1):
-   age<.16?188:age<.4?55:age<.56?370:age<.72||!followUp?40:age<.88?425:133
- moveX(dir*dt*speed,BODY)
- pose=recovery?meta.return_clip[Math.min(4,Math.floor((age-.76)/.04))]:Math.min(25,Math.floor(age/.04))
- if((old<.44&&age>=.44)||(followUp&&old<.74&&age>=.74))fx('slash')
- if(age>=attackEnd())mode='idle'
+// V58 · Attaque réactive. Les dessins d'origine sont conservés ; seul leur
+// minutage change. L'ouverture du film (course et pirouette, poses 0 à 9,
+// 400 ms) est retirée : l'attaque part de la garde (10) et de l'appel (11),
+// le premier arc (12) sort après 65 ms au lieu de 480. La poussée a lieu
+// pendant l'arc, plus avant (27 px au lieu de 110). Un second appui, à tout
+// moment du premier coup, enchaîne le second arc (19) 35 ms après la garde.
+// [pose, durée en ms, vitesse en px/s]
+const CUT1=[[10,30,0],[11,35,80],[12,60,280],[13,45,120],[14,40,40]]
+const GUARD=[[15,40,30],[16,40,20],[17,40,10],[18,40,0]]
+const CUT2=[[18,35,60],[19,60,380],[20,45,200],[21,40,80],[22,40,40],[23,40,30],[24,40,20],[25,40,10]]
+const RETURN=meta.return_clip.map((p,i)=>[p,40,i<2?20:0])
+const ARC_END={cut1:210,cut2:180}
+let atk={seq:'cut1',t:0}
+function startAttack(){atk={seq:'cut1',t:0}}
+function attackSeq(){return atk.seq==='cut1'?CUT1:atk.seq==='guard'?GUARD:atk.seq==='cut2'?CUT2:RETURN}
+// Saut, dash et nouvel appui en file dès que l'arc en cours est achevé.
+function attackOpen(){return mode!=='attack'||!(atk.seq in ARC_END)||atk.t>=ARC_END[atk.seq]}
+function attackStep(dt,old,input=0){
+ if(followUp&&(atk.seq==='guard'||atk.seq==='ret'||(atk.seq==='cut1'&&atk.t>=ARC_END.cut1))){
+  atk={seq:'cut2',t:0}
+ }
+ const seq=attackSeq()
+ let t=atk.t+dt*1000,k=0,start=0
+ while(k<seq.length-1&&t>=start+seq[k][1])start+=seq[k++][1]
+ if(t>=start+seq[k][1]){
+  // Fin de séquence : garde puis retour, ou fin du second coup.
+  if(atk.seq==='cut1'){atk={seq:followUp?'cut2':'guard',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  if(atk.seq==='guard'){atk={seq:'ret',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  mode='idle';return
+ }
+ const before=atk.t
+ atk.t=t
+ moveX(dir*dt*seq[k][2],BODY)
+ pose=seq[k][0]
+ const arc=atk.seq==='cut1'?65:atk.seq==='cut2'?35:-1
+ if(before<=arc&&t>arc||(before===0&&arc===0))fx('slash')
+ // Pousser le stick pendant le retour en garde relance la course.
+ if(input&&(atk.seq==='ret'||(atk.seq==='cut2'&&t>=ARC_END.cut2+40)))mode='idle'
 }
 // Latch the animation before startJump assigns horizontal air velocity.
 let runningJump=false,runSpeed=0,compactLanding=false,launchRise=0
@@ -137,9 +179,17 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
+let feline=null
+function dropStart(){
+ feline=null
+ if(!dropTest)return
+ ground=false;mode='air';py=base=groundLevel=-425;vy=0;pose=106
+}
+dropStart()
 function resetRoom(){
+ spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
@@ -151,6 +201,11 @@ function resetRoom(){
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
+ dropStart()
+ bossReset()
+ duelReset()
+ scarabReset()
+ faucheReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -193,6 +248,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ spin=null
  impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
@@ -213,7 +269,7 @@ function startJump(side,input){
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
- fx('step')
+ fx('jump',side?1.09:1)
 }
 // A single aerial stride between landings. Preserve the existing collision
 // sweep and gravity. The windup inherits velocity even on direction changes.
@@ -221,9 +277,87 @@ let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
 const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
+// Les poses suivent les collisions existantes. Aucune commande en attente.
+const CAT_FIRST=GROUND_FIRST+76
+// Six expositions partagées avec le lecteur de planches. Un seul son
+// pour le tour entier, à la première apparition du blanc.
+const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
+let spin=null
+// Armé prolongé au plus jusqu'à 300 ms. Pendant le coup, la gravité s'allège
+// (le personnage plane au sommet) et la plongée file vers l'avant.
+// V56 : pirouette suspendue (dessins, planche et réglages conservés). true pour la réactiver.
+const SPIN_ON=false
+const SPIN_HOLD=300,SPIN_FLOAT=[1,.45,.45,.7,.7,.85],SPIN_GLIDE=[0,90,220,180,140,0]
+function startSpin(){
+ if(!SPIN_ON)return
+ if(spin||wall||vault||corner||impulse||flipping)return
+ const hop=ground
+ if(hop){
+  if((mode!=='idle'&&mode!=='run')||overhead())return
+  const raw=direction()
+  stride=Math.abs(raw)
+  startJump(0,Math.sign(raw))
+  // Bond plus haut (≈ 70 px) : l'armé se prolonge pendant la montée.
+  vy=-470
+ }else if(mode!=='air'||pose>=CAT_FIRST&&pose<SPIN_FIRST)return
+ spin={time:0,index:0,hop,side:dir}
+ pose=SPIN_FIRST
+}
+function stepSpin(dt){
+ if(!spin)return
+ if(mode!=='air'||ground||impulse||wall||vault||pose>=CAT_FIRST&&pose<SPIN_FIRST){
+  spin=null;return
+ }
+ spin.time+=dt*1000
+ // L'armé dure tant que le personnage monte : le coup part près du sommet.
+ if(spin.index===0&&vy<-200&&(spin.held=(spin.held||0)+dt*1000)<SPIN_HOLD){
+  spin.time=Math.min(spin.time,spinMS[0]-1e-3);pose=SPIN_FIRST;return
+ }
+ while(spin.time+1e-7>=spinMS[spin.index]){
+  spin.time-=spinMS[spin.index++]
+  if(spin.index===1)fx('slash')
+  if(spin.index===spinMS.length){spin=null;return}
+ }
+ pose=SPIN_FIRST+spin.index
+}
+function catPose(dt){
+ if(!ground){
+  feline=null
+  if(mode!=='air'||wall||impulse||vy<560)return
+  let gap=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)gap=Math.min(gap,b.t-py)
+  if(gap<=65&&vy*vy+2*GRAVITY*gap>=720*720)
+   pose=CAT_FIRST+4-Math.min(4,Math.floor(gap/13))
+  return
+ }
+ const c=feline
+ if(!c)return
+ if((mode!=='idle'&&mode!=='run')||c.side!==dir||turnTime<turnDuration){
+  feline=null;return
+ }
+ const moving=mode==='run'
+ if(moving!==c.run){
+  // Conserver la phase de compression si le stick change à l'impact.
+  if(c.frame>6){
+   if(moving)c.frame=7
+   else {feline=null;return}
+  }
+  c.run=moving
+ }
+ if(c.fresh)c.fresh=false
+ else c.frame+=60*dt*(c.hot?1.25:1)
+ if(c.frame+1e-7>=(moving?13:37)){
+  feline=null
+  if(moving){age=.2;pose=31}
+  else {age=0;pose=63}
+  return
+ }
+ entryLeft=0
+ pose=CAT_FIRST+(moving?42:5)+Math.floor(c.frame+1e-7)
+}
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind')
+ fx('wind',furyLeft?1.09:1)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
@@ -265,7 +399,7 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('step')
+  b.braked=true;fx('brake')
   brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -315,10 +449,14 @@ function airStep(dt,input){
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
+ if(spin){
+  const glide=SPIN_GLIDE[spin.index]
+  if(glide&&vx*spin.side<glide)vx=spin.side*glide
+ }
  const hit=moveX(vx*dt,BODY)
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=(spin?SPIN_FLOAT[spin.index]:1)*(!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY)
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -334,6 +472,7 @@ function airStep(dt,input){
    if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
+    if(!previous)fx('touch')
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -348,6 +487,7 @@ function airStep(dt,input){
   runningJump=false;spentWall=0;launchLock=0;launchRise=0
  }
  if(releasedFace&&face===releasedFace)dir=-contact
+ const landingSpeed=Math.max(0,vy)
  moveY(vy*dt,BODY)
  if(ground){
   flipping=false;climbKick=0
@@ -355,7 +495,10 @@ function airStep(dt,input){
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
-  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
+  if(landingSpeed>=720){
+   feline={origin:px,side:dir,frame:0,run:!!input,hot:!!furyLeft,fresh:true}
+  }
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -427,6 +570,7 @@ function stepVault(dt,input){
  v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ if(!v.touched&&j>=(v.suspended?0:5)){fx('touch',.84);v.touched=true}
  v.index=j
  const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
@@ -442,7 +586,7 @@ function stepVault(dt,input){
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
- fx('step')
+ fx('land',.64)
 }
 // Backward layout. Commit to the facing at launch. Never step through
 // an obstacle or onto a higher ledge, even when the feet clear it.
@@ -455,7 +599,7 @@ const dodgeRise=meta.back_rise
 let retreat=0,dodgeFloor=0,dodgeHover=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
- if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
+ if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&attackOpen())))return
  let distance=208
  for(const b of blocks){
   if(b.t>=py||b.b<=py-BODY-dodgeRise)continue
@@ -504,7 +648,7 @@ function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- fx('step')
+ fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
 const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
@@ -534,7 +678,6 @@ function enterClimb(travel){
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
  releasedFace=null;queued=''
- fx('step')
  return true
 }
 function stepCorner(dt,input){
@@ -557,6 +700,7 @@ function stepCorner(dt,input){
  const w=Math.min(1,t/60)
  px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
  const before=py
+ if(t>=18&&!c.lifted){fx('jump',.85);c.lifted=true}
  if(t<=18)py=c.y
  else if(t<60){
   const u=(t-18)/42
@@ -597,7 +741,7 @@ function stepClimb(dt,input){
   const previous=pose
   age=(age+dt*FURY_SPEED)%.48
   pose=meta.clips.ascension[Math.floor(age/.04)]
-  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  if(previous!==pose&&(pose===320||pose===326))fx('wall')
   moveY(Math.max(climbTop-py,-pace()*dt),BODY)
   if(py>climbTop+.001)return
  }
@@ -644,7 +788,7 @@ function tick(dt){
   stepVault(dt,input)
  }else{
   if(jumpRequest>0){
-   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
+   if((ground||grace>0)&&!overhead()&&attackOpen())startJump(0,input)
    else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
    jumpRequest=Math.max(0,jumpRequest-dt)
   }
@@ -670,7 +814,7 @@ function tick(dt){
     else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
     else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
    }else if(mode==='attack'){
-    attackStep(dt,old)
+    attackStep(dt,old,input)
    }else if(mode==='low'){
     if(input)dir=input
     moveX(rawInput*172*dt,LOW);pose=54
@@ -691,14 +835,14 @@ function tick(dt){
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
-      fx('step')
+      fx('brake')
      }
      if(turnTime<turnDuration){
       pose=turnPose(turnTime/turnDuration)
       turnTime+=dt
       // Join the matching extension in the ordinary run loop.
       age=.16
-     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step',.5*stride+.5)
      if(before==='run'&&oldDir===input&&stride>=.97)
       enterClimb(approach+Math.abs(px-startX))
     }else{
@@ -732,10 +876,11 @@ function tick(dt){
  // The camera leaves headroom for a jump and moves up only near the next floor.
  const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
  look+=(aim*Math.min(66,wide*.113)-look)*(1-Math.exp(-dt*5.2))
- const focus=px+look
+ const focus=arenaFocus(px+look)
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
+ // V63 : la vue s'arrête à la porte tant qu'elle est fermée, puis au mur de la terrasse.
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,(blocks.includes(FA_DOOR)?4600:5440)-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -745,8 +890,14 @@ function tick(dt){
    impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
+ catPose(dt)
+ stepSpin(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
- base+=(groundLevel-base)*(1-Math.exp(-dt*7))
- base=clamp(base,py-50,py+164)
+ base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
+ base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
+ bossTick(dt)
+ duelTick(dt)
+ scarabTick(dt)
+ faucheTick(dt)
 }

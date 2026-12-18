@@ -64,25 +64,35 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 #fury small{font-size:11px}
 @media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
 @media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
+#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
+@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5px}}
+@media(max-width:760px){#runHint{display:none}}
+@media(max-width:435px){#touch .row{gap:3px}#touch button,#touch button[data-act=jump]{width:12vw;min-width:0;padding:0}}
 </style></head>
 <body>
 <canvas id="world" aria-label="Salle grise de test des mouvements"></canvas>
 <header><img id="brand" alt="Sillage" src="@logo@"><nav><button id="fury" title="Fury · U / R2">FURY <small id="meter">U</small></button>
 <button class="icon" id="reset" title="Retour au départ (R)" aria-label="Retour au départ"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg></button>
 <button id="sheets" title="Planches d’animation (P)" aria-label="Planches d’animation"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Planches</span></button>
-<button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
-<button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
+<div id="audioControls"><button class="icon" id="sound" title="Son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full" title="Plein écran (F)" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></nav></header>
 <footer>
 <div class="hint" id="runHint"><div class="pair"><kbd>←</kbd><kbd>→</kbd><b class="pad" style="font-size:13px">L</b></div>Courir</div>
 <div class="hint" id="jumpHint"><div class="pair"><kbd style="font-size:12px">Espace</kbd><b class="pad">△</b></div>Saut / mur</div>
 <div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Dash</div><div class="hint" id="attackHint"><div class="pair"><kbd>J</kbd><b class="pad">□</b><b class="pad">○</b></div>Attaque ×2</div>
+<div class="hint" id="spinHint" style="display:none"><div class="pair"><kbd>L</kbd><b class="pad">R3</b></div>Pirouette</div>
 <div class="hint" id="slideHint"><div class="pair"><kbd>K</kbd><b class="pad">×</b></div>Glissade</div>
 </footer>
 <div id="touch"><div class="row"><button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
-<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
+<div class="row"><button data-act="slide" aria-label="Glissade, maintenir pour prolonger"><svg viewBox="0 0 24 24"><path d="M2 12h5l4 4h10m-9-5 4-4 5 4M2 20h15"/><circle cx="6" cy="6" r="2"/></svg></button><button data-act="spin" aria-label="Pirouette au sabre" style="display:none">↻</button><button data-act="attack" aria-label="Enchaînement"><svg viewBox="0 0 24 24"><path d="M8 13 18 3l4-1-1 4-10 10M5 11l8 8m-5-3-5 5"/></svg></button><button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump" aria-label="Saut et rebond mural"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-8-7v15"/></svg></button></div></div>
 <dialog id="gallery">
 <div class="apart"><h1>Planches d’animation</h1><button class="icon" id="close" aria-label="Retour au jeu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Dash en vol</button><button>Dash au sol</button></div>
+<div id="tabs"><button>Course</button><button>Glissade</button><button>Deux coups</button><button id="solo">Un coup</button><button>Lévitation</button><button>Saut en course</button><button>Appui mural</button><button>Saut vertical</button><button>Salto avant</button><button>Voltige</button><button>Virage glissé</button><button>Suspension</button><button>Salto arrière</button><button>Course murale</button><button>Source · 594</button><button>Dash en vol</button><button>Dash au sol</button><button>Pirouette</button></div>
 <div id="viewer"><canvas width="160" height="112" id="detail"></canvas><span id="meta"></span><span id="pixel" hidden></span></div>
 <div id="rail"><button class="icon" id="prev" aria-label="Image précédente"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7z"/></svg></button><button class="primary icon" id="play" aria-label="Lecture">▶︎</button><button class="icon" id="next" aria-label="Image suivante"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button><input id="seek" type="range" min="0" value="0" aria-label="Image"><select id="rate" aria-label="Vitesse"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option></select></div>
 <div id="tiles"></div>
@@ -95,25 +105,124 @@ body.high footer{background:#222427aa;width:max-content;max-width:100%;left:50%;
 'use strict';
 const $=id=>document.getElementById(id), W=$('world'),g=W.getContext('2d',{alpha:false}),meta=@json@,assets=@assets@,imgs={},gallery=$('gallery');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mod=(x,n)=>(x%n+n)%n;
-let scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,noise,queued='',ttl=0,look=0;
+let VIEW=464,zoom=1,scale=1,wide=640,px=0,cam=0,dir=1,mode='idle',age=0,pose=63,t=0,last=0,muted=false,ctx,queued='',ttl=0,look=0;
 function resize(){
- let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false
+ const ratio=devicePixelRatio||1,dw=Math.round(innerWidth*ratio),dh=Math.round(innerHeight*ratio)
+ // V60 · Grille fine : un pixel de l'héroïne = 2 points du canvas, un pixel des
+ // adversaires à ×1,5 = 3 points. L'écran agrandit le canvas d'un facteur entier
+ // (zoom pair en points d'écran par pixel de l'héroïne), vue d'environ 380 pixels.
+ let z=2,best=1e9
+ for(let k=2;k<=12;k+=2){const e=Math.abs(dh/k-380);if(e<best){best=e;z=k}}
+ zoom=z
+ W.width=Math.ceil(dw/(z/2));W.height=Math.ceil(dh/(z/2))
+ W.style.width=W.width*(z/2)/ratio+'px';W.style.height=W.height*(z/2)/ratio+'px'
+ scale=2;wide=W.width/2;VIEW=W.height/2;g.imageSmoothingEnabled=false
 }
 window.addEventListener('resize',resize);resize()
+// Self-contained mono PCM. One shared pair of quiet, damped reflections.
+// Source credits and processing notes in work/audio/credits.md.
+// Ground steps and landings adapted from footstep-concrete.wav by swuing (https://freesound.org/people/swuing/sounds/38873/)
+// via congusbongus, Footsteps on different surfaces (https://opengameart.org/content/footsteps-on-different-surfaces).
+// Filtered, shortened and layered. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+const soundMap=@soundmap@
+const soundBytes=atob('@soundbank@')
+const volume=$('volume'),controls=$('audioControls')
+try{
+ const saved=localStorage.getItem('sillage.volume')
+ if(saved!==null)volume.value=saved
+ muted=localStorage.getItem('sillage.muted')==='1'
+}catch{}
+function createMix(ac){
+ const clips={},bus=ac.createGain(),out=ac.createGain()
+ bus.gain.value=4
+ out.gain.value=volume.valueAsNumber/100
+ bus.connect(out);out.connect(ac.destination)
+ for(const [seconds,level] of [[.031,.105],[.059,.052]]){
+  const tap=ac.createDelay(.1),filter=ac.createBiquadFilter(),gain=ac.createGain()
+  tap.delayTime.value=seconds;filter.type='lowpass';filter.frequency.value=1050
+  gain.gain.value=level;bus.connect(tap).connect(filter).connect(gain).connect(out)
+ }
+ for(const [key,[start,length]] of Object.entries(soundMap)){
+  const clip=ac.createBuffer(1,length,24000),data=clip.getChannelData(0)
+  for(let i=0,k=start*2;i<length;i++,k+=2){
+   const q=soundBytes.charCodeAt(k)|(soundBytes.charCodeAt(k+1)<<8)
+   data[i]=(q>=32768?q-65536:q)/32768
+  }
+  clips[key]=clip
+ }
+ const voices={},takes=[0,1,2,3,2,1,0,3],rates=[1,.977,1.022,.991,1.013,.968,1.028,.989]
+ let foot=-1
+ function play(kind,level=1,now=ac.currentTime){
+  if(kind==='step'&&now-foot<.14)return
+  if(['step','wall','brake','land','plant','jump'].includes(kind))foot=now
+  const i=voices[kind]||0
+  voices[kind]=i+1
+  const count=clips[kind+'3']?4:clips[kind+'1']?2:1
+  const key=count===1?kind:kind+(takes[i%8]%count)
+  const src=ac.createBufferSource(),gain=ac.createGain()
+  src.buffer=clips[key]
+  src.playbackRate.value=kind==='fury'?1:rates[i%8]
+  gain.gain.value=level
+  src.connect(gain).connect(bus);src.start(now)
+ }
+ return {play,out}
+}
+let mix,resuming=false
 function soundInit(){
  if(muted)return
  try{
- if(!ctx){ctx=new AudioContext();noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);let q=noise.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
- if(ctx.state==='suspended')ctx.resume()
+  if(!ctx){
+   ctx=new AudioContext({latencyHint:'interactive'})
+   mix=createMix(ctx)
+  }
+  if(ctx.state==='suspended'&&!resuming){
+   resuming=true
+   ctx.resume().catch(()=>{}).finally(()=>{resuming=false})
+  }
  }catch{}
 }
-function fx(kind){
- if(!ctx||muted||ctx.state!=='running')return;
- let n=ctx.createBufferSource(),a=ctx.createGain(),b=ctx.createBiquadFilter(),now=ctx.currentTime;
- let [dur,freq,end,vol]=kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?[.068,380,100,.18]:kind==='slide'?[.33,1500,240,.12]:[.185,4600,370,.16]
- n.buffer=noise;b.type='bandpass';b.frequency.setValueAtTime(freq,now);b.frequency.exponentialRampToValueAtTime(end,now+dur);a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(vol,now+dur*.1);a.gain.exponentialRampToValueAtTime(.0001,now+dur);n.connect(b).connect(a).connect(ctx.destination);n.start();n.stop(now+dur)
+function fx(kind,level=1){
+ if(!mix||muted||document.hidden)return
+ if(ctx.state==='running'||(resuming&&navigator.userActivation?.isActive))mix.play(kind,level)
 }
-$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));$('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14');soundInit();$('sound').blur()}
+function setQuiet(){
+ if(!mix)return
+ const g=mix.out.gain,now=ctx.currentTime
+ g.cancelScheduledValues(now)
+ g.setTargetAtTime(muted||document.hidden?0:volume.valueAsNumber/100,now,.005)
+}
+document.addEventListener('visibilitychange',setQuiet)
+const soundButton=$('sound')
+function soundState(){
+ $('percent').textContent=(muted?0:volume.value)+' %'
+ soundButton.setAttribute('aria-pressed',String(!muted))
+ soundButton.title=muted?'Activer le son':'Couper le son'
+ $('waves').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M15 8q4 4 0 8m3-11q7 7 0 14')
+}
+function updateSound(){
+ try{
+  localStorage.setItem('sillage.volume',volume.value)
+  localStorage.setItem('sillage.muted',muted?'1':'0')
+ }catch{}
+ soundInit();setQuiet();soundState()
+}
+let hideLevels
+soundButton.onclick=()=>{
+ muted=!muted
+ if(!muted&&!volume.valueAsNumber)volume.value=65
+ updateSound();soundButton.blur()
+ controls.classList.add('open')
+ clearTimeout(hideLevels)
+ hideLevels=setTimeout(()=>controls.classList.remove('open'),2000)
+}
+volume.oninput=()=>{muted=!volume.valueAsNumber;updateSound()}
+volume.onpointerup=()=>volume.blur()
+volume.onkeydown=e=>{
+ if(e.key==='Escape'||e.key==='Enter'){volume.blur();controls.classList.remove('open')}
+ e.stopPropagation()
+}
+document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))controls.classList.remove('open')})
+soundState()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}$('full').blur()}
 if(!document.fullscreenEnabled)$('full').hidden=true
 const slide=meta.slide
@@ -130,6 +239,7 @@ function direction(){
 }
 function action(m){
  if(gallery.open)return
+ if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
  if(m==='dodge'){pressAir();return}
  if(mode==='dash'&&m!=='jump')return
  if(mode==='dodge'&&m!=='jump'){
@@ -138,17 +248,17 @@ function action(m){
  }
  if(m==='jump'){jumpPress();return}
  if(!ground||mode==='low')return
- if(mode==='attack'&&m==='attack'&&age<.76){
+ if(mode==='attack'&&m==='attack'&&!followUp){
   followUp=true
   return
  }
  if(mode==='slide'||mode==='attack'){
  if(mode==='slide' && m==='attack' && !holdingSlide() && age>=releaseMin-.04){
    queued=m;ttl=.23
- }else if(mode==='slide'?age>=Math.min(risingAt,releaseMax):age>attackEnd()-.16){queued=m;ttl=.18}
+ }else if(mode==='slide'?age>=Math.min(risingAt,releaseMax):attackOpen()){queued=m;ttl=.18}
  return
  }
- dir=Math.sign(direction())||dir;mode=m;age=0;queued='';followUp=false;if(m==='slide'){risingAt=Infinity;slideReleased=false;fx('slide')}
+ dir=Math.sign(direction())||dir;mode=m;age=0;queued='';followUp=false;if(m==='attack')startAttack();if(m==='slide'){risingAt=Infinity;slideReleased=false;fx('slide')}
 }
 function gamepad(){
  let gp;try{gp=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected)}catch{}
@@ -158,16 +268,19 @@ function gamepad(){
  axis=btn(14)?-1:btn(15)?1:stickCurve(stick)
  const raw=gp.mapping===''&&/dualsense|054c|wireless controller/i.test(gp.id||'')
  let att=btn(2)||btn(raw?0:1),sl=btn(raw?1:0)||btn(5)
+ const pirouette=btn(11)
  const jump=btn(3)||btn(4),reset=btn(9)
  const dodge=btn(6)||(gp.buttons[6]?.value||0)>(past[6] ? .18 : .35)
  const fury=btn(7)||(gp.buttons[7]?.value||0)>(past[7] ? .18 : .35)
+ if((axis||att||sl||jump||dodge||fury||pirouette)&&!ctx)soundInit()
  if(fury&&!past[7]&&!reset)activateFury()
  if(dodge&&!past[6]&&!reset)action('dodge')
- if(axis||att||sl||jump||reset||dodge||fury)device(true)
+ if(axis||att||sl||jump||reset||dodge||fury||pirouette)device(true)
  if(reset&&!past[3])resetRoom()
  if(jump&&!past[2])jumpPress()
+ if(pirouette&&!past[8]&&!reset)action('spin')
  if((btn(2)&&!past[4])||(btn(raw?0:1)&&!past[5]))action('attack');else if(sl&&!past[1])action('slide')
- past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge,fury]
+ past=[att,sl,jump,reset,btn(2),btn(raw?0:1),dodge,fury,pirouette]
 }
 window.addEventListener('gamepadconnected',()=>device(true))
 window.addEventListener('keydown',e=>{
@@ -181,8 +294,8 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyP'){$('sheets').click();return}
  if(k==='KeyF'){$('full').click();return}
  if(k==='KeyR'){if(!e.repeat)resetRoom();return}
- if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyJ','KeyU','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
- e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyU')activateFury();if(k==='KeyI')action('dodge')
+ if(!['ArrowUp','KeyW','KeyZ','KeyA','KeyQ','KeyD','ArrowLeft','ArrowRight','KeyL','KeyJ','KeyU','KeyI','KeyK','Space','KeyO','ShiftLeft','ShiftRight'].includes(k))return
+ e.preventDefault();if(e.repeat)return;device(false);soundInit();keys.add(k);if(k==='KeyL')action('spin');if(k==='KeyU')activateFury();if(k==='KeyI')action('dodge')
  if(['Space','ArrowUp','KeyW','KeyZ'].includes(k))jumpPress();if(['KeyJ','KeyO'].includes(k))action('attack');if(['KeyK','ShiftLeft','ShiftRight'].includes(k))action('slide')
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -190,7 +303,7 @@ function clear(){keys.clear();pointers.clear();axis=0;queued='';jumpRequest=0;la
 window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear)
 document.addEventListener('pointerdown',soundInit)
 document.querySelectorAll('#touch button').forEach(b=>{
- b.onpointerdown=e=>{e.preventDefault();device(false);soundInit();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');b.classList.add('live');if(['jump','attack','slide','dodge'].includes(b.dataset.act))action(b.dataset.act)}
+ b.onpointerdown=e=>{e.preventDefault();device(false);soundInit();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');b.classList.add('live');if(['jump','attack','slide','dodge','spin'].includes(b.dataset.act))action(b.dataset.act)}
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{pointers.delete(e.pointerId);b.classList.remove('live')}
 })
 // Position in sprite pixels. All input devices share the same distance curve.
@@ -214,14 +327,21 @@ function floatHeight(seconds){
  return 7.35-2.45*Math.cos(p)+.32*Math.sin(2*p)
 }
 // Fixed world coordinates in sprite pixels. py is the bottom of the collision box.
-const VIEW=464, HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
+const HALF=17, BODY=76, LOW=33, RUN=316, GRAVITY=1560
 const blocks=[]
 function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:top+height})}
 // Short practice shaft to the left, steps, sprint, low ceiling, then a taller shaft.
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
-block(2280,-1500,4300,1500)
+// V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
+// V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
+// V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
+// Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
+block(5440,-1500,1140,1500)
 block(-4100,-1700,10500,940)
+const dropTest=new URLSearchParams(location.search).has('feline')
+const spinTest=new URLSearchParams(location.search).has('sabre')
+if(!dropTest&&!spinTest){
 block(-208,-290,68,182)
 block(-136,-396,172,34)
 // Optional practice start for repeating an elevated catch.
@@ -241,6 +361,13 @@ block(902,-470,112,40)
 block(666,-392,110,40)
 block(454,-365,108,40)
 block(184,-458,124,36)
+// Corniches de l'arène : la haute de gauche fait face au torse du boss,
+// celle du centre passe sous sa cape, celles de droite servent à l'esquive.
+// Les basses laissent passer le personnage debout dessous (82 px au moins).
+for(const [l,t,w] of [[2490,-112,110],[2640,-170,110],[2790,-112,110],[2940,-170,110],[3090,-112,110]]){
+ block(l,t,w,34);blocks[blocks.length-1].arena=true
+}
+}
 let py=0,vy=0,vx=0,base=0,ground=true,wall=0,wallGrace=0,lastWall=0,spentWall=0
 let launchLock=0,jumpRequest=0,grace=0,airTime=0,wallTime=0,slideHeight=false
 let entryLeft=0,landing=0,groundLevel=0
@@ -256,16 +383,44 @@ function stickCurve(stick){
 function supported(b){
  return px+FOOT>b.l&&px-FOOT<b.r
 }
-function attackEnd(){return followUp?1.04:.96}
-// The first cut follows through to pose 18. The return is interruptible.
-function attackStep(dt,old){
- const recovery=!followUp&&age>=.76
- const speed=recovery?40*clamp(1-(age-.76)/.1,0,1):
-   age<.16?188:age<.4?55:age<.56?370:age<.72||!followUp?40:age<.88?425:133
- moveX(dir*dt*speed,BODY)
- pose=recovery?meta.return_clip[Math.min(4,Math.floor((age-.76)/.04))]:Math.min(25,Math.floor(age/.04))
- if((old<.44&&age>=.44)||(followUp&&old<.74&&age>=.74))fx('slash')
- if(age>=attackEnd())mode='idle'
+// V58 · Attaque réactive. Les dessins d'origine sont conservés ; seul leur
+// minutage change. L'ouverture du film (course et pirouette, poses 0 à 9,
+// 400 ms) est retirée : l'attaque part de la garde (10) et de l'appel (11),
+// le premier arc (12) sort après 65 ms au lieu de 480. La poussée a lieu
+// pendant l'arc, plus avant (27 px au lieu de 110). Un second appui, à tout
+// moment du premier coup, enchaîne le second arc (19) 35 ms après la garde.
+// [pose, durée en ms, vitesse en px/s]
+const CUT1=[[10,30,0],[11,35,80],[12,60,280],[13,45,120],[14,40,40]]
+const GUARD=[[15,40,30],[16,40,20],[17,40,10],[18,40,0]]
+const CUT2=[[18,35,60],[19,60,380],[20,45,200],[21,40,80],[22,40,40],[23,40,30],[24,40,20],[25,40,10]]
+const RETURN=meta.return_clip.map((p,i)=>[p,40,i<2?20:0])
+const ARC_END={cut1:210,cut2:180}
+let atk={seq:'cut1',t:0}
+function startAttack(){atk={seq:'cut1',t:0}}
+function attackSeq(){return atk.seq==='cut1'?CUT1:atk.seq==='guard'?GUARD:atk.seq==='cut2'?CUT2:RETURN}
+// Saut, dash et nouvel appui en file dès que l'arc en cours est achevé.
+function attackOpen(){return mode!=='attack'||!(atk.seq in ARC_END)||atk.t>=ARC_END[atk.seq]}
+function attackStep(dt,old,input=0){
+ if(followUp&&(atk.seq==='guard'||atk.seq==='ret'||(atk.seq==='cut1'&&atk.t>=ARC_END.cut1))){
+  atk={seq:'cut2',t:0}
+ }
+ const seq=attackSeq()
+ let t=atk.t+dt*1000,k=0,start=0
+ while(k<seq.length-1&&t>=start+seq[k][1])start+=seq[k++][1]
+ if(t>=start+seq[k][1]){
+  // Fin de séquence : garde puis retour, ou fin du second coup.
+  if(atk.seq==='cut1'){atk={seq:followUp?'cut2':'guard',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  if(atk.seq==='guard'){atk={seq:'ret',t:t-start-seq[k][1]};return attackStep(0,old,input)}
+  mode='idle';return
+ }
+ const before=atk.t
+ atk.t=t
+ moveX(dir*dt*seq[k][2],BODY)
+ pose=seq[k][0]
+ const arc=atk.seq==='cut1'?65:atk.seq==='cut2'?35:-1
+ if(before<=arc&&t>arc||(before===0&&arc===0))fx('slash')
+ // Pousser le stick pendant le retour en garde relance la course.
+ if(input&&(atk.seq==='ret'||(atk.seq==='cut2'&&t>=ARC_END.cut2+40)))mode='idle'
 }
 // Latch the animation before startJump assigns horizontal air velocity.
 let runningJump=false,runSpeed=0,compactLanding=false,launchRise=0
@@ -352,9 +507,17 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
+let feline=null
+function dropStart(){
+ feline=null
+ if(!dropTest)return
+ ground=false;mode='air';py=base=groundLevel=-425;vy=0;pose=106
+}
+dropStart()
 function resetRoom(){
+ spin=null
  impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
@@ -366,6 +529,11 @@ function resetRoom(){
  ground=true;slideHeight=false;risingAt=Infinity;slideReleased=false
  wall=wallGrace=lastWall=spentWall=launchLock=jumpRequest=grace=airTime=wallTime=entryLeft=landing=groundLevel=0
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
+ dropStart()
+ bossReset()
+ duelReset()
+ scarabReset()
+ faucheReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -408,6 +576,7 @@ function moveY(dy,h){
  py=to
 }
 function startJump(side,input){
+ spin=null
  impulse=null
  // Do not mistake the held run-in direction for a deliberate release
  // at the opposite wall. Any change of direction restores normal input.
@@ -428,7 +597,7 @@ function startJump(side,input){
   if(input)dir=input
  }
  rollFromRun=runningJump;rollDir=dir
- fx('step')
+ fx('jump',side?1.09:1)
 }
 // A single aerial stride between landings. Preserve the existing collision
 // sweep and gravity. The windup inherits velocity even on direction changes.
@@ -436,9 +605,87 @@ let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
 const GROUND_FIRST=AIR_FIRST+76
 let echoes=[],brakeDust=null
+// Les poses suivent les collisions existantes. Aucune commande en attente.
+const CAT_FIRST=GROUND_FIRST+76
+// Six expositions partagées avec le lecteur de planches. Un seul son
+// pour le tour entier, à la première apparition du blanc.
+const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
+let spin=null
+// Armé prolongé au plus jusqu'à 300 ms. Pendant le coup, la gravité s'allège
+// (le personnage plane au sommet) et la plongée file vers l'avant.
+// V56 : pirouette suspendue (dessins, planche et réglages conservés). true pour la réactiver.
+const SPIN_ON=false
+const SPIN_HOLD=300,SPIN_FLOAT=[1,.45,.45,.7,.7,.85],SPIN_GLIDE=[0,90,220,180,140,0]
+function startSpin(){
+ if(!SPIN_ON)return
+ if(spin||wall||vault||corner||impulse||flipping)return
+ const hop=ground
+ if(hop){
+  if((mode!=='idle'&&mode!=='run')||overhead())return
+  const raw=direction()
+  stride=Math.abs(raw)
+  startJump(0,Math.sign(raw))
+  // Bond plus haut (≈ 70 px) : l'armé se prolonge pendant la montée.
+  vy=-470
+ }else if(mode!=='air'||pose>=CAT_FIRST&&pose<SPIN_FIRST)return
+ spin={time:0,index:0,hop,side:dir}
+ pose=SPIN_FIRST
+}
+function stepSpin(dt){
+ if(!spin)return
+ if(mode!=='air'||ground||impulse||wall||vault||pose>=CAT_FIRST&&pose<SPIN_FIRST){
+  spin=null;return
+ }
+ spin.time+=dt*1000
+ // L'armé dure tant que le personnage monte : le coup part près du sommet.
+ if(spin.index===0&&vy<-200&&(spin.held=(spin.held||0)+dt*1000)<SPIN_HOLD){
+  spin.time=Math.min(spin.time,spinMS[0]-1e-3);pose=SPIN_FIRST;return
+ }
+ while(spin.time+1e-7>=spinMS[spin.index]){
+  spin.time-=spinMS[spin.index++]
+  if(spin.index===1)fx('slash')
+  if(spin.index===spinMS.length){spin=null;return}
+ }
+ pose=SPIN_FIRST+spin.index
+}
+function catPose(dt){
+ if(!ground){
+  feline=null
+  if(mode!=='air'||wall||impulse||vy<560)return
+  let gap=Infinity
+  for(const b of blocks)if(supported(b)&&b.t>=py)gap=Math.min(gap,b.t-py)
+  if(gap<=65&&vy*vy+2*GRAVITY*gap>=720*720)
+   pose=CAT_FIRST+4-Math.min(4,Math.floor(gap/13))
+  return
+ }
+ const c=feline
+ if(!c)return
+ if((mode!=='idle'&&mode!=='run')||c.side!==dir||turnTime<turnDuration){
+  feline=null;return
+ }
+ const moving=mode==='run'
+ if(moving!==c.run){
+  // Conserver la phase de compression si le stick change à l'impact.
+  if(c.frame>6){
+   if(moving)c.frame=7
+   else {feline=null;return}
+  }
+  c.run=moving
+ }
+ if(c.fresh)c.fresh=false
+ else c.frame+=60*dt*(c.hot?1.25:1)
+ if(c.frame+1e-7>=(moving?13:37)){
+  feline=null
+  if(moving){age=.2;pose=31}
+  else {age=0;pose=63}
+  return
+ }
+ entryLeft=0
+ pose=CAT_FIRST+(moving?42:5)+Math.floor(c.frame+1e-7)
+}
 function dashBurst(b,floor){
  wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind')
+ fx('wind',furyLeft?1.09:1)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
@@ -480,7 +727,7 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('step')
+  b.braked=true;fx('brake')
   brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -530,10 +777,14 @@ function airStep(dt,input){
   if(input)dir=input
   if(input||!spentWall)vx+=clamp(desired-vx,-2700*dt,2700*dt)
  }
+ if(spin){
+  const glide=SPIN_GLIDE[spin.index]
+  if(glide&&vx*spin.side<glide)vx=spin.side*glide
+ }
  const hit=moveX(vx*dt,BODY)
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
- const gravity=!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY
+ const gravity=(spin?SPIN_FLOAT[spin.index]:1)*(!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY)
  vy=Math.min(785,vy+gravity*dt)
  const ahead=wallBlock(dir)
  const face=ahead||wallBlock(-dir)
@@ -549,6 +800,7 @@ function airStep(dt,input){
    if(input===contact&&vy>=-45&&!jumpRequest&&tryLedge(face,contact))return
    if(vy>=-45&&nearbyWall(contact,true)){
     flipping=false
+    if(!previous)fx('touch')
     wall=dir=contact
     wallTime=(previous===contact?wallTime:0)+dt
     vx=vy=0
@@ -563,6 +815,7 @@ function airStep(dt,input){
   runningJump=false;spentWall=0;launchLock=0;launchRise=0
  }
  if(releasedFace&&face===releasedFace)dir=-contact
+ const landingSpeed=Math.max(0,vy)
  moveY(vy*dt,BODY)
  if(ground){
   flipping=false;climbKick=0
@@ -570,7 +823,10 @@ function airStep(dt,input){
   wall=lastWall=spentWall=wallGrace=launchLock=airTime=0
   compactLanding=!runningJump&&!input
   runSpeed=0;launchRise=0
-  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('step')
+  landing=.065;mode=input?'run':'idle';age=0;pose=compactLanding?landingPose(landingTime):31;vx=0;fx('land',.42+.65*clamp(landingSpeed/720,0,1))
+  if(landingSpeed>=720){
+   feline={origin:px,side:dir,frame:0,run:!!input,hot:!!furyLeft,fresh:true}
+  }
   if(!input)entryLeft=compactLanding?landingTime:.16
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
@@ -642,6 +898,7 @@ function stepVault(dt,input){
  v.ms+=dt*1000*pace()/RUN
  let j=0,local=v.ms
  while(j<ms.length-1&&local>=ms[j])local-=ms[j++]
+ if(!v.touched&&j>=(v.suspended?0:5)){fx('touch',.84);v.touched=true}
  v.index=j
  const [x,y]=track[j], [u,w]=track[j+1]||[v.suspended?34:52,0]
  const t=Math.min(1,local/ms[j])
@@ -657,7 +914,7 @@ function stepVault(dt,input){
  }else{
   mode='idle';entryLeft=.16;age=0;pose=4
  }
- fx('step')
+ fx('land',.64)
 }
 // Backward layout. Commit to the facing at launch. Never step through
 // an obstacle or onto a higher ledge, even when the feet clear it.
@@ -670,7 +927,7 @@ const dodgeRise=meta.back_rise
 let retreat=0,dodgeFloor=0,dodgeHover=0
 function evading(){return mode==='dodge'&&age>=.06&&age<.42}
 function startDodge(){
- if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&age>=attackEnd()-.2)))return
+ if(!ground||vault||!(mode==='idle'||mode==='run'||(mode==='attack'&&attackOpen())))return
  let distance=208
  for(const b of blocks){
   if(b.t>=py||b.b<=py-BODY-dodgeRise)continue
@@ -719,7 +976,7 @@ function pace(){return RUN*(furyLeft>0?FURY_SPEED:1)}
 function activateFury(){
  if(gallery.open||furyLeft||recharge)return
  furyLeft=FURY_TIME
- fx('step')
+ fx('fury')
 }
 $('fury').onclick=()=>{activateFury();$('fury').blur()}
 const HOP_TIME=meta.approach.length/240, HOP_GAP=80, HOP_RISE=48
@@ -749,7 +1006,6 @@ function enterClimb(travel){
  vx=vy=age=airTime=wallTime=grace=launchLock=entryLeft=landing=runSpeed=0
  wall=lastWall=spentWall=wallGrace=jumpRequest=launchRise=0
  releasedFace=null;queued=''
- fx('step')
  return true
 }
 function stepCorner(dt,input){
@@ -772,6 +1028,7 @@ function stepCorner(dt,input){
  const w=Math.min(1,t/60)
  px=c.x+(c.end-c.x)*(w+.18*w*(1-w))
  const before=py
+ if(t>=18&&!c.lifted){fx('jump',.85);c.lifted=true}
  if(t<=18)py=c.y
  else if(t<60){
   const u=(t-18)/42
@@ -812,7 +1069,7 @@ function stepClimb(dt,input){
   const previous=pose
   age=(age+dt*FURY_SPEED)%.48
   pose=meta.clips.ascension[Math.floor(age/.04)]
-  if(previous!==pose&&(pose===320||pose===326))fx('step')
+  if(previous!==pose&&(pose===320||pose===326))fx('wall')
   moveY(Math.max(climbTop-py,-pace()*dt),BODY)
   if(py>climbTop+.001)return
  }
@@ -859,7 +1116,7 @@ function tick(dt){
   stepVault(dt,input)
  }else{
   if(jumpRequest>0){
-   if((ground||grace>0)&&!overhead()&&(mode!=='attack'||age>attackEnd()-.18))startJump(0,input)
+   if((ground||grace>0)&&!overhead()&&attackOpen())startJump(0,input)
    else if(!ground&&wallGrace>0&&lastWall!==spentWall)startJump(lastWall,input)
    jumpRequest=Math.max(0,jumpRequest-dt)
   }
@@ -885,7 +1142,7 @@ function tick(dt){
     else if(age<risingAt||overhead())pose=meta.maintien[Math.max(0,Math.floor((age-first-.04)/.06))%8]
     else pose=55+Math.min(3,Math.floor((age-risingAt)/.04))
    }else if(mode==='attack'){
-    attackStep(dt,old)
+    attackStep(dt,old,input)
    }else if(mode==='low'){
     if(input)dir=input
     moveX(rawInput*172*dt,LOW);pose=54
@@ -906,14 +1163,14 @@ function tick(dt){
      age%=.48;pose=26+Math.floor(age/.04)
      if(reverse){
       turnTime=runTime=turnWindow=0
-      fx('step')
+      fx('brake')
      }
      if(turnTime<turnDuration){
       pose=turnPose(turnTime/turnDuration)
       turnTime+=dt
       // Join the matching extension in the ordinary run loop.
       age=.16
-     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step')
+     }else if((pose===27||pose===33)&&Math.floor(old/.04)!==pose-26)fx('step',.5*stride+.5)
      if(before==='run'&&oldDir===input&&stride>=.97)
       enterClimb(approach+Math.abs(px-startX))
     }else{
@@ -947,10 +1204,11 @@ function tick(dt){
  // The camera leaves headroom for a jump and moves up only near the next floor.
  const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
  look+=(aim*Math.min(66,wide*.113)-look)*(1-Math.exp(-dt*5.2))
- const focus=px+look
+ const focus=arenaFocus(px+look)
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,2280-wide*.34))
+ // V63 : la vue s'arrête à la porte tant qu'elle est fermée, puis au mur de la terrasse.
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,(blocks.includes(FA_DOOR)?4600:5440)-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -960,10 +1218,16 @@ function tick(dt){
    impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }
+ catPose(dt)
+ stepSpin(dt)
  if(ground){spentAir=false;groundLevel=py}
  else groundLevel=clamp(groundLevel,py-32,py+102)
- base+=(groundLevel-base)*(1-Math.exp(-dt*7))
- base=clamp(base,py-50,py+164)
+ base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
+ base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
+ bossTick(dt)
+ duelTick(dt)
+ scarabTick(dt)
+ faucheTick(dt)
 }
 // Original, everyday, Fury. Keep the source video and atlas untouched.
 const pigments=[
@@ -1160,14 +1424,16 @@ function render(){
  button.classList.toggle('active',!!furyLeft)
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
- document.body.classList.toggle("high",base< -32)
- const ox=wide/2-cam,oy=VIEW*.75-base
+ // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
+ const ox=Math.round(wide/2-cam)+quake[0],oy=Math.round(VIEW*.75-base)+quake[1]
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)
  // Seams give a stationary scale reference while running.
- for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,.58,VIEW,'#2123261c')
- for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,.58,'#2123261c')
+ for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,1,VIEW,'#21232612')
+ for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,1,'#21232612')
+ bossBack(ox,oy)
+ duelBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
@@ -1176,16 +1442,20 @@ function render(){
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
   rect(x,y,w,h,'#444648')
-  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':'#5f6164')
-  rect(x+1,y+1,w-2,2,'#848689')
+  // Les corniches de l'arène sont plus claires pour se détacher du gris du boss.
+  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':b.arena?'#76787d':'#5f6164')
+  rect(x+1,y+1,w-2,2,b.arena?'#a6a8ac':'#848689')
   rect(x+1,y+3,1,h-4,'#ffffff28')
   rect(x+w-3,y+1,2,h-2,'#0000001c')
   rect(x+1,y+h-4,w-2,3,'#00000022')
   if(b.t===0){
-   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,.7,h,'#1516183a')
-   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,.7,'#1516183a')
+   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,1,h,'#15161826')
+   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,1,'#15161826')
   }
  }
+ drawMarks(ox,oy)
+ scarabsDraw(ox,oy)
+ faucheDraw(ox,oy)
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
@@ -1210,6 +1480,12 @@ function render(){
   // Carry the current hover height into the push-off, with no delay.
   const k=clamp(airTime/.16,0,1)
   rise=launchRise*(1-k*k*(3-2*k))
+ }
+ // Immobiliser le point d'appui entre les poses, même au stick partiel.
+ if(feline?.run&&pose>=CAT_FIRST+42){
+  const n=pose-CAT_FIRST-42
+  const offset=n*5-(px-feline.origin)*dir
+  drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
  }
  const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
@@ -1250,7 +1526,7 @@ function render(){
   g.translate(edge-dir*(dx+Math.round(-66*scale)),floorY-dy-Math.round(-94*scale))
   g.scale(dir,1)
  }else{
-  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
+  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(spin?spin.side:flipping?rollDir:dir,1)
  }
  if(furyLeft){
   g.save()
@@ -1265,9 +1541,1738 @@ function render(){
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
+ g.globalAlpha=playerAlpha()
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
+ bossFront(ox,oy)
+ $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
+}
+// V57 · Boss de la salle grise.
+// Le boss est la copie des 77 images du GIF de référence (work/boss.py), affichée
+// à deux pixels de jeu par pixel d'origine, devant le gris exact du GIF.
+// Il attend bras croisés. Deux secondes après être apparu à l'écran, il joue
+// l'animation entière. Quand il ouvre les mains (image 3), puis pendant la
+// transformation (image 34), il fait tomber des météorites selon des motifs
+// annoncés au sol. Les deux coups au sabre le touchent depuis les corniches.
+const BOSS=meta.boss,ROCKS=meta.meteors
+// V60 · Le Gardien et ses pierres à ×1,5 : un pixel du GIF = 1,5 pixel de l'héroïne.
+const ARENA_L=2280,ARENA_R=3400,BX=2800,BY=-135,BP=1.5,GS=1.5
+const BOSS_HP=30,HEARTS=5,REST=[2.9,1.9]
+const bossTest=new URLSearchParams(location.search)
+const boss={state:'dormant',frame:0,clock:0,watch:0,time:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0}
+let meteors=[],blasts=[],sparks=[],waves=[],events=[]
+let hearts=HEARTS,invuln=0,quake=[0,0],shakeTime=0,shakePower=0,downTime=0,veil=0
+let lastAttackAge=Infinity,attackCount=0,struck=new Set()
+let seed=0x51a6e
+function rand(){
+ seed=seed+0x6D2B79F5|0
+ let t=Math.imul(seed^seed>>>15,1|seed)
+ t=t+Math.imul(t^t>>>7,61|t)^t
+ return ((t^t>>>14)>>>0)/4294967296
+}
+const pick=list=>list[Math.floor(rand()*list.length)]
+const PAL={ink:'#1d1d1c',deep:'#2b2a2f',slate:'#3c3d42',mauve:'#644e54',warm:'#79635e',
+ orange:'#f58831',gold:'#fab438',pale:'#fadc99',edge:'#c4652a',ember:'#8c4a36',
+ teal:'#419275',cyan:'#52d8bc',spark:'#b1fcfb',bolt:'#78f7ef',glow:'#52698e'}
+
+// ---- Feuilles d'images -------------------------------------------------------
+let bossMask=null,whiteCells=[],sheetData=null
+function bossSheet(){
+ if(sheetData)return sheetData
+ const c=document.createElement('canvas')
+ c.width=imgs.boss.width;c.height=imgs.boss.height
+ const x=c.getContext('2d');x.drawImage(imgs.boss,0,0)
+ sheetData=x.getImageData(0,0,c.width,c.height)
+ return sheetData
+}
+// Pixel plein : loin du gris du GIF. Les halos restent hors de la silhouette.
+function solidAt(d,i){
+ return d[i+3]&&Math.max(Math.abs(d[i]-BOSS.grey),Math.abs(d[i+1]-BOSS.grey),Math.abs(d[i+2]-BOSS.grey))>30
+}
+function hurtMask(){
+ if(bossMask)return bossMask
+ const {data,width}=bossSheet(),pts=[]
+ for(let y=0;y<BOSS.h;y++)for(let x=0;x<BOSS.w;x++)if(solidAt(data,(y*width+x)*4))pts.push([x,y])
+ return bossMask=pts
+}
+// Silhouette blanche de l'image courante, comme les éclairs blancs du GIF.
+function whiteCell(f){
+ if(whiteCells[f])return whiteCells[f]
+ const {data,width}=bossSheet(),c=document.createElement('canvas')
+ c.width=BOSS.w;c.height=BOSS.h
+ const x=c.getContext('2d'),img=x.createImageData(BOSS.w,BOSS.h),o=img.data
+ const sx=f%BOSS.cols*BOSS.w,sy=Math.floor(f/BOSS.cols)*BOSS.h
+ for(let y=0;y<BOSS.h;y++)for(let i=0;i<BOSS.w;i++){
+  const k=((sy+y)*width+sx+i)*4,j=(y*BOSS.w+i)*4
+  if(solidAt(data,k)){o[j]=o[j+1]=o[j+2]=255;o[j+3]=255}
+ }
+ x.putImageData(img,0,0)
+ return whiteCells[f]=c
+}
+let backdrop=null
+function arenaBackdrop(){
+ if(backdrop)return backdrop
+ // Une cellule pour 10 pixels du jeu, étirée en douceur : gris plein autour du boss.
+ const c=document.createElement('canvas'),W=(ARENA_R-ARENA_L)/10,H=78
+ c.width=W;c.height=H
+ const x=c.getContext('2d'),img=x.createImageData(W,H),d=img.data
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const wx=ARENA_L+i*10+5,wy=-780+j*10+5
+  const h=Math.min(1,Math.max(0,(wx-ARENA_L)/170),Math.max(0,(ARENA_R-wx)/110))
+  const v=Math.min(1,Math.max(0,(-20-wy)/100))
+  const a=h*h*(3-2*h)*v*v*(3-2*v),k=(j*W+i)*4
+  d[k]=d[k+1]=d[k+2]=BOSS.grey;d[k+3]=Math.round(a*255)
+ }
+ x.putImageData(img,0,0)
+ return backdrop=c
+}
+const groups={}
+for(const [n,m] of ROCKS.entries()){(groups[m.kind+m.d]??=[]).push(n)}
+// Les tailles de jeu (14, 20, 29) désignent des pierres de 28, 40 et 58 pixels de diamètre.
+function rockCell(m){return ROCKS[m.group]}
+
+// ---- Commandes de combat ------------------------------------------------------
+function bossVisible(){
+ const sx=BX+5+Math.round(wide/2-cam)
+ const top=base-VIEW*.75,bottom=base+VIEW*.25
+ return sx>30&&sx<wide-30&&BY-100>top&&BY-100<bottom
+}
+function bossReset(){
+ Object.assign(boss,{state:'dormant',frame:0,clock:0,watch:0,hp:BOSS_HP,lag:BOSS_HP,lagWait:0,hurt:-1,recoil:0,cycle:0,rest:0,seen:0,bar:0})
+ meteors=[];blasts=[];sparks=[];waves=[];events=[]
+ hearts=HEARTS;invuln=0;downTime=0;veil=0;shakeTime=0;struck.clear()
+ seed=0x51a6e
+}
+function later(delay,fn){events.push({at:boss.time+delay,fn})}
+function startCast(){
+ boss.state='cast';boss.clock=0;boss.frame=0;boss.seen=1
+ bossSound('rumble',.8)
+}
+// Motifs : la première vague à l'ouverture des mains, la seconde pendant la transformation.
+const arenaX=x=>clamp(x,ARENA_L+70,ARENA_R-40)
+function phase2(){return boss.hp<=BOSS_HP/2}
+function rockKind(d){
+ const r=rand()
+ if(d>=29&&r<.3)return 'anneau'
+ if(d>=20&&r<.55&&r>=.3)return 'cristal'
+ return r<.78?'magma':'rune'
+}
+function waveOne(){
+ const k=boss.cycle%3, side=rand()<.5?-1:1, lean=side*(.24+rand()*.2)
+ if(k===0){
+  // Rideau : six ou sept chutes simultanées, une seule brèche loin du joueur.
+  const n=phase2()?10:9,step=(ARENA_R-60-(ARENA_L+90))/(n-1)
+  const slots=Array.from({length:n},(_,i)=>ARENA_L+90+i*step)
+  const far=slots.map((x,i)=>[Math.abs(Math.abs(x-px)-240),i]).sort((a,b)=>a[0]-b[0])[0][1]
+  slots.forEach((x,i)=>{
+   if(i===far)return
+   rain(x+(rand()-.5)*20,20,rockKind(20),lean+(rand()-.5)*.06,1.25+(rand()-.5)*.08)
+  })
+ }else if(k===1){
+  // Traque : chaque pierre vise la position du joueur au moment de son départ.
+  const n=phase2()?6:5
+  for(let i=0;i<n;i++)later(i*.3,()=>rain(arenaX(px+vx*.25),i%2?14:20,rockKind(20),lean*(i%2?1:-1),1))
+ }else{
+  // Tenaille : deux colonnes avancent depuis les bords et s'arrêtent avant le joueur.
+  const stop=110,gap=118
+  const target=arenaX(px)
+  let i=0
+  for(let x=ARENA_L+80;x<target-stop;x+=gap,i++)later(i*.12,()=>rain(x,14,'magma',.34,1))
+  i=0
+  for(let x=ARENA_R-50;x>target+stop;x-=gap,i++)later(i*.12,()=>rain(x,14,'rune',-.34,1))
+  later(.95,()=>rain(arenaX(px),20,rockKind(20),lean*.5,1.05))
+ }
+}
+function waveTwo(){
+ const k=boss.cycle%3
+ if(k===1){
+  // Averse : petites pierres éparses autour du joueur, jamais deux voisines à la fois.
+  const n=phase2()?13:10,recent=[]
+  for(let i=0;i<n;i++){
+   later(i*.17,()=>{
+    let x=0
+    for(let tries=0;tries<8;tries++){
+     x=arenaX(px+(rand()-.5)*640)
+     if(recent.every(r=>Math.abs(r-x)>120))break
+    }
+    recent.push(x);if(recent.length>3)recent.shift()
+    rain(x,rand()<.3?20:14,rockKind(14),(rand()<.5?-1:1)*(.12+rand()*.36),.95+rand()*.2)
+   })
+  }
+ }else{
+  // Grand bloc : long avertissement, onde de choc au sol qu'il faut sauter.
+  const x=arenaX(px)
+  rain(x,29,rand()<.5?'anneau':pick(['magma','cristal']),(rand()<.5?-1:1)*(.1+rand()*.14),1.45)
+  later(.5,()=>{rain(ARENA_L+100,14,'magma',.38,1);rain(ARENA_R-70,14,'rune',-.38,1)})
+  if(phase2())later(.8,()=>rain(arenaX(px+(rand()<.5?-1:1)*160),20,rockKind(20),0,1))
+ }
+}
+// Trajectoire droite, de plus en plus rapide. Le point d'impact est connu au départ.
+function impactPoint(x,lean){
+ const ux=Math.sin(lean),uy=Math.cos(lean),top=-500
+ const sx=x-ux/uy*(0-top),sy=top
+ let lx=sx,ly=sy,b=null
+ for(let s=0;s<1400;s+=3){
+  const qx=sx+ux*s,qy=sy+uy*s
+  b=blocks.find(k=>qx>=k.l&&qx<=k.r&&qy>=k.t&&qy<=k.b)
+  if(b)break
+  lx=qx;ly=qy
+ }
+ const onTop=b&&ly<=b.t+.5
+ return {sx,sy,lx,ly:onTop?b.t:ly,top:onTop,block:b}
+}
+function rain(x,d,kind,lean,time){
+ if(boss.state==='gone'||boss.state==='dying')return
+ const L=impactPoint(x,lean)
+ const list=groups[kind+d*2]||groups['magma'+d*2],nd=d
+ d*=GS
+ const dist=Math.hypot(L.lx-L.sx,L.ly-L.sy)
+ meteors.push({kind,d,nd,group:pick(list),sx:L.sx,sy:L.sy,lx:L.lx,ly:L.ly,top:L.top,block:L.block,
+  t:0,T:time*Math.min(1.2,Math.max(.75,dist/520)),spin:(7+rand()*7)*(rand()<.5?-1:1),f0:rand()*12,lean,
+  chips:Array.from({length:nd>=20?3:2},()=>({a:rand()*6.28,r:.6+rand()*.5,s:2+rand()*3,f:Math.floor(rand()*8),big:rand()<.4}))})
+ if(meteors.length%3===1)bossSound('whoosh',.5)
+}
+// ---- Boucle -------------------------------------------------------------------
+function playerBox(){
+ const h=(mode==='slide'&&slideHeight)||mode==='low'?LOW:BODY
+ return {l:px-HALF+5,r:px+HALF-5,t:py-h+6,b:py}
+}
+function circleHits(cx,cy,r,box){
+ const x=clamp(cx,box.l,box.r),y=clamp(cy,box.t,box.b)
+ return (x-cx)**2+(y-cy)**2<r*r
+}
+function hurtPlayer(from){
+ if(invuln>0||downTime>0||gallery.open)return
+ hearts--;invuln=1.4;scarHud=4
+ const side=Math.sign(px-from)||-dir
+ vault=null;corner=null;impulse=null;spin=null;feline=null;flipping=false
+ mode='air';ground=false;wall=wallGrace=lastWall=spentWall=0;releasedFace=null
+ age=airTime=entryLeft=landing=0;runningJump=compactLanding=false;launchRise=0;slideHeight=false;risingAt=Infinity
+ vx=side*200;vy=-310;launchLock=.24;queued='';jumpRequest=0;followUp=false;dir=-side
+ shake(.22,3);bossSound('hurt',.9)
+ if(hearts<=0)downTime=1.1
+}
+function respawn(){
+ // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
+ // V63 : sur la terrasse du Fauche-Astre, retour à son entrée, porte ouverte.
+ const keepFury=furyLeft,inFa=px>FA_L-20,inDuel=px>DUEL_L-40&&!inFa,inRoom=px<ARENA_L-120
+ const keepBoss={...boss},keepDuel={...duel}
+ resetRoom()
+ furyLeft=keepFury
+ // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
+ if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
+ else if(inFa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();faDoor(true);px=cam=FA_L+70;dir=1}
+ else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
+ else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
+ hearts=HEARTS
+}
+function shake(time,power){shakeTime=Math.max(shakeTime,time);shakePower=Math.max(shakeTime>time?shakePower:0,power)}
+function slashBox(){
+ if(mode!=='attack')return null
+ const cut=pose===12||pose===13?1:pose===19||pose===20?2:0
+ if(!cut)return null
+ // Arcs blancs mesurés dans l'atlas (poses 12 et 19), élargis de la traîne lumineuse.
+ const [a,b,top,bottom]=cut===1?[-6,60,-100,-22]:[-6,94,-76,-22]
+ const l=dir>0?px+a:px-b,r=dir>0?px+b:px-a
+ return {cut,l,r,t:py+top,b:py+bottom}
+}
+function strikeBoss(){
+ if(mode==='attack'&&age<lastAttackAge)attackCount++
+ lastAttackAge=mode==='attack'?age:Infinity
+ if(boss.state==='dying'||boss.state==='gone')return
+ const s=slashBox()
+ if(!s)return
+ const key=attackCount*4+s.cut
+ if(struck.has(key))return
+ const bob=bossBob(),ox=BX-BOSS.anchor[0]*BP,oy=BY-BOSS.anchor[1]*BP+bob*BP
+ let hit=null
+ for(const [x,y] of hurtMask()){
+  const wx=ox+x*BP,wy=oy+y*BP
+  if(wx+BP>s.l&&wx<s.r&&wy+BP>s.t&&wy<s.b){hit=[wx,wy];break}
+ }
+ if(!hit)return
+ struck.add(key);if(struck.size>40)struck.clear(),struck.add(key)
+ boss.hp=Math.max(0,boss.hp-1);boss.hurt=0;boss.recoil=dir;boss.lagWait=.45
+ if(boss.state==='dormant'){boss.watch=Math.max(boss.watch,1.6)}
+ burst(hit[0],hit[1],dir)
+ shake(.09,2);bossSound('hit',1)
+ if(!boss.hp){
+  boss.state='dying';boss.clock=0;events=[]
+  bossSound('flash',1)
+ }
+}
+function burst(x,y,side){
+ for(let i=0;i<11;i++){
+  const a=-Math.PI/2+side*(.2+rand()*1.3)*(rand()<.8?1:-1)
+  const v=90+rand()*190
+  sparks.push({x,y,vx:Math.cos(a)*v*(side>0?1:1),vy:Math.sin(a)*v-40,t:0,life:.28+rand()*.24,big:rand()<.35})
+ }
+}
+function bossBob(){return Math.round(Math.sin(boss.time*Math.PI*2/3.2)*1.4)}
+function bossTick(dt){
+ if(!BOSS)return
+ boss.time+=dt
+ invuln=Math.max(0,invuln-dt)
+ if(shakeTime>0){shakeTime-=dt;quake=[Math.round((rand()-.5)*2*shakePower),Math.round((rand()-.5)*2*shakePower)]}else{quake=[0,0];shakePower=0}
+ if(boss.hurt>=0&&(boss.hurt+=dt)>.2)boss.hurt=-1
+ if(boss.lagWait>0)boss.lagWait-=dt
+ else boss.lag+=(boss.hp-boss.lag)*(1-Math.exp(-dt*5))
+ veil=0
+ if(downTime>0){
+  downTime-=dt
+  if(downTime<=0){respawn();return}
+ }
+ const visible=bossVisible()
+ boss.bar+=((boss.seen&&boss.state!=='gone'&&px>ARENA_L-300?1:0)-boss.bar)*(1-Math.exp(-dt*6))
+ if(boss.state==='dormant'){
+  boss.frame=0
+  boss.watch=visible?boss.watch+dt:0
+  if(boss.watch>=2)startCast()
+ }else if(boss.state==='cast'){
+  const before=boss.frame
+  boss.clock+=dt
+  boss.frame=Math.min(BOSS.frames-1,Math.floor(boss.clock*1000/BOSS.ms))
+  const crossed=n=>before<n&&boss.frame>=n
+  if(crossed(BOSS.opens)){waveOne();bossSound('zap',.7)}
+  for(const n of [7,9,11,13,17])if(crossed(n))bossSound('zap',.5)
+  if(crossed(29))bossSound('flash',.8)
+  if(crossed(34))waveTwo()
+  if(crossed(68))bossSound('zap',.6)
+  const v=BOSS.veil[boss.frame]
+  if(v)veil=v
+  if(boss.clock*1000>=BOSS.frames*BOSS.ms){
+   boss.state='rest';boss.frame=0;boss.rest=REST[+phase2()];boss.cycle++
+  }
+ }else if(boss.state==='rest'){
+  boss.frame=0;boss.rest-=dt
+  if(boss.rest<=0){
+   if(visible)startCast()
+   else{boss.state='dormant';boss.watch=0}
+  }
+ }else if(boss.state==='dying'){
+  boss.clock+=dt
+  if(boss.clock>.82&&boss.clock<1.1)veil=.62*(1-(boss.clock-.82)/.28)
+  if(boss.clock>1.9){boss.state='gone'}
+ }
+ for(let i=events.length-1;i>=0;i--){
+  if(boss.time>=events[i].at){const e=events[i];events.splice(i,1);e.fn()}
+ }
+ const box=playerBox()
+ for(const m of meteors){
+  m.t+=dt
+  const s=Math.min(1,m.t/m.T),e=.38*s+.62*s*s
+  m.x=m.sx+(m.lx-m.sx)*e;m.y=m.sy+(m.ly-m.sy)*e
+  if(circleHits(m.x,m.y,m.d*.82,box))hurtPlayer(m.x)
+  if(s>=1)impact(m)
+ }
+ meteors=meteors.filter(m=>m.t<m.T)
+ for(const b of blasts){
+  b.t+=dt
+  if(b.t<.13&&circleHits(b.x,b.y-b.d*.5,b.d*1.25,box))hurtPlayer(b.x)
+  for(const c of b.chips){
+   c.vy+=1300*dt;c.x+=c.vx*dt;c.y+=c.vy*dt
+   if(c.y>b.y&&c.vy>0&&b.top&&Math.abs(c.x-b.x)<400){c.y=b.y;c.vy*=-.34;c.vx*=.6}
+  }
+  for(const p of b.embers){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*2}
+ }
+ blasts=blasts.filter(b=>b.t<1.3)
+ for(const w of waves){
+  w.t+=dt
+  const reach=w.t*300
+  for(const side of [-1,1]){
+   const x=w.x+side*reach
+   if(w.t<1.3&&x>w.l&&x<w.r&&ground&&Math.abs(py-w.y)<1&&Math.abs(px-x)<14)hurtPlayer(w.x)
+  }
+ }
+ waves=waves.filter(w=>w.t<1.5)
+ for(const p of sparks){p.t+=dt;p.vy+=380*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*3}
+ sparks=sparks.filter(p=>p.t<p.life)
+ strikeBoss()
+}
+function impact(m){
+ const b={x:m.lx,y:m.ly,d:m.d,kind:m.kind,top:m.top,t:0,
+  spikes:Array.from({length:m.nd>=29?12:m.nd>=20?9:7},()=>({a:-Math.PI*(.07+rand()*.86),l:.9+rand()*1.3,w:.22+rand()*.14})),
+  chips:Array.from({length:m.nd>=29?9:m.nd>=20?6:4},()=>{const a=-Math.PI*(.12+rand()*.76),v=120+rand()*260;return {x:m.lx,y:m.ly-4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,f:Math.floor(rand()*8),big:rand()<.45}}),
+  embers:Array.from({length:14},()=>{const a=-Math.PI*(.1+rand()*.8),v=60+rand()*180;return {x:m.lx+(rand()-.5)*m.d,y:m.ly-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:rand()<.5}}),
+  smoke:Array.from({length:m.nd>=20?6:4},()=>({x:(rand()-.5)*m.d*1.6,r:.5+rand()*.6,v:20+rand()*30,dl:.05+rand()*.15})),
+  cracks:Array.from({length:4},(_,i)=>({side:i%2?1:-1,len:m.d*(1+rand()),j:Array.from({length:8},()=>Math.round((rand()-.5)*2))}))}
+ blasts.push(b)
+ shake(m.nd>=29?.3:.14,m.nd>=29?4:m.nd>=20?2:1)
+ bossSound('boom',m.nd>=29?1:m.nd>=20?.75:.5)
+ if(m.nd>=29&&m.top&&m.block){
+  waves.push({x:m.lx,y:m.ly,l:m.block.l,r:m.block.r,t:0})
+  bossSound('wave',.7)
+ }
+}
+// ---- Dessin -------------------------------------------------------------------
+// Calque de pixels : chaque effet s'écrit pixel par pixel dans une image à la
+// résolution du jeu, puis se pose en une fois. Rien n'est plus gros qu'un pixel.
+const layer={c:null,x:null,img:null,u32:null,w:0,h:0,used:false}
+const inks=new Map()
+function ink(hex,a){
+ const q=Math.round(clamp(a,0,1)*15),key=hex+q
+ let v=inks.get(key)
+ if(v===undefined){
+  const n=parseInt(hex.slice(1,7),16),al=hex.length>7?parseInt(hex.slice(7,9),16)/255:1
+  v=((Math.round(q/15*al*255)<<24)|((n&255)<<16)|(n&0xff00)|(n>>16&255))>>>0
+  inks.set(key,v)
+ }
+ return v
+}
+function layerReady(){
+ if(!layer.c){layer.c=document.createElement('canvas');layer.x=layer.c.getContext('2d')}
+ if(layer.w!==W.width||layer.h!==W.height){
+  layer.c.width=layer.w=W.width;layer.c.height=layer.h=W.height
+  layer.img=layer.x.createImageData(layer.w,layer.h);layer.u32=new Uint32Array(layer.img.data.buffer)
+ }
+}
+// Taille du point en points du canvas : 3 pour le Gardien et le Bretteur (×1,5).
+function dot(x,y,c,a=1,k=3){
+ if(a<=0)return
+ const cx=Math.floor(x*scale/k)*k,cy=Math.floor(y*scale/k)*k
+ if(cx<0||cy<0||cx+k>layer.w||cy+k>layer.h)return
+ const v=ink(c,a)
+ for(let j=0;j<k;j++){const row=(cy+j)*layer.w+cx;for(let i=0;i<k;i++)layer.u32[row+i]=v}
+ layer.used=true
+}
+function flushLayer(){
+ if(!layer.used)return
+ layer.x.putImageData(layer.img,0,0);g.drawImage(layer.c,0,0)
+ layer.u32.fill(0);layer.used=false
+}
+function bossBack(ox,oy){
+ if(!BOSS||ox+ARENA_R<0||ox+ARENA_L>wide)return
+ const b=arenaBackdrop()
+ g.imageSmoothingEnabled=true
+ g.drawImage(b,Math.round((ox+ARENA_L)*scale),Math.round((oy-780)*scale),Math.round((ARENA_R-ARENA_L)*scale),Math.round(780*scale))
+ g.imageSmoothingEnabled=false
+ if(!(veil&&boss.state==='cast'))drawBoss(ox,oy)
+}
+function drawBoss(ox,oy){
+ if(boss.state==='gone')return
+ const f=boss.frame,{w,h,cols}=BOSS,[ax,ay]=BOSS.anchor
+ const recoil=boss.hurt>=0&&boss.hurt<.1?boss.recoil:0
+ const x=Math.round((ox+BX-ax*BP+recoil*BP)*scale),y=Math.round((oy+BY-ay*BP+bossBob()*BP)*scale)
+ const dw=Math.round(w*BP*scale),dh=Math.round(h*BP*scale)
+ if(boss.state==='dying'){
+  const c=boss.clock
+  const white=c>.82||Math.floor(c/.08)%2===0
+  g.save()
+  if(c>.82){g.globalAlpha=Math.max(0,1-(c-.82)/.9);g.translate(0,-Math.round((c-.82)*24*scale))}
+  g.drawImage(white?whiteCell(0):imgs.boss,white?0:0,0,w,h,x,y,dw,dh)
+  g.restore()
+  return
+ }
+ const white=boss.hurt>=0&&boss.hurt<.07
+ if(white)g.drawImage(whiteCell(f),0,0,w,h,x,y,dw,dh)
+ else g.drawImage(imgs.boss,f%cols*w,Math.floor(f/cols)*h,w,h,x,y,dw,dh)
+}
+function drawMarks(ox,oy){
+ layerReady()
+ for(const m of meteors){
+  if(!m.top)continue
+  const k=Math.min(1,m.t/m.T),half=m.d*1.25,y=oy+m.ly-1
+  const blink=k>.78&&Math.floor(m.t*16)%2
+  for(let x=-half;x<=half;x++){
+   const edge=Math.abs(x)/half
+   if(k<.4&&Math.round(x)%3)continue
+   const c=k<.4?PAL.ember:k<.75?(edge>.7?PAL.ember:PAL.orange):(edge<.3&&!blink?PAL.pale:edge<.7?PAL.gold:PAL.orange)
+   dot(ox+m.lx+x,y,c,k<.4?.55+k:1)
+   if(k>.6&&edge<.55)dot(ox+m.lx+x,y-1,PAL.orange,(k-.6)*1.6)
+  }
+ }
+ flushLayer()
+}
+
+function trail(m,ox,oy){
+ const ux=m.lx-m.sx,uy=m.ly-m.sy,len=Math.hypot(ux,uy)||1
+ const dx=ux/len,dy=uy/len,nx=-dy,ny=dx
+ const s=Math.min(1,m.t/m.T),speed=.38+1.24*s
+ const n=Math.round(Math.pow(m.d,.72)*(5.2+3.4*speed))
+ for(let i=n-1;i>=0;i--){
+  const q=i/n
+  const hw=m.d*.86*Math.pow(1-q,.85)*(1+.12*Math.sin(m.t*31+i*.45))
+  const wob=Math.sin(m.t*17+i*.28)*q*m.d*.35
+  const cx=m.x-dx*(m.d*.45+i)+nx*wob,cy=m.y-dy*(m.d*.45+i)+ny*wob
+  for(let j=-hw;j<=hw;j++){
+   const k=Math.abs(j)/Math.max(1,hw)
+   if(k>.82&&((i*7+Math.round(j)*3)%11===0))continue
+   let c
+   if(q>.78)c=PAL.slate
+   else if(k<.34&&q<.42)c=PAL.pale
+   else if(k<.62&&q<.6)c=PAL.gold
+   else if(q<.66)c=PAL.orange
+   else c=q<.72?PAL.edge:PAL.ember
+   if(m.kind==='rune'&&k>.68&&q<.6&&(i%6<2))c=i%12<6?PAL.cyan:PAL.teal
+   dot(ox+cx+nx*j,oy+cy+ny*j,c,q>.78?.5*(1-q)/.22:1)
+  }
+ }
+ // Étincelles qui décrochent de la traîne.
+ for(let i=0;i<5;i++){
+  const p=(m.t*(1.6+i*.21)+i*.29)%1
+  const back=m.d*.8+p*m.d*3.4,off=Math.sin(i*2.3+m.t*5)*m.d*.9*p
+  dot(ox+m.x-dx*back+nx*off,oy+m.y-dy*back+ny*off,i%2?PAL.gold:PAL.orange,1-p)
+ }
+}
+function drawRock(m,ox,oy){
+ const r=rockCell(m),C=r.c
+ let f=Math.floor(m.f0+m.t*Math.abs(m.spin))
+ f=((m.spin<0?-f:f)%r.n+r.n)%r.n
+ if(r.crown){
+  // La couronne de cristaux traîne derrière la chute, avec un léger balancement.
+  const want=Math.atan2(m.sy-m.ly,m.sx-m.lx)+Math.sin(m.t*7)*.28
+  let best=0,err=9
+  r.crown.forEach((a,i)=>{const e=Math.abs(Math.atan2(Math.sin(a-want),Math.cos(a-want)));if(e<err){err=e;best=i}})
+  f=best
+ }
+ const k=GS*scale
+ g.drawImage(imgs.meteors,f*C,r.y,C,C,Math.round((ox+m.x)*scale-C*k/2),Math.round((oy+m.y)*scale-C*k/2),C*k,C*k)
+}
+function chipCell(big,f,x,y,ox,oy,a=1){
+ const r=ROCKS[groups[big?'eclat11':'eclat8'][0]],C=r.c
+ g.globalAlpha=a
+ const k=GS*scale
+ g.drawImage(imgs.meteors,(f%r.n)*C,r.y,C,C,Math.round((ox+x)*scale-C*k/2),Math.round((oy+y)*scale-C*k/2),C*k,C*k)
+ g.globalAlpha=1
+}
+function drawBlast(b,ox,oy){
+ const t=b.t,d=b.d,X=ox+b.x,Y=oy+b.y
+ // Lueur et fissures sur la surface touchée.
+ if(b.top){
+  const glow=Math.max(0,1-t/.8),half=d*(1.1+t*1.4)
+  for(let x=-half;x<=half;x++){
+   const e=Math.abs(x)/half
+   if(glow>0)dot(X+x,Y-1,e<.35?PAL.gold:e<.7?PAL.orange:PAL.ember,glow*(1-e*.6))
+  }
+  const crack=Math.max(0,1-t/1.25)
+  if(crack>0)for(const c of b.cracks){
+   for(let i=0;i<c.len;i++){
+    const j=c.j[Math.floor(i/c.len*8)]
+    dot(X+c.side*(d*.4+i),Y+1+j,i<c.len*.4?PAL.gold:PAL.orange,crack*(1-i/c.len*.7))
+   }
+  }
+ }
+ // Éclair blanc puis couronne de flammes.
+ if(t<.07){
+  const r=d*(.7+t*8)
+  for(let y=-r;y<=0;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<r*r)dot(X+x,Y-1+y,x*x+y*y<r*r*.4?'#fffdf2':PAL.pale)
+ }
+ const life=t<.08?t/.08:Math.max(0,1-(t-.08)/.36)
+ if(life>0)for(const s of b.spikes){
+  const L=d*s.l*1.15*life,W=d*s.w*1.6*(.6+.4*life),ca=Math.cos(s.a),sa=Math.sin(s.a)
+  for(let u=0;u<L;u++){
+   const half=W*(1-u/L)
+   for(let v=-half;v<=half;v++){
+    const k=Math.abs(v)/Math.max(1,half)
+    const c=k<.35&&u<L*.6?PAL.pale:k<.7?PAL.gold:PAL.orange
+    dot(X+ca*u-sa*v,Y-1+sa*u+ca*v,c)
+   }
+  }
+ }
+ if(t<.3){
+  const r=d*.95*(1-t/.3)
+  for(let y=-r;y<=0;y++)for(let x=-r;x<=r;x++){
+   const q=(x*x+y*y)/(r*r)
+   if(q<1)dot(X+x,Y-1+y,q<.3?PAL.pale:q<.65?PAL.gold:PAL.orange)
+  }
+ }
+ // Fumée, braises et éclats de roche.
+ for(const s of b.smoke){
+  const q=(t-s.dl)/1.05
+  if(q<0||q>1)continue
+  const r=4+d*s.r*q,cx=X+s.x*(1+q),cy=Y-6-s.v*q*1.6-d*.3*q
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<r*r)dot(cx+x,cy+y,y<-r*.3?PAL.mauve:PAL.slate,.62*(1-q))
+ }
+ for(const p of b.embers){
+  if(t>.9)continue
+  if(Math.floor(t*30+p.x)%3===0)continue
+  dot(ox+p.x,oy+p.y,p.c?PAL.gold:PAL.orange,1-t/.9)
+ }
+ for(const c of b.chips)chipCell(c.big,c.f+Math.floor(t*14),c.x,c.y,ox,oy,Math.min(1,(1.3-t)/.4))
+}
+function drawWaves(ox,oy){
+ for(const w of waves){
+  const reach=w.t*300,fade=Math.max(0,1-w.t/1.3)
+  for(const side of [-1,1]){
+   const x=w.x+side*reach
+   if(x<w.l||x>w.r)continue
+   for(let k=0;k<8;k++){
+    const h=(14-k*1.2)*fade*(1+.2*Math.sin(w.t*40+k))
+    for(let y=0;y<h;y++)dot(ox+x-side*k,oy+w.y-1-y,y<h*.35?PAL.gold:y<h*.75?PAL.orange:PAL.edge,fade)
+   }
+   for(let k=8;k<70;k++)if((k+Math.floor(w.t*40))%9>2)dot(ox+x-side*k,oy+w.y-1,PAL.ember,fade*(1-k/70))
+  }
+ }
+}
+function drawSparks(ox,oy){
+ // Étincelles cyan des images 69 à 76 : cœur clair, halo bleu d'un pixel.
+ for(const p of sparks){
+  const q=p.t/p.life,a=1-q*q,x=ox+p.x,y=oy+p.y
+  for(const [dx,dy] of [[-1,0],[2,0],[0,-1],[1,-1],[0,2],[1,2]])dot(x+dx,y+dy,PAL.glow,.55*a)
+  for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]])dot(x+dx,y+dy,q<.35?PAL.spark:PAL.bolt,a)
+  if(p.big&&q<.5){dot(x-3,y,PAL.bolt,a);dot(x+4,y,PAL.bolt,a);dot(x,y-3,PAL.bolt,a);dot(x,y+4,PAL.bolt,a)}
+ }
+}
+function bossFront(ox,oy){
+ if(!BOSS)return
+ layerReady()
+ for(const m of meteors)trail(m,ox,oy)
+ flushLayer()
+ for(const m of meteors){
+  drawRock(m,ox,oy)
+  const ux=m.lx-m.sx,uy=m.ly-m.sy,l=Math.hypot(ux,uy)||1
+  for(const c of m.chips){
+   const back=m.d*(1.1+c.r)+Math.sin(m.t*c.s+c.a)*4
+   chipCell(c.big,c.f+Math.floor(m.t*10),m.x-ux/l*back+Math.cos(c.a+m.t*c.s)*m.d*.7,m.y-uy/l*back+Math.sin(c.a+m.t*c.s)*m.d*.7,ox,oy)
+  }
+ }
+ for(const b of blasts)drawBlast(b,ox,oy)
+ drawWaves(ox,oy)
+ drawSparks(ox,oy)
+ duelFront(ox,oy)
+ scarabFront(ox,oy)
+ faucheFront(ox,oy)
+ flushLayer()
+ duelVeil(ox,oy)
+ if(veil){
+  // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
+  g.globalAlpha=veil;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
+  g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
+  if(boss.state==='cast')drawBoss(ox,oy)
+ }
+ drawHud()
+ if(downTime>0){
+  g.globalAlpha=clamp(1-downTime/1.1,0,1)*.92;g.fillStyle='#131416';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
+ }
+}
+// Interface au pixel : jauge de l'adversaire en vue et cœurs du joueur.
+// Chaque adversaire s'inscrit dans foes avec sa jauge, sa vie et ses couleurs.
+const foes=[{bar:()=>boss.bar,hp:()=>boss.hp,lag:()=>boss.lag,max:BOSS_HP,fill:PAL.orange,top:PAL.gold,chip:PAL.pale}]
+const HEART=['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....']
+function drawHud(){
+ const foe=foes.reduce((a,f)=>f.bar()>a.bar()?f:a,foes[0]),a=foe.bar()
+ const css=W.width/innerWidth/scale,under=Math.round(70*css)
+ const wideScreen=innerWidth>=900
+ g.save()
+ if(a>.02){
+  g.globalAlpha=a
+  const w=Math.min(190,Math.round(wide*.28)),x=Math.round((wide-w)/2),y=wideScreen?Math.round(20*css):under+3
+  rect(x-1,y-1,w+2,6,PAL.ink)
+  rect(x,y,w,4,PAL.deep)
+  rect(x,y,Math.round(w*foe.lag()/foe.max),4,foe.chip)
+  const fill=Math.round(w*foe.hp()/foe.max)
+  rect(x,y,fill,4,foe.fill)
+  rect(x,y,fill,1,foe.top)
+  for(let i=1;i<4;i++)rect(x+Math.round(w*i/4),y,1,4,'#1d1d1c88')
+ }
+ // Cœurs du joueur, sous l'en-tête, dès qu'un combat est engagé.
+ const shown=Math.max(...foes.map(f=>f.bar()),heartsShown())
+ if(shown>.02){
+  g.globalAlpha=shown
+  const hy=under+(wideScreen?2:10)
+  for(let i=0;i<HEARTS;i++){
+   const full=i<hearts,hx=8+i*11
+   HEART.forEach((row,j)=>{for(let k=0;k<9;k++)if(row[k]==='#'){
+    const edge=j===0||k===0||k===8||HEART[j-1]?.[k]!=='#'||row[k-1]!=='#'||row[k+1]!=='#'||HEART[j+1]?.[k]!=='#'
+    rect(hx+k,hy+j,1,1,edge?'#104059':full?(j<3&&k>0&&k<3?'#fffaf2':'#f0e6d2'):'#1040594d')
+   }})
+  }
+ }
+ g.restore()
+}
+// Clignotement du joueur pendant l'invulnérabilité.
+function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
+// Vue : dans l'arène, la caméra garde le boss et le sol dans le cadre.
+// Le cadre glisse vers le boss, dans la limite déjà fixée autour du joueur.
+function arenaFocus(x){
+ // Cadre tiré vers le centre du Gardien (torse et cape).
+ // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
+ // Sur la terrasse, le cadre garde l'héroïne et le Fauche-Astre.
+ if(px>FA_L-40)return fa.state==='off'||fa.state==='gone'||fa.state==='wait'?x:x+(fa.x-x)*.35
+ if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
+ return x+(BX+38-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
+}
+function arenaWeight(){return BOSS?clamp((px-ARENA_L+120)/240,0,1)**2:0}
+function arenaBase(goal){
+ const w=arenaWeight()
+ // Sol au-dessus de la barre d'aide, boss dans le cadre, quelle que soit la hauteur de vue.
+ return goal+(clamp(48-VIEW*.25,py-100,py+250)-goal)*w
+}
+
+// ---- Sons de synthèse ----------------------------------------------------------
+const bossAudio={}
+function bossSound(kind,level=1){
+ // Les films du jeu passent un contexte hors ligne et leur propre horloge.
+ const film=window.filmAudio
+ if(!film&&(!mix||muted||document.hidden||!ctx||ctx.state!=='running'))return
+ const ac=film?film.ctx:ctx,now=film?film.time():ac.currentTime
+ if(!bossAudio.noise){
+  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0)
+  let s=12345
+  for(let i=0;i<d.length;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1}
+  bossAudio.noise=b
+ }
+ const out=ac.createGain();out.gain.value=level*.9;out.connect(film?film.out:mix.out)
+ const env=(gain,peak,attack,dur)=>{
+  gain.gain.setValueAtTime(.0001,now)
+  gain.gain.exponentialRampToValueAtTime(peak,now+attack)
+  gain.gain.exponentialRampToValueAtTime(.0001,now+dur)
+ }
+ const noise=(dur,type,f0,f1,q,peak,attack=.004)=>{
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain()
+  src.buffer=bossAudio.noise;f.type=type;f.Q.value=q
+  f.frequency.setValueAtTime(f0,now);f.frequency.exponentialRampToValueAtTime(f1,now+dur)
+  env(gn,peak,attack,dur);src.connect(f).connect(gn).connect(out)
+  src.start(now,Math.random()*1.2,dur+.05)
+ }
+ const tone=(dur,type,f0,f1,peak,attack=.004)=>{
+  const o=ac.createOscillator(),gn=ac.createGain()
+  o.type=type;o.frequency.setValueAtTime(f0,now);o.frequency.exponentialRampToValueAtTime(f1,now+dur)
+  env(gn,peak,attack,dur);o.connect(gn).connect(out);o.start(now);o.stop(now+dur+.05)
+ }
+ if(kind==='boom'){noise(.75,'lowpass',1500,80,.8,.9);tone(.5,'sine',78,32,.9);noise(.3,'bandpass',2600,700,1.3,.22)}
+ else if(kind==='rumble'){noise(1.7,'lowpass',180,55,.9,.45,.5);tone(1.6,'sine',48,38,.22,.4)}
+ else if(kind==='zap'){noise(.1,'highpass',4200,2600,.8,.32);tone(.08,'square',1400,520,.06)}
+ else if(kind==='flash'){noise(1,'lowpass',3600,160,.6,.6,.03);tone(.9,'sine',96,30,.55,.02)}
+ else if(kind==='hit'){tone(.17,'triangle',1180,1020,.3);tone(.24,'sine',640,590,.24);noise(.06,'highpass',4200,3800,.7,.32);tone(.13,'sine',120,58,.45)}
+ else if(kind==='hurt'){noise(.26,'lowpass',950,140,.7,.75);tone(.25,'sine',170,68,.5)}
+ else if(kind==='whoosh'){noise(.9,'bandpass',420,1500,1.6,.22,.4)}
+ else if(kind==='wave'){noise(.65,'lowpass',520,110,.8,.5,.03)}
+ // Bretteur : lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles.
+ else if(kind==='swish'){noise(.28,'bandpass',900,3400,1.3,.5,.05);noise(.12,'highpass',5200,3000,.7,.18,.02)}
+ else if(kind==='spin'){noise(.42,'bandpass',600,2400,1.6,.45,.08);tone(.3,'triangle',300,700,.08,.05)}
+ else if(kind==='charge'){noise(.8,'bandpass',300,2200,2.5,.22,.5);tone(.8,'sine',220,660,.08,.4)}
+ else if(kind==='rush'){noise(.55,'bandpass',1800,400,1.1,.6,.02);tone(.3,'sine',90,45,.35)}
+ else if(kind==='slam'){noise(.8,'lowpass',2200,70,.7,.95,.005);tone(.55,'sine',70,30,1)}
+ else if(kind==='clang'){tone(.32,'square',1560,1490,.07);tone(.4,'triangle',2350,2280,.16);tone(.28,'sine',780,760,.2);noise(.05,'highpass',5000,5000,.6,.35)}
+ else if(kind==='growl'){noise(.7,'lowpass',260,700,1.2,.4,.2);tone(.6,'sawtooth',70,110,.05,.3)}
+ else if(kind==='glint'){tone(.22,'sine',2640,3520,.08,.02);tone(.18,'sine',3960,3960,.04,.04)}
+ else if(kind==='star'){tone(.14,'sine',1760,1320,.07);noise(.08,'highpass',4500,4500,.7,.08)}
+}
+// V59 · Le Bretteur, seconde arène de la salle grise.
+// Copie des 79 images du GIF de référence (work/duel.py), sur la même grille que
+// l'héroïne : un pixel du GIF = un pixel du jeu. Chaque geste du GIF devient une
+// phase : garde, coupe céleste, balayage tournant, concentration, ruée, salto,
+// frappe au sol et retour en garde. Les gestes s'orientent vers l'héroïne par
+// effet miroir. Dans le GIF, la ruée reste sur place : en jeu, elle traverse
+// l'arène à grande vitesse. Le salto retombe là où se trouvait l'héroïne.
+// V60 · Le Bretteur à ×1,5 : un pixel du GIF = 1,5 pixel de l'héroïne (102 px de haut).
+const DUEL=meta.duel,DUEL_L=3440,DUEL_R=4600,DUEL_HP=28,DUEL_START=3960,DS=1.5
+// [images, durée par image en ms, sens d'origine (+1 droite, -1 gauche)]
+const MOVES={
+ guard:{frames:[0,1,2,1],ms:150,face:1},
+ ready:{frames:[2],ms:0,face:1},
+ arc:{frames:[3,4,5,6,7,8,9,10,11],ms:70,face:1,hit:[4,9],step:[3,5,22]},
+ sweep:{frames:[12,13,14,15,16,17,18,19,20,21],ms:60,face:-1,hit:[12,16],step:[13,18,-34]},
+ focus:{frames:[22,23,24,25,26,27,28,29,30,31,32,33,34,35],ms:60,face:1},
+ // Contact de la ruée : le corps allongé et son nuage cyan (44 px de haut), sans l'anneau ni les traînées.
+ dash:{frames:[36,37,38,39,40,41,42,43,44,45,46,47,48,49,50],ms:[70,70,50,50,50,50,50,50,50,50,50,50,50,50,50],face:-1,body:[37,50],box:[-48,-46,32,-2]},
+ brake:{frames:[22,23],ms:90,face:1},
+ salto:{frames:[51,52,53,54,55,56,57,58,59,60,61],ms:70,face:-1,hit:[53,61],body:[53,61]},
+ slam:{frames:[62,63,64,65,66,67,68,69,70,71],ms:70,face:-1,hit:[63,66]},
+ back:{frames:[72,73,74,75,76,77,78],ms:66,face:1},
+ stagger:{frames:[22,23],ms:300,face:1}
+}
+const duel={state:'idle',x:DUEL_START,s:-1,face:-1,move:null,k:0,t:0,frame:0,wait:0,hp:DUEL_HP,lag:DUEL_HP,lagWait:0,
+ hurt:-1,recoil:0,bar:0,seen:0,plan:[],parries:[],hits:[],from:0,to:0,hold:0,tell:0,glint:0,struck:new Set(),clock:0,staggered:-99}
+let stars=[],shocks=[],flecks=[]
+foes.push({bar:()=>duel.bar,hp:()=>duel.hp,lag:()=>duel.lag,max:DUEL_HP,fill:'#2f9a7c',top:'#7ff0e0',chip:'#e8fbff'})
+// Herse : elle tombe à l'entrée quand le duel s'engage et se relève à la fin.
+const GATE={l:3404,r:3426,t:-260,b:0,arena:true,gate:true}
+function gate(on){
+ const i=blocks.indexOf(GATE)
+ if(on&&i<0){
+  blocks.push(GATE);shake(.2,2);bossSound('slam',.45)
+  for(let k=0;k<12;k++)flecks.push({x:3415+(rand()-.5)*30,y:-2,vx:(rand()-.5)*160,vy:-30-rand()*70,t:0,life:.5+rand()*.3,c:rand()<.5})
+ }
+ if(!on&&i>=0)blocks.splice(i,1)
+}
+function duelReset(){
+ gate(false)
+ Object.assign(duel,{state:'idle',x:DUEL_START,s:-1,face:-1,move:null,k:0,t:0,frame:0,wait:0,hp:DUEL_HP,lag:DUEL_HP,lagWait:0,
+  hurt:-1,recoil:0,bar:0,seen:0,plan:[],parries:[],hits:[],hold:0,tell:0,glint:0,clock:0,staggered:-99,last:''})
+ duel.struck=new Set();stars=[];shocks=[];flecks=[]
+}
+function duelPhase2(){return duel.hp<=DUEL_HP/2}
+function duelVisible(){
+ const sx=duel.x+Math.round(wide/2-cam)
+ return sx>20&&sx<wide-20&&px>GATE.r+HALF+4
+}
+// Sens vers l'héroïne, figé au début de chaque geste.
+function towards(){return Math.sign(px-duel.x)||duel.s}
+function msOf(m,i){return Array.isArray(m.ms)?m.ms[i]:m.ms}
+function startMove(name,tell=0){
+ const m=MOVES[name]
+ duel.move=name;duel.k=0;duel.t=0;duel.s=towards();duel.face=m.face*duel.s
+ duel.tell=tell;duel.frame=m.frames[0];duel.struck.clear()
+ if(name==='dash'){
+  // La ruée dépasse l'héroïne pour finir derrière elle.
+  const dist=clamp(Math.abs(px-duel.x)+140,260,520)
+  duel.from=duel.x;duel.to=clamp(duel.x+duel.s*dist,DUEL_L+30,DUEL_R-30)
+ }
+ if(name==='salto'){
+  duel.from=duel.x;duel.to=clamp(px+vx*.25,DUEL_L+30,DUEL_R-30)
+  if(Math.abs(duel.to-duel.from)>400)duel.to=duel.from+Math.sign(duel.to-duel.from)*400
+ }
+ if(name==='arc')bossSound('swish',.9)
+ if(name==='sweep')bossSound('spin',.9)
+ if(name==='focus')bossSound('charge',.7)
+ if(name==='salto')bossSound('swish',.6)
+}
+// Plans : une suite de gestes, chacun précédé de son avertissement.
+function plan(list){duel.plan=list.slice();nextMove()}
+function nextMove(){
+ const step=duel.plan.shift()
+ if(!step){duel.state='guard';duel.move=null;duel.wait=duelPhase2()?.45+rand()*.3:.75+rand()*.45;return}
+ duel.state='act'
+ const [name,tell]=step
+ if(tell){duel.state='tell';duel.tell=tell;duel.pending=name;duel.s=towards();duel.face=duel.s;duel.frame=2;duel.glint=0;bossSound('glint',.6);return}
+ startMove(name)
+}
+// Choix pondérés selon la distance ; le geste qui vient d'être joué perd des
+// chances, pour un combat qui se lit plutôt qu'il ne se récite.
+const PLANS={
+ arc:[['arc',.5],['back']],
+ sweep:[['sweep',.45],['back']],
+ salto:[['salto',.5],['slam'],['back']],
+ dash:[['focus'],['dash'],['brake']],
+ rush:[['focus'],['dash'],['salto',.15],['slam'],['back']],
+ cross:[['arc',.45],['sweep',.45],['back']],
+ feint:[['feint',.55]],
+ full:[['arc',.5],['sweep',.45],['focus'],['dash'],['salto',.15],['slam'],['back']]
+}
+function decide(){
+ const d=Math.abs(px-duel.x),p2=duelPhase2()
+ // Seconde phase : l'animation entière du GIF, enchaînée, environ une fois sur trois.
+ if(p2&&duel.last!=='full'&&rand()<.33){duel.last='full';return plan(PLANS.full)}
+ const options=d<115?[['sweep',4],['arc',3],['salto',2],['feint',1]]:
+  d<250?[['arc',4],[p2?'cross':'sweep',2.5],['salto',3],[p2?'rush':'dash',1.5],['feint',1]]:
+  d<440?[['salto',4],[p2?'rush':'dash',4],['feint',.6]]:[[p2?'rush':'dash',1]]
+ const weight=([n,w])=>n===duel.last?w*.3:w
+ let x=rand()*options.reduce((a,o)=>a+weight(o),0)
+ for(const o of options)if((x-=weight(o))<=0){duel.last=o[0];return plan(PLANS[o[0]])}
+ duel.last=options[0][0];plan(PLANS[options[0][0]])
+}
+function duelStep(dt){
+ const name=duel.move,m=MOVES[name]
+ const before=duel.k
+ duel.t+=dt*1000
+ while(duel.k<m.frames.length&&duel.t>=msOf(m,duel.k)){duel.t-=msOf(m,duel.k);duel.k++}
+ if(name==='guard'){duel.k%=m.frames.length}
+ const k=Math.min(duel.k,m.frames.length-1),f=m.frames[k]
+ duel.frame=f
+ // Déplacements : pas en avant de la coupe, recul du balayage, ruée et salto.
+ if(m.step){
+  const [a,b,dist]=m.step,i0=m.frames.indexOf(a),i1=m.frames.indexOf(b)
+  if(k>=i0&&k<=i1)duel.x=clamp(duel.x+duel.s*dist*DS*dt*1000/((i1-i0+1)*msOf(m,0)),DUEL_L+30,DUEL_R-30)
+ }
+ if(name==='dash'&&k>=1){
+  const total=m.ms.slice(1).reduce((a,b)=>a+b,0),done=m.ms.slice(1,k).reduce((a,b)=>a+b,0)+duel.t
+  const u=clamp(done/total,0,1),e=u<.85?u/.85*.93:.93+.07*(1-(1-(u-.85)/.15)**2)
+  duel.x=duel.from+(duel.to-duel.from)*e
+  if(before<2&&k>=2){bossSound('rush',.9);for(let i=0;i<10;i++)flecks.push({x:duel.from,y:-2,vx:-duel.s*(40+rand()*120),vy:-20-rand()*60,t:0,life:.5+rand()*.3,c:rand()<.5})}
+ }
+ if(name==='salto'){
+  const total=m.frames.length*m.ms,u=clamp((duel.k*m.ms+duel.t)/total,0,1)
+  duel.x=duel.from+(duel.to-duel.from)*(u*u*(3-2*u))
+ }
+ if(name==='slam'&&before<1&&duel.k>=1){
+  // Image 63 : impact. L'onde de poussière file au sol des deux côtés.
+  shake(.25,3);bossSound('slam',1)
+  shocks.push({x:duel.x,t:0})
+ }
+ if(name==='slam'&&f===62)veilDuel=1
+ if(name==='arc'&&before<2&&duel.k>=2&&duelPhase2())fallStars()
+ if(duel.k>=m.frames.length&&name!=='guard'){
+  if(name==='stagger'){plan([['sweep',.45],['back']]);return}
+  nextMove()
+ }
+}
+let veilDuel=0
+function fallStars(){
+ // Seconde phase : les étoiles de la coupe céleste retombent devant le bretteur.
+ for(let i=0;i<6;i++){
+  const x=clamp(duel.x+duel.s*(60+i*50+rand()*26),DUEL_L+10,DUEL_R-10)
+  stars.push({x,y:-180-rand()*40,vy:20+rand()*20,t:0,delay:i*.12,land:0})
+ }
+}
+function duelBox(){
+ const b=DUEL.bodies[duel.frame]||DUEL.bodies[0]
+ return mirrorBox(b)
+}
+function mirrorBox(b){
+ return duel.face>0?{l:duel.x+b[0]*DS,r:duel.x+b[2]*DS,t:b[1]*DS,b:b[3]*DS}:{l:duel.x-b[2]*DS,r:duel.x-b[0]*DS,t:b[1]*DS,b:b[3]*DS}
+}
+const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
+function duelTick(dt){
+ if(!DUEL)return
+ duel.clock+=dt;veilDuel=0
+ if(duel.hurt>=0&&(duel.hurt+=dt)>.2)duel.hurt=-1
+ if(duel.lagWait>0)duel.lagWait-=dt
+ else duel.lag+=(duel.hp-duel.lag)*(1-Math.exp(-dt*5))
+ duel.bar+=((duel.seen&&duel.state!=='gone'&&px>DUEL_L-160?1:0)-duel.bar)*(1-Math.exp(-dt*6))
+ duel.parries=duel.parries.filter(t=>duel.clock-t<3)
+ duel.hits=duel.hits.filter(t=>duel.clock-t<1.8)
+ const visible=duelVisible()
+ if(duel.state==='idle'){
+  duel.move='guard';duelStep(dt);duel.s=towards();duel.face=duel.s
+  duel.seen=visible?duel.seen+dt:duel.seen&&px>DUEL_L-160?duel.seen:0
+  // Engagement : il salue d'une levée de sabre (images 72 à 78), puis se met en garde.
+  if(duel.seen>=1){duel.seen=1;gate(true);bossSound('glint',.8);plan([['back']])}
+ }else if(duel.state==='guard'){
+  duel.move='guard';duelStep(dt);duel.s=towards();duel.face=duel.s
+  if(px<DUEL_L-160){duel.state='idle';duel.seen=0}
+  else if((duel.wait-=dt)<=0)decide()
+ }else if(duel.state==='tell'){
+  duel.frame=2;duel.glint+=dt
+  if(duel.glint>=duel.tell){
+   // Feinte : la lame scintille, puis il reste en garde.
+   if(duel.pending==='feint'){nextMove();duel.wait=.25+rand()*.2}
+   else{duel.state='act';startMove(duel.pending)}
+  }
+ }else if(duel.state==='act'){
+  duelStep(dt)
+ }else if(duel.state==='dying'){
+  duel.frame=22;duel.t+=dt
+  if(duel.t>.8&&duel.t<1.08)veilDuel=.5*(1-(duel.t-.8)/.28)
+  if(duel.t>1.8){duel.state='gone';gate(false)}
+ }
+ // Étoiles qui tombent, ondes de poussière et éclats.
+ const box=playerBox()
+ for(const s of stars){
+  s.t+=dt
+  if(s.t<s.delay||s.land)continue
+  s.vy+=320*dt;s.y+=s.vy*dt
+  if(s.y>=-1){s.y=-1;s.land=s.t;bossSound('star',.35)}
+  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x)
+ }
+ stars=stars.filter(s=>!s.land||s.t-s.land<.35)
+ for(const w of shocks){
+  w.t+=dt
+  for(const side of [-1,1]){
+   const x=w.x+side*(39+w.t*400)
+   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x)
+  }
+ }
+ shocks=shocks.filter(w=>w.t<.8)
+ for(const p of flecks){p.t+=dt;p.vy+=240*dt;p.x+=p.vx*dt;p.y=Math.min(-1,p.y+p.vy*dt);p.vx*=1-dt*2.5}
+ flecks=flecks.filter(p=>p.t<p.life)
+ if(duel.state==='gone'||duel.state==='dying'||duel.state==='idle')return
+ // Coups portés par le bretteur : lames et arcs relevés image par image.
+ const m=duel.move&&MOVES[duel.move]
+ if(duel.state==='act'&&m){
+  const f=duel.frame
+  let hurt=false
+  if(m.hit&&f>=m.hit[0]&&f<=m.hit[1])hurt=DUEL.blades[f].some(b=>overlap(mirrorBox(b),box))
+  if(!hurt&&m.body&&f>=m.body[0]&&f<=m.body[1]&&(m.box||DUEL.bodies[f]))hurt=overlap(mirrorBox(m.box||DUEL.bodies[f]),box)
+  if(hurt)hurtPlayer(duel.x)
+ }
+ // Coups de l'héroïne : parés en garde, portés pendant les gestes.
+ strikeDuel()
+}
+function strikeDuel(){
+ const s=slashBox()
+ if(!s)return
+ const key=attackCount*4+s.cut
+ if(duel.struck.has('p'+key))return
+ const body=mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])
+ if(!overlap(s,body))return
+ duel.struck.add('p'+key)
+ const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
+ if(duel.state==='guard'||duel.state==='tell'){
+  // Parade : étincelle, recul de l'héroïne, et riposte après deux parades.
+  duel.parries.push(duel.clock)
+  bossSound('clang',1);shake(.08,1)
+  for(let i=0;i<9;i++)flecks.push({x:hx,y:hy,vx:-dir*(60+rand()*160),vy:-60-rand()*120,t:0,life:.25+rand()*.2,spark:true})
+  moveX(-dir*16,BODY)
+  if(duel.parries.length>=2){duel.parries=[];plan([['sweep',.45],['back']])}
+  return
+ }
+ duel.hp=Math.max(0,duel.hp-1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
+ duel.hits.push(duel.clock)
+ burst(hx,hy,dir);shake(.09,2);bossSound('hit',1)
+ if(!duel.hp){duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
+ // Quatre coups en moins de 1,8 s : il chancelle (au plus une fois toutes les 7 s),
+ // puis se dégage d'un balayage. Sinon, trois coups suffisent à déclencher la riposte.
+ if(duel.move==='stagger'||duel.move==='slam')return
+ if(duel.hits.length>=4&&duel.clock-duel.staggered>7){
+  duel.hits=[];duel.staggered=duel.clock;duel.plan=[];duel.state='act';startMove('stagger')
+ }else if(duel.hits.length>=3&&duel.clock-duel.staggered>1){
+  duel.hits=[];plan([['sweep',.45],['back']])
+ }
+}
+// ---- Dessin --------------------------------------------------------------------
+let duelBackdrop=null
+function duelBackdropCanvas(){
+ if(duelBackdrop)return duelBackdrop
+ // Fond du GIF, ligne par ligne jusqu'au sol (une colonne pour 10 pixels de
+ // large), fondu vers la salle au-dessus et à l'entrée de l'arène.
+ const H=DUEL.floor.length+140,C=(DUEL_R-3400)/10,c=document.createElement('canvas')
+ c.width=C;c.height=H
+ const x=c.getContext('2d'),img=x.createImageData(C,H),d=img.data
+ for(let i=0;i<C;i++){
+  const u=Math.min(1,Math.max(0,(i*10+5-20)/160)),hx=u*u*(3-2*u)
+  for(let j=0;j<H;j++){
+   const row=j-140,v=row<0?DUEL.grey:DUEL.floor[row],a=row<0?Math.max(0,1+row/140):1,k=(j*C+i)*4
+   d[k]=d[k+1]=d[k+2]=v;d[k+3]=Math.round(255*hx*Math.min(1,a*a*(3-2*a)))
+  }
+ }
+ x.putImageData(img,0,0)
+ return duelBackdrop=c
+}
+const duelWhite=[]
+function duelWhiteCell(f){
+ if(duelWhite[f])return duelWhite[f]
+ const c=document.createElement('canvas'),src=document.createElement('canvas')
+ c.width=src.width=DUEL.w;c.height=src.height=DUEL.h
+ const sx=src.getContext('2d');sx.drawImage(imgs.duel,f%DUEL.cols*DUEL.w,Math.floor(f/DUEL.cols)*DUEL.h,DUEL.w,DUEL.h,0,0,DUEL.w,DUEL.h)
+ const data=sx.getImageData(0,0,DUEL.w,DUEL.h),o=c.getContext('2d').createImageData(DUEL.w,DUEL.h)
+ for(let i=0;i<data.data.length;i+=4){
+  const d=data.data
+  if(d[i+3]&&Math.max(Math.abs(d[i]-DUEL.grey),Math.abs(d[i+1]-DUEL.grey),Math.abs(d[i+2]-DUEL.grey))>30){o.data[i]=o.data[i+1]=o.data[i+2]=o.data[i+3]=255}
+ }
+ c.getContext('2d').putImageData(o,0,0)
+ return duelWhite[f]=c
+}
+function duelBack(ox,oy){
+ if(!DUEL||ox+DUEL_R<0||ox+3400>wide)return
+ const b=duelBackdropCanvas(),top=(-(DUEL.floor.length-1)-140)*DS
+ g.imageSmoothingEnabled=true
+ // Une ligne du fond du GIF = 3 points du canvas, alignée sur les pieds.
+ g.drawImage(b,0,0,b.width,b.height,Math.round((ox+3400)*scale),Math.round((oy+top)*scale),Math.round((DUEL_R-3400)*scale),b.height*DS*scale)
+ g.imageSmoothingEnabled=false
+ if(!veilDuel)drawDuel(ox,oy)
+}
+function drawDuel(ox,oy){
+ if(duel.state==='gone')return
+ const f=duel.frame,{w,h,cols}=DUEL,[ax,ay]=DUEL.anchor
+ g.save()
+ g.translate(Math.round((ox+duel.x+(duel.hurt>=0&&duel.hurt<.1?duel.recoil*DS:0))*scale),Math.round(oy*scale))
+ // Chaque pixel du GIF devient un carré de 3 points du canvas.
+ g.scale(duel.face<0?-DS*scale:DS*scale,DS*scale)
+ if(duel.state==='dying'){
+  const c=duel.t
+  if(c>.8){g.globalAlpha=Math.max(0,1-(c-.8)/.9);g.translate(0,-Math.round((c-.8)*16))}
+  if(c>.8||Math.floor(c/.08)%2===0)g.drawImage(duelWhiteCell(f),-ax,-ay)
+  else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
+ }else if(duel.hurt>=0&&duel.hurt<.07)g.drawImage(duelWhiteCell(f),-ax,-ay)
+ else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
+ g.restore()
+}
+function duelMarks(ox,oy){
+ // Ombre d'arrivée du salto et points d'impact des étoiles.
+ if(duel.state==='act'&&duel.move==='salto'){
+  const u=clamp((duel.k*70+duel.t)/770,0,1),half=Math.round(21+24*u)
+  for(let x=-half;x<=half;x++)if(Math.abs(x)<half*.6||(x+Math.floor(duel.clock*30))%3)dot(ox+duel.to+x,oy-1,Math.abs(x)<half*.3?'#e8fbff':'#7ff0e0',.35+.6*u)
+ }
+ if(duel.state==='tell'&&duel.pending==='salto'){
+  for(let x=-10;x<=10;x++)dot(ox+clamp(px,DUEL_L+30,DUEL_R-30)+x,oy-1,'#7ff0e0',.3)
+ }
+ for(const s of stars){
+  if(s.land)continue
+  const k=clamp((s.t-s.delay+.6)/1.2,0,1)
+  for(let x=-3;x<=3;x++)dot(ox+s.x+x,oy-1,Math.abs(x)<2?'#e8fbff':'#52d8bc',.3+.6*k)
+ }
+}
+function duelFront(ox,oy){
+ if(!DUEL)return
+ // Scintillement d'alerte à la pointe de la lame, avant chaque geste.
+ if(duel.state==='tell'){
+  const [tx,ty]=DUEL.tip,x=ox+duel.x+(duel.face>0?tx:-tx)*DS,y=oy+ty*DS,p=Math.min(1,duel.glint/Math.max(.1,duel.tell))
+  const r=Math.round(2+4*Math.sin(p*Math.PI))
+  for(let i=-r;i<=r;i++){dot(x+i,y,'#ffffff',1-Math.abs(i)/(r+1));dot(x,y+i,'#ffffff',1-Math.abs(i)/(r+1))}
+  dot(x-1,y-1,'#7ff0e0');dot(x+1,y-1,'#7ff0e0');dot(x-1,y+1,'#7ff0e0');dot(x+1,y+1,'#7ff0e0')
+ }
+ for(const s of stars){
+  if(s.t<s.delay)continue
+  const x=ox+s.x,y=oy+s.y
+  if(s.land){
+   const q=(s.t-s.land)/.35
+   for(let i=1;i<6;i++){const a=1-q;dot(x-i*q*2,y-i*.6,'#7ff0e0',a);dot(x+i*q*2,y-i*.6,'#7ff0e0',a)}
+   continue
+  }
+  dot(x,y,'#ffffff');dot(x-1,y,'#52d8bc',.7);dot(x+1,y,'#52d8bc',.7);dot(x,y-1,'#52d8bc',.7)
+  for(let i=1;i<5;i++)dot(x,y-1-i,'#52698e',.5*(1-i/5))
+ }
+ for(const w of shocks){
+  const q=w.t/.8
+  for(const side of [-1,1]){
+   const x=w.x+side*(39+w.t*400),h=Math.round(21*(1-q))
+   for(let k=0;k<9;k++)for(let y=0;y<h-k*.8;y++)dot(ox+x-side*k,oy-1-y,y<h*.4?'#efe7d9':y<h*.8?'#c9bfae':'#9c9486',(1-q)*.95)
+  }
+ }
+ for(const p of flecks){
+  const a=1-p.t/p.life
+  if(p.spark){dot(ox+p.x,oy+p.y,'#fff6d8',a);dot(ox+p.x-1,oy+p.y,'#ffb23a',a*.7)}
+  else dot(ox+p.x,oy+p.y,p.c?'#d9cfbf':'#a79f92',a*.8)
+ }
+}
+function duelVeil(ox,oy){
+ // Image 62 du GIF : flash blanc plein écran, le bretteur par-dessus.
+ if(veilDuel){
+  g.globalAlpha=veilDuel;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
+  g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
+  drawDuel(ox,oy)
+ }
+}
+// V61 · Scarabraise, ennemi de base du monde du feu (planche du joueur remise
+// sur grille par work/scarabraise.py), affiché à ×1,5 comme les adversaires.
+// V62 : grille de 4,2 points (44 × 29 px en jeu), dessin stabilisé sans clignotement.
+// Il patrouille son rebord, repère l'héroïne de face sur son niveau, prépare sa
+// charge en grattant le sol (1 s), fonce sans quitter son rebord, freine dans
+// la poussière puis reste un instant vulnérable. Seule la charge blesse.
+// Trois coups au sabre le brisent en braises. En test automatique et dans les
+// modes d'essai, il n'apparaît qu'avec ?scarabees.
+const SCAR=meta.scar,SCS=1.5,SCAR_HP=3,SCAR_SPEED=330,SCAR_WALK=34
+// [rangée de la planche, durée par image en ms]
+const SCAR_ANIM={repos:[0,150],marche:[1,105],preparation:[2,150],charge:[3,55],freinage:[4,80],degats:[5,55],mort:[6,95]}
+const scarTest=new URLSearchParams(location.search).has('scarabees')
+// Quatre Scarabraises sur la route de l'arène du Gardien : un au sol avec une
+// longue piste, un sur la marche haute, un dans le couloir, un en hauteur.
+const SCAR_SPOTS=[{x:1300,y:0,l:1030,r:1550},{x:2008,y:-116,l:1966,r:2050},{x:2170,y:0,l:2096,r:2256},{x:1188,y:-380,l:1150,r:1226}]
+// Pas de Scarabraise dans les modes d'essai du mouvement.
+const scarQuiet=['mur','feline','sabre','salto','essai','boss','duel'].some(k=>new URLSearchParams(location.search).has(k))
+let scarabs=[],scarFx=[],scarHud=0
+function scarabReset(){
+ scarabs=(navigator.webdriver||scarQuiet)&&!scarTest?[]:SCAR_SPOTS.map((p,i)=>({...p,dir:i%2?-1:1,state:'repos',anim:'repos',k:0,t:0,
+  wait:.6+i*.45,hp:SCAR_HP,hurt:-1,struck:new Set(),speed:0,run:0,fade:0,from:p.x}))
+ scarFx=[];scarHud=0
+}
+scarabReset()
+function scarAnim(s,name){s.anim=name;s.k=0;s.t=0}
+function scarFrame(s){return SCAR_ANIM[s.anim][0]*6+Math.min(5,s.k)}
+function scarBox(s){
+ const b=SCAR.boxes[scarFrame(s)]
+ return s.dir>0?{l:s.x+b[0]*SCS,r:s.x+b[2]*SCS,t:s.y+b[1]*SCS,b:s.y+b[3]*SCS}:{l:s.x-b[2]*SCS,r:s.x-b[0]*SCS,t:s.y+b[1]*SCS,b:s.y+b[3]*SCS}
+}
+function scarSees(s){
+ const dx=px-s.x
+ if(downTime>0||Math.abs(py-s.y)>12||px<s.l-50||px>s.r+50)return false
+ return Math.abs(dx)<230&&(Math.sign(dx)===s.dir||Math.abs(dx)<80)
+}
+function scarDust(s,n,back){
+ for(let i=0;i<n;i++)scarFx.push({x:s.x-s.dir*(back?22:-20)+(rand()-.5)*10,y:s.y-1,vx:-s.dir*(back?30+rand()*70:-(20+rand()*50)),vy:-15-rand()*45,t:0,life:.45+rand()*.3,kind:'dust'})
+}
+function scarabTick(dt){
+ if(!SCAR)return
+ scarHud=Math.max(0,scarHud-dt)
+ const box=playerBox(),sl=slashBox()
+ for(const s of scarabs){
+  const [,ms]=SCAR_ANIM[s.anim]
+  s.t+=dt*1000
+  while(s.t>=ms){s.t-=ms;s.k++}
+  const loop=s.anim==='repos'||s.anim==='marche'||s.anim==='charge'
+  // Charge : les images 1 et 2 (corps encore haut) servent d'entrée, la boucle tourne sur 3 à 6.
+  if(s.anim==='charge'){if(s.k>=6)s.k=2+(s.k-2)%4}
+  else if(loop)s.k%=6
+  const done=!loop&&s.k>=6
+  if(s.hurt>=0&&(s.hurt+=dt)>.12)s.hurt=-1
+  const near=Math.abs(px-s.x)<320&&Math.abs(py-s.y)<120
+  if(s.state==='repos'){
+   s.wait-=dt
+   if(scarSees(s))scarPrep(s)
+   else if(s.wait<=0){s.state='marche';scarAnim(s,'marche')}
+  }else if(s.state==='marche'){
+   s.x+=s.dir*SCAR_WALK*dt
+   if(s.x<=s.l||s.x>=s.r){s.x=clamp(s.x,s.l,s.r);s.dir*=-1;s.state='repos';scarAnim(s,'repos');s.wait=.7+rand()*.6}
+   else if(scarSees(s))scarPrep(s)
+  }else if(s.state==='preparation'){
+   // La patte arrière gratte le sol : deux bouffées de poussière avant la charge.
+   if((s.k===3||s.k===5)&&!s['dust'+s.k]){s['dust'+s.k]=1;scarDust(s,4,true)}
+   if(s.k>=6&&s.t>=100){s.state='charge';scarAnim(s,'charge');s.speed=120;s.run=0;s.from=s.x;bossSound('rush',.45)}
+  }else if(s.state==='charge'){
+   s.speed=Math.min(SCAR_SPEED,s.speed+1800*dt)
+   s.x+=s.dir*s.speed*dt;s.run+=s.speed*dt
+   if(Math.random()<dt*14)scarDust(s,1,true)
+   const edge=s.dir>0?s.r-s.x:s.x-s.l
+   if(edge<26||s.run>390||(px-s.x)*s.dir<-70){s.state='freinage';scarAnim(s,'freinage');scarDust(s,6,false);bossSound('wave',.3)}
+   if(overlap(scarBox(s),box))hurtPlayer(s.x)
+  }else if(s.state==='freinage'){
+   s.speed=Math.max(0,s.speed-1100*dt)
+   s.x=clamp(s.x+s.dir*s.speed*dt,s.l,s.r)
+   if(s.speed>60&&overlap(scarBox(s),box))hurtPlayer(s.x)
+   if(done){s.state='repos';scarAnim(s,'repos');s.wait=1.1}
+  }else if(s.state==='degats'){
+   s.x=clamp(s.x-s.dir*40*dt*(1-s.k/6),s.l,s.r)
+   if(done){s.state='repos';scarAnim(s,'repos');s.wait=.35}
+  }else if(s.state==='mort'){
+   if(s.k>=6){s.k=6;s.fade+=dt}
+   if(s.fade>0&&Math.random()<dt*10)scarFx.push({x:s.x+(rand()-.5)*30,y:s.y-4,vx:(rand()-.5)*20,vy:-30-rand()*40,t:0,life:.6+rand()*.4,kind:'ember'})
+   continue
+  }
+  if(near&&(s.state==='preparation'||s.state==='charge'))scarHud=3
+  // Coups de l'héroïne : un dégât par arc.
+  if(sl){
+   const key=attackCount*4+sl.cut
+   if(!s.struck.has(key)&&overlap(sl,scarBox(s))){
+    s.struck.add(key);if(s.struck.size>20){s.struck.clear();s.struck.add(key)}
+    s.hp--;s.hurt=0;scarHud=3
+    const b=scarBox(s),hx=clamp(dir>0?sl.r:sl.l,b.l,b.r),hy=clamp((sl.t+sl.b)/2,b.t,b.b)
+    for(let i=0;i<8;i++)scarFx.push({x:hx,y:hy,vx:dir*(40+rand()*140)*(rand()<.8?1:-1),vy:-40-rand()*120,t:0,life:.25+rand()*.2,kind:'spark'})
+    shake(.07,1)
+    if(s.hp<=0){s.state='mort';scarAnim(s,'mort');bossSound('boom',.45);bossSound('star',.5)}
+    else{if(Math.sign(px-s.x))s.dir=Math.sign(px-s.x);s.state='degats';scarAnim(s,'degats');bossSound('hit',.55)}
+   }
+  }
+ }
+ scarabs=scarabs.filter(s=>s.fade<1.4)
+ for(const p of scarFx){p.t+=dt;p.vy+=(p.kind==='ember'?-20:280)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*3}
+ scarFx=scarFx.filter(p=>p.t<p.life)
+}
+function scarPrep(s){
+ s.dir=Math.sign(px-s.x)||s.dir;s.state='preparation';scarAnim(s,'preparation');s.dust3=s.dust5=0
+ bossSound('growl',.6)
+}
+// Cœurs visibles quelques secondes autour d'une rencontre, hors des arènes.
+function heartsShown(){return Math.min(1,scarHud)}
+const scarWhite=[]
+function scarWhiteCell(f){
+ if(scarWhite[f])return scarWhite[f]
+ const c=document.createElement('canvas');c.width=SCAR.w;c.height=SCAR.h
+ const x=c.getContext('2d');x.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,0,0,SCAR.w,SCAR.h)
+ x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,SCAR.w,SCAR.h)
+ return scarWhite[f]=c
+}
+function scarabsDraw(ox,oy){
+ if(!SCAR)return
+ const [ax,ay]=SCAR.anchor
+ for(const s of scarabs){
+  if(s.x+ox<-80||s.x+ox>wide+80)continue
+  const f=scarFrame(s)
+  g.save()
+  g.translate(Math.round((ox+s.x)*scale),Math.round((oy+s.y)*scale))
+  g.scale(s.dir*SCS*scale,SCS*scale)
+  if(s.fade>0)g.globalAlpha=Math.max(0,1-s.fade/1.4)
+  if(s.hurt>=0&&s.hurt<.06)g.drawImage(scarWhiteCell(f),-ax,-ay)
+  else g.drawImage(imgs.scar,f%6*SCAR.w,Math.floor(f/6)*SCAR.h,SCAR.w,SCAR.h,-ax,-ay,SCAR.w,SCAR.h)
+  g.restore()
+ }
+}
+function scarabFront(ox,oy){
+ for(const p of scarFx){
+  const a=1-p.t/p.life,x=ox+p.x,y=oy+p.y
+  if(p.kind==='dust')dot(x,y,p.t<p.life*.4?'#eecea3':'#c9af8d',a*.85)
+  else if(p.kind==='spark'){dot(x,y,'#fff1c0',a);dot(x-1,y,'#f59a23',a*.8)}
+  else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a)
+ }
+}
+// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit l'arène
+// du Bretteur (4600 à 5440). Planches du joueur remises sur grille par
+// work/faucheastre.py : dessin de 768 × 512 relu pixel par pixel, 56 × 98 au repos.
+// Affiché à ×1 : un pixel du dessin = un pixel de l'héroïne (98 px de haut).
+// Il garde ses distances, lit la position de l'héroïne et répond par un geste
+// annoncé : fauchage à mi-distance, frappe lourde au contact, ascension contre
+// un saut, charge de loin, revers si on passe derrière lui. Chaque geste laisse
+// une ouverture ; quatre coups placés dans ses ouvertures le mettent à genoux.
+// En test automatique et dans les modes d'essai, il n'apparaît qu'avec ?fauche.
+// V64 · Plus dynamique : gestes plus vifs, arcs de lame blancs comme ceux de
+// l'héroïne (la zone blanche est la zone qui blesse), charges plus fréquentes et
+// enchaînements (moisson, ruée, tempête, ciel, brèche, éclair).
+// V65 · Saut de survie : au septième coup reçu d'affilée, il bondit en arrière pour
+// sortir de l'enchaînement. Le crâne suit une vraie parabole ; chaque image du saut
+// (rangée « recul » de la planche) est posée sur cette trajectoire, si bien que le
+// corps ne saute pas d'une pose à l'autre. Réception amortie, glissade dans la poussière.
+const FA=meta.fauche,FAS=1,FA_HP=16,FA_L=4600,FA_R=5440,FA_START=5150
+// Image de la planche : rangée × 6 + colonne. PLOIE : pose à demi penchée du
+// déséquilibre, reprise comme intermédiaire entre la garde et l'accroupi.
+const FR=(row,c)=>FA.rows.indexOf(row)*6+c,PLOIE=FR('desequilibre',1)
+const faQuery=new URLSearchParams(location.search)
+const faTest=faQuery.has('fauche')
+const faQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees'].some(k=>faQuery.has(k))
+// Gestes : suite d'étapes [image, durée en ms, rôle]. Rôles : tell (préavis, lame
+// qui scintille), hit (lame active), open (ouverture), dash, brake ; step : pas en px.
+const FA_MOVES={
+ repos:[[0,150],[1,150],[2,150],[3,150],[4,150],[5,150]].map(([c,ms])=>[FR('repos',c),ms]),
+ course:[0,1,2,3,4,5].map(c=>[FR('course',c),85]),
+ recul:[[0,50],[1,60],[2,70],[3,80],[4,80],[5,90]].map(([c,ms])=>[FR('recul',c),ms]),
+ fauchage:[[FR('fauchage',0),50],[FR('fauchage',1),430,'tell'],[FR('fauchage',2),45,'hit',46],[FR('fauchage',3),90,'hit',18],
+  [FR('fauchage',4),170,'open'],[FR('fauchage',5),120,'open']],
+ ascension:[[FR('ascension',0),50],[PLOIE,60],[FR('ascension',1),360,'tell'],[FR('ascension',2),50,'hit',10],[FR('ascension',3),110,'hit'],
+  [FR('ascension',4),300,'open'],[PLOIE,80,'open'],[FR('ascension',5),90]],
+ charge:[[FR('charge',0),50],[PLOIE,60],[FR('charge',1),200,'tell'],[FR('charge',2),250,'tell'],[FR('charge',3),9999,'dash'],
+  [FR('charge',4),150,'brake'],[FR('charge',4),240,'open'],[PLOIE,80,'open'],[FR('charge',5),90]],
+ frappe:[[FR('frappe',0),70],[FR('frappe',1),170,'tell'],[FR('frappe',2),330,'tell'],[FR('frappe',3),50,'hit',22],
+  [FR('frappe',4),520,'open'],[FR('frappe',4),400,'open'],[PLOIE,90,'open'],[FR('frappe',5),90]],
+ revers:[[FR('revers',1),140,'tell'],[FR('revers',2),320,'tell'],[FR('revers',3),60,'hit',14],[FR('revers',4),120,'hit'],
+  [FR('revers',4),160,'open'],[PLOIE,80,'open'],[FR('revers',5),90]],
+ degats:[[FR('degats',1),60],[FR('degats',2),70],[FR('degats',3),70],[FR('degats',4),70],[FR('degats',5),80]],
+ desequilibre:[[FR('desequilibre',0),70],[PLOIE,90],[FR('desequilibre',2),110],[FR('desequilibre',3),1500,'down'],
+  [FR('desequilibre',4),160,'down'],[PLOIE,110],[FR('desequilibre',5),100]],
+ mort:[[FR('mort',0),110],[FR('mort',1),130],[FR('mort',2),150],[FR('mort',3),220],[FR('mort',4),320],[FR('mort',5),9999]]
+}
+// Réglages : préavis toujours au-dessus de 0,45 s (revers 0,46, ascension 0,47,
+// fauchage 0,48, charge 0,56, frappe 0,57), pauses plus courtes en seconde phase.
+// Charge scindante : 980 px/s sur 380 px, une entaille blanche sur toute sa trajectoire.
+const FA_PAUSE=[.75,.5],FA_RUN=240,FA_DASH=980,FA_DASH_RUN=380,FA_KEEP=120
+// Arcs de lame, dans le repère du Fauche-Astre (x vers l'avant, y vers le haut négatif) :
+// centre, rayon, épaisseur, angles de départ et d'arrivée (degrés, y vers le bas),
+// durée du tracé et de l'effacement (ms). Même blanc que les arcs de l'héroïne.
+const FA_ARCS={
+ fauchage:{cx:24,cy:-46,R:78,w:30,a0:-125,a1:45,sweep:100,fade:150},
+ // Coupe de sortie de la charge : un croissant vertical qui tranche devant lui.
+ charge:{cx:18,cy:-38,R:66,w:24,a0:-70,a1:62,sweep:70,fade:150},
+ revers:{cx:-2,cy:-48,R:84,w:28,a0:160,a1:385,sweep:130,fade:150},
+ ascension:{cx:14,cy:-44,R:82,w:30,a0:70,a1:-135,sweep:110,fade:160},
+ frappe:{cx:22,cy:-46,R:82,w:34,a0:-125,a1:78,sweep:90,fade:180}
+}
+const FA_ARC_INK='#fff8ea'
+// Saut de survie : 7 coups reçus à moins de 1 s d'écart (un peu moins de la moitié
+// de sa vie), au plus un saut toutes les 4 s. Même gravité que l'héroïne.
+const FA_ESCAPE=7,FA_CHAIN_GAP=1,FA_ESCAPE_COOL=4,FA_GRAV=1560
+// hop : petit saut d'espacement (29 px de haut) ; back et over : sauts de survie.
+const FA_JUMP={hop:{vx:280,vy:-300},back:{vx:400,vy:-400},over:{vx:430,vy:-600}}
+const RC=c=>FR('recul',c)
+// Enchaînements : chaque geste garde son préavis, l'ouverture vient à la fin.
+const FA_PATTERNS={
+ moisson:['fauchage','fauchage','revers'],
+ ruee:['charge','charge'],
+ tempete:['frappe','fauchage'],
+ ciel:['ascension','frappe'],
+ breche:['recul','charge'],
+ eclair:['charge','fauchage']
+}
+const fa={state:'off',move:'repos',k:0,t:0,x:FA_START,face:-1,hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,
+ posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null}
+foes.push({bar:()=>fa.bar,hp:()=>fa.hp,lag:()=>fa.lag,max:FA_HP,fill:'#e8952a',top:'#fbc45d',chip:'#f1e3cc'})
+// Porte de la terrasse : là où se dressait le mur du fond, elle s'ouvre quand le
+// Bretteur tombe (ou d'emblée avec ?fauche).
+const FA_DOOR={l:FA_L,r:FA_L+24,t:-760,b:0}
+function faDoor(open){
+ const i=blocks.indexOf(FA_DOOR)
+ if(!open&&i<0)blocks.push(FA_DOOR)
+ if(open&&i>=0){blocks.splice(i,1);shake(.18,2);bossSound('slam',.4)}
+}
+function faucheReset(){
+ Object.assign(fa,{state:(navigator.webdriver||faQuiet)&&!faTest?'off':'wait',move:'repos',k:0,t:0,x:FA_START,face:-1,
+  hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',cut:null,y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null})
+ fa.struck=new Set()
+ // Avec ?fauche, on arrive directement sur la terrasse : le Bretteur n'y est pas.
+ if(faTest&&typeof duel!=='undefined')duel.state='gone'
+ faDoor(faTest||(typeof duel!=='undefined'&&duel.state==='gone'))
+}
+faucheReset()
+function faPhase2(){return fa.hp<=FA_HP/2}
+function faStep(){return FA_MOVES[fa.move][Math.min(fa.k,FA_MOVES[fa.move].length-1)]}
+function faFrame(){return fa.state==='saut'?fa.jump.frame:faStep()[0]}
+function faRole(){return fa.state==='saut'?'':faStep()[2]||''}
+function faPlay(name){fa.move=name;fa.k=0;fa.t=0;fa.struck.clear()}
+function faBox(list,f){
+ const b=FA[list][f]
+ if(!b)return null
+ return fa.face>0?{l:fa.x+b[0]*FAS,r:fa.x+b[2]*FAS,t:fa.y+b[1]*FAS,b:fa.y+b[3]*FAS}:{l:fa.x-b[2]*FAS,r:fa.x-b[0]*FAS,t:fa.y+b[1]*FAS,b:fa.y+b[3]*FAS}
+}
+function faToward(){return Math.sign(px-fa.x)||fa.face}
+// Un coup porté par le Fauche-Astre rompt l'enchaînement de l'héroïne.
+function faHurts(){const h=hearts;hurtPlayer(fa.x);if(hearts<h)fa.chainHits=0}
+// ---- Saut de survie --------------------------------------------------------------
+// Repère du corps : le crâne de l'image (y depuis les pieds de l'ancre).
+function faHead(f){return (FA.head[f]||[0,-78])[1]}
+// Hauteur des pieds au-dessus du sol pour l'image f posée à fa.y.
+function faFeet(f){const b=FA.body[f];return -(fa.y+(b?b[3]:0))}
+function faEscape(){
+ const away=-faToward(),room=away>0?FA_R-40-fa.x:fa.x-FA_L-40
+ // Dos au mur : il se retourne et bondit par-dessus l'héroïne.
+ const over=room<200
+ fa.face=over?away:-away
+ fa.queue=[];fa.chainHits=0;fa.escaped=fa.clock
+ faJump(over?'over':'back')
+ bossSound('growl',.5)
+}
+// Saut vers l'arrière (par rapport à son regard) : petit saut d'espacement ou saut de survie.
+function faJump(kind){
+ const room=fa.face<0?FA_R-40-fa.x:fa.x-FA_L-40
+ if(kind==='hop'&&room<50){faGuard(.25);return}
+ fa.cool.recul=fa.clock
+ const from=fa.move==='desequilibre'?PLOIE:RC(1)
+ fa.state='saut';fa.arcs=[];fa.cut=null
+ fa.jump={phase:'elan',t:0,kind,dir:-fa.face,vx:0,vy:0,head:faHead(from),frame:from,from:fa.x}
+}
+function faJumpTick(dt){
+ const j=fa.jump
+ j.t+=dt
+ // Pose posée sur le repère du corps : le crâne de l'image tombe sur la trajectoire.
+ const pose=f=>{j.frame=f;fa.y=Math.min(0,j.head-faHead(f))}
+ if(j.phase==='elan'){
+  // Bascule du poids vers l'arrière, puis le corps se ramasse et pousse.
+  const hop=j.kind==='hop',lean=hop?.04:.05,push=hop?.10:.13
+  const f=j.t<lean?(j.frame===PLOIE?PLOIE:RC(1)):RC(2)
+  j.frame=f;fa.y=0;j.head=faHead(f)
+  if(j.t>=lean&&!j.dust){j.dust=1;faDust(fa.x+j.dir*6,hop?3:5,-j.dir)}
+  if(j.t>=push){
+   const k=FA_JUMP[j.kind]
+   j.phase='vol';j.t=0;j.vx=k.vx*j.dir;j.vy=k.vy
+   // Décollage : le corps passe à la pose repliée, pieds au sol à l'instant de la poussée.
+   j.head=faHead(RC(3));j.frame=RC(3);fa.y=0
+   faDust(fa.x,hop?4:7,-j.dir);bossSound('swish',hop?.3:.55);if(!hop)bossSound('whoosh',.35)
+  }
+ }else if(j.phase==='vol'){
+  j.vy+=FA_GRAV*dt;j.head+=j.vy*dt
+  const nx=fa.x+j.vx*dt
+  fa.x=clamp(nx,FA_L+40,FA_R-40);if(fa.x!==nx)j.vx=0
+  // Montée et sommet jambes repliées ; dès que la chute s'amorce, les jambes se
+  // tendent vers le sol (le crâne reste sur la trajectoire, seules les jambes bougent).
+  const reach=j.vy>150
+  pose(reach?RC(4):RC(3))
+  if(j.vy>0&&j.head-faHead(j.frame)>=0){
+   // Contact : les pieds touchent le sol.
+   j.phase='reception';j.t=0;fa.y=0;j.frame=RC(4);j.slide=j.vx*.55
+   const n=j.kind==='hop'?3:6
+   faDust(fa.x-j.dir*4,n,j.dir);faDust(fa.x+j.dir*10,n-2,-j.dir);if(j.kind!=='hop')shake(.06,1);bossSound('wave',j.kind==='hop'?.2:.4)
+  }
+ }else if(j.phase==='reception'){
+  // Amorti : contact, genoux qui plient, puis le corps remonte en garde. Il glisse encore un peu.
+  j.slide*=Math.exp(-dt*9)
+  fa.x=clamp(fa.x+j.slide*dt,FA_L+40,FA_R-40)
+  if(Math.abs(j.slide)>40&&Math.random()<dt*30)faDust(fa.x+j.dir*12,1,-j.dir)
+  // Ordre du dessinateur (rangée « recul ») : la réception genoux pliés tient
+  // pendant l'amorti et la glissade, puis le poids revient (écharpe qui retombe à
+  // mi-course) et la garde se reforme. Le crâne remonte de 4 px, sans à-coup.
+  const sc=j.kind==='hop'?.75:1
+  j.frame=j.t<.15*sc?RC(4):j.t<.23*sc?RC(1):RC(5);fa.y=0
+  if(j.t>=.33*sc){
+   const kind=j.kind
+   fa.jump=null;fa.y=0
+   // Petit saut d'espacement : la suite de l'enchaînement, ou la garde.
+   if(kind==='hop'){if(fa.queue.length)faNext();else faGuard(faPhase2()?.25:.45);return}
+   // Revenu en garde, il reprend la main une fois sur deux par une charge.
+   if(rand()<(faPhase2()?.7:.5))faStart('charge')
+   else faGuard(.35)
+  }
+ }
+}
+// L'héroïne vue par le Fauche-Astre : distance, côté, en l'air ou non.
+// En l'air pour de vrai (saut, chute, dash), pas la lévitation de la garde.
+function faAir(){return !ground&&mode!=='idle'&&py<-20}
+function faSees(){return px>FA_L+20&&Math.abs(px-fa.x)<360&&py>-260}
+// Habitudes de l'héroïne sur les dernières secondes : sauts, distance, collée à lui.
+function faHabit(kind){fa.habits.push({kind,t:fa.clock})}
+function faCount(kind){return fa.habits.filter(h=>h.kind===kind&&fa.clock-h.t<8).length}
+function faStart(name){
+ if(name==='recul'){fa.face=faToward();faJump('hop');return}
+ fa.state='act';fa.face=faToward();faPlay(name);fa.last=name;fa.chain=''
+ fa.cool[name]=fa.clock
+ if(name==='charge'){fa.run=0;fa.from=fa.x;bossSound('charge',.6)}
+ else if(name==='frappe')bossSound('growl',.55)
+ else bossSound('glint',.55)
+}
+// Un enchaînement : le premier geste part, les suivants attendent dans la file.
+function faPattern(name){
+ fa.pattern=name;fa.queue=FA_PATTERNS[name].slice(1)
+ // Seconde phase : la ruée fait trois passages, la moisson repart d'un fauchage.
+ if(faPhase2()&&name==='ruee')fa.queue.push('charge')
+ if(faPhase2()&&name==='moisson')fa.queue.push('fauchage')
+ faStart(FA_PATTERNS[name][0])
+}
+// Geste suivant de la file, adapté à la position de l'héroïne à cet instant.
+function faNext(){
+ let n=fa.queue.shift()
+ const d=Math.abs(px-fa.x),behind=Math.sign(px-fa.x)!==fa.face
+ if(n==='revers'&&!(behind&&d<110))n=d<80?'frappe':'fauchage'
+ if(n==='ascension'&&!faAir())n=d<80?'frappe':'fauchage'
+ if(n==='fauchage'&&d>200)n='charge'
+ faStart(n)
+}
+function faDecide(){
+ const d=Math.abs(px-fa.x),p2=faPhase2(),air=faAir()
+ const ready=n=>fa.clock-(fa.cool[n]??-99)>({revers:2.4,ascension:1.6,charge:1.2,frappe:1.2,fauchage:.6})[n]
+ fa.queue=[];fa.pattern=''
+ // Il lit d'abord la position : derrière lui, au-dessus de lui.
+ if(Math.sign(px-fa.x)!==fa.face&&d<96&&ready('revers'))return faStart('revers')
+ if(air&&d<110&&ready('ascension'))return rand()<.5?faPattern('ciel'):faStart('ascension')
+ const jumps=faCount('jump'),far=faCount('far'),close=faCount('close')
+ // Choix pondérés : gestes seuls ou enchaînements (préfixe « * »).
+ const options=d<72?[['frappe',3+close],['*tempete',3],['fauchage',1],['*breche',1.5+close*.5]]:
+  d<170?[['fauchage',2],['*moisson',3.5],['charge',2],['*eclair',2],['frappe',.6],['ascension',jumps*1.2]]:
+  [['*ruee',3+far],['charge',2],['*eclair',1.5],['course',1]]
+ const base=n=>n[0]==='*'?FA_PATTERNS[n.slice(1)][0]:n
+ const weight=([n,w])=>!ready(base(n))&&n!=='course'&&base(n)!=='recul'?0:n===fa.last?w*.35:w
+ const total=options.reduce((a,o)=>a+weight(o),0)
+ if(total<=0){fa.state='garde';fa.wait=.25;return}
+ let x=rand()*total
+ for(const o of options)if((x-=weight(o))<=0){
+  if(o[0]==='course'){fa.state='course';faPlay('course');return}
+  if(o[0][0]==='*'){fa.last=o[0];return faPattern(o[0].slice(1))}
+  return faStart(o[0])
+ }
+}
+function faGuard(pause){
+ fa.state='garde';faPlay('repos');fa.k=Math.floor(rand()*6)
+ fa.wait=pause??FA_PAUSE[faPhase2()?1:0]*(.8+rand()*.4)
+}
+function faucheTick(dt){
+ if(!FA)return
+ faDoor(faTest||duel.state==='gone')
+ if(fa.state==='off')return
+ fa.clock+=dt
+ if(fa.hurt>=0&&(fa.hurt+=dt)>.18)fa.hurt=-1
+ if(fa.lagWait>0)fa.lagWait-=dt
+ else fa.lag+=(fa.hp-fa.lag)*(1-Math.exp(-dt*5))
+ const engaged=fa.state!=='wait'&&fa.state!=='gone'&&fa.state!=='mort'
+ fa.bar+=((engaged&&px>FA_L-60?1:0)-fa.bar)*(1-Math.exp(-dt*6))
+ fa.habits=fa.habits.filter(h=>fa.clock-h.t<8)
+ // Habitudes : un saut près de lui, une distance gardée, un corps à corps.
+ if(engaged){
+  const d=Math.abs(px-fa.x)
+  if(faAir()&&vy<-200&&d<200&&!fa.inAir){fa.inAir=1;faHabit('jump')}
+  if(ground)fa.inAir=0
+  if((fa.habitTick=(fa.habitTick||0)+dt)>1){fa.habitTick=0;if(d>230)faHabit('far');else if(d<70)faHabit('close')}
+ }
+ // Avance des images.
+ const list=FA_MOVES[fa.move]
+ const before=fa.k
+ fa.t+=dt*1000
+ while(fa.k<list.length&&fa.t>=list[fa.k][1]){fa.t-=list[fa.k][1];fa.k++}
+ if(fa.move==='repos'||fa.move==='course')fa.k%=list.length
+ const done=fa.k>=list.length
+ const step=list[Math.min(fa.k,list.length-1)],role=step[2]||''
+ // Pas en avant pendant l'image (lame portée).
+ if(step[3]&&fa.state==='act')fa.x=clamp(fa.x+fa.face*step[3]*dt*1000/step[1],FA_L+40,FA_R-40)
+ if(fa.state==='wait'){
+  fa.face=faToward()
+  if(faSees()){bossSound('growl',.7);faGuard(.7)}
+ }else if(fa.state==='garde'){
+  fa.face=faToward()
+  const d=Math.abs(px-fa.x)
+  if(px<FA_L-80){fa.state='wait';faPlay('repos');return}
+  // Danse des distances : il recule si on le colle, avance si on s'éloigne.
+  if(d<46&&fa.clock-(fa.cool.recul??-99)>2){fa.face=faToward();faJump('hop')}
+  else if(d>FA_KEEP+90&&fa.wait<.6){fa.state='course';faPlay('course')}
+  else if((fa.wait-=dt)<=0||(Math.sign(px-fa.x)!==fa.face&&d<96))faDecide()
+  else if(faAir()&&d<110&&fa.clock-(fa.cool.ascension??-99)>2.2&&fa.wait<.5)faStart('ascension')
+ }else if(fa.state==='course'){
+  fa.face=faToward()
+  fa.x=clamp(fa.x+fa.face*FA_RUN*dt,FA_L+40,FA_R-40)
+  const d=Math.abs(px-fa.x)
+  if(Math.random()<dt*6)faDust(fa.x-fa.face*14,1,-fa.face)
+  if(d<FA_KEEP||fa.x<=FA_L+40||fa.x>=FA_R-40){fa.wait=Math.min(fa.wait,.15);faDecide()}
+ }else if(fa.state==='act'){
+  if(role==='dash'){
+   // Charge : traverse jusqu'à 380 px, dépasse l'héroïne de 110 px, s'arrête au mur.
+   // L'entaille suit la pointe de la lame.
+   if(before!==fa.k){bossSound('rush',.95);faDust(fa.x-fa.face*20,6,-fa.face);fa.cut={x0:fa.x+fa.face*40,x1:fa.x+fa.face*60,face:fa.face,t:0,live:true}}
+   const v=FA_DASH*dt
+   fa.x=clamp(fa.x+fa.face*v,FA_L+40,FA_R-40);fa.run+=v
+   if(Math.random()<dt*20)faDust(fa.x-fa.face*24,1,-fa.face)
+   if(fa.cut)fa.cut.x1=fa.x+fa.face*62
+   const past=(fa.x-px)*fa.face>110
+   if(fa.run>FA_DASH_RUN||past||fa.x<=FA_L+40||fa.x>=FA_R-40){
+    fa.k++;fa.t=0;faDust(fa.x+fa.face*18,7,fa.face);bossSound('swish',.9)
+    if(fa.cut)fa.cut.live=false
+    fa.arcs.push({...FA_ARCS.charge,face:fa.face,t:0,hit:false})
+   }
+  }else if(role==='brake'){
+   fa.x=clamp(fa.x+fa.face*FA_DASH*.25*(1-fa.t/step[1])*dt,FA_L+40,FA_R-40)
+  }
+  // Frappe lourde : à l'impact, une onde de choc file au sol des deux côtés.
+  if(fa.move==='frappe'&&before<4&&fa.k>=4){
+   const tipX=fa.x+fa.face*38
+   fa.shocks.push({x:tipX,t:0});shake(.25,3);bossSound('slam',.95)
+   for(let i=0;i<10;i++)fa.fx.push({x:tipX+(rand()-.5)*14,y:-2,vx:(rand()-.5)*160,vy:-60-rand()*120,t:0,life:.35+rand()*.25,kind:'spark'})
+  }
+  if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit'){
+   bossSound(fa.move==='revers'||fa.move==='ascension'?'spin':'swish',.85)
+   if(FA_ARCS[fa.move])fa.arcs.push({...FA_ARCS[fa.move],face:fa.face,t:0,hit:false})
+  }
+  // Enchaînement : la suite part dès la fin de la lame, sans ouverture intermédiaire.
+  if(fa.queue.length&&(role==='open'||done)){faNext();return}
+  if(done){
+   // Seconde phase : si l'héroïne a franchi le fauchage ou la charge, il enchaîne.
+   const behind=Math.sign(px-fa.x)!==fa.face&&Math.abs(px-fa.x)<140
+   if(faPhase2()&&behind&&(fa.move==='fauchage'||fa.move==='charge')&&fa.chain!=='done'){
+    const next=fa.move==='fauchage'?'revers':'ascension'
+    faStart(next);fa.chain='done';return
+   }
+   faGuard()
+  }
+ }else if(fa.state==='degats'){
+  fa.x=clamp(fa.x-fa.face*36*dt,FA_L+40,FA_R-40)
+  if(done){
+   // Après un coup reçu en garde : il se dégage, ou riposte si l'on reste collé.
+   const d=Math.abs(px-fa.x)
+   if(Math.sign(px-fa.x)!==fa.face&&d<96)faStart('revers')
+   else if(d<70&&rand()<.5&&fa.clock-(fa.cool.recul??-99)>2){fa.face=faToward();faJump('hop')}
+   else faGuard(.35)
+  }
+ }else if(fa.state==='saut'){
+  faJumpTick(dt)
+ }else if(fa.state==='desequilibre'){
+  if(done){fa.posture=0;faGuard(.3)}
+ }else if(fa.state==='mort'){
+  if(fa.k>=list.length-1&&fa.t>200)fa.fade+=dt
+  if(fa.fade>0&&Math.random()<dt*14)fa.fx.push({x:fa.x+(rand()-.5)*60,y:-4-rand()*10,vx:(rand()-.5)*20,vy:-30-rand()*40,t:0,life:.7+rand()*.5,kind:'ember'})
+  if(fa.fade>1.6)fa.state='gone'
+ }
+ faEffects(dt)
+ if(fa.state==='gone'||fa.state==='mort'||fa.state==='wait')return
+ // Coups portés par le Fauche-Astre : lame relevée sur le dessin, corps pendant la charge.
+ const box=playerBox()
+ const f=faFrame()
+ if(fa.state==='act'){
+  let hit=false
+  if(role==='hit'){const b=faBox('blade',f);hit=!!b&&overlap(b,box)}
+  if(role==='dash'||(role==='brake'&&fa.t<120)){
+   const b=faBox('body',f),l=faBox('blade',f)
+   hit=(b&&overlap(b,box))||(l&&overlap(l,box))
+  }
+  if(hit)faHurts()
+ }
+ strikeFauche()
+}
+function strikeFauche(){
+ const s=slashBox()
+ if(!s)return
+ const key=attackCount*4+s.cut
+ if(fa.struck.has(key))return
+ // En plein saut de survie, il est hors d'atteinte ; le petit saut, lui, se punit.
+ if(fa.state==='saut'&&fa.jump.kind!=='hop')return
+ const body=faBox('body',faFrame())
+ if(!body||!overlap(s,body))return
+ fa.struck.add(key)
+ const role=faRole()
+ fa.hp=Math.max(0,fa.hp-1);fa.hurt=0;fa.lagWait=.45
+ // Coups enchaînés : moins d'une seconde d'écart entre deux coups reçus.
+ fa.chainHits=fa.clock-fa.chainLast<=FA_CHAIN_GAP?fa.chainHits+1:1;fa.chainLast=fa.clock
+ const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
+ for(let i=0;i<9;i++)fa.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:'spark'})
+ shake(.08,1.5);bossSound('hit',1)
+ if(!fa.hp){fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
+ // Instinct de survie : au septième coup d'affilée, il bondit hors de portée.
+ if(fa.chainHits>=FA_ESCAPE&&fa.clock-fa.escaped>FA_ESCAPE_COOL){faEscape();return}
+ if(fa.state==='saut')return
+ if(fa.state==='desequilibre')return
+ // Ouverture : la jauge d'équilibre se remplit, plus vite sur la lame plantée.
+ if(role==='open'){
+  fa.posture+=fa.move==='frappe'?2:1
+  if(fa.posture>=4){fa.state='desequilibre';faPlay('desequilibre');fa.posture=0;bossSound('wave',.5);return}
+  return
+ }
+ // Préavis et lame active : il ne bronche pas (le coup porte, sans l'interrompre).
+ if(fa.state==='act')return
+ if(fa.state==='garde'||fa.state==='course'||fa.state==='wait'){
+  fa.face=faToward();fa.state='degats';faPlay('degats')
+ }
+}
+function faDust(x,n,side){
+ for(let i=0;i<n;i++)fa.fx.push({x:x+(rand()-.5)*10,y:-1,vx:side*(20+rand()*80),vy:-15-rand()*45,t:0,life:.4+rand()*.3,kind:'dust'})
+}
+// Point du monde dans l'arc blanc ? u : position le long de l'arc (0 départ, 1 arrivée).
+function faArcAt(a,wx,wy){
+ const cx=fa.x+a.face*a.cx,dx=(wx-cx)*a.face,dy=wy-a.cy,r=Math.hypot(dx,dy)
+ if(r>a.R||r<a.R-a.w||wy>0)return false
+ let th=Math.atan2(dy,dx)*180/Math.PI
+ const lo=Math.min(a.a0,a.a1),hi=Math.max(a.a0,a.a1)
+ while(th<lo)th+=360
+ while(th>hi&&th-360>=lo)th-=360
+ if(th<lo||th>hi)return false
+ const u=(th-a.a0)/(a.a1-a.a0)
+ const head=clamp(a.t*1000/a.sweep,0,1),tail=clamp((a.t*1000-a.sweep)/a.fade,0,1)
+ if(u>head||u<tail)return false
+ // Croissant : épais au milieu, effilé aux deux pointes.
+ return r>=a.R-a.w*Math.pow(Math.sin(Math.PI*u),.7)
+}
+function faEffects(dt){
+ const box=playerBox()
+ for(const a of fa.arcs){
+  a.t+=dt
+  // La zone blanche blesse tant qu'elle se trace et au début de son effacement.
+  if(!a.hit&&a.t*1000<a.sweep+a.fade*.5&&fa.state==='act'){
+   for(let y=box.t;y<=box.b&&!a.hit;y+=4)for(let x=box.l;x<=box.r;x+=4)if(faArcAt(a,x,y)){a.hit=true;faHurts();break}
+  }
+ }
+ fa.arcs=fa.arcs.filter(a=>a.t*1000<a.sweep+a.fade)
+ // Entaille : elle reste un instant après la charge, puis s'efface depuis son départ.
+ if(fa.cut&&!fa.cut.live&&(fa.cut.t+=dt)>.32)fa.cut=null
+ for(const w of fa.shocks){
+  w.t+=dt
+  for(const side of [-1,1]){
+   const x=w.x+side*(10+w.t*320)
+   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x)
+  }
+ }
+ fa.shocks=fa.shocks.filter(w=>w.t<.6)
+ for(const p of fa.fx){p.t+=dt;p.vy+=(p.kind==='ember'?-20:280)*dt;p.x+=p.vx*dt;p.y=Math.min(-1,p.y+p.vy*dt);p.vx*=1-dt*3}
+ fa.fx=fa.fx.filter(p=>p.t<p.life)
+}
+// ---- Dessin --------------------------------------------------------------------
+const faWhite=[]
+function faWhiteCell(f){
+ if(faWhite[f])return faWhite[f]
+ const c=document.createElement('canvas');c.width=FA.w;c.height=FA.h
+ const x=c.getContext('2d');x.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,0,0,FA.w,FA.h)
+ x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,FA.w,FA.h)
+ return faWhite[f]=c
+}
+function faucheDraw(ox,oy){
+ if(!FA||fa.state==='off'||fa.state==='gone')return
+ if(fa.x+ox<-140||fa.x+ox>wide+140)return
+ const f=faFrame(),[ax,ay]=FA.anchor
+ // Ombre au sol, comme celle de l'héroïne : plus étroite et plus pâle avec la hauteur.
+ if(fa.fade<=0){
+  const h=Math.max(0,faFeet(f)),spread=clamp(26-h*.15,6,26)
+  g.save();g.globalAlpha=clamp(.6-h*.004,0,.6)
+  rect(ox+fa.x-spread,oy,spread*2,2,'#18191ac0')
+  rect(ox+fa.x-spread+2,oy+2,Math.max(1,spread*2-4),1,'#18191a99');g.restore()
+ }
+ g.save()
+ g.translate(Math.round((ox+fa.x)*scale),Math.round((oy+fa.y)*scale))
+ // Un pixel du dessin = un pixel de l'héroïne (2 points du canvas).
+ g.scale(fa.face*FAS*scale,FAS*scale)
+ if(fa.fade>0)g.globalAlpha=Math.max(0,1-fa.fade/1.6)
+ if(fa.hurt>=0&&fa.hurt<.07)g.drawImage(faWhiteCell(f),-ax,-ay)
+ else g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+ g.restore()
+}
+function faucheFront(ox,oy){
+ if(!FA||fa.state==='off')return
+ // Arcs de lame : aplat blanc au pixel près, comme ceux de l'héroïne.
+ for(const a of fa.arcs){
+  const cx=fa.x+a.face*a.cx
+  for(let y=Math.floor(a.cy-a.R);y<=Math.min(0,a.cy+a.R);y++)for(let x=Math.floor(cx-a.R);x<=cx+a.R;x++)
+   if(faArcAt(a,x+.5,y+.5))dot(ox+x,oy+y,FA_ARC_INK,1,2)
+ }
+ // Entaille de la charge : trait blanc effilé à hauteur de lame, épais près de la pointe.
+ if(fa.cut){
+  const c=fa.cut,len=Math.abs(c.x1-c.x0),gone=clamp(c.t/.32,0,1)
+  for(let k=0;k<=len;k++){
+   const u=k/Math.max(1,len)                   // 0 départ, 1 pointe
+   if(u<gone)continue
+   const x=c.x0+c.face*k,hw=Math.round(.5+2.5*Math.pow(u,1.6)*(1-gone*.6))
+   for(let y=-hw;y<=hw;y++)dot(ox+x,oy-36+y,FA_ARC_INK,1,2)
+  }
+ }
+ // Charge : traînées blanches derrière la lame.
+ if(fa.state==='act'&&faRole()==='dash'){
+  for(let i=0;i<4;i++){
+   const y=-62+i*11+((i*7+Math.floor(fa.clock*30))%5),len=26+((i*13+Math.floor(fa.clock*40))%22)
+   for(let k=0;k<len;k++)dot(ox+fa.x-fa.face*(30+k),oy+y,FA_ARC_INK,1-k/len,2)
+  }
+ }
+ // Préavis : la pointe de la lame scintille, plus fort à mesure que le geste approche.
+ if(fa.state==='act'&&faRole()==='tell'){
+  const b=FA.blade[faFrame()]
+  if(b){
+   const corners=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]]
+   const [tx,ty]=corners.reduce((a,c)=>Math.hypot(c[0],c[1]+50)>Math.hypot(a[0],a[1]+50)?c:a)
+   const x=ox+fa.x+fa.face*tx,y=oy+ty,p=clamp(fa.t/faStep()[1],0,1)
+   const r=Math.round(2+4*Math.sin(Math.min(1,p*1.2)*Math.PI/2))
+   for(let i=-r;i<=r;i++){dot(x+i,y,'#ffffff',1-Math.abs(i)/(r+1),2);dot(x,y+i,'#ffffff',1-Math.abs(i)/(r+1),2)}
+   dot(x-1,y-1,'#fbc45d',1,2);dot(x+1,y-1,'#fbc45d',1,2);dot(x-1,y+1,'#fbc45d',1,2);dot(x+1,y+1,'#fbc45d',1,2)
+  }
+ }
+ for(const w of fa.shocks){
+  const q=w.t/.6
+  for(const side of [-1,1]){
+   const x=w.x+side*(10+w.t*320),h=Math.round(14*(1-q))
+   for(let k=0;k<7;k++)for(let y=0;y<h-k;y++)dot(ox+x-side*k,oy-1-y,y<h*.45?'#fbc45d':y<h*.8?'#e8952a':'#a3602a',(1-q)*.95,2)
+  }
+ }
+ for(const p of fa.fx){
+  const a=1-p.t/p.life,x=ox+p.x,y=oy+p.y
+  if(p.kind==='dust')dot(x,y,p.t<p.life*.4?'#eadbc4':'#bbab97',a*.85,2)
+  else if(p.kind==='spark'){dot(x,y,'#fff1c0',a,2);dot(x-1,y,'#f59a23',a*.8,2)}
+  else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a,2)
+ }
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
 const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true}),tiles=$('tiles'),seek=$('seek'),tabs=[...$('tabs').children].filter(b=>b.id!=='solo')
@@ -1317,7 +3322,7 @@ $('solo').onclick=()=>setTab(2,true)
 function setTab(k,single=false){
  solo=single
  $('solo').classList.toggle('on',solo)
- pause();tab=k;active=-1;ids=k>=14?Array.from({length:76},(_,n)=>(k===14?AIR_FIRST:GROUND_FIRST)+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
+ pause();tab=k;active=-1;ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?Array.from({length:76},(_,n)=>(k===14?AIR_FIRST:GROUND_FIRST)+n):k===13?Array.from({length:63},(_,i)=>i):Object.values(meta.clips)[k]
  // The gallery demonstrates a single cycle of the extended glide.
  if(solo)ids=[...meta.clips.attaques.slice(0,19),...meta.return_clip]
  if(k===1)ids=[50,51,52,53,54,...meta.maintien,55,56,57,58]
@@ -1329,7 +3334,8 @@ function setTab(k,single=false){
  if(k===4)durations=meta.run_jump_ms
  if(k===9)durations=meta.turn_ms
  if(k===12){ids=[...meta.approach.map((_,i)=>331+i),...ids.slice(8),...ids.slice(0,8)];durations=[...meta.approach.map(()=>1000/240),...meta.wall_run.ms]}
- if(k>=14)durations=Array(76).fill(1000/240)
+ if(k===16)durations=spinMS
+ else if(k>=14)durations=Array(76).fill(1000/240)
  if(k===11)durations=meta.back_ms
  if(k===10)durations=meta.mantle.ms
  if(k===8)durations=meta.vault.ms
@@ -1346,13 +3352,14 @@ function setTab(k,single=false){
  b.dataset.id=i;s.textContent=String(k===13?meta.starts[i]:j+1).padStart(k===13?3:2,'0');b.append(c,s);b.onclick=()=>{pause();show(k===13?meta.starts[i]:j)};tiles.append(b)
  })
  $('note').textContent=['12 poses · 0,48 s par cycle à ×10.','Maintiens la touche ou le bouton pour prolonger la glissade de 0,48 à 1,2 s. Ici, un seul cycle de maintien.','26 poses · 1,04 s à ×10. Les arcs blancs proviennent du cadrage élargi.','24 poses · 2,4 s à ×10. Les cheveux, le tissu et les jambes suivent le flottement avec un léger décalage.','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','68 poses · Archive · Salto arrière en pause.','Impulsion et foulée · Active Fury (R2 ou U) et cours à fond vers un grand mur. Maintiens pour monter, relâche pour prendre appui ou saute pour rebondir.','Minutage du premier film, avec les poses reconstruites et les arcs complets. Les vignettes indiquent la première image de chaque pose.'][k]
+ if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'
  if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'
  if(k===14)$('note').textContent='Dash aérien · L2 ou I en vol. Une charge par saut.'
  if(solo)$('note').textContent='Un appui · Premier arc et retour. Appuie une deuxième fois avant la fin du geste pour enchaîner.'
  tiles.scrollLeft=0;show(0)
 }
 tabs.forEach((b,k)=>b.onclick=()=>setTab(k))
-$('sheets').onclick=()=>{clear();gallery.showModal();setTab(impulse?(impulse.ground?15:14):corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((impulse||!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
+$('sheets').onclick=()=>{clear();gallery.showModal();setTab(spin?16:impulse?(impulse.ground?15:14):corner?12:meta.clips.ascension.includes(pose)?12:meta.clips.esquive.includes(pose)?11:meta.clips.virage.includes(pose)?9:!ground?(vault?(vault.suspended?10:8):wall?5:flipping?7:runningJump?4:6):mode==='attack'?2:mode==='slide'?1:mode==='idle'?3:0,mode==='attack'&&!followUp);if((impulse||!ground||mode==='attack'||tab===9||tab===11)&&ids.includes(pose))show(ids.indexOf(pose))}
 $('close').onclick=()=>gallery.close();gallery.onclose=()=>{pause();clear();$('sheets').blur()}
 $('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 seek.oninput=()=>{pause();show(+seek.value)}

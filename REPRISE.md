@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V44 du 14 décembre 2026**
+**Salle grise · V65 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v44`), servir `output` sur le port 3000 et ouvrir `/?mur`. Les notes V44 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v65`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V65 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,9 +16,369 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
+## V65 · Saut de survie du Fauche-Astre
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie, vitesse réelle puis ralenti](output/faucheastre-saut-v65.mp4) · [Gestes en jeu](output/faucheastre-gestes-v65.mp4) · [Rencontre](output/faucheastre-v65.mp4) · [Archive V64](versions/v64/index.html)
+
+Demande du joueur : on pouvait enchaîner presque sans fin les coups (chaque coup reçu en garde le faisait flancher, puis il se remettait en garde, et ainsi de suite). Au bout d'un certain nombre de coups, un peu moins de la moitié de sa vie, il doit s'arracher de l'enchaînement par un saut arrière cohérent, fluide et naturel.
+
+- **Déclenchement.** Il compte les coups reçus d'affilée, avec au plus 1 s d'écart entre deux coups (`chainHits`). Au 7e, soit 7 sur 16, un peu moins de la moitié de sa vie, il bondit, au plus une fois toutes les 4 s. Un coup qu'il porte remet le compteur à zéro.
+- **Saut naturel** (`faJump`, `faJumpTick`) :
+  - les poses sont celles de la rangée « recul » de la planche, dans l'ordre du dessinateur ;
+  - le crâne suit une vraie parabole, avec la même gravité que l'héroïne ; chaque image est posée pour que son crâne tombe sur cette trajectoire (`head` dans `faucheastre.json`), si bien que le corps reste continu d'une pose à l'autre ;
+  - élan : le poids bascule en arrière (R2), le corps se ramasse (R3) et pousse, avec de la poussière ;
+  - vol : jambes repliées en montée et au sommet (R4) ; dès que la chute s'amorce, les jambes se tendent vers le sol (R5) ;
+  - réception : contact quand les pieds de l'image touchent le sol, poussière des deux côtés, amorti sur R5 avec une glissade qui s'éteint, puis le poids revient (R2) et la garde se reforme (R6) ;
+  - une ombre au sol, comme celle de l'héroïne, rétrécit et pâlit avec la hauteur.
+- **Saut de survie.** Il bondit à 400 px/s avec une poussée de 400 px/s vers le haut : environ 230 px vers l'arrière et 51 px de haut. Il est intouchable du début de l'élan à la fin de la réception. Dos au mur (moins de 200 px derrière lui), il se retourne et bondit par-dessus l'héroïne : 115 px de haut. Une fois sur deux (sept sur dix en seconde phase), il reprend la main par une charge, préavis compris.
+- **Petit saut d'espacement.** Il remplace l'ancienne glissade du recul et suit le même système : 29 px de haut, sans être intouchable, sans contre-attaque. Il est limité à une fois toutes les 2 s, en garde comme après un coup reçu.
+- **Tests.** `work/checkfauche.py` vérifie en plus, dans les deux sens : pas de saut après 6 coups, saut au 7e, intouchable en l'air, vrai saut en hauteur, retour au sol, au moins 150 px vers l'arrière sur la terrasse, et dos au mur par-dessus l'héroïne. `python verifier.py` passe entièrement.
+- **Films.** `work/filmfauche.py saut` montre sept coups enchaînés puis le saut, et le saut par-dessus dos au mur, à vitesse réelle puis au ralenti ×4. `gestes` montre le petit saut d'espacement.
+
+## V64 · Fauche-Astre plus dynamique
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v64.mp4) · [Gestes et enchaînements en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v64.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V63](versions/v63/index.html)
+
+Demande du joueur : un Fauche-Astre beaucoup plus dynamique, avec plus de charges, des coups plus rapides et plus grands, des zones de lame blanches comme celles de l'héroïne et des enchaînements plus vivants. Puis une charge plus rapide et plus « scindante ».
+
+- **Arcs blancs** (`FA_ARCS`) :
+  - un croissant plein, de la couleur des arcs de l'héroïne (#fff8ea), tracé au pixel ;
+  - il se dessine pendant le coup puis s'efface par la queue ;
+  - il est épais au milieu, effilé aux pointes, et plus grand que le sprite ;
+  - la zone blanche est la zone qui blesse ;
+  - un arc par coup : fauchage (devant lui), revers (tout autour), ascension (montant), frappe (jusqu'au sol), coupe de sortie de la charge.
+- **Gestes plus vifs.** Préavis de 0,46 à 0,57 s (contre 0,48 à 0,82), toujours au-dessus des 0,45 s du bestiaire. Coups plus brefs, pas en avant plus longs (46 px au fauchage). Pauses de 0,75 s, puis 0,5 s en seconde phase. Course à 240 px/s.
+- **Charge scindante.** Elle file à 980 px/s sur 380 px et dépasse l'héroïne de 110 px. Une entaille blanche effilée suit la pointe de la lame sur toute la trajectoire, reste un instant puis s'efface depuis son départ. Au freinage, un croissant vertical tranche devant lui. Elle est choisie de loin comme à mi-distance.
+- **Enchaînements** (`FA_PATTERNS`) :
+  - Moisson : fauchage, fauchage, revers ;
+  - Ruée : charges en aller-retour ;
+  - Tempête : frappe, fauchage ;
+  - Ciel : ascension, frappe ;
+  - Brèche : recul, charge ;
+  - Éclair : charge, fauchage.
+
+  Chaque geste garde son préavis, et la suite s'adapte à la position de l'héroïne : le revers ne part que si elle est derrière lui, sinon une frappe ou un fauchage. L'ouverture vient à la fin. En seconde phase, la ruée fait trois passages et la moisson un fauchage de plus.
+- **Lame plantée.** L'ouverture après la frappe lourde passe à 1 s (0,84 s la rendait impossible à punir deux fois).
+- **Tests.** `work/checkfauche.py` vérifie en plus, dans les deux sens : la ruée en aller-retour, la charge à 980 px/s et son entaille, et l'arc blanc qui blesse au-delà de la lame. `python verifier.py` passe entièrement.
+- **Films** (`work/filmfauche.py`) :
+  - `gestes` montre aussi Moisson et Ruée ;
+  - `rencontre` est jouée par le pilote automatique, qui saute plus tôt la charge et passe par-dessus le Fauche-Astre quand il a le dos au mur. Il ne l'achève pas en 44 s.
+- **Bestiaire.** 13 sur 24, en haut du rang III (Houle). L'endurance monte à 3. Son rythme est déjà celui de la Tempête : les essais diront s'il faut le reclasser.
+
+## V63 · Fauche-Astre, duelliste du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=63) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=63) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v63.mp4) · [Ses gestes en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v63.mp4) · [Planche contre relecture nette](output/faucheastre-relecture.mp4) · [Échelles](output/echelles-faucheastre.png) · [Bestiaire](BESTIAIRE.md) · [Archive V62](versions/v62/index.html)
+
+Choix du joueur : affichage à ×1 (dessin intact, 98 px), élite de rang III, images intermédiaires. Il a demandé aussi plus d'uniformité et de netteté (aplats, contours sans pixels noirs qui traînent sur l'orange), puis la mise en ligne.
+
+- **Mesure.** Les trois planches (`references/fauche-astre-0*.png`) sont des dessins de 768 × 512 pixels agrandis ×2 puis adoucis : un vrai pixel = 2 × 2 points (sous-pixels flous), calé sur un point pair ou impair selon la cellule. Les cellules sont espacées de 230,3 points. Au repos, le monstre mesure 56 × 98 pixels.
+- **Netteté** (`work/faucheastre.py`) :
+  - couleur lue sur les seuls sous-pixels nets (le mélange avec le fond est écarté) ;
+  - palette de 11 couleurs en rampes à crans bien espacés : 3 gris, 3 orange, 2 crème, 3 vert ; seuils relevés sur l'histogramme des 72 images ;
+  - aplats : un pixel à un cran de sa rampe rejoint l'aplat qui l'entoure, sauf le cran le plus clair du gris et du vert (liserés, losange de l'écharpe) ;
+  - contours : un point sombre au bord d'une forme orange ou verte est effacé, un point sombre cerné d'orange devient orange, les traits gris enfermés dans les traînées de lame aussi ; les grains et restes d'ombre détachés du corps sont effacés (sauf les débris de la mort) ;
+  - stabilisation dans le repère des pieds : 9 % de pixels qui clignotent au repos (15 % au plus), contre 21 % avant ;
+  - les poses de garde de chaque animation sont recalées sur le repos, et les pieds qui flottent d'un ou deux pixels sont reposés au sol.
+- **Fluidité.** La deuxième image du déséquilibre (pose à demi penchée) sert d'intermédiaire entre la garde et l'accroupi, à l'aller comme au retour. Les durées sont réglées image par image : préavis tenus, traînées brèves.
+- **Comportement** (`work/fauche.js`) :
+  - il danse à environ 120 px : il court vers l'héroïne si elle s'éloigne, saute en arrière si elle le colle ;
+  - il répond à la position de l'héroïne : fauchage à mi-distance, frappe lourde avec onde de choc au contact, ascension contre un saut, charge de loin, revers si l'on passe derrière lui ;
+  - préavis : revers 0,48 s, ascension 0,55 s, fauchage 0,59 s, frappe et charge 0,81 à 0,82 s, toujours avec le scintillement de la lame ;
+  - pendant un préavis, un coup porte mais ne l'interrompt pas ; quatre points pris dans ses ouvertures le mettent à genoux 1,6 s (la lame plantée compte double) ;
+  - il retient les habitudes de l'héroïne sur 8 s ;
+  - sous la moitié de sa vie (16 coups), il enchaîne et ses pauses raccourcissent.
+- **Terrasse.** De 4600 à 5440, après l'arène du Bretteur. Le sol libre avant l'arène du Gardien ne faisait que 214 px. L'ancien mur de 4600 devient une porte qui s'ouvre quand le Bretteur tombe ; la vue s'arrête à la porte tant qu'elle est fermée. Si l'on tombe, on repart à l'entrée de la terrasse.
+- **Tests.** Le Fauche-Astre n'apparaît ni dans les modes d'essai ni dans les autres contrôles automatiques, sauf avec `?fauche`. `work/checkfauche.py`, ajouté à `verifier.py`, vérifie dans les deux sens :
+  - la planche (palette, clignotement, pieds) ;
+  - la porte ;
+  - le choix des gestes selon la position et chaque préavis (au moins 0,45 s) ;
+  - les coups portés, l'onde de choc et le saut par-dessus ;
+  - le déséquilibre, la mort ;
+  - 30 s de combat libre sans quitter la terrasse.
+
+  `python verifier.py` passe entièrement.
+- **Films** (`work/filmfauche.py`) :
+  - `gestes` : chaque geste joué dans le jeu, à vitesse réelle puis au ralenti ×4 ;
+  - `rencontre` : un combat mené par un pilote automatique jusqu'à la mort du Fauche-Astre, avec le son ;
+  - `relecture` : planche d'origine contre pixels nets.
+- **Bestiaire.** III · Houle, 12 sur 24. Un seul pic, le préavis du revers.
+
+## V62 · Scarabraise plus petit et sans clignotement
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v62.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V61](versions/v61/index.html)
+
+Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clignotent plus pendant les animations.
+
+- **Cause du clignotement.** La planche n'est pas du pixel art exact : chaque image a des nuances légèrement différentes au même endroit du corps. Avec 17 couleurs proches (huit gris notamment), un même pixel tombait d'une image à l'autre sur un gris voisin. En V61, 41 à 50 % des pixels présents dans deux images successives changeaient de teinte sans que le dessin bouge.
+- **Correction** (`work/scarabraise.py`) :
+  - grille de 4,2 points au lieu de 3,5 : le corps passe de 35 × 23 à 29 × 19 pixels, soit 44 × 29 px en jeu à ×1,5 (contre 53 × 35), 43 % de la hauteur de l'héroïne ;
+  - palette réduite à 11 couleurs (2 turquoise, 3 orange, 2 crème, 4 gris), donc des aplats plus francs ;
+  - stabilisation dans le temps : un pixel garde la couleur de l'image précédente s'il reste dans la même famille et que la nuance mesurée n'a pas vraiment changé (boucles refermées de la dernière image vers la première) ;
+  - un pixel isolé au milieu d'un aplat prend la couleur de ses voisins, les points sans voisin sont effacés.
+
+  Résultat : 14 à 22 % de pixels qui changent, ce qui correspond au vrai mouvement (pattes, cornes, souffle).
+- **Charge.** Les images 1 et 2, où le corps est encore haut, servent d'élan. La boucle tourne ensuite sur les images 3 à 6, sans à-coup.
+- **Tests.** `work/checkscarab.py` mesure aussi le clignotement du repos et de la marche (moins de 30 % par image, moins de 20 % en moyenne). `work/filmscarab.py avant-apres` filme V61 et V62 côte à côte, pieds alignés ; il garde la planche V61 dans `work/scarabraise-v61.png`. `python verifier.py` passe entièrement.
+- **Bestiaire.** Pas de changement de rang : I · Brise, 5 sur 24. La charge se saute un peu plus facilement (29 px de haut), mais aucune mesure ne change de case.
+
+## V61 · Scarabraise, ennemi de base du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
+
+- **Remise sur grille.** La planche du joueur (`references/scarabraise.png`, 7 rangées de 6 images) n'est pas en pixel art exact : bords adoucis, pixels d'environ 3,5 points. `work/scarabraise.py` détoure chaque cellule et la replace sur une grille de 3,5 points, ancrée au centre de la cellule et à la ligne des pieds de sa rangée, pour que l'animation ne tremble pas. Chaque pixel prend la couleur qui domine son bloc, dans une palette commune relevée par familles : trois turquoise, quatre orange, deux crème pour la poussière et huit gris. Les points isolés sont effacés. Résultat : 35 × 23 pixels, affichés à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne.
+- **Animations.**
+  - Repos et marche en boucle.
+  - Préparation de 1 s, avec deux bouffées de poussière ajoutées en jeu.
+  - Charge en boucle, avec traits de vitesse et poussière.
+  - Freinage avec glissade et poussière crème.
+  - Dégâts : éclair blanc, étincelles et recul.
+  - Mort : effondrement, débris, braises qui montent ajoutées en jeu, fondu.
+- **Comportement.**
+  - Il patrouille son rebord sans jamais le quitter.
+  - Il repère l'héroïne de face sur son niveau (230 px), prépare sa charge pendant 1 s, fonce à 330 px/s jusqu'au bout de sa piste, freine et reste vulnérable 1,1 s.
+  - Seules la charge et la glissade blessent (un cœur). Trois coups le brisent.
+  - Quatre Scarabraises jalonnent la route de l'arène du Gardien : au sol (x 1030 à 1550), sur la marche haute, dans le couloir et en hauteur.
+  - Sous le bloc bas de x = 1340, on ne peut pas sauter la charge : il faut fuir.
+  - Hors des arènes, les cœurs s'affichent autour d'une rencontre. Si on tombe dans le couloir, on repart au début de la salle.
+- **Tests.** Les Scarabraises n'apparaissent pas dans les modes d'essai (`?mur`, `?feline`, `?sabre`, `?salto`, `?essai`, `?boss`, `?duel`) ni dans les contrôles automatiques, sauf avec `?scarabees`. `work/checkscarab.py` vérifie dans les deux sens :
+  - la planche ;
+  - la patrouille ;
+  - le préavis de 1 s ;
+  - la charge qui blesse et s'arrête au bord ;
+  - le saut ;
+  - les trois coups et la mort.
+
+  `python verifier.py` passe entièrement.
+- **Bestiaire.** Le Scarabraise est classé I · Brise, avec 5 sur 24. Correction des fiches : la sanction d'un cœur vaut 2 dans le barème, et non 1 comme je l'avais noté. Le Gardien passe donc à 14 (IV · Tempête, au seuil) et le Bretteur à 13 (III · Houle). Les essais de jeu trancheront.
+
+## V60 · Adversaires à ×1,5
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+
+- **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
+  - 720p : ×2, vue de 360 px ;
+  - iPad : ×4, vue de 410 px ;
+  - 1080p : ×4, vue de 270 px ;
+  - 1440p : ×4, vue de 360 px ;
+  - 4K : ×6, vue de 360 px.
+
+  Réglage : `resize` dans `work/assemble.py`, `scale` vaut 2.
+- **Gardien.** Il mesure 135 px. Ses pierres font 42, 60 et 87 px, et leurs effets s'écrivent avec les pixels du Gardien (`dot` à 3 points). Il flotte en x = 2800, y = −135. Les corniches hautes passent à −170 (x 2640 et 2940), les basses restent à −112. Il a 30 points de vie au lieu de 24, plus grand donc plus facile à toucher.
+- **Bretteur.** Il mesure 102 px. Ses zones de coup, sa coupe (175 px), son balayage (135 px), sa ruée (66 px de haut, 260 à 520 px), son salto, son onde et ses étoiles suivent le facteur 1,5. Sa ruée se saute en partant un peu plus tôt.
+
+`python verifier.py` passe entièrement. Les tests de duel sautent la ruée à 220 px au lieu de 150.
+
+**Scarabraise (prochaine étape, en attente du choix de taille).** La planche `references/scarabraise.png` n'est pas sur une grille exacte : les bords sont adoucis et les pixels font environ 3,5 points. Le dessin correspond à environ 35 × 23 pixels d'origine. Comparatif dans `output/echelles-scarabraise.png` :
+
+| Option | Échelle | Taille | Hauteur par rapport à l'héroïne |
+| --- | --- | --- | --- |
+| A | ×1 | 35 × 23 px | 34 %, au genou |
+| B | ×1,5 | 53 × 35 px | 52 %, à la hanche |
+| C | ×2 | 71 × 47 px | 69 % |
+| D | ×3 | 106 × 70 px | sa taille |
+
+Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
+
+## V59 · Grille unique et Bretteur
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=59) · [Duel, vitesse réelle puis ralenti](output/duel-v59.mp4) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Bretteur](output/comparatif-bretteur-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
+
+**Grille unique.** Demande du joueur : un jeu construit entièrement en pixels égaux. Le canvas a désormais la résolution du jeu (un pixel = un pixel de jeu). L'écran l'agrandit d'un facteur entier, au plus proche voisin (×2 en 720p, ×3 en 1080p, ×4 sur iPad). La hauteur de vue varie ainsi de 360 à 480 pixels selon l'écran, au lieu de 464 fixes. Dégradés, effets, rotations et traits du quadrillage tombent tous sur la même grille, et la caméra se cale sur des pixels entiers. Réglage : `resize` dans `work/assemble.py`, `VIEW` devient variable.
+
+**Gardien à ×1.** Il mesure 89 px au lieu de 178. Les météorites sont regénérées à 28, 40 et 58 px de diamètre, à l'échelle du boss. Traînées, impacts, étincelles et marques s'écrivent pixel par pixel dans un calque à la résolution du jeu (`dot` et `flushLayer` dans `work/boss.js`). L'arène est réajustée :
+- boss à x = 2800 et y = −160 ;
+- corniches basses à −112, assez hautes pour passer dessous debout ;
+- corniches hautes à −190 ;
+- rideau de 9 pierres.
+
+Les cœurs et la jauge sont dessinés au pixel.
+
+**Bretteur.** Copie au pixel près des 79 images de `references/bretteur.gif` (`work/duel.py`). Il mesure 67 px, comme l'héroïne. Le fond du GIF, qui s'éclaircit vers le sol, est repeint ligne par ligne derrière lui : écart moyen de 0,7/255 dans le comparatif. La salle s'étend jusqu'au mur à x = 4600. Une herse ferme la seconde arène quand il salue (images 72 à 78). `/?duel` place l'héroïne à l'entrée.
+
+- **Gestes tirés du GIF :** coupe céleste (3 à 11), balayage tournant (12 à 21), concentration (22 à 35), ruée (36 à 50), salto (51 à 61), frappe au sol avec flash (62 à 71) et retour en garde (72 à 78). Ils s'orientent vers l'héroïne par effet miroir.
+- **Ruée.** Dans le GIF, elle reste sur place. En jeu, elle traverse 200 à 470 px en 0,72 s et finit derrière l'héroïne. Sa zone de contact (44 px de haut) se franchit d'un saut.
+- **Salto.** Il retombe là où se trouvait l'héroïne, annoncé par une ombre au sol. La frappe envoie une onde de poussière des deux côtés.
+- **Duel.**
+  - En garde, il pare les coups de face, et deux parades déclenchent sa riposte.
+  - La pointe de sa lame scintille 0,45 à 0,5 s avant chaque geste, et il feinte parfois.
+  - Ses choix sont pondérés selon la distance, avec une pénalité quand il répète le même geste.
+  - Quatre coups rapides le font chanceler (au plus une fois toutes les 7 s). Sinon, trois coups déclenchent un balayage.
+- **Points de vie et seconde phase.** Il a 28 points de vie. Sous 14, il joue une fois sur trois l'animation entière dans l'ordre du GIF. Ses pauses raccourcissent et sa coupe fait tomber six étoiles.
+- **Coups reçus.** Silhouette blanche, recul d'un pixel et étincelles. Les zones de coup sont relevées image par image dans le GIF.
+
+**Bestiaire.** Le Bretteur est classé III · Houle, 12 sur 24 (13 en seconde phase), à côté du Gardien (13). Il est exigeant surtout par la lecture (feintes, parade), ce que la note ne mesure qu'en partie : les essais de jeu trancheront.
+
+Contrôles : `work/checkduel.py` et `work/checkboss.py` dans `python verifier.py`, qui passe entièrement. Films : `work/filmboss.py` (`ARENE=duel` pour le duel) et `work/filmcompare.py [duel]`. Les tests simulés sont faits. Restent à confirmer avec le joueur : le ressenti sur DualSense physique, la difficulté réelle des deux combats et le cadrage plus serré en 720p.
+
+## V58 · Attaque réactive et bestiaire
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=58) · [Combat du boss](https://raphgh31.github.io/SILLAGE-/?boss&v=58) · [Attaque V57 et V58 côte à côte, vitesse réelle puis ralenti, deux sens](output/comparatif-attaque-v58.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V57](versions/v57/index.html)
+
+Retour du joueur : l'attaque partait avec une latence et un petit pas vers l'avant, ce qui la rendait difficile à placer en plein combat. Les 26 dessins d'origine sont conservés, seuls leur minutage et le déplacement changent (`work/room.js`, tables CUT1, GUARD, CUT2 et RETURN) :
+
+- **Départ immédiat.** La course et la pirouette d'ouverture du film (poses 0 à 9, 400 ms) sont retirées. L'attaque part de la garde (pose 10, 30 ms) et de l'appel (pose 11, 35 ms). Le premier arc (pose 12) sort après 65 ms au lieu de 480 ms.
+- **Pas d'avancée avant le coup.** Moins de 4 px avant l'arc. La poussée a lieu pendant l'arc et totalise environ 20 px pour un coup seul, contre 110 px auparavant.
+- **Enchaînement.** Un deuxième appui, à tout moment du premier coup, de la garde ou du retour, lance le second arc (pose 19). Pressé pendant le premier arc, il sort 180 ms après l'appui. Un troisième appui, après le second arc, relance un premier coup.
+- **Récupération annulable.** Saut et dash dès la fin de l'arc. Pousser le stick pendant le retour en garde relance la course. Un coup seul dure 0,51 s au lieu de 0,96 s.
+
+Le premier arc atteint désormais le boss depuis le bord de la corniche haute de gauche, sans prendre d'élan. `work/checkattack.py` mesure ces délais dans les deux sens et entre dans `python verifier.py`, qui passe entièrement. Le test d'enchaînement de `checkv4.py` place le second appui à 417 ms au lieu de 625 ms. Les planches (Attaques) montrent toujours la séquence d'origine du film.
+
+**Bestiaire** (`BESTIAIRE.md`). Les ennemis sont classés selon six critères notés de 0 à 4 : préavis, marge, densité, mobilité requise, endurance et sanction. Le total sur 24 donne cinq rangs, de Brise à Lame de fond, avec des repères de réglage et des règles de cohérence. Le boss y figure sous un nom provisoire, Gardien des météores. Il est classé III · Houle, avec 13 sur 24 : exigeant.
+
+## V57 · Boss de la salle grise
+
+[Jouer le combat](https://raphgh31.github.io/SILLAGE-/?boss&v=57) · [Salle complète](https://raphgh31.github.io/SILLAGE-/?v=57) · [Combat à vitesse réelle puis au ralenti](output/boss-v57.mp4) · [GIF et jeu côte à côte](output/comparatif-boss-v57.mp4) · [Archive V56](versions/v56/index.html)
+
+La salle grise s'ouvre à droite sur l'arène du boss : le mur passe de x = 2280 à x = 3400 et cinq corniches plus claires sont ajoutées. `/?boss` place le personnage à l'entrée de l'arène.
+
+- **Copie du GIF.** Les 77 images de `references/boss.gif` sont ramenées à leurs pixels d'origine : le GIF est agrandi trois fois, chaque bloc de 3 × 3 redevient un pixel, ce qui annule le tramage des noirs. En jeu, un pixel du boss vaut deux pixels du jeu. Le boss est peint devant le gris exact du GIF (89, 89, 89), si bien que les halos, les orbes et les flammes restent identiques. Le flash des images 29 à 32 est rendu par un voile plein écran de la teinte et de l'opacité mesurées. L'écart reste sous 5,4/255 sur toutes les images (`work/checkboss.py`), avec 2,4 en moyenne dans le comparatif. Le sol et le reflet du GIF ne sont pas repris. Une lévitation lente de ±1 pixel d'origine est ajoutée.
+- **Déroulé.** Le boss attend bras croisés. Deux secondes après son apparition à l'écran, il joue l'animation entière (77 × 60 ms, soit 4,62 s). L'ouverture des mains (image 3) lance la première pluie de pierres, la transformation (image 34) la seconde. Après une pause de 2,9 s (1,9 s sous la moitié de sa vie), il recommence tant qu'on le voit. Sinon, il revient au repos et attend de nouveau 2 s.
+- **Motifs.** Ils suivent un cycle de trois :
+  - **Rideau.** Sept chutes simultanées, avec une seule brèche à environ 240 px du joueur.
+  - **Traque.** Cinq pierres visent tour à tour sa position.
+  - **Tenaille.** Deux colonnes avancent depuis les bords et s'arrêtent avant le joueur, puis une pierre tombe sur sa place.
+  - **Seconde vague.** Elle alterne le **Grand bloc** (gros rocher, préavis long, onde de choc au sol à sauter) et l'**Averse** (petites pierres éparses, jamais deux voisines à la fois).
+
+  Chaque impact est annoncé au sol par une marque qui s'intensifie, de 0,75 à 1,7 s à l'avance. Sous la moitié de sa vie, les vagues sont plus fournies.
+- **Météorites** (`work/meteors.py`). Quatre styles de la planche sont repris :
+  - **A, magmatique :** plaques et fissures de lave ;
+  - **C, runique :** ardoise, glyphe et liseré turquoise ;
+  - **D, cristalline :** couronne de cristaux qui traîne derrière la chute ;
+  - **B, anneau :** réservé aux grosses pierres.
+
+  Le vortex E n'est pas repris. Il y a trois tailles (18, 26 et 38 pixels d'origine, soit 36 à 76 px de jeu) et deux variantes par taille. Chaque roche a douze dessins de rotation en 3D, avec la lumière fixe en haut à gauche, et la palette est relevée sur la planche. Les chutes sont inclinées de 7° à 26°, des deux côtés, avec des vitesses de rotation variées. Traînée incandescente, étincelles et éclats détachés accompagnent la chute. L'impact enchaîne un éclair, une couronne de flammes, des braises, de la fumée, des fissures au sol et des débris qui rebondissent.
+- **Combat.**
+  - **Le boss.** On le frappe au sabre depuis la corniche haute de gauche, face au torse, ou depuis la corniche centrale, sous la cape. Prendre de l'élan en retrait : l'attaque avance d'environ 60 px avant le premier coup. Il a 24 points de vie et perd un point par coup. Touché, il devient une silhouette blanche pendant 70 ms, comme dans les images blanches du GIF, recule d'un pixel et projette les étincelles cyan des images 69 à 76.
+  - **Le joueur.** Il a 5 cœurs. Touché, il recule et clignote, invulnérable pendant 1,4 s. Sans cœur, il revient à l'entrée de l'arène et le combat recommence.
+  - **Défaite du boss.** Il clignote en blanc, déclenche un flash puis disparaît. R ou Options relance tout.
+- **Sons.** Ils sont synthétisés en Web Audio : grondement, crépitements, flash, sifflement des chutes, impacts, onde de choc, coup porté et coup reçu. Ils suivent le volume du haut-parleur.
+
+Fichiers :
+- `work/boss.py` produit `boss.png` et `boss.json` à partir du GIF ;
+- `work/meteors.py` produit `meteors.png` et `meteors.json` ;
+- `work/boss.js` gère le combat, les dessins et les sons ;
+- les planches de contrôle sont `work/boss-planche.png` et `work/meteors-planche.png` ;
+- `work/filmboss.py` et `work/filmcompare.py` refont les films ;
+- `work/checkboss.py` entre dans `python verifier.py`, qui passe entièrement.
+
+Le personnage, ses poses et ses commandes ne changent pas. À confirmer avec le joueur : le placement du boss et des corniches, la difficulté des motifs et le ressenti sur DualSense physique. Le portrait mobile est trop étroit pour voir le boss en entier.
+
+## V56 · Pirouette au sabre suspendue
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](versions/v55/index.html?sabre) · [Comparatif V54 et V55](output/comparatif-v55.mp4)
+
+À la demande du joueur, la pirouette au sabre (V52 à V55) est retirée du jeu pour l'instant : elle ne montait toujours pas assez haut à son goût et restait difficile à lire. R3, L, le bouton tactile ↻ et l'attaque en vol (Carré, Rond, J ou O) ne déclenchent plus rien, comme avant la V52. L'indication « L / R3 Pirouette » et le bouton ↻ sont masqués. Les attaques au sol sont inchangées.
+
+Rien n'est effacé : les six dessins restent dans Planches → Pirouette, `work/pirouette.py` (poses et arcs) et les réglages de trajectoire de `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s) sont conservés. Pour la réactiver, passer `SPIN_ON` à `true` dans `work/room.js`, retirer `style="display:none"` des deux lignes « spin » de `work/assemble.py` et reprendre le test `versions/v55/checkspiral.py`. `work/checkspiral.py` vérifie désormais la suspension. `python verifier.py` passe entièrement.
+
+Pistes notées si la pirouette revient : un vrai bond plus haut (plus de 100 px), un dessin de face et de dos plutôt qu'un dessin retourné, et des arcs plus simples pour que le tour se lise d'un coup d'œil.
+
+## V55 · Pirouette plus haute, plus couchée, plus aérienne
+
+[Essayer](versions/v55/index.html?sabre) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
+
+Retour du joueur sur la V54 : pas assez ample, pas assez haut, trop vertical. Désormais :
+
+- **Plus haut.** Le petit bond (R3 ou L) monte à environ 76 px au lieu de 32. L'armé se tient pendant la montée (300 ms au plus) et le coup part près du sommet.
+- **Plus aérien.** Pendant la bascule et la plongée, la gravité s'allège (×0,45, puis ×0,7 pendant la vrille) : le personnage plane au sommet. La plongée file vers l'avant (jusqu'à 220 px/s), soit environ 36 px parcourus. Aucun élan vers le haut n'est ajouté en vol : ce n'est pas un double saut.
+- **Couchée vers le sol.** Armé déjà incliné à 14°, genoux repliés ; bascule à 48° ; plongée tête la première à 96° (le buste dépasse l'horizontale), jambes filant en arrière et vers le haut ; vrille couchée dans l'axe de la plongée, de dos puis de face (82° puis 62°), avec un anneau perpendiculaire au corps autour de la taille ; garde encore penchée à 28°.
+- **Arcs.** Chaque croissant tourne autour de l'épaule et s'arrête exactement à la pointe de la lame. La chevelure file le long du corps vers l'arrière.
+
+Réglages dans `work/pirouette.py` (poses et arcs) et `work/room.js` (SPIN_HOLD, SPIN_FLOAT, SPIN_GLIDE, bond à −470 px/s). `work/checkspiral.py` vérifie la hauteur du bond, l'avancée de la plongée et l'absence de relance en plein saut. `python verifier.py` passe entièrement. Ressenti en mouvement et sur DualSense physique à confirmer.
+
+## V54 · Pirouette au sabre redessinée sur la référence
+
+[Essayer](versions/v54/index.html?sabre) · [Comparer V53 et V54, vitesse réelle et ralenti, deux sens](output/comparatif-v54.mp4) · [En jeu avec le son](output/sabre-v54.mp4) · [Archive V53](versions/v53/index.html)
+
+Les six dessins suivent les quatre temps de la première ligne de la planche, retournés pour attaquer vers l'avant (la V53 tranchait vers l'arrière) :
+
+- **Armé (80 ms).** Genou proche remonté, jambe éloignée tendue vers le bas, sabre levé au-dessus de la tête, lame pointée vers l'arrière et passant derrière la chevelure.
+- **Bascule (40 ms).** Le buste part à 30° vers l'avant, la lame passe à la verticale au-dessus de la tête. Un croissant blanc part de l'arrière et passe au-dessus.
+- **Plongée (64 ms).** Buste penché à 58°, regard vers le bas, genoux repliés, bras libre rejeté en arrière. Le grand croissant tranche en diagonale devant, du haut vers le bas.
+- **Tour (42 + 48 ms).** Passage de dos (dessin retourné), bras ouverts, puis retour face à droite. Un anneau blanc horizontal à hauteur de taille ferme le tour.
+- **Garde (90 ms).** Redressée, genou proche levé, sabre ramené contre la poitrine, pointe vers l'avant, avec une traîne horizontale qui s'efface.
+
+Le corps passe par l'outil de dessin du salto arrière (`salto.draw`), avec les jambes de la réception validée (`feline.landing_leg`) et les visages et chevelures qu'il échantillonne dans les dessins d'origine. Le sabre est une lame blanche de deux pixels, longue de 25 (l'arme d'origine en fait une vingtaine), avec la garde sombre. Les arcs sont des croissants pleins du même blanc que l'attaque d'origine. Tout est réglé dans `work/pirouette.py` ; `work/spiral.py` (V53) est conservé dans `versions/v53`. Les commandes, la physique et la durée totale (364 ms) ne changent pas. `python verifier.py` passe entièrement. Ressenti en mouvement à taille réelle et sur DualSense physique à confirmer.
+
+## V53 · Pirouette plongeante
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=53) · [Comparer V52 et V53](output/comparatif-v53.mp4) · [En jeu avec le son](output/sabre-v53.mp4) · [Les deux sens et les sauts](output/pirouette-v53.mp4) · [Archive V52](versions/v52/index.html)
+
+Au départ, la pointe de la botte repliée rejoint le genou de la jambe tendue. Pendant le premier arc blanc, le bassin remonte, le regard plonge et les épaules passent sous les hanches. Le dessin suivant amorce le redressement. Les six poses durent toujours 364 ms. R3 ou L pour le petit bond, Carré, Rond, J ou O en vol.
+
+Retouches limitées aux trois premiers dessins de work/spiral.py. Les durées partagées entre le jeu et les planches dans work/room.js sont de 82, 68, 42, 55, 47 et 70 ms. Contrôler la lisibilité à taille réelle. La réception féline reste validée et les réveils de Fury restent en pause.
+
+## V52 · Pirouette au sabre
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](output/pirouette-v52.mp4) · [Archive V51](versions/v51/index.html)
+
+R3 (clic du stick droit), L ou ↻ lance la pirouette avec un petit bond. Dans un saut, Carré, Rond, J ou O déclenche aussi le geste sans déplacer le sommet du saut. Au sol ces commandes gardent les deux attaques d’origine. Planches → Pirouette donne accès aux six dessins. Valider d’abord le tour à distance et à vitesse réelle avec le joueur. La DualSense physique reste à confirmer.
+
+Les gestes du réveil de Fury sont en pause et archivés en V51. Fury retrouve son activation de V50. La réception féline validée conserve les talons adoucis en V51. Le dash reste à reprendre plus tard.
+
+La première ligne de la référence du joueur comporte quatre silhouettes principales. Deux dessins de liaison prolongent le tour. work/spiral.py reprend les têtes des poses 8, 11, 15 et 16, les profils de jambes de la réception et le blanc de l’index 11. Durées de 82, 56, 39, 55, 49 et 83 ms. Le son slash accompagne le premier blanc. work/room.js partage spinMS avec le lecteur. Le dash interrompt la rotation, les contacts de mur et de sol reprennent la priorité. work/checkspiral.py teste les entrées, les trajectoires et le lecteur. Pour refaire le film avec bruitages, lancer python work/filmspiral.py avec le serveur actif. Les scripts awakening.py et checkwake.py sont conservés hors du circuit de construction et des tests de cette version.
+
+## V51 · Réveil de Fury
+
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?reveil&v=51) · [Film à vitesse réelle et au quart](output/reveil-v51.mp4) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=51) · [Archive V50](versions/v50/index.html)
+
+R2 ou U au repos, en pleine course ou en vol. Options ou R pour réinitialiser entre deux essais. La couleur, le son et la vitesse répondent immédiatement. Le cercle lumineux accompagne le déploiement des bras. Les 10 s d’activité et 30 s de recharge restent inchangées.
+
+La réception féline V50 est validée. En V51, seuls les talons de ses bottes ont été adoucis. Pour la suite, faire valider le réveil de Fury à taille réelle et sur DualSense physique. Le dash reste à retravailler plus tard.
+
+work/awakening.py conserve les jambes de la pose source et dessine le haut du corps. Les cellules suivent la planche féline, après une case libre. Les 37 images du repos sont suivies de 12 foulées × 11 phases et 23 poses de vol × 12 phases. wakePose dans work/room.js substitue uniquement le dessin affiché par work/paint.js. Les actions prioritaires reprennent immédiatement leur pose. work/checkwake.py vérifie R2 simulé dans les deux sens et les interruptions.
+
+## V50 · Genou au sol et bottes redessinées
+
+[Tester](https://raphgh31.github.io/SILLAGE-/?feline&v=50) · [Comparer V49 et V50](output/comparatif-v50.mp4) · [Film avec Fury](output/feline-v50.mp4) · [Archive V49](versions/v49/index.html)
+
+Options ou R répète la chute. Au neutre, le genou arrière vient au sol, la cheville revient de deux pixels. Le dessin des cuisses, des mollets et des bottes est propre à la réception et à la relance (landing_leg dans work/feline.py). Le test work/checkfeline.py contrôle les quatre contacts pendant la pose basse. Les autres animations, le rythme et les commandes restent inchangés. Faire valider la silhouette à taille réelle. Le dash reste à reprendre plus tard.
+
+## V49 · Réception féline plus ramassée
+
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
+
+Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
+
+## V48 · Réception féline
+
+[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](output/feline-v48.mp4) · [Archive V47](versions/v47/index.html)
+
+Options ou R répète la chute de 425 px dans la salle d’essai. Laisser le stick au neutre pour le retour en lévitation ou maintenir une direction pour repartir en sprint. R2 ou U pendant la chute active Fury. Première proposition à faire valider par le joueur. Le dash reste inchangé et sera retravaillé plus tard.
+
+La vitesse verticale à l’impact doit atteindre 720 px/s. Les sauts ordinaires gardent leur réception. Les 55 poses de work/feline.py sont ajoutées à la planche d’impulsion après les deux séries de 76 poses. La préparation occupe les 65 derniers pixels. La sortie dure 37 intervalles de 1/60 s au neutre, 13 en course et 20 % de moins sous Fury. work/room.js conserve le mouvement physique et work/paint.js corrige l’appui entre les poses. work/checkfeline.py contrôle les deux sens et les interruptions avec une manette simulée.
+
+## V47 · Réceptions de saut et course sur béton
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=47) · [Comparer deux sauts et huit pas, V46 puis V47 à 5 s](output/appuis-v47.wav) · [Rejouer la V46](versions/v46/index.html)
+
+Les deux réceptions passent de 290 à 166 ms. Un premier contact de semelle sur béton est suivi d’un appui plus discret après 23 ou 26 ms. Le grave conserve le poids de la chute. La vitesse verticale module toujours l’intensité du contact. Le même son accompagne la fin du franchissement à volume réduit.
+
+Les quatre prises de course conservent leur durée et leur niveau de référence, avec un peu moins de cuir. Les 15 autres sons sont inchangés. Voir [les prises et les crédits](work/audio/credits.md) et le script de mixage `work/audio/mix.py`.
+
+## V46 · Pas sur sol dur
+
+[Jouer](versions/v46/index.html) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+
+Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
+
+Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](work/audio/credits.md).
+
+## V45 · Bruitages de mouvement
+
+[Jouer](versions/v45/index.html) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+
+Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
+
+Quatre appuis de tissu et de cuir alternent au sol. Le mur a quatre prises distinctes. La réception dépend de la vitesse verticale juste avant le contact. Un intervalle de 140 ms évite de doubler un appui rapproché avec un son de course. Le saut, les mains, le freinage, le dash, la glissade, les attaques et le déclenchement de Fury ont été traités sans boucle continue. Aucun réglage de mouvement de la V44 ne change.
+
+Les [prises CC0 et les instructions de mixage](work/audio/credits.md) accompagnent la banque PCM dans `work/audio/`. `work/sound.js` joue les échantillons par Web Audio. `work/room.js` déclenche les contacts. `python verifier.py` contrôle également le rendu audio dans Chromium, le volume, la coupure du son et les principaux événements. Définir EXPORT_AUDIO avec un chemin WAV absolu pour exporter les douze secondes du test.
+
 ## V44 · Un dash plus simple, naturel et reconnaissable
 
-[Jouer](output/index.html) · [Comparer V43 et V44 à vitesse réelle et au ralenti, dans les deux sens, au sol, en vol et sous Fury](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+[Jouer](versions/v44/index.html) · [Comparer V43 et V44 à vitesse réelle et au ralenti, dans les deux sens, au sol, en vol et sous Fury](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
 
 Le dash devient une foulée explosive, sur le modèle de la course dessinée à la main. La V43 couchait le buste à l'horizontale, bras tendu vers l'avant, jambes écartées, et empilait quatre effets. Désormais :
 
@@ -173,7 +533,7 @@ La V25 est conservée dans `versions/v25`. Les contrôles de `work/checkback.py`
 
 ## Historique des versions
 
-Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39 et la V40 restent jouables dans les sous-dossiers de `versions`.
+Jouer dans `output/index.html`. La salle validée, la V1, la V2, la V3, la V4, la V5, la V6, la V7, la V8, la V9, la V10, la V11, la V12, la V13, la V14, la V15, la V16, la V17, la V18, la V19, la V20, la V21, la V22, la V23, la V24, la V25, la V26, la V27, la V28, la V29, la V30, la V31, la V32, la V33, la V34, la V35, la V36, la V37, la V38, la V39, la V40 et les versions suivantes jusqu’à la V60 restent jouables dans les sous-dossiers de `versions`.
 
 - V25 · Le saut de chat (voltige) reste automatique en course sur les marches de 56 px. Sur un rebord haut atteint de justesse, pousser vers la paroi déclenche la suspension à deux mains. Les 24 poses de work/mantle.py (227 à 250) durent 464 ms. Le personnage se redresse à 34 px du bord. Le mode ?essai place une plateforme haute à droite du départ.
 - V24 · Inverser le stick après au moins 75 ms de course. Un passage au neutre de 55 ms maximum est toléré. Le virage glissé de work/turn.py comporte 12 poses (215 à 226) sur 210 ms. La direction change immédiatement et le saut ou la glissade peuvent interrompre le pivot.

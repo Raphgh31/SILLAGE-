@@ -22,18 +22,18 @@ s=s.replace("['attack','slide'].includes(b.dataset.act)","['jump','attack','slid
 s=s.replace("const stick=gp.axes[0]||0, lim=axis?.17:.27", "const stick=gp.axes[0]||0")
 s=s.replace("Math.abs(stick)>lim?Math.sign(stick):0","stickCurve(stick)")
 s=s.replace("dir=direction()||dir;mode=m","dir=Math.sign(direction())||dir;mode=m")
-s=s.replace(" if(mode==='slide'||mode==='attack'){",""" if(mode==='attack'&&m==='attack'&&age<.76){
+s=s.replace(" if(mode==='slide'||mode==='attack'){",""" if(mode==='attack'&&m==='attack'&&!followUp){
   followUp=true
   return
  }
  if(mode==='slide'||mode==='attack'){""")
-s=s.replace("age>1.04-.16", "age>attackEnd()-.16")
-s=s.replace("mode=m;age=0;queued='';","mode=m;age=0;queued='';followUp=false;")
+s=s.replace("age>1.04-.16", "attackOpen()")
+s=s.replace("mode=m;age=0;queued='';","mode=m;age=0;queued='';followUp=false;if(m==='attack')startAttack();")
 s=s.replace('if(att&&!past[0])action', 'if((btn(2)&&!past[4])||(btn(raw?0:1)&&!past[5]))action')
 s=s.replace('past=[att,sl,jump,reset]', 'past=[att,sl,jump,reset,btn(2),btn(raw?0:1)]')
 s=s.replace('Enchaînement</div>', 'Attaque ×2</div>')
 s=s[:s.index('function dust')] +s[s.index('// Position in sprite'):]
-s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+s[s.index('let tab=0'):]
+s=s[:s.index('let entryLeft=0')]+Path('room.js').read_text()+Path('paint.js').read_text()+Path('boss.js').read_text()+Path('duel.js').read_text()+Path('scarab.js').read_text()+Path('fauche.js').read_text()+s[s.index('let tab=0'):]
 s=s.replace('tab===4','tab===11').replace('tab!==4','tab!==11').replace('k===4','k===11')
 s=s.replace("id>=87?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms","k===5?80:(id>=87&&id<95)?slide.hold_frame_ms:k===3?meta.idle_ms:meta.normalized_ms")
 s=s.replace("','Minutage du premier","','12 poses · En course, l’extension est plus brève. Les rebonds gardent le rythme d’origine.','Appui fixe de 1,4 s · Saute pour rebondir ou pousse vers le vide pour lâcher.','11 poses en vol et 6 à la réception · Le rythme suit la hauteur du saut. Une direction à la réception relance la course.','31 poses · Archive · Salto avant en pause.','24 poses · Saut de chat · Cours vers les petites marches pour les enchaîner.','12 poses · Inverse la direction en pleine course.','24 poses · Pousse vers la paroi quand les mains atteignent le rebord en hauteur.','Minutage du premier")
@@ -151,4 +151,45 @@ s=s.replace('setTab(corner?12:', 'setTab(impulse?(impulse.ground?15:14):corner?1
 s=s.replace("paletteQuery.has('nuancier')?", "paletteQuery.has('nuancier')||paletteQuery.has('furies')?")
 s=s.replace('#fury.active{background:#713424ed;border-color:#ffc093;color:#fff4db}', '#fury.active{background:#103949ed;border-color:var(--spark);color:#fff}#fury.active::after{background:var(--spark)}#airHint.used{opacity:.42}@media(max-width:760px){#airHint{display:none}}')
 s=s.replace('if((!ground||','if((impulse||!ground||').replace(" if(k===14)$('note')"," if(k===15)$('note').textContent='Dash au sol · L2 ou I. Maintiens la direction pour repartir en course.'\n if(k===14)$('note')")
+s=s[:s.index('function soundInit(){')]+Path('sound.js').read_text()+s[s.index("$('full').onclick"):]
+s=s.replace("ctx,noise,queued","ctx,queued")
+s=s.replace(' if(fury&&!past[7]'," if((axis||att||sl||jump||dodge||fury)&&!ctx)soundInit()\n if(fury&&!past[7]")
+s=s.replace('<button class="icon" id="sound"', '<div id="audioControls"><button class="icon" id="sound"').replace('<button class="icon" id="full"', '''<div id="levels"><label for="volume">Bruitages <output id="percent"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="65"></div></div><button class="icon" id="full"''')
+s=s.replace('</style>',"""#audioControls{position:relative;display:flex}
+#levels{position:absolute;right:0;top:100%;width:174px;padding:12px 15px 9px;border-radius:10px;background:#1a222bf5;color:#f5f5ee;visibility:hidden;transition:visibility 0s .17s;box-shadow:0 6px 20px #1113}
+#audioControls:hover #levels,#audioControls:focus-within #levels,#audioControls.open #levels{visibility:visible;transition:none}
+#levels label{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+#percent{color:#86e9db;font-variant-numeric:tabular-nums}
+#volume{width:100%;margin:7px 0 0;accent-color:#73d8cb;cursor:pointer;touch-action:none}
+</style>""",1)
+# Pirouette aérienne et accès direct par un petit bond.
+s=s.replace(" if(m==='dodge'){pressAir()", """ if(m==='spin'||(m==='attack'&&mode==='air')){startSpin();return}
+ if(m==='dodge'){pressAir()""")
+s=s.replace("'KeyJ','KeyU'", "'KeyL','KeyJ','KeyU'").replace("if(k==='KeyU')activateFury()", "if(k==='KeyL')action('spin');if(k==='KeyU')activateFury()")
+s=s.replace(" const jump=btn(3)", " const pirouette=btn(11)\n const jump=btn(3)").replace("||dodge||fury)", "||dodge||fury||pirouette)")
+s=s.replace(" if(jump&&!past[2])jumpPress()", " if(jump&&!past[2])jumpPress()\n if(pirouette&&!past[8]&&!reset)action('spin')").replace(",dodge,fury]",",dodge,fury,pirouette]")
+s=s.replace('<div class="hint" id="slideHint">','<div class="hint" id="spinHint" style="display:none"><div class="pair"><kbd>L</kbd><b class="pad">R3</b></div>Pirouette</div>\n<div class="hint" id="slideHint">')
+s=s.replace('<button data-act="attack"', '<button data-act="spin" aria-label="Pirouette au sabre" style="display:none">↻</button><button data-act="attack"').replace("['jump','attack','slide','dodge']", "['jump','attack','slide','dodge','spin']")
+s=s.replace('</style>',"""@media(max-width:980px){footer{gap:1.55vw}.hint{gap:5px}}
+@media(max-width:760px){#runHint{display:none}}
+@media(max-width:435px){#touch .row{gap:3px}#touch button,#touch button[data-act=jump]{width:12vw;min-width:0;padding:0}}
+</style>""",1)
+s=s.replace('<button>Dash au sol</button>', '<button>Dash au sol</button><button>Pirouette</button>')
+s=s.replace('ids=k>=14?', 'ids=k===16?spinMS.map((_,n)=>SPIN_FIRST+n):k>=14?').replace(' if(k>=14)durations=', ' if(k===16)durations=spinMS\n else if(k>=14)durations=')
+s=s.replace('setTab(impulse?', 'setTab(spin?16:impulse?').replace(" if(k===15)$('note')"," if(k===16)$('note').textContent='Pirouette · L ou R3 pour le petit bond. En vol, utilise aussi la commande d’attaque.'\n if(k===15)$('note')")
+
+# V59 · Grille unique. Le canvas a la résolution du jeu (un pixel = un pixel de
+# jeu) et l'écran l'agrandit d'un facteur entier, au plus proche voisin : tous
+# les pixels ont exactement la même taille, effets et dégradés compris.
+s=s.replace("let scale=1,wide=640,","let VIEW=464,zoom=1,scale=1,wide=640,")
+s=s.replace(""" let ratio=Math.min(2,devicePixelRatio||1);W.width=Math.round(innerWidth*ratio);W.height=Math.round(innerHeight*ratio);scale=W.height/464;wide=W.width/scale;g.imageSmoothingEnabled=false""",""" const ratio=devicePixelRatio||1,dw=Math.round(innerWidth*ratio),dh=Math.round(innerHeight*ratio)
+ // V60 · Grille fine : un pixel de l'héroïne = 2 points du canvas, un pixel des
+ // adversaires à ×1,5 = 3 points. L'écran agrandit le canvas d'un facteur entier
+ // (zoom pair en points d'écran par pixel de l'héroïne), vue d'environ 380 pixels.
+ let z=2,best=1e9
+ for(let k=2;k<=12;k+=2){const e=Math.abs(dh/k-380);if(e<best){best=e;z=k}}
+ zoom=z
+ W.width=Math.ceil(dw/(z/2));W.height=Math.ceil(dh/(z/2))
+ W.style.width=W.width*(z/2)/ratio+'px';W.style.height=W.height*(z/2)/ratio+'px'
+ scale=2;wide=W.width/2;VIEW=W.height/2;g.imageSmoothingEnabled=false""")
 Path('game.html').write_text(s)

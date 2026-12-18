@@ -193,13 +193,16 @@ function render(){
  button.classList.toggle('active',!!furyLeft)
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
- const ox=wide/2-cam,oy=VIEW*.75-base
+ // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
+ const ox=Math.round(wide/2-cam)+quake[0],oy=Math.round(VIEW*.75-base)+quake[1]
  const bg=g.createLinearGradient(0,0,0,W.height)
  bg.addColorStop(0,'#939597');bg.addColorStop(.52,'#b2b4b6');bg.addColorStop(1,'#939597')
  g.fillStyle=bg;g.fillRect(0,0,W.width,W.height)
  // Seams give a stationary scale reference while running.
- for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,.58,VIEW,'#2123261c')
- for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,.58,'#2123261c')
+ for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,1,VIEW,'#21232612')
+ for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,1,'#21232612')
+ bossBack(ox,oy)
+ duelBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
@@ -208,16 +211,20 @@ function render(){
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
   rect(x,y,w,h,'#444648')
-  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':'#5f6164')
-  rect(x+1,y+1,w-2,2,'#848689')
+  // Les corniches de l'arène sont plus claires pour se détacher du gris du boss.
+  rect(x+1,y+1,w-2,h-2,b.t===0?'#55575a':b.arena?'#76787d':'#5f6164')
+  rect(x+1,y+1,w-2,2,b.arena?'#a6a8ac':'#848689')
   rect(x+1,y+3,1,h-4,'#ffffff28')
   rect(x+w-3,y+1,2,h-2,'#0000001c')
   rect(x+1,y+h-4,w-2,3,'#00000022')
   if(b.t===0){
-   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,.7,h,'#1516183a')
-   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,.7,'#1516183a')
+   for(let p=mod(ox,64);p<wide;p+=64)rect(p,y+3,1,h,'#15161826')
+   for(let p=y+64;p<VIEW;p+=64)rect(0,p,wide,1,'#15161826')
   }
  }
+ drawMarks(ox,oy)
+ scarabsDraw(ox,oy)
+ faucheDraw(ox,oy)
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
@@ -242,6 +249,12 @@ function render(){
   // Carry the current hover height into the push-off, with no delay.
   const k=clamp(airTime/.16,0,1)
   rise=launchRise*(1-k*k*(3-2*k))
+ }
+ // Immobiliser le point d'appui entre les poses, même au stick partiel.
+ if(feline?.run&&pose>=CAT_FIRST+42){
+  const n=pose-CAT_FIRST-42
+  const offset=n*5-(px-feline.origin)*dir
+  drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
  }
  const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
@@ -282,7 +295,7 @@ function render(){
   g.translate(edge-dir*(dx+Math.round(-66*scale)),floorY-dy-Math.round(-94*scale))
   g.scale(dir,1)
  }else{
-  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(flipping?rollDir:dir,1)
+  g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(spin?spin.side:flipping?rollDir:dir,1)
  }
  if(furyLeft){
   g.save()
@@ -297,7 +310,10 @@ function render(){
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
+ g.globalAlpha=playerAlpha()
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
+ bossFront(ox,oy)
+ $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }

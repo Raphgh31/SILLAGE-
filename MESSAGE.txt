@@ -1,5 +1,24 @@
 Pour Claude Code ou Codex, lire également CLAUDE.md pour le lancement, les tests et la publication.
 
-On reprend Sillage, mon jeu de plateforme 2D en pixel art. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md et lance la V44. Fury dure 10 s avec 30 s de recharge. Nacre est validée et la cape reste bleu pétrole. Trois Fury à comparer dans /?furies. Tester aussi le dash au sol et en vol avec L2 ou I, une charge aérienne par saut : depuis la V44 c'est une foulée explosive (départ ramassé, glisse buste penché, freinage sur le pied avant) avec seulement poussière et rémanences. Dans /?mur, le saut décompose la flexion, le vol, la réception sur la paume puis la poussée de la botte, et depuis la V41 il rejoint la course murale sans à-coup. Les deux saltos restent en pause. Fais-moi un bref point sur les acquis et les pistes pour la suite, puis attends mon choix.
+On reprend Sillage, mon jeu de plateforme 2D en pixel art, pour continuer le développement des monstres. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V62 priment), puis BESTIAIRE.md, et lance la V62 : https://raphgh31.github.io/SILLAGE-/?v=62.
 
-Préserve les pixels d’origine, la finesse du mouvement et la réactivité DualSense. À chaque évolution, teste le jeu, donne-moi un lien jouable et sauvegarde la nouvelle version sur GitHub en conservant les précédentes.
+Les monstres déjà en jeu (tous affichés à ×1,5 : un pixel du monstre = 3 points du canvas, l'héroïne est à 2 points) :
+- Le Scarabraise (V61, retouché en V62) : ennemi de base du monde du feu, 44 × 29 px. Il patrouille son rebord, prépare sa charge pendant 1 s, fonce, freine et reste vulnérable, trois coups le brisent. Rang I · Brise, 5 sur 24. Quatre sur la route de l'arène du Gardien. Fichiers : work/scarab.js, work/scarabraise.py, work/checkscarab.py, work/filmscarab.py.
+- Le Bretteur (V59) : copie au pixel près de mon GIF, duel au sol dans la seconde arène (/?duel), 102 px, 28 points de vie. Rang III · Houle, 13 sur 24. Fichiers : work/duel.js, work/duel.py, work/checkduel.py.
+- Le Gardien des météores (V57) : boss en lévitation (/?boss), 135 px, pluies de météorites, 30 points de vie. Rang IV · Tempête, au seuil, 14 sur 24. Fichiers : work/boss.js, work/meteors.py, work/checkboss.py.
+
+Ce qui a marché pour le Scarabraise et qu'il faut garder pour les suivants :
+1. Mesurer la référence (planche ou GIF) avant de commencer : taille réelle des pixels, nombre d'images, et proposer une planche d'échelles à côté de l'héroïne (comme output/echelles-scarabraise.png). J'ai choisi ×1,5 pour les ennemis, sauf avis contraire.
+2. Si la planche n'est pas du pixel art exact, la remettre sur une grille plutôt que la copier : détourer, ancrer chaque image au centre et à la ligne des pieds, palette courte par familles de couleurs (une dizaine), puis stabiliser les couleurs d'une image à l'autre. Sans cette stabilisation, les pixels clignotent pendant l'animation (c'était le défaut de la V61). Mesurer le taux de pixels qui changent entre deux images : sous 20 % en moyenne au repos et à la marche.
+3. Un comportement lisible : un préavis visible avant chaque menace, un moment de vulnérabilité après, des zones de contact relevées sur le dessin.
+4. Un contrôle automatique work/check<monstre>.py ajouté à verifier.py, qui teste les deux sens, le préavis, les dégâts, la mort. Les monstres n'apparaissent pas dans les modes d'essai ni sous navigator.webdriver, sauf paramètre dédié (?scarabees pour le Scarabraise).
+5. Des films à vitesse réelle puis au ralenti : la planche à côté du jeu, et une rencontre jouée.
+6. Une fiche dans BESTIAIRE.md : les six critères notés (la sanction d'un cœur vaut 2), le rang, et les règles de cohérence.
+
+Le monde du feu est le premier monde. Places à prendre dans le bestiaire : d'autres petites bêtes en I · Brise, un tireur posté en II · Courant, un adversaire qui pare de face et de dos en IV · Tempête. Le décor ne sera pas en pixel art ; seuls les personnages le sont, chacun avec sa propre taille de pixel.
+
+Je vais te fournir la planche ou le GIF du prochain monstre. Avant de coder, mesure-le, propose les échelles et décris le comportement que tu imagines, puis attends mon choix.
+
+Restes à faire hors des monstres : créer les tags v54 à v62 depuis l'interface GitHub (le proxy des sessions cloud les refuse), confirmer le ressenti sur DualSense physique, retravailler le dash plus tard, reprendre la pirouette suspendue (SPIN_ON dans work/room.js).
+
+Préserve les pixels d'origine, la silhouette fine, la finesse du mouvement et la réactivité DualSense. Une animation doit se reconnaître quand elle est jouée, à vitesse réelle et de loin, pas seulement image par image. À chaque évolution, teste le jeu, montre-moi le mouvement à vitesse réelle et au ralenti, donne-moi un lien jouable et sauvegarde la nouvelle version sur GitHub en conservant les précédentes.
