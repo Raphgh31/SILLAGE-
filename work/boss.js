@@ -206,12 +206,15 @@ function hurtPlayer(from){
 function respawn(){
  // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
  // V63 : sur la terrasse du Fauche-Astre, retour à son entrée, porte ouverte.
- const keepFury=furyLeft,inFa=px>FA_L-20,inDuel=px>DUEL_L-40&&!inFa,inRoom=px<ARENA_L-120
+ // V66 : dans le passage du Bastion, retour à son entrée, le Fauche-Astre reste vaincu.
+ const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inDuel=px>DUEL_L-40&&!inFa&&!inBa,inRoom=px<ARENA_L-120
+ const keepFa={...fa}
  const keepBoss={...boss},keepDuel={...duel}
  resetRoom()
  furyLeft=keepFury
  // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
  if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
+ else if(inBa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
  else if(inFa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();faDoor(true);px=cam=FA_L+70;dir=1}
  else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
  else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
@@ -583,6 +586,7 @@ function bossFront(ox,oy){
  duelFront(ox,oy)
  scarabFront(ox,oy)
  faucheFront(ox,oy)
+ bastionFront(ox,oy)
  flushLayer()
  duelVeil(ox,oy)
  if(veil){
@@ -638,6 +642,8 @@ function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 function arenaFocus(x){
  // Cadre tiré vers le centre du Gardien (torse et cape).
  // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
+ // Dans le passage, le cadre garde aussi le Bastion.
+ if(px>BA_L-40)return ba.state==='off'||ba.state==='gone'||ba.state==='wait'?x:x+(ba.x-x)*.3
  // Sur la terrasse, le cadre garde l'héroïne et le Fauche-Astre.
  if(px>FA_L-40)return fa.state==='off'||fa.state==='gone'||fa.state==='wait'?x:x+(fa.x-x)*.35
  if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4

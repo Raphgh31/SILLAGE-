@@ -337,7 +337,9 @@ block(-4100,-1500,3716,1500)
 // V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
 // V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
 // Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
-block(5440,-1500,1140,1500)
+// V66 : ce mur devient à son tour une porte (bastion.js), sur le passage du Bastion
+// (5440 à 6280), fermé par le mur du fond.
+block(6280,-1500,300,1500)
 block(-4100,-1700,10500,940)
 const dropTest=new URLSearchParams(location.search).has('feline')
 const spinTest=new URLSearchParams(location.search).has('sabre')
@@ -507,7 +509,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -534,6 +536,7 @@ function resetRoom(){
  duelReset()
  scarabReset()
  faucheReset()
+ bastionReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -1208,7 +1211,7 @@ function tick(dt){
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
  // V63 : la vue s'arrête à la porte tant qu'elle est fermée, puis au mur de la terrasse.
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,(blocks.includes(FA_DOOR)?4600:5440)-wide*.34))
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,(blocks.includes(FA_DOOR)?4600:blocks.includes(BA_DOOR)?5440:6280)-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -1228,6 +1231,7 @@ function tick(dt){
  duelTick(dt)
  scarabTick(dt)
  faucheTick(dt)
+ bastionTick(dt)
 }
 // Original, everyday, Fury. Keep the source video and atlas untouched.
 const pigments=[
@@ -1456,6 +1460,7 @@ function render(){
  drawMarks(ox,oy)
  scarabsDraw(ox,oy)
  faucheDraw(ox,oy)
+ bastionDraw(ox,oy)
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
@@ -1756,12 +1761,15 @@ function hurtPlayer(from){
 function respawn(){
  // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
  // V63 : sur la terrasse du Fauche-Astre, retour à son entrée, porte ouverte.
- const keepFury=furyLeft,inFa=px>FA_L-20,inDuel=px>DUEL_L-40&&!inFa,inRoom=px<ARENA_L-120
+ // V66 : dans le passage du Bastion, retour à son entrée, le Fauche-Astre reste vaincu.
+ const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inDuel=px>DUEL_L-40&&!inFa&&!inBa,inRoom=px<ARENA_L-120
+ const keepFa={...fa}
  const keepBoss={...boss},keepDuel={...duel}
  resetRoom()
  furyLeft=keepFury
  // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
  if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
+ else if(inBa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
  else if(inFa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();faDoor(true);px=cam=FA_L+70;dir=1}
  else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
  else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
@@ -2133,6 +2141,7 @@ function bossFront(ox,oy){
  duelFront(ox,oy)
  scarabFront(ox,oy)
  faucheFront(ox,oy)
+ bastionFront(ox,oy)
  flushLayer()
  duelVeil(ox,oy)
  if(veil){
@@ -2188,6 +2197,8 @@ function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 function arenaFocus(x){
  // Cadre tiré vers le centre du Gardien (torse et cape).
  // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
+ // Dans le passage, le cadre garde aussi le Bastion.
+ if(px>BA_L-40)return ba.state==='off'||ba.state==='gone'||ba.state==='wait'?x:x+(ba.x-x)*.3
  // Sur la terrasse, le cadre garde l'héroïne et le Fauche-Astre.
  if(px>FA_L-40)return fa.state==='off'||fa.state==='gone'||fa.state==='wait'?x:x+(fa.x-x)*.35
  if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
@@ -3270,6 +3281,351 @@ function faucheFront(ox,oy){
  for(const p of fa.fx){
   const a=1-p.t/p.life,x=ox+p.x,y=oy+p.y
   if(p.kind==='dust')dot(x,y,p.t<p.life*.4?'#eadbc4':'#bbab97',a*.85,2)
+  else if(p.kind==='spark'){dot(x,y,'#fff1c0',a,2);dot(x-1,y,'#f59a23',a*.8,2)}
+  else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a,2)
+ }
+}
+// V66 · Le Bastion, créature blindée du monde du feu, dans le passage qui suit la
+// terrasse du Fauche-Astre (5440 à 6280). Planches du joueur remises sur grille par
+// work/bastion.py : 76 × 56 pixels au repos, affichés à ×1 (un pixel du dessin = un
+// pixel de l'héroïne), nettement plus petit que le Fauche-Astre (98 px).
+// Lourd et défensif : il observe, s'approche pas à pas, se met parfois en garde
+// derrière sa pince-bouclier (les coups de face sont bloqués), attaque puis récupère.
+// Quatre attaques annoncées : pilon (anticipation longue, impact minéral), poussée
+// (éloigne l'héroïne collée à lui), charge (direction verrouillée, accélération
+// progressive) et balayage (bas, se saute). Halos blancs sobres, comme les arcs de
+// l'héroïne : ce sont les zones qui blessent, une seule fois par attaque. Après le
+// pilon, la charge ou un bris de garde, son noyau est exposé et prend double dégât.
+// En test automatique et dans les modes d'essai, il n'apparaît qu'avec ?bastion.
+const BA=meta.bastion,BA_HP=22,BA_L=5440,BA_R=6280,BA_START=5960
+const BAQ=new URLSearchParams(location.search)
+const baTest=BAQ.has('bastion')
+const baQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees','fauche'].some(k=>BAQ.has(k))
+const BR=(row,c)=>BA.rows.indexOf(row)*6+c
+// Gestes : [image, durée en ms, rôle, pas en px]. Rôles : tell (préavis), hit (actif),
+// open (noyau exposé), dash, brake, down (bris de garde), remains (débris).
+const BA_MOVES={
+ repos:[0,1,2,3,4,5].map(c=>[BR('repos',c),[180,170,190,180,170,200][c]]),
+ marche:[0,1,2,3,4,5].map(c=>[BR('marche',c),135]),
+ // Garde : la pince descend devant le noyau ; tenue, elle respire à peine ; levée, elle remonte.
+ gardeIn:[0,1,2,3,4,5].map(c=>[BR('garde',c),[70,80,90,100,110,130][c]]),
+ gardeTiens:[[BR('garde',5),320],[BR('garde',4),280]],
+ gardeOut:[4,3,2,1,0].map(c=>[BR('garde',c),70]),
+ blocage:[[BR('blocage',0),40],[BR('blocage',1),80],[BR('blocage',2),60],[BR('blocage',3),60],[BR('blocage',4),70],[BR('blocage',5),80]],
+ // Pilon : la pince monte lentement, se tient en l'air, s'abat ; le noyau reste exposé
+ // pendant que la pince remonte (rangée « ouverture »).
+ pilon:[[BR('pilon',0),80],[BR('pilon',1),230,'tell'],[BR('pilon',2),470,'tell'],[BR('pilon',3),55,'hit',8],
+  [BR('pilon',4),180,'open'],[BR('ouverture',1),260,'open'],[BR('ouverture',2),230,'open'],[BR('ouverture',3),220,'open'],
+  [BR('ouverture',4),150],[BR('ouverture',5),130]],
+ poussee:[[BR('poussee',0),60],[BR('poussee',1),400,'tell'],[BR('poussee',2),60,'hit',16],[BR('poussee',3),110,'hit',6],
+  [BR('poussee',4),190,'open'],[BR('poussee',5),130]],
+ charge:[[BR('charge',0),70],[BR('charge',1),310,'tell'],[BR('charge',2),380,'tell'],[BR('charge',3),9999,'dash'],
+  [BR('charge',4),280,'brake'],[BR('charge',4),320,'open'],[BR('ouverture',4),160,'open'],[BR('charge',5),140]],
+ balayage:[[BR('balayage',0),80],[BR('balayage',1),390,'tell'],[BR('balayage',2),55,'hit',10],[BR('balayage',3),120,'hit',8],
+  [BR('balayage',4),210,'open'],[BR('balayage',5),150]],
+ degats:[[BR('degats',0),40],[BR('degats',1),70],[BR('degats',2),60],[BR('degats',3),60],[BR('degats',4),60],[BR('degats',5),70]],
+ bris:[[BR('bris',0),60],[BR('bris',1),90],[BR('bris',2),120],[BR('bris',3),1400,'down'],[BR('bris',4),190],[BR('bris',5),150]],
+ mort:[[BR('mort',0),150],[BR('mort',1),190],[BR('mort',2),230],[BR('mort',3),330],[BR('mort',4),430],[BR('mort',5),2600,'remains']]
+}
+// Préavis (au moins 0,45 s) : pilon 0,78 ; charge 0,76 ; balayage 0,47 ; poussée 0,46.
+// Halos : centre, rayon, épaisseur, angles (degrés, y vers le bas), tracé et effacement (ms).
+const BA_ARCS={
+ pilon:{cx:20,cy:-40,R:46,w:16,a0:-115,a1:72,sweep:70,fade:150},
+ poussee:{cx:30,cy:-26,R:24,w:10,a0:-75,a1:75,sweep:60,fade:120},
+ balayage:{cx:8,cy:-62,R:70,w:14,a0:128,a1:38,sweep:90,fade:150},
+ charge:{cx:40,cy:-26,R:24,w:7,a0:-62,a1:62,sweep:1,fade:1}
+}
+const BA_COOL={pilon:2.2,poussee:1.5,charge:3.6,balayage:1.8}
+const BA_WALK=44,BA_DASH=300,BA_DASH_RUN=360
+const ba={state:'off'}
+foes.push({bar:()=>ba.bar||0,hp:()=>ba.hp||0,lag:()=>ba.lag||0,max:BA_HP,fill:'#e8952a',top:'#ffc24d',chip:'#cdeee2'})
+// Porte du passage : là où se dressait le mur de la terrasse, elle s'ouvre quand le
+// Fauche-Astre tombe (ou d'emblée avec ?bastion).
+const BA_DOOR={l:BA_L,r:BA_L+24,t:-760,b:0}
+function baDoor(open){
+ const i=blocks.indexOf(BA_DOOR)
+ if(!open&&i<0)blocks.push(BA_DOOR)
+ if(open&&i>=0){blocks.splice(i,1);shake(.18,2);bossSound('slam',.4)}
+}
+function bastionReset(){
+ Object.assign(ba,{state:(navigator.webdriver||baQuiet)&&!baTest?'off':'wait',move:'repos',k:0,t:0,x:BA_START,face:-1,
+  hp:BA_HP,lag:BA_HP,lagWait:0,bar:0,hurt:-1,wait:0,guardHits:0,clock:0,cool:{},last:'',fade:0,run:0,speed:0,
+  struck:new Set(),arcs:[],fx:[],hitDone:false,pressure:[],turn:0,guardUntil:0,guardCool:-99,hitsTaken:[],slide:0})
+ if(baTest){if(typeof fa!=='undefined')fa.state='gone';if(typeof duel!=='undefined')duel.state='gone'}
+ baDoor(baTest||(typeof fa!=='undefined'&&fa.state==='gone'))
+}
+bastionReset()
+function baStep(){const l=BA_MOVES[ba.move];return l[Math.min(ba.k,l.length-1)]}
+function baFrame(){return baStep()[0]}
+function baRole(){return baStep()[2]||''}
+function baPlay(name){ba.move=name;ba.k=0;ba.t=0}
+function baToward(){return Math.sign(px-ba.x)||ba.face}
+function baBox(list,f){
+ const b=BA[list][f]
+ if(!b)return null
+ return ba.face>0?{l:ba.x+b[0],r:ba.x+b[2],t:b[1],b:b[3]}:{l:ba.x-b[2],r:ba.x-b[0],t:b[1],b:b[3]}
+}
+function baExposed(){return baRole()==='open'||baRole()==='down'}
+// La pince ne protège qu'une fois abaissée devant le noyau.
+function baGuarding(){return ba.state==='blocage'||(ba.state==='garde'&&(ba.move!=='gardeIn'||ba.k>=3)&&(ba.move!=='gardeOut'||ba.k<2))}
+function baStart(name){
+ ba.state='act';baPlay(name);ba.last=name;ba.cool[name]=ba.clock;ba.hitDone=false
+ // La charge se verrouille vers l'héroïne dès la préparation.
+ ba.face=baToward()
+ if(name==='charge'){ba.run=0;ba.speed=0;bossSound('growl',.5)}
+ else if(name==='pilon')bossSound('rumble',.35)
+ else bossSound('glint',.4)
+}
+function baGuard(){
+ ba.state='garde';baPlay('gardeIn');ba.guardHits=0;ba.guardCool=ba.clock
+ ba.guardUntil=ba.clock+1.3+rand()*.8
+}
+function baObserve(pause){
+ ba.state='observe';baPlay('repos');ba.k=Math.floor(rand()*6)
+ ba.wait=pause??.65+rand()*.5
+}
+function baDecide(){
+ const d=Math.abs(px-ba.x)
+ const ready=n=>ba.clock-(ba.cool[n]??-99)>BA_COOL[n]
+ const opts=d<92?[['poussee',d<62?3.2:1.6],['balayage',2.6],['pilon',.6]]:
+  d<200?[['pilon',3],['marche',1.2],['charge',d>150?.9:0],['balayage',d<120?.8:0]]:
+  [['marche',2],['charge',2.4]]
+ const w=([n,v])=>n==='marche'?v:!ready(n)?0:n===ba.last?v*.3:v
+ const total=opts.reduce((a,o)=>a+w(o),0)
+ let x=rand()*total
+ for(const o of opts)if((x-=w(o))<=0){
+  if(o[0]==='marche'){ba.state='marche';baPlay('marche');ba.walkFor=.7+rand()*.8;return}
+  return baStart(o[0])
+ }
+ baObserve(.3)
+}
+function bastionTick(dt){
+ if(!BA)return
+ baDoor(baTest||(typeof fa!=='undefined'&&fa.state==='gone'))
+ if(ba.state==='off')return
+ ba.clock+=dt
+ if(ba.hurt>=0&&(ba.hurt+=dt)>.18)ba.hurt=-1
+ if(ba.lagWait>0)ba.lagWait-=dt
+ else ba.lag+=(ba.hp-ba.lag)*(1-Math.exp(-dt*5))
+ const engaged=ba.state!=='wait'&&ba.state!=='gone'&&ba.state!=='mort'
+ ba.bar+=((engaged&&px>BA_L-60?1:0)-ba.bar)*(1-Math.exp(-dt*6))
+ // Corps massif : au sol, sa carapace repousse doucement l'héroïne (on ne se tient pas
+ // dans sa silhouette ; on peut toujours sauter par-dessus).
+ if(engaged&&ground&&py>-4){const ov=40-Math.abs(px-ba.x);if(ov>0)moveX((Math.sign(px-ba.x)||-ba.face)*Math.min(ov,260*dt),BODY)}
+ // Pression : chaque nouvelle attaque de l'héroïne près de lui (une fois par attaque).
+ if(mode==='attack'&&attackCount!==ba.seenAtk){ba.seenAtk=attackCount;if(Math.abs(px-ba.x)<130)ba.pressure.push(ba.clock)}
+ ba.pressure=ba.pressure.filter(t=>ba.clock-t<1.6)
+ ba.hitsTaken=ba.hitsTaken.filter(t=>ba.clock-t<1.6)
+ const list=BA_MOVES[ba.move],before=ba.k
+ ba.t+=dt*1000
+ while(ba.k<list.length&&ba.t>=list[ba.k][1]){ba.t-=list[ba.k][1];ba.k++}
+ const loop=ba.move==='repos'||ba.move==='marche'||ba.move==='gardeTiens'
+ if(loop)ba.k%=list.length
+ const done=!loop&&ba.k>=list.length
+ const step=list[Math.min(ba.k,list.length-1)],role=step[2]||''
+ if(step[3]&&ba.state==='act')ba.x=clamp(ba.x+ba.face*step[3]*dt*1000/step[1],BA_L+44,BA_R-44)
+ const d=Math.abs(px-ba.x)
+ // Il se tourne avec un temps de retard : un corps lourd ne pivote pas d'un coup.
+ const turnTo=()=>{if(baToward()!==ba.face){if((ba.turn+=dt)>.28){ba.face=baToward();ba.turn=0}}else ba.turn=0}
+ if(ba.state==='wait'){
+  ba.face=baToward()
+  if(px>BA_L+20&&d<380){bossSound('rumble',.5);baObserve(.8)}
+ }else if(ba.state==='observe'){
+  turnTo()
+  if(px<BA_L-80){ba.state='wait';baPlay('repos');return}
+  // Garde occasionnelle face à la pression (pas en continu).
+  if((ba.pressure.length>=2||ba.hitsTaken.length>=2)&&d<130&&ba.clock-ba.guardCool>5)baGuard()
+  else if((ba.wait-=dt)<=0)baDecide()
+ }else if(ba.state==='marche'){
+  turnTo()
+  // Pas lourds : il avance par à-coups, au rythme des pattes.
+  const pace=.55+.45*Math.abs(Math.sin(ba.t/135*Math.PI))
+  ba.x=clamp(ba.x+ba.face*BA_WALK*pace*dt,BA_L+44,BA_R-44)
+  if((ba.walkFor-=dt)<=0||d<110||ba.x<=BA_L+44||ba.x>=BA_R-44)baObserve(.25)
+ }else if(ba.state==='garde'){
+  if(ba.move==='gardeIn'&&done)baPlay('gardeTiens')
+  else if(ba.move==='gardeOut'&&done){
+   // En sortant de garde, il repousse l'héroïne restée collée à lui.
+   if(d<80&&ba.clock-(ba.cool.poussee??-99)>1)baStart('poussee');else baObserve(.35)
+  }else if(ba.move==='gardeTiens'&&ba.clock>ba.guardUntil)baPlay('gardeOut')
+ }else if(ba.state==='blocage'){
+  if(done){ba.state='garde';baPlay('gardeTiens')}
+ }else if(ba.state==='act'){
+  if(role==='dash'){
+   // Charge : accélération progressive, puis poussée lourde ; direction verrouillée.
+   if(before!==ba.k){bossSound('rush',.7);baDust(ba.x-ba.face*24,6,-ba.face);ba.ahead=(px-ba.x)*ba.face>0}
+   ba.speed=Math.min(BA_DASH,ba.speed+900*dt)
+   const v=ba.speed*dt
+   ba.x=clamp(ba.x+ba.face*v,BA_L+44,BA_R-44);ba.run+=v
+   if(Math.random()<dt*14)baDust(ba.x-ba.face*26,1,-ba.face)
+   // Elle s'arrête après avoir dépassé l'héroïne, si elle était devant lui au départ.
+   if(ba.run>BA_DASH_RUN||(ba.ahead&&(ba.x-px)*ba.face>70)||ba.x<=BA_L+44||ba.x>=BA_R-44){
+    ba.k++;ba.t=0;ba.slide=ba.speed*.6;baDust(ba.x+ba.face*30,8,ba.face);bossSound('wave',.4)
+   }
+  }else if(role==='brake'){
+   ba.slide*=Math.exp(-dt*7)
+   ba.x=clamp(ba.x+ba.face*ba.slide*dt,BA_L+44,BA_R-44)
+   if(ba.slide>40&&Math.random()<dt*30)baDust(ba.x+ba.face*30,1,ba.face)
+  }
+  if(before!==ba.k&&role==='hit'&&BA_MOVES[ba.move][before]?.[2]!=='hit'){
+   if(BA_ARCS[ba.move])ba.arcs.push({...BA_ARCS[ba.move],face:ba.face,t:0})
+   if(ba.move==='pilon'){
+    // Impact : pattes qui se tassent, éclats d'obsidienne et étincelles du noyau.
+    const tx=ba.x+ba.face*40
+    shake(.22,3);bossSound('slam',.85)
+    for(let i=0;i<12;i++)ba.fx.push({x:tx+(rand()-.5)*20,y:-2,vx:(rand()-.5)*170,vy:-70-rand()*140,t:0,life:.45+rand()*.3,kind:rand()<.6?'chip':'spark'})
+    baDust(tx,6,0)
+   }else bossSound(ba.move==='balayage'?'spin':'swish',.7)
+  }
+  if(done){
+   const p2=ba.hp<=BA_HP/2
+   baObserve(ba.last==='pilon'?.55:p2?.4:.7)
+  }
+ }else if(ba.state==='degats'){
+  ba.x=clamp(ba.x-ba.face*28*dt,BA_L+44,BA_R-44)
+  if(done){
+   if(ba.hitsTaken.length>=2&&ba.clock-ba.guardCool>5)baGuard()
+   else baObserve(.3)
+  }
+ }else if(ba.state==='bris'){
+  if(done){ba.guardHits=0;baObserve(.3)}
+ }else if(ba.state==='mort'){
+  if(ba.k>=list.length-1&&ba.t>1200)ba.fade+=dt
+  if(ba.k>=3&&Math.random()<dt*(ba.fade>0?6:10))ba.fx.push({x:ba.x+(rand()-.5)*60,y:-3-rand()*8,vx:(rand()-.5)*16,vy:-24-rand()*30,t:0,life:.7+rand()*.6,kind:'ember'})
+  if(ba.fade>1.8)ba.state='gone'
+ }
+ baEffects(dt)
+ if(ba.state==='gone'||ba.state==='mort'||ba.state==='wait')return
+ // Coups portés : halo blanc, ou le corps pendant la charge. Une seule fois par attaque.
+ if(ba.state==='act'&&!ba.hitDone){
+  const box=playerBox()
+  let hit=false
+  for(const a of ba.arcs)if(a.t*1000<a.sweep+a.fade*.5&&baArcHits(a,box))hit=true
+  if(role==='dash'||(role==='brake'&&ba.t<110)){const b=baBox('body',baFrame());hit=hit||(!!b&&overlap(b,box))}
+  if(hit){
+   ba.hitDone=true
+   const h=hearts;hurtPlayer(ba.x)
+   // Poussée et charge : l'héroïne est projetée plus loin.
+   if(hearts<h&&(ba.move==='poussee'||ba.move==='charge'))vx=Math.sign(px-ba.x||ba.face)*(ba.move==='charge'?380:340)
+  }
+ }
+ strikeBastion()
+}
+function strikeBastion(){
+ const s=slashBox()
+ if(!s)return
+ const key=attackCount*4+s.cut
+ if(ba.struck.has(key))return
+ const body=baBox('body',baFrame())
+ if(!body||!overlap(s,body))return
+ ba.struck.add(key);if(ba.struck.size>30){ba.struck.clear();ba.struck.add(key)}
+ const front=Math.sign(px-ba.x)===ba.face
+ const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
+ // Garde : de face, la pince bloque (dégâts réduits au quart) ; cinq blocages la brisent.
+ // Après deux blocages, il peut répondre d'un coup de bouclier (poussée).
+ if(baGuarding()&&front){
+  ba.hp=Math.max(0,ba.hp-.25);ba.guardHits++
+  bossSound('clang',.9);shake(.06,1)
+  for(let i=0;i<8;i++)ba.fx.push({x:hx,y:hy,vx:-dir*(50+rand()*140),vy:-50-rand()*110,t:0,life:.22+rand()*.18,kind:'spark'})
+  moveX(-dir*14,BODY)
+  if(ba.guardHits>=5){ba.state='bris';baPlay('bris');ba.guardHits=0;bossSound('wave',.6);shake(.15,2)}
+  else if(ba.guardHits>=2&&rand()<.35&&ba.clock-(ba.cool.poussee??-99)>1){baStart('poussee')}
+  else{ba.state='blocage';baPlay('blocage')}
+  return
+ }
+ // Noyau exposé (après le pilon, la charge, un bris de garde) : double dégât.
+ const dmg=baExposed()?2:1
+ ba.hp=Math.max(0,ba.hp-dmg);ba.hurt=0;ba.lagWait=.45;ba.hitsTaken.push(ba.clock)
+ for(let i=0;i<(dmg>1?12:8);i++)ba.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:rand()<.5?'chip':'spark'})
+ shake(dmg>1?.12:.08,dmg>1?2:1.5);bossSound('hit',1)
+ if(!ba.hp){ba.state='mort';baPlay('mort');ba.fade=0;ba.arcs=[];bossSound('boom',.6);return}
+ // Pendant ses gestes et ses ouvertures, il encaisse sans broncher ; au repos, il flanche.
+ if(ba.state==='observe'||ba.state==='marche'||ba.state==='wait'||(baGuarding()&&!front)){
+  if(!front)ba.face=baToward()
+  ba.state='degats';baPlay('degats')
+ }
+}
+// Point dans le halo ? Même croissant que les arcs de l'héroïne, à l'échelle du Bastion.
+function baArcAt(a,wx,wy){
+ const cx=ba.x+a.face*a.cx,dx=(wx-cx)*a.face,dy=wy-a.cy,r=Math.hypot(dx,dy)
+ if(r>a.R||r<a.R-a.w||wy>0)return false
+ let th=Math.atan2(dy,dx)*180/Math.PI
+ const lo=Math.min(a.a0,a.a1),hi=Math.max(a.a0,a.a1)
+ while(th<lo)th+=360
+ while(th>hi&&th-360>=lo)th-=360
+ if(th<lo||th>hi)return false
+ const u=(th-a.a0)/(a.a1-a.a0)
+ const head=clamp(a.t*1000/a.sweep,0,1),tail=clamp((a.t*1000-a.sweep)/a.fade,0,1)
+ if(u>head||u<tail)return false
+ return r>=a.R-a.w*Math.pow(Math.sin(Math.PI*u),.7)
+}
+function baArcHits(a,box){
+ for(let y=box.t;y<=box.b;y+=3)for(let x=box.l;x<=box.r;x+=3)if(baArcAt(a,x,y))return true
+ return false
+}
+function baDust(x,n,side){
+ for(let i=0;i<n;i++)ba.fx.push({x:x+(rand()-.5)*14,y:-1,vx:(side||(rand()<.5?-1:1))*(20+rand()*70),vy:-12-rand()*40,t:0,life:.4+rand()*.3,kind:'dust'})
+}
+function baEffects(dt){
+ for(const a of ba.arcs)a.t+=dt
+ ba.arcs=ba.arcs.filter(a=>a.t*1000<a.sweep+a.fade)
+ for(const p of ba.fx){p.t+=dt;p.vy+=(p.kind==='ember'?-18:300)*dt;p.x+=p.vx*dt;p.y=Math.min(-1,p.y+p.vy*dt);p.vx*=1-dt*3}
+ ba.fx=ba.fx.filter(p=>p.t<p.life)
+}
+// ---- Dessin --------------------------------------------------------------------
+const baWhite=[]
+function baWhiteCell(f){
+ if(baWhite[f])return baWhite[f]
+ const c=document.createElement('canvas');c.width=BA.w;c.height=BA.h
+ const x=c.getContext('2d');x.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,0,0,BA.w,BA.h)
+ x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,BA.w,BA.h)
+ return baWhite[f]=c
+}
+function bastionDraw(ox,oy){
+ if(!BA||ba.state==='off'||ba.state==='gone')return
+ if(ba.x+ox<-120||ba.x+ox>wide+120)return
+ const f=baFrame(),[ax,ay]=BA.anchor
+ // Ombre au sol, comme celle de l'héroïne.
+ if(ba.fade<=0){
+  g.save();g.globalAlpha=.55
+  rect(ox+ba.x-30,oy,60,2,'#18191ac0');rect(ox+ba.x-28,oy+2,56,1,'#18191a99');g.restore()
+ }
+ g.save()
+ g.translate(Math.round((ox+ba.x)*scale),Math.round(oy*scale))
+ g.scale(ba.face*scale,scale)
+ if(ba.fade>0)g.globalAlpha=Math.max(0,1-ba.fade/1.8)
+ if(ba.hurt>=0&&ba.hurt<.07)g.drawImage(baWhiteCell(f),-ax,-ay)
+ else g.drawImage(imgs.bastion,f%6*BA.w,Math.floor(f/6)*BA.h,BA.w,BA.h,-ax,-ay,BA.w,BA.h)
+ g.restore()
+}
+function bastionFront(ox,oy){
+ if(!BA||ba.state==='off')return
+ // Halos blancs, au pixel près.
+ for(const a of ba.arcs){
+  const cx=ba.x+a.face*a.cx
+  for(let y=Math.floor(a.cy-a.R);y<=Math.min(0,a.cy+a.R);y++)for(let x=Math.floor(cx-a.R);x<=cx+a.R;x++)
+   if(baArcAt(a,x+.5,y+.5))dot(ox+x,oy+y,'#fff8ea',1,2)
+ }
+ // Charge : un front blanc devant la pince, tant qu'il fonce.
+ if(ba.state==='act'&&baRole()==='dash'){
+  // Arc entièrement tracé, sans effacement, tant que dure la charge.
+  const a={...BA_ARCS.charge,sweep:1,fade:1000,face:ba.face,t:.001},cx=ba.x+ba.face*a.cx
+  for(let y=Math.floor(a.cy-a.R);y<=0;y++)for(let x=Math.floor(cx-a.R);x<=cx+a.R;x++)
+   if(baArcAt(a,x+.5,y+.5))dot(ox+x,oy+y,'#fff8ea',.9,2)
+ }
+ // Préavis : la gemme de la pince s'allume, plus fort à mesure que le geste approche.
+ if(ba.state==='act'&&baRole()==='tell'){
+  const b=BA.shield[baFrame()]
+  if(b){
+   const x=ox+ba.x+ba.face*(b[0]+b[2])/2,y=oy+(b[1]+b[3])/2,p=clamp(ba.t/baStep()[1],0,1)
+   const r=Math.round(1+3*Math.sin(Math.min(1,p*1.3)*Math.PI/2))
+   for(let i=-r;i<=r;i++){dot(x+i,y,'#e9fff6',1-Math.abs(i)/(r+1),2);dot(x,y+i,'#e9fff6',1-Math.abs(i)/(r+1),2)}
+  }
+ }
+ for(const p of ba.fx){
+  const a=1-p.t/p.life,x=ox+p.x,y=oy+p.y
+  if(p.kind==='dust')dot(x,y,p.t<p.life*.4?'#eadbc4':'#bbab97',a*.85,2)
+  else if(p.kind==='chip'){dot(x,y,'#3b3a40',a,2);dot(x+1,y,'#6f6a74',a*.8,2)}
   else if(p.kind==='spark'){dot(x,y,'#fff1c0',a,2);dot(x-1,y,'#f59a23',a*.8,2)}
   else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a,2)
  }

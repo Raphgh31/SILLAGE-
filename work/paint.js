@@ -225,6 +225,7 @@ function render(){
  drawMarks(ox,oy)
  scarabsDraw(ox,oy)
  faucheDraw(ox,oy)
+ bastionDraw(ox,oy)
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){

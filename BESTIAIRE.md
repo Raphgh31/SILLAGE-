@@ -198,6 +198,56 @@ Fichiers :
 - `work/filmfauche.py` : films ;
 - `work/echelles.py` : planche d'échelles.
 
+### Le Bastion · rang II, Courant (haut du rang) · 9 sur 24
+
+*Créature blindée du monde du feu, V66. Trois planches du joueur (`references/bastion-0*.png`), relues sur une grille de 2,37 points par pixel par `work/bastion.py`. Il mesure 76 × 56 pixels au repos, affiché à ×1 : moins haut que l'héroïne, nettement plus petit que le Fauche-Astre. Il occupe le passage qui suit la terrasse du Fauche-Astre (5440 à 6280), derrière une porte qui s'ouvre à la chute du Fauche-Astre ; `/?bastion` y mène directement.*
+
+Lourd et défensif, ce n'est pas un Scarabraise plus lent. Il observe, s'approche pas à pas (marche à à-coups, 44 px/s) et se tourne avec un temps de retard. Il choisit son attaque selon la distance :
+- **pilon** à mi-distance ;
+- **poussée** ou **balayage** de près ;
+- **charge** de loin.
+
+Il ne répète pas volontiers la même attaque, et chacune a son temps de récupération.
+
+Sous une pression soutenue (deux attaques de l'héroïne en 1,6 s), il se met parfois en garde, au plus toutes les 5 s, pour 1,3 à 2,1 s :
+- la pince-bouclier descend devant le noyau ;
+- les coups de face sont bloqués : un quart de dégât, animation de blocage, l'héroïne est repoussée ;
+- après deux blocages, il peut répondre d'un coup de bouclier ;
+- cinq blocages brisent la garde : la pince s'affaisse, le noyau est exposé 1,4 s ;
+- de dos, la garde ne protège pas.
+
+Après le pilon, la charge ou un bris de garde, son noyau exposé prend double dégât. Son corps massif repousse l'héroïne au sol ; on peut toujours le franchir d'un saut.
+
+| Critère | Note | Mesure |
+| --- | --- | --- |
+| Préavis | 3 | poussée 0,46 s ; balayage 0,47 s ; charge 0,76 s ; pilon 0,78 s |
+| Marge | 2 | le halo du pilon porte à environ 66 px devant lui ; la charge (360 px) et le balayage (bas) se sautent |
+| Densité | 0 | lui seul, une menace à la fois |
+| Mobilité | 1 | sauter le balayage et la charge, le contourner |
+| Endurance | 1 | 22 points de vie, double dégât sur le noyau exposé ; une vingtaine de secondes |
+| Sanction | 2 | un cœur ; la poussée et la charge projettent l'héroïne plus loin |
+| **Total** | **9** | haut du rang II : il apprend à attendre son tour et à punir une ouverture, avant les duellistes de Houle |
+
+| Geste | Images | Préavis | Réponse attendue | Ouverture |
+| --- | --- | --- | --- | --- |
+| Pilon | pilon 1 à 5, puis ouverture 2 à 6 | 0,78 s, gemme qui s'allume | reculer hors du halo | 0,89 s, noyau exposé |
+| Poussée | poussée 1 à 6 | 0,46 s | ne pas rester collée | 0,19 s |
+| Charge | charge 1 à 6 | 0,76 s, direction verrouillée | la sauter | 0,48 s après le freinage, noyau exposé |
+| Balayage | balayage 1 à 6 | 0,47 s | sauter | 0,21 s |
+| Garde | garde 1 à 6, blocage 1 à 6 | — | le contourner, ou briser la garde | — |
+| Bris de garde | bris 1 à 6 | — | frapper le noyau | 1,4 s |
+| Mort | mort 1 à 6 | — | — | les débris restent environ 3 s, puis s'effacent avec des braises |
+
+**Pour le rendre plus accessible** (vers I) : pas de charge, 14 points de vie, garde plus rare.
+**Pour une version Houle** : garde plus fréquente avec coup de bouclier systématique, pilon suivi d'une charge.
+
+Fichiers :
+- `work/bastion.js` : comportement ;
+- `work/bastion.py` : relecture et grille ;
+- `work/checkbastion.py` : contrôles ;
+- `work/filmbastion.py` : films ;
+- `work/echelles.py bastion` : planche de tailles.
+
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 
 *Ennemi de base du monde du feu, prototype V61, redessiné plus petit et plus net en V62. Planche du joueur (`references/scarabraise.png`) remise sur une grille de 4,2 points : corps de 29 × 19 pixels, affiché à ×1,5 (44 × 29 px), sous la hanche de l'héroïne (43 % de sa hauteur, contre 53 × 35 px en V61). Palette de 11 couleurs, teintes stabilisées d'une image à l'autre pour qu'aucun pixel ne clignote. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
@@ -233,7 +283,7 @@ Fichiers : `work/scarab.js` (comportement), `work/scarabraise.py` (remise sur gr
 Pistes pour remplir les rangs autour du Gardien, à valider avec les planches de référence :
 
 - **I · Brise.** Le Scarabraise. D'autres petites bêtes du feu pourront l'accompagner : un ennemi lent qui avance vers le joueur et tombe en un ou deux coups, pour apprendre la portée de l'attaque.
-- **II · Courant.** Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
+- **II · Courant.** Le Bastion. Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
 - **III · Houle.** Le Bretteur, le Fauche-Astre.
 - **IV · Tempête.** Le Gardien des météores, au seuil. Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
 - **V · Lame de fond.** Le Gardien en épreuve facultative, ses deux pluies enchaînées sans pause.
