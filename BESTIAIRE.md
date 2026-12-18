@@ -135,7 +135,7 @@ Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup 
 
 ### Le Fauche-Astre · rang III, Houle (haut du rang) · 13 sur 24
 
-*Duelliste du monde du feu, V63, rendu plus offensif en V64. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
+*Duelliste du monde du feu, V63, rendu plus offensif en V64, saut de survie en V65. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
 
 Il garde ses distances : il court vers l'héroïne si elle s'éloigne et saute en arrière si elle le colle. Il lit sa position et répond par un geste, toujours annoncé par le scintillement de sa lame :
 - fauchage à mi-distance ;
@@ -161,6 +161,8 @@ Chaque geste d'un enchaînement garde son préavis. L'ouverture ne vient qu'à l
 
 Pendant un préavis, un coup porte mais ne l'interrompt pas. Quatre points d'équilibre pris dans ses ouvertures le mettent à genoux 1,6 s ; la lame plantée de la frappe lourde compte double.
 
+**Saut de survie (V65).** Au septième coup reçu d'affilée (moins d'une seconde entre deux coups, un peu moins de la moitié de sa vie), il bondit en arrière, hors d'atteinte : environ 230 px, 51 px de haut. Dos au mur, il se retourne et passe par-dessus l'héroïne. Il n'en fait pas plus d'un toutes les 4 s. Une fois sur deux (sept sur dix en seconde phase), il reprend la main par une charge en retombant. Son petit recul d'espacement est désormais un vrai saut, lui aussi : 29 px de haut, et il se punit.
+
 Il retient les habitudes de l'héroïne sur huit secondes : s'il la voit sauter, il prépare l'ascension ; si elle reste loin, il charge ; si elle se colle, il frappe ou recule. Ses pauses durent 0,75 s, puis 0,5 s sous la moitié de sa vie.
 
 | Critère | Note | Mesure |
@@ -169,7 +171,7 @@ Il retient les habitudes de l'héroïne sur huit secondes : s'il la voit sauter,
 | Marge | 2 | l'arc du fauchage porte à environ 100 px devant lui, pas compris, et monte au-dessus de sa tête ; la charge (380 px) se saute en partant tôt |
 | Densité | 1 | lui, ses arcs, l'onde de choc de la frappe et l'entaille de la charge, jamais plus de trois à la fois |
 | Mobilité | 2 | sauter les charges successives et l'onde, reculer hors des arcs, revenir dans l'ouverture |
-| Endurance | 3 | 16 coups ; plus de 45 s de combat, car les ouvertures n'arrivent qu'en fin d'enchaînement |
+| Endurance | 3 | 16 coups ; plus de 45 s de combat, car les ouvertures n'arrivent qu'en fin d'enchaînement et le saut de survie coupe les longues séries |
 | Sanction | 2 | un cœur, recul ; on recommence à l'entrée de la terrasse |
 | **Total** | **13** | haut du rang III. Deux pics (préavis, endurance), le maximum de la règle 2 ; sous le Gardien (IV), comme le veut la règle 4 |
 

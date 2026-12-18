@@ -440,7 +440,16 @@ def zones(frames, fams):
                 body.append([int(xs.min()) - AX, int(ys.min()) - AY, int(xs.max()) + 1 - AX, int(ys.max()) + 1 - AY])
             else:
                 body.append(None)
-    return {'body': body, 'blade': blade}
+    # Crâne (centre des pixels crème) : repère du corps pour poser les images d'un saut
+    # sur une même trajectoire, sans à-coup d'une pose à l'autre.
+    head = []
+    for name in NAMES:
+        for lab in frames[name]:
+            on = lab >= 0
+            f = np.where(on, fams[np.maximum(lab, 0)], -1)
+            ys, xs = np.nonzero(f == 2)
+            head.append([round(float(xs.mean()) - AX, 1), round(float(ys.mean()) - AY, 1)] if len(xs) else None)
+    return {'body': body, 'blade': blade, 'head': head}
 
 
 def render(frames, pal):

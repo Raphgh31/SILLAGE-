@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V64 du 18 décembre 2026**
+**Salle grise · V65 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v64`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V64 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v65`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V65 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,25 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v64`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V65 · Saut de survie du Fauche-Astre
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie, vitesse réelle puis ralenti](output/faucheastre-saut-v65.mp4) · [Gestes en jeu](output/faucheastre-gestes-v65.mp4) · [Rencontre](output/faucheastre-v65.mp4) · [Archive V64](versions/v64/index.html)
+
+Demande du joueur : on pouvait enchaîner presque sans fin les coups (chaque coup reçu en garde le faisait flancher, puis il se remettait en garde, et ainsi de suite). Au bout d'un certain nombre de coups, un peu moins de la moitié de sa vie, il doit s'arracher de l'enchaînement par un saut arrière cohérent, fluide et naturel.
+
+- **Déclenchement.** Il compte les coups reçus d'affilée, avec au plus 1 s d'écart entre deux coups (`chainHits`). Au 7e, soit 7 sur 16, un peu moins de la moitié de sa vie, il bondit, au plus une fois toutes les 4 s. Un coup qu'il porte remet le compteur à zéro.
+- **Saut naturel** (`faJump`, `faJumpTick`) :
+  - les poses sont celles de la rangée « recul » de la planche, dans l'ordre du dessinateur ;
+  - le crâne suit une vraie parabole, avec la même gravité que l'héroïne ; chaque image est posée pour que son crâne tombe sur cette trajectoire (`head` dans `faucheastre.json`), si bien que le corps reste continu d'une pose à l'autre ;
+  - élan : le poids bascule en arrière (R2), le corps se ramasse (R3) et pousse, avec de la poussière ;
+  - vol : jambes repliées en montée et au sommet (R4) ; dès que la chute s'amorce, les jambes se tendent vers le sol (R5) ;
+  - réception : contact quand les pieds de l'image touchent le sol, poussière des deux côtés, amorti sur R5 avec une glissade qui s'éteint, puis le poids revient (R2) et la garde se reforme (R6) ;
+  - une ombre au sol, comme celle de l'héroïne, rétrécit et pâlit avec la hauteur.
+- **Saut de survie.** Il bondit à 400 px/s avec une poussée de 400 px/s vers le haut : environ 230 px vers l'arrière et 51 px de haut. Il est intouchable du début de l'élan à la fin de la réception. Dos au mur (moins de 200 px derrière lui), il se retourne et bondit par-dessus l'héroïne : 115 px de haut. Une fois sur deux (sept sur dix en seconde phase), il reprend la main par une charge, préavis compris.
+- **Petit saut d'espacement.** Il remplace l'ancienne glissade du recul et suit le même système : 29 px de haut, sans être intouchable, sans contre-attaque. Il est limité à une fois toutes les 2 s, en garde comme après un coup reçu.
+- **Tests.** `work/checkfauche.py` vérifie en plus, dans les deux sens : pas de saut après 6 coups, saut au 7e, intouchable en l'air, vrai saut en hauteur, retour au sol, au moins 150 px vers l'arrière sur la terrasse, et dos au mur par-dessus l'héroïne. `python verifier.py` passe entièrement.
+- **Films.** `work/filmfauche.py saut` montre sept coups enchaînés puis le saut, et le saut par-dessus dos au mur, à vitesse réelle puis au ralenti ×4. `gestes` montre le petit saut d'espacement.
 
 ## V64 · Fauche-Astre plus dynamique
 

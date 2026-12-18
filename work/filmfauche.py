@@ -79,7 +79,7 @@ if __name__ == '__main__':
 # ---- Films en jeu ----------------------------------------------------------------
 # Servir output sur le port 3000 (ou SILLAGE_URL).
 import base64, io, os
-GESTES = [('repos', 'Garde', 1.8), ('course', 'Course', 1.0), ('recul', 'Saut arrière', .9), ('fauchage', 'Fauchage', 1.6),
+GESTES = [('repos', 'Garde', 1.8), ('course', 'Course', 1.0), ('recul', 'Petit saut d’espacement', .9), ('fauchage', 'Fauchage', 1.6),
           ('frappe', 'Frappe lourde', 2.6), ('ascension', 'Ascension', 2.0), ('charge', 'Charge', 2.4), ('revers', 'Revers', 1.6),
           ('*moisson', 'Enchaînement · Moisson', 2.6), ('*ruee', 'Enchaînement · Ruée', 3.0),
           ('degats', 'Coup reçu', .7), ('desequilibre', 'Déséquilibre', 2.6), ('mort', 'Mort', 3.4)]
@@ -89,7 +89,7 @@ GESTE_JS = r"""(name)=>{
  fa.x=5010;fa.face=-1;fa.cool={};fa.habits=[]
  if(name==='repos'){fa.state='garde';fa.wait=99;faPlay('repos')}
  else if(name==='course'){fa.state='course';faPlay('course');fa.x=5200;px=4600}
- else if(name==='recul'){fa.state='recul';faPlay('recul');fa.from=fa.x;fa.cool.recul=99;px=4990}
+ else if(name==='recul'){fa.state='garde';fa.wait=99;px=4990;faJump('hop')}
  else if(name==='degats'){fa.state='degats';faPlay('degats')}
  else if(name==='desequilibre'){fa.state='desequilibre';faPlay('desequilibre')}
  else if(name==='mort'){fa.state='mort';faPlay('mort');fa.hp=0}
@@ -116,7 +116,7 @@ def _browser(pw):
 
 def gestes():
     from playwright.sync_api import sync_playwright
-    out = OUT / 'faucheastre-gestes-v64.mp4'
+    out = OUT / 'faucheastre-gestes-v65.mp4'
     bold = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans-Bold.ttf'), 26)
     font = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans.ttf'), 20)
     with sync_playwright() as pw:
@@ -190,7 +190,7 @@ RENCONTRE_JS = r"""
 
 def rencontre(seconds=44, slow=(2.0, 9.0)):
     from playwright.sync_api import sync_playwright
-    out = OUT / 'faucheastre-v64.mp4'
+    out = OUT / 'faucheastre-v65.mp4'
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         br, p = _browser(pw)
         p.evaluate(RENCONTRE_JS)
@@ -221,3 +221,71 @@ def rencontre(seconds=44, slow=(2.0, 9.0)):
 
 if __name__ == '__main__' and sys.argv[1] in ('gestes', 'rencontre'):
     {'gestes': gestes, 'rencontre': rencontre}[sys.argv[1]]()
+
+
+# ---- V65 · Saut de survie ---------------------------------------------------------
+SAUT_JS = r"""(kind)=>{
+ window.requestAnimationFrame=()=>0
+ resetRoom();py=0;ground=true;mode='idle';hearts=5;invuln=99;fa.cool={};fa.habits=[]
+ if(kind==='chaine'){fa.x=5080;px=5016;dir=1;fa.face=-1;fa.state='desequilibre';faPlay('desequilibre')}
+ else{fa.x=4690;px=4745;dir=-1;fa.face=1;fa.state='garde';fa.wait=99;faEscape()}
+ window.sauts=0
+ window.shots=(n)=>{const res=[],c=document.querySelector('canvas')
+  for(let j=0;j<n;j++){
+   for(let k=0;k<4;k++){
+    // L'héroïne enchaîne tant qu'il est à portée ; il finit par s'arracher en arrière.
+    // Elle reste devant lui (ses coups la font avancer) et enchaîne sans relâche.
+    keys.delete('ArrowLeft');keys.delete('ArrowRight')
+    if(kind==='chaine'&&fa.state!=='saut'&&!window.sauts&&mode!=='attack'&&ground){
+     const side=Math.sign(px-fa.x)||1,d=Math.abs(px-fa.x)
+     fa.cool.recul=fa.clock
+     if(d<62)keys.add(side>0?'ArrowRight':'ArrowLeft')
+     else{dir=-side;action('attack')}
+    }
+    if(fa.state==='saut')window.sauts=1
+    tick(1/240);invuln=99
+    if(fa.state==='garde')fa.wait=99
+    if(fa.state==='act'){fa.state='garde';faPlay('repos');fa.wait=99}
+    cam=clamp((fa.x+px)/2,4760,5280)
+   }
+   render();res.push(c.toDataURL('image/png').split(',')[1])}
+  return res}
+}"""
+
+
+def saut():
+    from playwright.sync_api import sync_playwright
+    out = OUT / 'faucheastre-saut-v65.mp4'
+    bold = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans-Bold.ttf'), 26)
+    font = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans.ttf'), 20)
+    plans = [('chaine', 'Sept coups enchaînés : il s’arrache en arrière', 3.4), ('mur', 'Dos au mur : il bondit par-dessus l’héroïne', 1.6)]
+    with sync_playwright() as pw:
+        br, p = _browser(pw)
+        clips = []
+        for kind, label, secs in plans:
+            p.evaluate('(' + SAUT_JS + f")('{kind}')")
+            frames = []
+            for _ in range(int(secs * 60 / 20) + 1):
+                frames += p.evaluate('shots(20)')
+            clips.append((label, frames))
+        br.close()
+    proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
+                             '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
+    for slow in (1, 4):
+        for label, frames in clips:
+            for fr in frames:
+                im = Image.open(io.BytesIO(base64.b64decode(fr))).convert('RGB').crop((640 - 380, 210, 640 + 380, 650))
+                d = ImageDraw.Draw(im)
+                d.rectangle((0, 0, im.width, 44), fill=(34, 35, 38))
+                d.text((14, 8), label, font=bold, fill=(245, 245, 240))
+                d.rectangle((0, im.height - 36, im.width, im.height), fill=(34, 35, 38))
+                d.text((14, im.height - 30), 'vitesse réelle' if slow == 1 else 'ralenti ×4', font=font, fill=(255, 200, 120))
+                buf = io.BytesIO(); im.save(buf, 'PNG')
+                for _ in range(slow):
+                    proc.stdin.write(buf.getvalue())
+    proc.stdin.close(); assert proc.wait() == 0
+    print('écrit', out)
+
+
+if __name__ == '__main__' and sys.argv[1] == 'saut':
+    saut()

@@ -4,6 +4,15 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## État de départ
 
+## V65 · Saut de survie du Fauche-Astre
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie](output/faucheastre-saut-v65.mp4) · [Archive V64](versions/v64/index.html)
+
+- **Déclenchement.** Au 7e coup reçu d'affilée (moins de 1 s d'écart), il bondit en arrière, intouchable. Dos au mur, il passe par-dessus l'héroïne.
+- **Saut.** Le crâne suit une parabole (`head` dans `faucheastre.json`), avec les poses de la rangée « recul » dans l'ordre du dessinateur, une réception amortie et une ombre au sol (`faJump`, `faJumpTick` dans `work/fauche.js`).
+- **Petit recul.** Il passe par le même système.
+- **Film.** `work/filmfauche.py saut`.
+
 ## V64 · Fauche-Astre plus dynamique
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre](output/faucheastre-v64.mp4) · [Gestes](output/faucheastre-gestes-v64.mp4) · [Archive V63](versions/v63/index.html)
@@ -103,7 +112,7 @@ Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le 
 
 Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
 
-V64 sur main et sur gh-pages. Fauche-Astre : `work/fauche.js`, `work/faucheastre.py`, `work/checkfauche.py`, `work/filmfauche.py`, `work/echelles.py`, terrasse 4600 à 5440 derrière une porte (`FA_DOOR`). Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61, v62, v63 et v64 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
+V65 sur main et sur gh-pages. Fauche-Astre : `work/fauche.js`, `work/faucheastre.py`, `work/checkfauche.py`, `work/filmfauche.py`, `work/echelles.py`, terrasse 4600 à 5440 derrière une porte (`FA_DOOR`). Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61, v62, v63, v64 et v65 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
 
 ## Développement
 

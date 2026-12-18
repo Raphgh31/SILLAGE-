@@ -126,6 +126,23 @@ with sync_playwright() as pw:
       setup(side,40,true);faStart('fauchage');run(.2);const hp=fa.hp
       place(fa.x+side*34,-side);action('attack');run(.25)
       check(fa.hp<hp&&fa.move==='fauchage','frappé pendant le préavis')
+      // V65 · Saut de survie : six coups d'affilée ne suffisent pas, le septième le fait bondir.
+      const chain=n=>{for(let i=0;i<n&&fa.state!=='saut';i++){if(fa.state==='garde')fa.wait=99;place(fa.x+side*34,-side);action('attack');run(.34)}}
+      setup(side,40,true);fa.x=5000;fa.state='desequilibre';faPlay('desequilibre')
+      chain(6);check(fa.state!=='saut'&&fa.chainHits===6,'pas de saut avant le septième coup ('+fa.chainHits+')')
+      const jx0=fa.x;chain(1);check(fa.state==='saut','saut au septième coup');const hp0=fa.hp
+      // En l'air, il est hors d'atteinte ; il retombe sur ses pieds, loin, sur la terrasse.
+      let tookHit=false,air=0
+      until(()=>{const h=fa.hp;place(px,-side);if(mode!=='attack')action('attack');tick(1/240);if(fa.hp<h)tookHit=true;if(fa.y<-20)air++;return fa.state!=='saut'},2)
+      check(!tookHit&&fa.hp===hp0,'intouchable pendant le saut')
+      check(air>40,'vrai saut en l air')
+      check(fa.y===0&&fa.state!=='saut','retombe au sol')
+      check(Math.abs(fa.x-jx0)>=150&&Math.sign(fa.x-jx0)===-side,'saut en arrière ('+Math.round(fa.x-jx0)+' px)')
+      check(fa.x>=FA_L+40&&fa.x<=FA_R-40,'saut sur la terrasse')
+      // Dos au mur : il se retourne et bondit par-dessus l'héroïne.
+      setup(side,50,true);fa.x=side>0?FA_R-60:FA_L+60;place(fa.x-side*50,side);fa.face=-side
+      faEscape();until(()=>fa.state!=='saut',2)
+      check(Math.sign(fa.x-px)===-side&&Math.abs(fa.x-px)>40,'dos au mur, par-dessus l héroïne')
       // Seize coups : il s'effondre en braises, puis disparaît.
       setup(side,40,true);fa.hp=1;fa.state='garde';place(fa.x+side*34,-side);action('attack');run(.4)
       check(fa.state==='mort','mort');run(4);check(fa.state==='gone','disparition')
@@ -144,6 +161,6 @@ with sync_playwright() as pw:
     for side, tells in res:
         print(f'sens {side:+d} : gestes choisis selon la position, préavis ' +
               ', '.join(f'{k} {v} ms' for k, v in tells.items()) +
-              ' ; ruée en aller-retour, charge à 980 px/s et son entaille, arc blanc qui blesse, coups, onde, saut, déséquilibre, mort vérifiés')
+              ' ; saut de survie au septième coup (intouchable, retombe au sol, par-dessus l héroïne dos au mur), ruée en aller-retour, charge à 980 px/s et son entaille, arc blanc qui blesse, coups, onde, saut, déséquilibre, mort vérifiés')
     print('Combat libre de 30 s : le Fauche-Astre reste sur sa terrasse.')
     br.close()
