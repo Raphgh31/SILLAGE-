@@ -81,6 +81,7 @@ if __name__ == '__main__':
 import base64, io, os
 GESTES = [('repos', 'Garde', 1.8), ('course', 'Course', 1.0), ('recul', 'Saut arrière', .9), ('fauchage', 'Fauchage', 1.6),
           ('frappe', 'Frappe lourde', 2.6), ('ascension', 'Ascension', 2.0), ('charge', 'Charge', 2.4), ('revers', 'Revers', 1.6),
+          ('*moisson', 'Enchaînement · Moisson', 2.6), ('*ruee', 'Enchaînement · Ruée', 3.0),
           ('degats', 'Coup reçu', .7), ('desequilibre', 'Déséquilibre', 2.6), ('mort', 'Mort', 3.4)]
 GESTE_JS = r"""(name)=>{
  window.requestAnimationFrame=()=>0
@@ -92,9 +93,14 @@ GESTE_JS = r"""(name)=>{
  else if(name==='degats'){fa.state='degats';faPlay('degats')}
  else if(name==='desequilibre'){fa.state='desequilibre';faPlay('desequilibre')}
  else if(name==='mort'){fa.state='mort';faPlay('mort');fa.hp=0}
- else{faStart(name);fa.face=-1;if(name==='revers')px=5090;if(name==='charge')px=4800}
+ else if(name[0]==='*'){px=name==='*ruee'?4780:4850;faPattern(name.slice(1))}
+ // Revers : en jeu il se retourne vers l'héroïne passée derrière lui ; il fait donc face à elle.
+ else if(name==='revers'){px=4930;faStart('revers')}
+ else{faStart(name);fa.face=-1;if(name==='charge')px=4800}
  window.shots=(n)=>{const res=[],c=document.querySelector('canvas')
-  for(let j=0;j<n;j++){for(let k=0;k<4;k++){tick(1/240);if(fa.state==='garde'&&name!=='repos')fa.wait=99;invuln=99;cam=4960}
+  for(let j=0;j<n;j++){for(let k=0;k<4;k++){tick(1/240);if(fa.state==='garde'&&name!=='repos')fa.wait=99;invuln=99;
+   // Charges : la caméra suit le Fauche-Astre pour qu'il reste dans le cadre.
+   cam=name==='charge'||name==='*ruee'?clamp(fa.x,4780,5260):4960}
    render();res.push(c.toDataURL('image/png').split(',')[1])}
   return res}
 }"""
@@ -110,7 +116,7 @@ def _browser(pw):
 
 def gestes():
     from playwright.sync_api import sync_playwright
-    out = OUT / 'faucheastre-gestes-v63.mp4'
+    out = OUT / 'faucheastre-gestes-v64.mp4'
     bold = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans-Bold.ttf'), 26)
     font = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans.ttf'), 20)
     with sync_playwright() as pw:
@@ -158,12 +164,14 @@ RENCONTRE_JS = r"""
   for(let j=0;j<20;j++){
    keys.delete('ArrowRight');keys.delete('ArrowLeft')
    const d=Math.abs(fa.x-px),to=Math.sign(fa.x-px)||1,r=role()
-   const away=()=>{if(ground)keys.add(to>0?'ArrowLeft':'ArrowRight')},close=()=>{if(ground)keys.add(to>0?'ArrowRight':'ArrowLeft')}
+   const cornered=(to>0&&px<FA_L+90)||(to<0&&px>FA_R-90)
+   // Dos au mur : elle passe par-dessus lui au lieu de reculer.
+   const away=()=>{if(!ground)return;if(cornered){keys.add(to>0?'ArrowRight':'ArrowLeft');if(d<120)jumpPress()}else keys.add(to>0?'ArrowLeft':'ArrowRight')},close=()=>{if(ground)keys.add(to>0?'ArrowRight':'ArrowLeft')}
    const wave=fa.shocks.some(w=>[-1,1].some(s=>Math.abs(w.x+s*(10+w.t*320)-px)<46&&w.t<.5))
    if(hearts<3)hearts=5
    if(fa.state==='gone'||fa.state==='mort'){}
    else if(wave){if(ground)jumpPress()}
-   else if(fa.state==='act'&&fa.move==='charge'&&(r==='dash'||r==='tell')){if(r==='dash'&&ground&&d<95)jumpPress()}
+   else if(fa.state==='act'&&fa.move==='charge'&&(r==='dash'||r==='tell')){if(r==='dash'&&ground&&d<170)jumpPress()}
    else if(fa.state==='act'&&(r==='tell'||r==='hit')){if(d<175)away()}
    else if(r==='open'||fa.state==='desequilibre'||fa.state==='degats'){
     if(d<64){if(mode!=='attack'&&ground){dir=to;action('attack')}}else close()
@@ -180,9 +188,9 @@ RENCONTRE_JS = r"""
 """
 
 
-def rencontre(seconds=34, slow=(2.0, 9.0)):
+def rencontre(seconds=44, slow=(2.0, 9.0)):
     from playwright.sync_api import sync_playwright
-    out = OUT / 'faucheastre-v63.mp4'
+    out = OUT / 'faucheastre-v64.mp4'
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         br, p = _browser(pw)
         p.evaluate(RENCONTRE_JS)

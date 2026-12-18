@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V63 du 18 décembre 2026**
+**Salle grise · V64 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v63`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V63 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v64`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V64 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +15,36 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v63`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V64 · Fauche-Astre plus dynamique
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v64.mp4) · [Gestes et enchaînements en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v64.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V63](versions/v63/index.html)
+
+Demande du joueur : un Fauche-Astre beaucoup plus dynamique, avec plus de charges, des coups plus rapides et plus grands, des zones de lame blanches comme celles de l'héroïne et des enchaînements plus vivants. Puis une charge plus rapide et plus « scindante ».
+
+- **Arcs blancs** (`FA_ARCS`) :
+  - un croissant plein, de la couleur des arcs de l'héroïne (#fff8ea), tracé au pixel ;
+  - il se dessine pendant le coup puis s'efface par la queue ;
+  - il est épais au milieu, effilé aux pointes, et plus grand que le sprite ;
+  - la zone blanche est la zone qui blesse ;
+  - un arc par coup : fauchage (devant lui), revers (tout autour), ascension (montant), frappe (jusqu'au sol), coupe de sortie de la charge.
+- **Gestes plus vifs.** Préavis de 0,46 à 0,57 s (contre 0,48 à 0,82), toujours au-dessus des 0,45 s du bestiaire. Coups plus brefs, pas en avant plus longs (46 px au fauchage). Pauses de 0,75 s, puis 0,5 s en seconde phase. Course à 240 px/s.
+- **Charge scindante.** Elle file à 980 px/s sur 380 px et dépasse l'héroïne de 110 px. Une entaille blanche effilée suit la pointe de la lame sur toute la trajectoire, reste un instant puis s'efface depuis son départ. Au freinage, un croissant vertical tranche devant lui. Elle est choisie de loin comme à mi-distance.
+- **Enchaînements** (`FA_PATTERNS`) :
+  - Moisson : fauchage, fauchage, revers ;
+  - Ruée : charges en aller-retour ;
+  - Tempête : frappe, fauchage ;
+  - Ciel : ascension, frappe ;
+  - Brèche : recul, charge ;
+  - Éclair : charge, fauchage.
+
+  Chaque geste garde son préavis, et la suite s'adapte à la position de l'héroïne : le revers ne part que si elle est derrière lui, sinon une frappe ou un fauchage. L'ouverture vient à la fin. En seconde phase, la ruée fait trois passages et la moisson un fauchage de plus.
+- **Lame plantée.** L'ouverture après la frappe lourde passe à 1 s (0,84 s la rendait impossible à punir deux fois).
+- **Tests.** `work/checkfauche.py` vérifie en plus, dans les deux sens : la ruée en aller-retour, la charge à 980 px/s et son entaille, et l'arc blanc qui blesse au-delà de la lame. `python verifier.py` passe entièrement.
+- **Films** (`work/filmfauche.py`) :
+  - `gestes` montre aussi Moisson et Ruée ;
+  - `rencontre` est jouée par le pilote automatique, qui saute plus tôt la charge et passe par-dessus le Fauche-Astre quand il a le dos au mur. Il ne l'achève pas en 44 s.
+- **Bestiaire.** 13 sur 24, en haut du rang III (Houle). L'endurance monte à 3. Son rythme est déjà celui de la Tempête : les essais diront s'il faut le reclasser.
 
 ## V63 · Fauche-Astre, duelliste du monde du feu
 

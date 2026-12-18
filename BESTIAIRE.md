@@ -133,47 +133,64 @@ En seconde phase (14 coups restants), il joue une fois sur trois l'animation ent
 
 Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
 
-### Le Fauche-Astre · rang III, Houle · 12 sur 24
+### Le Fauche-Astre · rang III, Houle (haut du rang) · 13 sur 24
 
-*Duelliste du monde du feu, V63. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
+*Duelliste du monde du feu, V63, rendu plus offensif en V64. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
 
 Il garde ses distances : il court vers l'héroïne si elle s'éloigne et saute en arrière si elle le colle. Il lit sa position et répond par un geste, toujours annoncé par le scintillement de sa lame :
 - fauchage à mi-distance ;
 - frappe lourde au contact ;
 - ascension contre un saut ;
-- charge de loin ;
+- charge, de loin comme à mi-distance ;
 - revers si l'on passe derrière lui.
 
-Pendant un préavis, un coup porte mais ne l'interrompt pas. Chaque geste laisse une ouverture. Quatre points d'équilibre pris dans ses ouvertures le mettent à genoux 1,6 s ; la lame plantée de la frappe lourde compte double.
+V64 : ses coups tracent de grands arcs blancs, comme ceux de l'héroïne. La zone blanche est la zone qui blesse, bien au-delà de la lame dessinée. Sa charge file à 980 px/s sur 380 px et laisse une entaille blanche sur toute sa trajectoire ; au freinage, un croissant vertical tranche devant lui.
 
-Il retient les habitudes de l'héroïne sur huit secondes. Si elle saute beaucoup, il prépare plus souvent l'ascension. Si elle reste loin, il charge. Si elle se colle, il frappe ou recule. Sous la moitié de sa vie, ses pauses passent de 1,2 à 0,8 s. Si l'héroïne franchit un fauchage, il enchaîne un revers ; si elle franchit une charge, une ascension.
+Il enchaîne souvent ses gestes :
+
+| Enchaînement | Gestes |
+| --- | --- |
+| Moisson | fauchage, fauchage, revers (un fauchage de plus en seconde phase) |
+| Ruée | charges en aller-retour (trois en seconde phase) |
+| Tempête | frappe lourde puis fauchage |
+| Ciel | ascension puis frappe lourde |
+| Brèche | saut arrière puis charge |
+| Éclair | charge puis fauchage |
+
+Chaque geste d'un enchaînement garde son préavis. L'ouverture ne vient qu'à la fin.
+
+Pendant un préavis, un coup porte mais ne l'interrompt pas. Quatre points d'équilibre pris dans ses ouvertures le mettent à genoux 1,6 s ; la lame plantée de la frappe lourde compte double.
+
+Il retient les habitudes de l'héroïne sur huit secondes : s'il la voit sauter, il prépare l'ascension ; si elle reste loin, il charge ; si elle se colle, il frappe ou recule. Ses pauses durent 0,75 s, puis 0,5 s sous la moitié de sa vie.
 
 | Critère | Note | Mesure |
 | --- | --- | --- |
-| Préavis | 3 | revers 0,48 s ; ascension 0,55 s ; fauchage 0,59 s ; frappe et charge 0,81 à 0,82 s |
-| Marge | 2 | le fauchage porte à environ 100 px devant lui, pas compris ; la charge (280 px) se saute |
-| Densité | 1 | lui et l'onde de choc de la frappe, qui file des deux côtés |
-| Mobilité | 2 | sauter la charge et l'onde, reculer hors de portée, revenir dans l'ouverture |
-| Endurance | 2 | 16 coups, une trentaine de secondes de combat bien mené |
+| Préavis | 3 | revers 0,46 s ; ascension 0,47 s ; fauchage 0,48 s ; charge 0,56 s ; frappe 0,57 s |
+| Marge | 2 | l'arc du fauchage porte à environ 100 px devant lui, pas compris, et monte au-dessus de sa tête ; la charge (380 px) se saute en partant tôt |
+| Densité | 1 | lui, ses arcs, l'onde de choc de la frappe et l'entaille de la charge, jamais plus de trois à la fois |
+| Mobilité | 2 | sauter les charges successives et l'onde, reculer hors des arcs, revenir dans l'ouverture |
+| Endurance | 3 | 16 coups ; plus de 45 s de combat, car les ouvertures n'arrivent qu'en fin d'enchaînement |
 | Sanction | 2 | un cœur, recul ; on recommence à l'entrée de la terrasse |
-| **Total** | **12** | rang III. Un seul pic (le préavis du revers), comme le veut la règle 2 ; sous le Gardien (IV), comme le veut la règle 4 |
+| **Total** | **13** | haut du rang III. Deux pics (préavis, endurance), le maximum de la règle 2 ; sous le Gardien (IV), comme le veut la règle 4 |
 
-| Geste | Images | Préavis | Réponse attendue | Ouverture |
+Son rythme (pauses sous 1,5 s, enchaînements) est déjà celui de la Tempête. Seuls ses préavis et sa vie le gardent en Houle. Les essais de jeu diront s'il faut le reclasser (règle 6).
+
+| Geste | Images | Préavis | Réponse attendue | Ouverture (geste seul) |
 | --- | --- | --- | --- | --- |
-| Fauchage | fauchage 1 à 6 | 0,59 s | reculer ou sauter | 0,38 s, puis la garde |
-| Frappe lourde | frappe 1 à 6, onde au sol | 0,81 s | s'écarter, sauter l'onde | 1,16 s, lame plantée |
-| Ascension | ascension 1 à 6 | 0,55 s | ne pas lui tomber dessus | 0,55 s, accroupi |
-| Charge | charge 1 à 6 | 0,82 s | la sauter | 0,39 s après le freinage |
-| Revers | revers 2 à 6 | 0,48 s | frapper deux fois puis partir ; il attend 3,5 s avant d'en refaire un | 0,31 s |
+| Fauchage | fauchage 1 à 6, arc blanc | 0,48 s | reculer hors de l'arc | 0,29 s |
+| Frappe lourde | frappe 1 à 6, arc et onde au sol | 0,57 s | s'écarter, sauter l'onde | 1 s, lame plantée |
+| Ascension | ascension 1 à 6, arc montant | 0,47 s | ne pas lui tomber dessus | 0,38 s, accroupi |
+| Charge | charge 1 à 6, entaille, coupe de sortie | 0,56 s | la sauter tôt | 0,32 s après le freinage |
+| Revers | revers 2 à 6, arc tournant | 0,46 s | frapper deux fois puis partir | 0,24 s |
 | Déséquilibre | déséquilibre 1 à 6 | — | frapper librement | 1,6 s à genoux |
 
-Fluidité : la deuxième image du déséquilibre, une pose à demi penchée, sert d'intermédiaire entre la garde et l'accroupi, à l'aller comme au retour (ascension, charge, frappe, revers, déséquilibre). Les pas en avant, la charge et le saut arrière sont portés par le jeu.
+Fluidité : la deuxième image du déséquilibre, une pose à demi penchée, sert d'intermédiaire entre la garde et l'accroupi, à l'aller comme au retour. Les pas en avant, la charge et le saut arrière sont portés par le jeu.
 
-**Pour le rendre plus accessible** (vers II) : 10 coups, aucun préavis sous 0,7 s, pas d'enchaînement.
-**Pour une version Tempête** : enchaînements dès le début, pauses de 0,5 s, revers sans délai.
+**Pour le rendre plus accessible** (vers II) : 10 coups, aucun préavis sous 0,7 s, pas d'enchaînement, arcs réduits à la lame.
+**Pour une version Tempête** : enchaînements sans pause, pauses de 0,4 s, revers sans délai.
 
 Fichiers :
-- `work/fauche.js` : comportement ;
+- `work/fauche.js` : comportement, arcs, entaille, enchaînements ;
 - `work/faucheastre.py` : relecture, netteté, stabilisation, zones de contact ;
 - `work/checkfauche.py` : contrôles ;
 - `work/filmfauche.py` : films ;

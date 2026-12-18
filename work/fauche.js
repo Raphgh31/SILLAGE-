@@ -7,6 +7,9 @@
 // un saut, charge de loin, revers si on passe derrière lui. Chaque geste laisse
 // une ouverture ; quatre coups placés dans ses ouvertures le mettent à genoux.
 // En test automatique et dans les modes d'essai, il n'apparaît qu'avec ?fauche.
+// V64 · Plus dynamique : gestes plus vifs, arcs de lame blancs comme ceux de
+// l'héroïne (la zone blanche est la zone qui blesse), charges plus fréquentes et
+// enchaînements (moisson, ruée, tempête, ciel, brèche, éclair).
 const FA=meta.fauche,FAS=1,FA_HP=16,FA_L=4600,FA_R=5440,FA_START=5150
 // Image de la planche : rangée × 6 + colonne. PLOIE : pose à demi penchée du
 // déséquilibre, reprise comme intermédiaire entre la garde et l'accroupi.
@@ -20,26 +23,48 @@ const FA_MOVES={
  repos:[[0,150],[1,150],[2,150],[3,150],[4,150],[5,150]].map(([c,ms])=>[FR('repos',c),ms]),
  course:[0,1,2,3,4,5].map(c=>[FR('course',c),85]),
  recul:[[0,50],[1,60],[2,70],[3,80],[4,80],[5,90]].map(([c,ms])=>[FR('recul',c),ms]),
- fauchage:[[FR('fauchage',0),70],[FR('fauchage',1),520,'tell'],[FR('fauchage',2),60,'hit',26],[FR('fauchage',3),110,'hit',12],
-  [FR('fauchage',4),220,'open'],[FR('fauchage',5),160,'open']],
- ascension:[[FR('ascension',0),60],[PLOIE,70],[FR('ascension',1),420,'tell'],[FR('ascension',2),60,'hit',6],[FR('ascension',3),130,'hit'],
-  [FR('ascension',4),460,'open'],[PLOIE,90,'open'],[FR('ascension',5),100]],
- charge:[[FR('charge',0),60],[PLOIE,80],[FR('charge',1),280,'tell'],[FR('charge',2),400,'tell'],[FR('charge',3),9999,'dash'],
-  [FR('charge',4),240,'brake'],[FR('charge',4),300,'open'],[PLOIE,90,'open'],[FR('charge',5),100]],
- frappe:[[FR('frappe',0),90],[FR('frappe',1),200,'tell'],[FR('frappe',2),520,'tell'],[FR('frappe',3),60,'hit',14],
-  [FR('frappe',4),560,'open'],[FR('frappe',4),500,'open'],[PLOIE,100,'open'],[FR('frappe',5),110]],
- revers:[[FR('revers',1),150,'tell'],[FR('revers',2),330,'tell'],[FR('revers',3),70,'hit',8],[FR('revers',4),150,'hit'],
-  [FR('revers',4),220,'open'],[PLOIE,90,'open'],[FR('revers',5),100]],
+ fauchage:[[FR('fauchage',0),50],[FR('fauchage',1),430,'tell'],[FR('fauchage',2),45,'hit',46],[FR('fauchage',3),90,'hit',18],
+  [FR('fauchage',4),170,'open'],[FR('fauchage',5),120,'open']],
+ ascension:[[FR('ascension',0),50],[PLOIE,60],[FR('ascension',1),360,'tell'],[FR('ascension',2),50,'hit',10],[FR('ascension',3),110,'hit'],
+  [FR('ascension',4),300,'open'],[PLOIE,80,'open'],[FR('ascension',5),90]],
+ charge:[[FR('charge',0),50],[PLOIE,60],[FR('charge',1),200,'tell'],[FR('charge',2),250,'tell'],[FR('charge',3),9999,'dash'],
+  [FR('charge',4),150,'brake'],[FR('charge',4),240,'open'],[PLOIE,80,'open'],[FR('charge',5),90]],
+ frappe:[[FR('frappe',0),70],[FR('frappe',1),170,'tell'],[FR('frappe',2),330,'tell'],[FR('frappe',3),50,'hit',22],
+  [FR('frappe',4),520,'open'],[FR('frappe',4),400,'open'],[PLOIE,90,'open'],[FR('frappe',5),90]],
+ revers:[[FR('revers',1),140,'tell'],[FR('revers',2),320,'tell'],[FR('revers',3),60,'hit',14],[FR('revers',4),120,'hit'],
+  [FR('revers',4),160,'open'],[PLOIE,80,'open'],[FR('revers',5),90]],
  degats:[[FR('degats',1),60],[FR('degats',2),70],[FR('degats',3),70],[FR('degats',4),70],[FR('degats',5),80]],
  desequilibre:[[FR('desequilibre',0),70],[PLOIE,90],[FR('desequilibre',2),110],[FR('desequilibre',3),1500,'down'],
   [FR('desequilibre',4),160,'down'],[PLOIE,110],[FR('desequilibre',5),100]],
  mort:[[FR('mort',0),110],[FR('mort',1),130],[FR('mort',2),150],[FR('mort',3),220],[FR('mort',4),320],[FR('mort',5),9999]]
 }
-// Réglages : préavis toujours au-dessus de 0,45 s (fauchage 0,59, ascension 0,55,
-// charge 0,82, frappe 0,81, revers 0,48), pauses plus courtes en seconde phase.
-const FA_PAUSE=[1.2,.8],FA_RUN=190,FA_DASH=500,FA_KEEP=118
+// Réglages : préavis toujours au-dessus de 0,45 s (revers 0,46, ascension 0,47,
+// fauchage 0,48, charge 0,56, frappe 0,57), pauses plus courtes en seconde phase.
+// Charge scindante : 980 px/s sur 380 px, une entaille blanche sur toute sa trajectoire.
+const FA_PAUSE=[.75,.5],FA_RUN=240,FA_DASH=980,FA_DASH_RUN=380,FA_KEEP=120
+// Arcs de lame, dans le repère du Fauche-Astre (x vers l'avant, y vers le haut négatif) :
+// centre, rayon, épaisseur, angles de départ et d'arrivée (degrés, y vers le bas),
+// durée du tracé et de l'effacement (ms). Même blanc que les arcs de l'héroïne.
+const FA_ARCS={
+ fauchage:{cx:24,cy:-46,R:78,w:30,a0:-125,a1:45,sweep:100,fade:150},
+ // Coupe de sortie de la charge : un croissant vertical qui tranche devant lui.
+ charge:{cx:18,cy:-38,R:66,w:24,a0:-70,a1:62,sweep:70,fade:150},
+ revers:{cx:-2,cy:-48,R:84,w:28,a0:160,a1:385,sweep:130,fade:150},
+ ascension:{cx:14,cy:-44,R:82,w:30,a0:70,a1:-135,sweep:110,fade:160},
+ frappe:{cx:22,cy:-46,R:82,w:34,a0:-125,a1:78,sweep:90,fade:180}
+}
+const FA_ARC_INK='#fff8ea'
+// Enchaînements : chaque geste garde son préavis, l'ouverture vient à la fin.
+const FA_PATTERNS={
+ moisson:['fauchage','fauchage','revers'],
+ ruee:['charge','charge'],
+ tempete:['frappe','fauchage'],
+ ciel:['ascension','frappe'],
+ breche:['recul','charge'],
+ eclair:['charge','fauchage']
+}
 const fa={state:'off',move:'repos',k:0,t:0,x:FA_START,face:-1,hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,
- posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:''}
+ posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:''}
 foes.push({bar:()=>fa.bar,hp:()=>fa.hp,lag:()=>fa.lag,max:FA_HP,fill:'#e8952a',top:'#fbc45d',chip:'#f1e3cc'})
 // Porte de la terrasse : là où se dressait le mur du fond, elle s'ouvre quand le
 // Bretteur tombe (ou d'emblée avec ?fauche).
@@ -51,7 +76,7 @@ function faDoor(open){
 }
 function faucheReset(){
  Object.assign(fa,{state:(navigator.webdriver||faQuiet)&&!faTest?'off':'wait',move:'repos',k:0,t:0,x:FA_START,face:-1,
-  hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:''})
+  hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',cut:null})
  fa.struck=new Set()
  // Avec ?fauche, on arrive directement sur la terrasse : le Bretteur n'y est pas.
  if(faTest&&typeof duel!=='undefined')duel.state='gone'
@@ -77,29 +102,50 @@ function faSees(){return px>FA_L+20&&Math.abs(px-fa.x)<360&&py>-260}
 function faHabit(kind){fa.habits.push({kind,t:fa.clock})}
 function faCount(kind){return fa.habits.filter(h=>h.kind===kind&&fa.clock-h.t<8).length}
 function faStart(name){
+ if(name==='recul'){fa.state='recul';faPlay('recul');fa.from=fa.x;fa.face=faToward();fa.cool.recul=fa.clock;return}
  fa.state='act';fa.face=faToward();faPlay(name);fa.last=name;fa.chain=''
  fa.cool[name]=fa.clock
  if(name==='charge'){fa.run=0;fa.from=fa.x;bossSound('charge',.6)}
  else if(name==='frappe')bossSound('growl',.55)
  else bossSound('glint',.55)
 }
+// Un enchaînement : le premier geste part, les suivants attendent dans la file.
+function faPattern(name){
+ fa.pattern=name;fa.queue=FA_PATTERNS[name].slice(1)
+ // Seconde phase : la ruée fait trois passages, la moisson repart d'un fauchage.
+ if(faPhase2()&&name==='ruee')fa.queue.push('charge')
+ if(faPhase2()&&name==='moisson')fa.queue.push('fauchage')
+ faStart(FA_PATTERNS[name][0])
+}
+// Geste suivant de la file, adapté à la position de l'héroïne à cet instant.
+function faNext(){
+ let n=fa.queue.shift()
+ const d=Math.abs(px-fa.x),behind=Math.sign(px-fa.x)!==fa.face
+ if(n==='revers'&&!(behind&&d<110))n=d<80?'frappe':'fauchage'
+ if(n==='ascension'&&!faAir())n=d<80?'frappe':'fauchage'
+ if(n==='fauchage'&&d>200)n='charge'
+ faStart(n)
+}
 function faDecide(){
  const d=Math.abs(px-fa.x),p2=faPhase2(),air=faAir()
- const ready=n=>fa.clock-(fa.cool[n]??-99)>({revers:3.5,ascension:2.2,charge:2.4,frappe:1.6,fauchage:.9})[n]
+ const ready=n=>fa.clock-(fa.cool[n]??-99)>({revers:2.4,ascension:1.6,charge:1.2,frappe:1.2,fauchage:.6})[n]
+ fa.queue=[];fa.pattern=''
  // Il lit d'abord la position : derrière lui, au-dessus de lui.
  if(Math.sign(px-fa.x)!==fa.face&&d<96&&ready('revers'))return faStart('revers')
- if(air&&d<110&&ready('ascension'))return faStart('ascension')
+ if(air&&d<110&&ready('ascension'))return rand()<.5?faPattern('ciel'):faStart('ascension')
  const jumps=faCount('jump'),far=faCount('far'),close=faCount('close')
- const options=d<72?[['frappe',4+close],['fauchage',1.5],['recul',1.2+close*.5]]:
-  d<165?[['fauchage',4],['frappe',1],['ascension',jumps*1.2]]:
-  [['charge',3+far],['course',2]]
- const weight=([n,w])=>!ready(n)&&n!=='course'&&n!=='recul'?0:n===fa.last?w*.35:w
+ // Choix pondérés : gestes seuls ou enchaînements (préfixe « * »).
+ const options=d<72?[['frappe',3+close],['*tempete',3],['fauchage',1],['*breche',1.5+close*.5]]:
+  d<170?[['fauchage',2],['*moisson',3.5],['charge',2],['*eclair',2],['frappe',.6],['ascension',jumps*1.2]]:
+  [['*ruee',3+far],['charge',2],['*eclair',1.5],['course',1]]
+ const base=n=>n[0]==='*'?FA_PATTERNS[n.slice(1)][0]:n
+ const weight=([n,w])=>!ready(base(n))&&n!=='course'&&base(n)!=='recul'?0:n===fa.last?w*.35:w
  const total=options.reduce((a,o)=>a+weight(o),0)
  if(total<=0){fa.state='garde';fa.wait=.25;return}
  let x=rand()*total
  for(const o of options)if((x-=weight(o))<=0){
   if(o[0]==='course'){fa.state='course';faPlay('course');return}
-  if(o[0]==='recul'){fa.state='recul';faPlay('recul');fa.from=fa.x;return}
+  if(o[0][0]==='*'){fa.last=o[0];return faPattern(o[0].slice(1))}
   return faStart(o[0])
  }
 }
@@ -157,18 +203,24 @@ function faucheTick(dt){
   // Saut arrière : 64 px vers l'arrière, dos à la paroi il s'arrête.
   const u=clamp((fa.k*70+fa.t)/430,0,1)
   fa.x=clamp(fa.from-fa.face*64*(u*(2-u)),FA_L+40,FA_R-40)
-  if(done){faGuard(faPhase2()?.25:.45)}
+  if(done){if(fa.queue.length)faNext();else faGuard(faPhase2()?.25:.45)}
  }else if(fa.state==='act'){
   if(role==='dash'){
-   // Charge : traverse jusqu'à 280 px, dépasse l'héroïne de 60 px, s'arrête au mur.
-   if(before!==fa.k){bossSound('rush',.85);faDust(fa.x-fa.face*20,6,-fa.face)}
+   // Charge : traverse jusqu'à 380 px, dépasse l'héroïne de 110 px, s'arrête au mur.
+   // L'entaille suit la pointe de la lame.
+   if(before!==fa.k){bossSound('rush',.95);faDust(fa.x-fa.face*20,6,-fa.face);fa.cut={x0:fa.x+fa.face*40,x1:fa.x+fa.face*60,face:fa.face,t:0,live:true}}
    const v=FA_DASH*dt
    fa.x=clamp(fa.x+fa.face*v,FA_L+40,FA_R-40);fa.run+=v
    if(Math.random()<dt*20)faDust(fa.x-fa.face*24,1,-fa.face)
-   const past=(fa.x-px)*fa.face>60
-   if(fa.run>280||past||fa.x<=FA_L+40||fa.x>=FA_R-40){fa.k++;fa.t=0;faDust(fa.x+fa.face*18,7,fa.face);bossSound('wave',.35)}
+   if(fa.cut)fa.cut.x1=fa.x+fa.face*62
+   const past=(fa.x-px)*fa.face>110
+   if(fa.run>FA_DASH_RUN||past||fa.x<=FA_L+40||fa.x>=FA_R-40){
+    fa.k++;fa.t=0;faDust(fa.x+fa.face*18,7,fa.face);bossSound('swish',.9)
+    if(fa.cut)fa.cut.live=false
+    fa.arcs.push({...FA_ARCS.charge,face:fa.face,t:0,hit:false})
+   }
   }else if(role==='brake'){
-   fa.x=clamp(fa.x+fa.face*FA_DASH*.35*(1-fa.t/step[1])*dt,FA_L+40,FA_R-40)
+   fa.x=clamp(fa.x+fa.face*FA_DASH*.25*(1-fa.t/step[1])*dt,FA_L+40,FA_R-40)
   }
   // Frappe lourde : à l'impact, une onde de choc file au sol des deux côtés.
   if(fa.move==='frappe'&&before<4&&fa.k>=4){
@@ -176,7 +228,12 @@ function faucheTick(dt){
    fa.shocks.push({x:tipX,t:0});shake(.25,3);bossSound('slam',.95)
    for(let i=0;i<10;i++)fa.fx.push({x:tipX+(rand()-.5)*14,y:-2,vx:(rand()-.5)*160,vy:-60-rand()*120,t:0,life:.35+rand()*.25,kind:'spark'})
   }
-  if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit')bossSound(fa.move==='revers'||fa.move==='ascension'?'spin':'swish',.85)
+  if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit'){
+   bossSound(fa.move==='revers'||fa.move==='ascension'?'spin':'swish',.85)
+   if(FA_ARCS[fa.move])fa.arcs.push({...FA_ARCS[fa.move],face:fa.face,t:0,hit:false})
+  }
+  // Enchaînement : la suite part dès la fin de la lame, sans ouverture intermédiaire.
+  if(fa.queue.length&&(role==='open'||done)){faNext();return}
   if(done){
    // Seconde phase : si l'héroïne a franchi le fauchage ou la charge, il enchaîne.
    const behind=Math.sign(px-fa.x)!==fa.face&&Math.abs(px-fa.x)<140
@@ -248,8 +305,33 @@ function strikeFauche(){
 function faDust(x,n,side){
  for(let i=0;i<n;i++)fa.fx.push({x:x+(rand()-.5)*10,y:-1,vx:side*(20+rand()*80),vy:-15-rand()*45,t:0,life:.4+rand()*.3,kind:'dust'})
 }
+// Point du monde dans l'arc blanc ? u : position le long de l'arc (0 départ, 1 arrivée).
+function faArcAt(a,wx,wy){
+ const cx=fa.x+a.face*a.cx,dx=(wx-cx)*a.face,dy=wy-a.cy,r=Math.hypot(dx,dy)
+ if(r>a.R||r<a.R-a.w||wy>0)return false
+ let th=Math.atan2(dy,dx)*180/Math.PI
+ const lo=Math.min(a.a0,a.a1),hi=Math.max(a.a0,a.a1)
+ while(th<lo)th+=360
+ while(th>hi&&th-360>=lo)th-=360
+ if(th<lo||th>hi)return false
+ const u=(th-a.a0)/(a.a1-a.a0)
+ const head=clamp(a.t*1000/a.sweep,0,1),tail=clamp((a.t*1000-a.sweep)/a.fade,0,1)
+ if(u>head||u<tail)return false
+ // Croissant : épais au milieu, effilé aux deux pointes.
+ return r>=a.R-a.w*Math.pow(Math.sin(Math.PI*u),.7)
+}
 function faEffects(dt){
  const box=playerBox()
+ for(const a of fa.arcs){
+  a.t+=dt
+  // La zone blanche blesse tant qu'elle se trace et au début de son effacement.
+  if(!a.hit&&a.t*1000<a.sweep+a.fade*.5&&fa.state==='act'){
+   for(let y=box.t;y<=box.b&&!a.hit;y+=4)for(let x=box.l;x<=box.r;x+=4)if(faArcAt(a,x,y)){a.hit=true;hurtPlayer(fa.x);break}
+  }
+ }
+ fa.arcs=fa.arcs.filter(a=>a.t*1000<a.sweep+a.fade)
+ // Entaille : elle reste un instant après la charge, puis s'efface depuis son départ.
+ if(fa.cut&&!fa.cut.live&&(fa.cut.t+=dt)>.32)fa.cut=null
  for(const w of fa.shocks){
   w.t+=dt
   for(const side of [-1,1]){
@@ -285,6 +367,29 @@ function faucheDraw(ox,oy){
 }
 function faucheFront(ox,oy){
  if(!FA||fa.state==='off')return
+ // Arcs de lame : aplat blanc au pixel près, comme ceux de l'héroïne.
+ for(const a of fa.arcs){
+  const cx=fa.x+a.face*a.cx
+  for(let y=Math.floor(a.cy-a.R);y<=Math.min(0,a.cy+a.R);y++)for(let x=Math.floor(cx-a.R);x<=cx+a.R;x++)
+   if(faArcAt(a,x+.5,y+.5))dot(ox+x,oy+y,FA_ARC_INK,1,2)
+ }
+ // Entaille de la charge : trait blanc effilé à hauteur de lame, épais près de la pointe.
+ if(fa.cut){
+  const c=fa.cut,len=Math.abs(c.x1-c.x0),gone=clamp(c.t/.32,0,1)
+  for(let k=0;k<=len;k++){
+   const u=k/Math.max(1,len)                   // 0 départ, 1 pointe
+   if(u<gone)continue
+   const x=c.x0+c.face*k,hw=Math.round(.5+2.5*Math.pow(u,1.6)*(1-gone*.6))
+   for(let y=-hw;y<=hw;y++)dot(ox+x,oy-36+y,FA_ARC_INK,1,2)
+  }
+ }
+ // Charge : traînées blanches derrière la lame.
+ if(fa.state==='act'&&faRole()==='dash'){
+  for(let i=0;i<4;i++){
+   const y=-62+i*11+((i*7+Math.floor(fa.clock*30))%5),len=26+((i*13+Math.floor(fa.clock*40))%22)
+   for(let k=0;k<len;k++)dot(ox+fa.x-fa.face*(30+k),oy+y,FA_ARC_INK,1-k/len,2)
+  }
+ }
  // Préavis : la pointe de la lame scintille, plus fort à mesure que le geste approche.
  if(fa.state==='act'&&faRole()==='tell'){
   const b=FA.blade[faFrame()]

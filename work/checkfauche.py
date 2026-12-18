@@ -79,7 +79,7 @@ with sync_playwright() as pw:
        }
        return n/40
       }
-      check(share(120,true,'fauchage')>=.6,'fauchage à mi-distance')
+      check(share(120,true,'fauchage')+share(120,true,'charge')>=.9,'fauchage ou charge à mi-distance')
       check(share(50,true,'frappe')>=.5,'frappe lourde au contact')
       check(share(260,true,'charge')+share(260,true,'course')>=.9,'charge ou course de loin')
       check(share(60,false,'revers')===1,'revers quand on passe derrière lui')
@@ -96,6 +96,18 @@ with sync_playwright() as pw:
        if(name!=='ascension'){until(()=>hearts<5||fa.state!=='act',3);check(hearts===4,name+' blesse')}
        check(fa.x>=FA_L+40&&fa.x<=FA_R-40,'reste sur la terrasse')
       }
+      // V64 · Ruée : deux charges au moins, la seconde en demi-tour vers l'héroïne.
+      setup(side,260,true);faPattern('ruee');let dashes=0,was=''
+      until(()=>{const r=role();if(r==='dash'&&was!=='dash')dashes++;was=r;if(Math.abs(px-fa.x)<200)px=fa.x>(FA_L+FA_R)/2?fa.x-260:fa.x+260;invuln=99;return fa.state==='garde'},6)
+      check(dashes>=2,'ruée en aller-retour ('+dashes+')')
+      // Charge scindante : 980 px/s et une entaille blanche le long de la trajectoire.
+      setup(side,300,true);faStart('charge');until(()=>role()==='dash',2);const x0=fa.x;run(.1)
+      check(Math.abs(fa.x-x0)>=90,'charge rapide ('+Math.round(Math.abs(fa.x-x0)*10)+' px/s)')
+      check(fa.cut&&Math.abs(fa.cut.x1-fa.cut.x0)>=90,'entaille de la charge')
+      // Arc blanc : il blesse au-delà de la lame dessinée (ici à 96 px devant lui).
+      setup(side,96,true);faStart('fauchage');const bx=fa.x
+      until(()=>role()==='hit',2);check(fa.arcs.length===1,'arc du fauchage')
+      until(()=>hearts<5||!fa.arcs.length,1);check(hearts===4,'l arc blanc blesse')
       // Onde de choc de la frappe lourde : elle file au sol, un saut la passe.
       setup(side,40,true);faStart('frappe');place(fa.x+side*150,-side)
       until(()=>fa.shocks.length,3);check(fa.shocks.length===1,'onde de choc');until(()=>hearts<5||!fa.shocks.length,1)
@@ -132,6 +144,6 @@ with sync_playwright() as pw:
     for side, tells in res:
         print(f'sens {side:+d} : gestes choisis selon la position, préavis ' +
               ', '.join(f'{k} {v} ms' for k, v in tells.items()) +
-              ' ; coups, onde, saut, déséquilibre, mort vérifiés')
+              ' ; ruée en aller-retour, charge à 980 px/s et son entaille, arc blanc qui blesse, coups, onde, saut, déséquilibre, mort vérifiés')
     print('Combat libre de 30 s : le Fauche-Astre reste sur sa terrasse.')
     br.close()
