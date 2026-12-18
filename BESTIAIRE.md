@@ -133,6 +133,52 @@ En seconde phase (14 coups restants), il joue une fois sur trois l'animation ent
 
 Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
 
+### Le Fauche-Astre · rang III, Houle · 12 sur 24
+
+*Duelliste du monde du feu, V63. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
+
+Il garde ses distances : il court vers l'héroïne si elle s'éloigne et saute en arrière si elle le colle. Il lit sa position et répond par un geste, toujours annoncé par le scintillement de sa lame :
+- fauchage à mi-distance ;
+- frappe lourde au contact ;
+- ascension contre un saut ;
+- charge de loin ;
+- revers si l'on passe derrière lui.
+
+Pendant un préavis, un coup porte mais ne l'interrompt pas. Chaque geste laisse une ouverture. Quatre points d'équilibre pris dans ses ouvertures le mettent à genoux 1,6 s ; la lame plantée de la frappe lourde compte double.
+
+Il retient les habitudes de l'héroïne sur huit secondes. Si elle saute beaucoup, il prépare plus souvent l'ascension. Si elle reste loin, il charge. Si elle se colle, il frappe ou recule. Sous la moitié de sa vie, ses pauses passent de 1,2 à 0,8 s. Si l'héroïne franchit un fauchage, il enchaîne un revers ; si elle franchit une charge, une ascension.
+
+| Critère | Note | Mesure |
+| --- | --- | --- |
+| Préavis | 3 | revers 0,48 s ; ascension 0,55 s ; fauchage 0,59 s ; frappe et charge 0,81 à 0,82 s |
+| Marge | 2 | le fauchage porte à environ 100 px devant lui, pas compris ; la charge (280 px) se saute |
+| Densité | 1 | lui et l'onde de choc de la frappe, qui file des deux côtés |
+| Mobilité | 2 | sauter la charge et l'onde, reculer hors de portée, revenir dans l'ouverture |
+| Endurance | 2 | 16 coups, une trentaine de secondes de combat bien mené |
+| Sanction | 2 | un cœur, recul ; on recommence à l'entrée de la terrasse |
+| **Total** | **12** | rang III. Un seul pic (le préavis du revers), comme le veut la règle 2 ; sous le Gardien (IV), comme le veut la règle 4 |
+
+| Geste | Images | Préavis | Réponse attendue | Ouverture |
+| --- | --- | --- | --- | --- |
+| Fauchage | fauchage 1 à 6 | 0,59 s | reculer ou sauter | 0,38 s, puis la garde |
+| Frappe lourde | frappe 1 à 6, onde au sol | 0,81 s | s'écarter, sauter l'onde | 1,16 s, lame plantée |
+| Ascension | ascension 1 à 6 | 0,55 s | ne pas lui tomber dessus | 0,55 s, accroupi |
+| Charge | charge 1 à 6 | 0,82 s | la sauter | 0,39 s après le freinage |
+| Revers | revers 2 à 6 | 0,48 s | frapper deux fois puis partir ; il attend 3,5 s avant d'en refaire un | 0,31 s |
+| Déséquilibre | déséquilibre 1 à 6 | — | frapper librement | 1,6 s à genoux |
+
+Fluidité : la deuxième image du déséquilibre, une pose à demi penchée, sert d'intermédiaire entre la garde et l'accroupi, à l'aller comme au retour (ascension, charge, frappe, revers, déséquilibre). Les pas en avant, la charge et le saut arrière sont portés par le jeu.
+
+**Pour le rendre plus accessible** (vers II) : 10 coups, aucun préavis sous 0,7 s, pas d'enchaînement.
+**Pour une version Tempête** : enchaînements dès le début, pauses de 0,5 s, revers sans délai.
+
+Fichiers :
+- `work/fauche.js` : comportement ;
+- `work/faucheastre.py` : relecture, netteté, stabilisation, zones de contact ;
+- `work/checkfauche.py` : contrôles ;
+- `work/filmfauche.py` : films ;
+- `work/echelles.py` : planche d'échelles.
+
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 
 *Ennemi de base du monde du feu, prototype V61, redessiné plus petit et plus net en V62. Planche du joueur (`references/scarabraise.png`) remise sur une grille de 4,2 points : corps de 29 × 19 pixels, affiché à ×1,5 (44 × 29 px), sous la hanche de l'héroïne (43 % de sa hauteur, contre 53 × 35 px en V61). Palette de 11 couleurs, teintes stabilisées d'une image à l'autre pour qu'aucun pixel ne clignote. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
@@ -169,7 +215,7 @@ Pistes pour remplir les rangs autour du Gardien, à valider avec les planches de
 
 - **I · Brise.** Le Scarabraise. D'autres petites bêtes du feu pourront l'accompagner : un ennemi lent qui avance vers le joueur et tombe en un ou deux coups, pour apprendre la portée de l'attaque.
 - **II · Courant.** Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
-- **III · Houle.** Le Bretteur.
+- **III · Houle.** Le Bretteur, le Fauche-Astre.
 - **IV · Tempête.** Le Gardien des météores, au seuil. Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
 - **V · Lame de fond.** Le Gardien en épreuve facultative, ses deux pluies enchaînées sans pause.
 

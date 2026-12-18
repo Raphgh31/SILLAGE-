@@ -1,10 +1,10 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V62 du 17 décembre 2026**
+**Salle grise · V63 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v62`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V62 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v63`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V63 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -16,26 +16,43 @@ Le double saut a été retiré. La course analogique, les sauts vertical et en c
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
 
-## En cours · Fauche-Astre, mesure des planches (pas encore en jeu)
+## V63 · Fauche-Astre, duelliste du monde du feu
 
-Planches du joueur : `references/fauche-astre-01-deplacements.png`, `-02-attaques.png`, `-03-reactions.png` (4 rangées × 6 images chacune ; la marche ne sera pas utilisée).
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=63) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=63) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v63.mp4) · [Ses gestes en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v63.mp4) · [Planche contre relecture nette](output/faucheastre-relecture.mp4) · [Échelles](output/echelles-faucheastre.png) · [Bestiaire](BESTIAIRE.md) · [Archive V62](versions/v62/index.html)
 
-- **Grille.** Chaque planche est un dessin de 768 × 512 pixels agrandi ×2 puis adouci : un vrai pixel = 2 × 2 points (sous-pixels flous). Calage pair ou impair selon la cellule. Les cellules sont espacées de 230,3 points (et non 229 : avec 229, les pieds du repos glissaient de 7 points).
-- **Taille.** Au repos, 56 × 98 pixels.
-- **Relecture** (`work/faucheastre.py`) :
-  - découpe par taches sur toute la rangée ;
-  - moyenne de chaque bloc 2 × 2 ;
-  - palette de 17 couleurs (6 gris, 4 orange, 3 crème, 4 vert) ;
-  - stabilisation des teintes ;
-  - au repos, ancrage sur le milieu des pieds.
+Choix du joueur : affichage à ×1 (dessin intact, 98 px), élite de rang III, images intermédiaires. Il a demandé aussi plus d'uniformité et de netteté (aplats, contours sans pixels noirs qui traînent sur l'orange), puis la mise en ligne.
 
-  Clignotement du repos : 21 % de pixels qui changent sans que le mouvement l'explique, car la planche elle-même change de nuances d'une image à l'autre. La stabilisation devra suivre le mouvement.
-- **À corriger à l'intégration.** Les effets détachés (traits de vitesse de la charge, poussière, étincelles) sont parfois rattachés à la colonne voisine.
-- **À voir.**
-  - [Échelles](output/echelles-faucheastre.png) : A ×1 (98 px), B ×1,5 (147 px), C ×1,5 sur un dessin réduit aux 2/3, D ×2. Outil réutilisable : `work/echelles.py`.
-  - [Relecture, planche contre grille](output/faucheastre-relecture.mp4), à vitesse réelle puis au ralenti (`work/filmfauche.py relecture`).
-  - [Planche relue](output/faucheastre-relecture.png).
-- **En attente du joueur** : échelle, comportement et rang, emplacement, images intermédiaires.
+- **Mesure.** Les trois planches (`references/fauche-astre-0*.png`) sont des dessins de 768 × 512 pixels agrandis ×2 puis adoucis : un vrai pixel = 2 × 2 points (sous-pixels flous), calé sur un point pair ou impair selon la cellule. Les cellules sont espacées de 230,3 points. Au repos, le monstre mesure 56 × 98 pixels.
+- **Netteté** (`work/faucheastre.py`) :
+  - couleur lue sur les seuls sous-pixels nets (le mélange avec le fond est écarté) ;
+  - palette de 11 couleurs en rampes à crans bien espacés : 3 gris, 3 orange, 2 crème, 3 vert ; seuils relevés sur l'histogramme des 72 images ;
+  - aplats : un pixel à un cran de sa rampe rejoint l'aplat qui l'entoure, sauf le cran le plus clair du gris et du vert (liserés, losange de l'écharpe) ;
+  - contours : un point sombre au bord d'une forme orange ou verte est effacé, un point sombre cerné d'orange devient orange, les traits gris enfermés dans les traînées de lame aussi ; les grains et restes d'ombre détachés du corps sont effacés (sauf les débris de la mort) ;
+  - stabilisation dans le repère des pieds : 9 % de pixels qui clignotent au repos (15 % au plus), contre 21 % avant ;
+  - les poses de garde de chaque animation sont recalées sur le repos, et les pieds qui flottent d'un ou deux pixels sont reposés au sol.
+- **Fluidité.** La deuxième image du déséquilibre (pose à demi penchée) sert d'intermédiaire entre la garde et l'accroupi, à l'aller comme au retour. Les durées sont réglées image par image : préavis tenus, traînées brèves.
+- **Comportement** (`work/fauche.js`) :
+  - il danse à environ 120 px : il court vers l'héroïne si elle s'éloigne, saute en arrière si elle le colle ;
+  - il répond à la position de l'héroïne : fauchage à mi-distance, frappe lourde avec onde de choc au contact, ascension contre un saut, charge de loin, revers si l'on passe derrière lui ;
+  - préavis : revers 0,48 s, ascension 0,55 s, fauchage 0,59 s, frappe et charge 0,81 à 0,82 s, toujours avec le scintillement de la lame ;
+  - pendant un préavis, un coup porte mais ne l'interrompt pas ; quatre points pris dans ses ouvertures le mettent à genoux 1,6 s (la lame plantée compte double) ;
+  - il retient les habitudes de l'héroïne sur 8 s ;
+  - sous la moitié de sa vie (16 coups), il enchaîne et ses pauses raccourcissent.
+- **Terrasse.** De 4600 à 5440, après l'arène du Bretteur. Le sol libre avant l'arène du Gardien ne faisait que 214 px. L'ancien mur de 4600 devient une porte qui s'ouvre quand le Bretteur tombe ; la vue s'arrête à la porte tant qu'elle est fermée. Si l'on tombe, on repart à l'entrée de la terrasse.
+- **Tests.** Le Fauche-Astre n'apparaît ni dans les modes d'essai ni dans les autres contrôles automatiques, sauf avec `?fauche`. `work/checkfauche.py`, ajouté à `verifier.py`, vérifie dans les deux sens :
+  - la planche (palette, clignotement, pieds) ;
+  - la porte ;
+  - le choix des gestes selon la position et chaque préavis (au moins 0,45 s) ;
+  - les coups portés, l'onde de choc et le saut par-dessus ;
+  - le déséquilibre, la mort ;
+  - 30 s de combat libre sans quitter la terrasse.
+
+  `python verifier.py` passe entièrement.
+- **Films** (`work/filmfauche.py`) :
+  - `gestes` : chaque geste joué dans le jeu, à vitesse réelle puis au ralenti ×4 ;
+  - `rencontre` : un combat mené par un pilote automatique jusqu'à la mort du Fauche-Astre, avec le son ;
+  - `relecture` : planche d'origine contre pixels nets.
+- **Bestiaire.** III · Houle, 12 sur 24. Un seul pic, le préavis du revers.
 
 ## V62 · Scarabraise plus petit et sans clignotement
 

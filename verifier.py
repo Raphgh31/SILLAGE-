@@ -30,6 +30,7 @@ checks = [
     ["checkattack.py"],
     ["checkduel.py"],
     ["checkscarab.py"],
+    ["checkfauche.py"],
     ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]

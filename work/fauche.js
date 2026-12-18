@@ -1,0 +1,313 @@
+// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit l'arène
+// du Bretteur (4600 à 5440). Planches du joueur remises sur grille par
+// work/faucheastre.py : dessin de 768 × 512 relu pixel par pixel, 56 × 98 au repos.
+// Affiché à ×1 : un pixel du dessin = un pixel de l'héroïne (98 px de haut).
+// Il garde ses distances, lit la position de l'héroïne et répond par un geste
+// annoncé : fauchage à mi-distance, frappe lourde au contact, ascension contre
+// un saut, charge de loin, revers si on passe derrière lui. Chaque geste laisse
+// une ouverture ; quatre coups placés dans ses ouvertures le mettent à genoux.
+// En test automatique et dans les modes d'essai, il n'apparaît qu'avec ?fauche.
+const FA=meta.fauche,FAS=1,FA_HP=16,FA_L=4600,FA_R=5440,FA_START=5150
+// Image de la planche : rangée × 6 + colonne. PLOIE : pose à demi penchée du
+// déséquilibre, reprise comme intermédiaire entre la garde et l'accroupi.
+const FR=(row,c)=>FA.rows.indexOf(row)*6+c,PLOIE=FR('desequilibre',1)
+const faQuery=new URLSearchParams(location.search)
+const faTest=faQuery.has('fauche')
+const faQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees'].some(k=>faQuery.has(k))
+// Gestes : suite d'étapes [image, durée en ms, rôle]. Rôles : tell (préavis, lame
+// qui scintille), hit (lame active), open (ouverture), dash, brake ; step : pas en px.
+const FA_MOVES={
+ repos:[[0,150],[1,150],[2,150],[3,150],[4,150],[5,150]].map(([c,ms])=>[FR('repos',c),ms]),
+ course:[0,1,2,3,4,5].map(c=>[FR('course',c),85]),
+ recul:[[0,50],[1,60],[2,70],[3,80],[4,80],[5,90]].map(([c,ms])=>[FR('recul',c),ms]),
+ fauchage:[[FR('fauchage',0),70],[FR('fauchage',1),520,'tell'],[FR('fauchage',2),60,'hit',26],[FR('fauchage',3),110,'hit',12],
+  [FR('fauchage',4),220,'open'],[FR('fauchage',5),160,'open']],
+ ascension:[[FR('ascension',0),60],[PLOIE,70],[FR('ascension',1),420,'tell'],[FR('ascension',2),60,'hit',6],[FR('ascension',3),130,'hit'],
+  [FR('ascension',4),460,'open'],[PLOIE,90,'open'],[FR('ascension',5),100]],
+ charge:[[FR('charge',0),60],[PLOIE,80],[FR('charge',1),280,'tell'],[FR('charge',2),400,'tell'],[FR('charge',3),9999,'dash'],
+  [FR('charge',4),240,'brake'],[FR('charge',4),300,'open'],[PLOIE,90,'open'],[FR('charge',5),100]],
+ frappe:[[FR('frappe',0),90],[FR('frappe',1),200,'tell'],[FR('frappe',2),520,'tell'],[FR('frappe',3),60,'hit',14],
+  [FR('frappe',4),560,'open'],[FR('frappe',4),500,'open'],[PLOIE,100,'open'],[FR('frappe',5),110]],
+ revers:[[FR('revers',1),150,'tell'],[FR('revers',2),330,'tell'],[FR('revers',3),70,'hit',8],[FR('revers',4),150,'hit'],
+  [FR('revers',4),220,'open'],[PLOIE,90,'open'],[FR('revers',5),100]],
+ degats:[[FR('degats',1),60],[FR('degats',2),70],[FR('degats',3),70],[FR('degats',4),70],[FR('degats',5),80]],
+ desequilibre:[[FR('desequilibre',0),70],[PLOIE,90],[FR('desequilibre',2),110],[FR('desequilibre',3),1500,'down'],
+  [FR('desequilibre',4),160,'down'],[PLOIE,110],[FR('desequilibre',5),100]],
+ mort:[[FR('mort',0),110],[FR('mort',1),130],[FR('mort',2),150],[FR('mort',3),220],[FR('mort',4),320],[FR('mort',5),9999]]
+}
+// Réglages : préavis toujours au-dessus de 0,45 s (fauchage 0,59, ascension 0,55,
+// charge 0,82, frappe 0,81, revers 0,48), pauses plus courtes en seconde phase.
+const FA_PAUSE=[1.2,.8],FA_RUN=190,FA_DASH=500,FA_KEEP=118
+const fa={state:'off',move:'repos',k:0,t:0,x:FA_START,face:-1,hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,
+ posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:''}
+foes.push({bar:()=>fa.bar,hp:()=>fa.hp,lag:()=>fa.lag,max:FA_HP,fill:'#e8952a',top:'#fbc45d',chip:'#f1e3cc'})
+// Porte de la terrasse : là où se dressait le mur du fond, elle s'ouvre quand le
+// Bretteur tombe (ou d'emblée avec ?fauche).
+const FA_DOOR={l:FA_L,r:FA_L+24,t:-760,b:0}
+function faDoor(open){
+ const i=blocks.indexOf(FA_DOOR)
+ if(!open&&i<0)blocks.push(FA_DOOR)
+ if(open&&i>=0){blocks.splice(i,1);shake(.18,2);bossSound('slam',.4)}
+}
+function faucheReset(){
+ Object.assign(fa,{state:(navigator.webdriver||faQuiet)&&!faTest?'off':'wait',move:'repos',k:0,t:0,x:FA_START,face:-1,
+  hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:''})
+ fa.struck=new Set()
+ // Avec ?fauche, on arrive directement sur la terrasse : le Bretteur n'y est pas.
+ if(faTest&&typeof duel!=='undefined')duel.state='gone'
+ faDoor(faTest||(typeof duel!=='undefined'&&duel.state==='gone'))
+}
+faucheReset()
+function faPhase2(){return fa.hp<=FA_HP/2}
+function faStep(){return FA_MOVES[fa.move][Math.min(fa.k,FA_MOVES[fa.move].length-1)]}
+function faFrame(){return faStep()[0]}
+function faRole(){return faStep()[2]||''}
+function faPlay(name){fa.move=name;fa.k=0;fa.t=0;fa.struck.clear()}
+function faBox(list,f){
+ const b=FA[list][f]
+ if(!b)return null
+ return fa.face>0?{l:fa.x+b[0]*FAS,r:fa.x+b[2]*FAS,t:b[1]*FAS,b:b[3]*FAS}:{l:fa.x-b[2]*FAS,r:fa.x-b[0]*FAS,t:b[1]*FAS,b:b[3]*FAS}
+}
+function faToward(){return Math.sign(px-fa.x)||fa.face}
+// L'héroïne vue par le Fauche-Astre : distance, côté, en l'air ou non.
+// En l'air pour de vrai (saut, chute, dash), pas la lévitation de la garde.
+function faAir(){return !ground&&mode!=='idle'&&py<-20}
+function faSees(){return px>FA_L+20&&Math.abs(px-fa.x)<360&&py>-260}
+// Habitudes de l'héroïne sur les dernières secondes : sauts, distance, collée à lui.
+function faHabit(kind){fa.habits.push({kind,t:fa.clock})}
+function faCount(kind){return fa.habits.filter(h=>h.kind===kind&&fa.clock-h.t<8).length}
+function faStart(name){
+ fa.state='act';fa.face=faToward();faPlay(name);fa.last=name;fa.chain=''
+ fa.cool[name]=fa.clock
+ if(name==='charge'){fa.run=0;fa.from=fa.x;bossSound('charge',.6)}
+ else if(name==='frappe')bossSound('growl',.55)
+ else bossSound('glint',.55)
+}
+function faDecide(){
+ const d=Math.abs(px-fa.x),p2=faPhase2(),air=faAir()
+ const ready=n=>fa.clock-(fa.cool[n]??-99)>({revers:3.5,ascension:2.2,charge:2.4,frappe:1.6,fauchage:.9})[n]
+ // Il lit d'abord la position : derrière lui, au-dessus de lui.
+ if(Math.sign(px-fa.x)!==fa.face&&d<96&&ready('revers'))return faStart('revers')
+ if(air&&d<110&&ready('ascension'))return faStart('ascension')
+ const jumps=faCount('jump'),far=faCount('far'),close=faCount('close')
+ const options=d<72?[['frappe',4+close],['fauchage',1.5],['recul',1.2+close*.5]]:
+  d<165?[['fauchage',4],['frappe',1],['ascension',jumps*1.2]]:
+  [['charge',3+far],['course',2]]
+ const weight=([n,w])=>!ready(n)&&n!=='course'&&n!=='recul'?0:n===fa.last?w*.35:w
+ const total=options.reduce((a,o)=>a+weight(o),0)
+ if(total<=0){fa.state='garde';fa.wait=.25;return}
+ let x=rand()*total
+ for(const o of options)if((x-=weight(o))<=0){
+  if(o[0]==='course'){fa.state='course';faPlay('course');return}
+  if(o[0]==='recul'){fa.state='recul';faPlay('recul');fa.from=fa.x;return}
+  return faStart(o[0])
+ }
+}
+function faGuard(pause){
+ fa.state='garde';faPlay('repos');fa.k=Math.floor(rand()*6)
+ fa.wait=pause??FA_PAUSE[faPhase2()?1:0]*(.8+rand()*.4)
+}
+function faucheTick(dt){
+ if(!FA)return
+ faDoor(faTest||duel.state==='gone')
+ if(fa.state==='off')return
+ fa.clock+=dt
+ if(fa.hurt>=0&&(fa.hurt+=dt)>.18)fa.hurt=-1
+ if(fa.lagWait>0)fa.lagWait-=dt
+ else fa.lag+=(fa.hp-fa.lag)*(1-Math.exp(-dt*5))
+ const engaged=fa.state!=='wait'&&fa.state!=='gone'&&fa.state!=='mort'
+ fa.bar+=((engaged&&px>FA_L-60?1:0)-fa.bar)*(1-Math.exp(-dt*6))
+ fa.habits=fa.habits.filter(h=>fa.clock-h.t<8)
+ // Habitudes : un saut près de lui, une distance gardée, un corps à corps.
+ if(engaged){
+  const d=Math.abs(px-fa.x)
+  if(faAir()&&vy<-200&&d<200&&!fa.inAir){fa.inAir=1;faHabit('jump')}
+  if(ground)fa.inAir=0
+  if((fa.habitTick=(fa.habitTick||0)+dt)>1){fa.habitTick=0;if(d>230)faHabit('far');else if(d<70)faHabit('close')}
+ }
+ // Avance des images.
+ const list=FA_MOVES[fa.move]
+ const before=fa.k
+ fa.t+=dt*1000
+ while(fa.k<list.length&&fa.t>=list[fa.k][1]){fa.t-=list[fa.k][1];fa.k++}
+ if(fa.move==='repos'||fa.move==='course')fa.k%=list.length
+ const done=fa.k>=list.length
+ const step=list[Math.min(fa.k,list.length-1)],role=step[2]||''
+ // Pas en avant pendant l'image (lame portée).
+ if(step[3]&&fa.state==='act')fa.x=clamp(fa.x+fa.face*step[3]*dt*1000/step[1],FA_L+40,FA_R-40)
+ if(fa.state==='wait'){
+  fa.face=faToward()
+  if(faSees()){bossSound('growl',.7);faGuard(.7)}
+ }else if(fa.state==='garde'){
+  fa.face=faToward()
+  const d=Math.abs(px-fa.x)
+  if(px<FA_L-80){fa.state='wait';faPlay('repos');return}
+  // Danse des distances : il recule si on le colle, avance si on s'éloigne.
+  if(d<46&&fa.clock-(fa.cool.recul??-99)>2){fa.cool.recul=fa.clock;fa.state='recul';faPlay('recul');fa.from=fa.x}
+  else if(d>FA_KEEP+90&&fa.wait<.6){fa.state='course';faPlay('course')}
+  else if((fa.wait-=dt)<=0||(Math.sign(px-fa.x)!==fa.face&&d<96))faDecide()
+  else if(faAir()&&d<110&&fa.clock-(fa.cool.ascension??-99)>2.2&&fa.wait<.5)faStart('ascension')
+ }else if(fa.state==='course'){
+  fa.face=faToward()
+  fa.x=clamp(fa.x+fa.face*FA_RUN*dt,FA_L+40,FA_R-40)
+  const d=Math.abs(px-fa.x)
+  if(Math.random()<dt*6)faDust(fa.x-fa.face*14,1,-fa.face)
+  if(d<FA_KEEP||fa.x<=FA_L+40||fa.x>=FA_R-40){fa.wait=Math.min(fa.wait,.15);faDecide()}
+ }else if(fa.state==='recul'){
+  // Saut arrière : 64 px vers l'arrière, dos à la paroi il s'arrête.
+  const u=clamp((fa.k*70+fa.t)/430,0,1)
+  fa.x=clamp(fa.from-fa.face*64*(u*(2-u)),FA_L+40,FA_R-40)
+  if(done){faGuard(faPhase2()?.25:.45)}
+ }else if(fa.state==='act'){
+  if(role==='dash'){
+   // Charge : traverse jusqu'à 280 px, dépasse l'héroïne de 60 px, s'arrête au mur.
+   if(before!==fa.k){bossSound('rush',.85);faDust(fa.x-fa.face*20,6,-fa.face)}
+   const v=FA_DASH*dt
+   fa.x=clamp(fa.x+fa.face*v,FA_L+40,FA_R-40);fa.run+=v
+   if(Math.random()<dt*20)faDust(fa.x-fa.face*24,1,-fa.face)
+   const past=(fa.x-px)*fa.face>60
+   if(fa.run>280||past||fa.x<=FA_L+40||fa.x>=FA_R-40){fa.k++;fa.t=0;faDust(fa.x+fa.face*18,7,fa.face);bossSound('wave',.35)}
+  }else if(role==='brake'){
+   fa.x=clamp(fa.x+fa.face*FA_DASH*.35*(1-fa.t/step[1])*dt,FA_L+40,FA_R-40)
+  }
+  // Frappe lourde : à l'impact, une onde de choc file au sol des deux côtés.
+  if(fa.move==='frappe'&&before<4&&fa.k>=4){
+   const tipX=fa.x+fa.face*38
+   fa.shocks.push({x:tipX,t:0});shake(.25,3);bossSound('slam',.95)
+   for(let i=0;i<10;i++)fa.fx.push({x:tipX+(rand()-.5)*14,y:-2,vx:(rand()-.5)*160,vy:-60-rand()*120,t:0,life:.35+rand()*.25,kind:'spark'})
+  }
+  if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit')bossSound(fa.move==='revers'||fa.move==='ascension'?'spin':'swish',.85)
+  if(done){
+   // Seconde phase : si l'héroïne a franchi le fauchage ou la charge, il enchaîne.
+   const behind=Math.sign(px-fa.x)!==fa.face&&Math.abs(px-fa.x)<140
+   if(faPhase2()&&behind&&(fa.move==='fauchage'||fa.move==='charge')&&fa.chain!=='done'){
+    const next=fa.move==='fauchage'?'revers':'ascension'
+    faStart(next);fa.chain='done';return
+   }
+   faGuard()
+  }
+ }else if(fa.state==='degats'){
+  fa.x=clamp(fa.x-fa.face*36*dt,FA_L+40,FA_R-40)
+  if(done){
+   // Après un coup reçu en garde : il se dégage, ou riposte si l'on reste collé.
+   const d=Math.abs(px-fa.x)
+   if(Math.sign(px-fa.x)!==fa.face&&d<96)faStart('revers')
+   else if(d<70&&rand()<.5){fa.state='recul';faPlay('recul');fa.from=fa.x;fa.cool.recul=fa.clock}
+   else faGuard(.35)
+  }
+ }else if(fa.state==='desequilibre'){
+  if(done){fa.posture=0;faGuard(.3)}
+ }else if(fa.state==='mort'){
+  if(fa.k>=list.length-1&&fa.t>200)fa.fade+=dt
+  if(fa.fade>0&&Math.random()<dt*14)fa.fx.push({x:fa.x+(rand()-.5)*60,y:-4-rand()*10,vx:(rand()-.5)*20,vy:-30-rand()*40,t:0,life:.7+rand()*.5,kind:'ember'})
+  if(fa.fade>1.6)fa.state='gone'
+ }
+ faEffects(dt)
+ if(fa.state==='gone'||fa.state==='mort'||fa.state==='wait')return
+ // Coups portés par le Fauche-Astre : lame relevée sur le dessin, corps pendant la charge.
+ const box=playerBox()
+ const f=faFrame()
+ if(fa.state==='act'){
+  let hit=false
+  if(role==='hit'){const b=faBox('blade',f);hit=!!b&&overlap(b,box)}
+  if(role==='dash'||(role==='brake'&&fa.t<120)){
+   const b=faBox('body',f),l=faBox('blade',f)
+   hit=(b&&overlap(b,box))||(l&&overlap(l,box))
+  }
+  if(hit)hurtPlayer(fa.x)
+ }
+ strikeFauche()
+}
+function strikeFauche(){
+ const s=slashBox()
+ if(!s)return
+ const key=attackCount*4+s.cut
+ if(fa.struck.has(key))return
+ const body=faBox('body',faFrame())
+ if(!body||!overlap(s,body))return
+ fa.struck.add(key)
+ const role=faRole()
+ fa.hp=Math.max(0,fa.hp-1);fa.hurt=0;fa.lagWait=.45
+ const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
+ for(let i=0;i<9;i++)fa.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:'spark'})
+ shake(.08,1.5);bossSound('hit',1)
+ if(!fa.hp){fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
+ if(fa.state==='desequilibre')return
+ // Ouverture : la jauge d'équilibre se remplit, plus vite sur la lame plantée.
+ if(role==='open'){
+  fa.posture+=fa.move==='frappe'?2:1
+  if(fa.posture>=4){fa.state='desequilibre';faPlay('desequilibre');fa.posture=0;bossSound('wave',.5);return}
+  return
+ }
+ // Préavis et lame active : il ne bronche pas (le coup porte, sans l'interrompre).
+ if(fa.state==='act')return
+ if(fa.state==='garde'||fa.state==='course'||fa.state==='wait'){
+  fa.face=faToward();fa.state='degats';faPlay('degats')
+ }
+}
+function faDust(x,n,side){
+ for(let i=0;i<n;i++)fa.fx.push({x:x+(rand()-.5)*10,y:-1,vx:side*(20+rand()*80),vy:-15-rand()*45,t:0,life:.4+rand()*.3,kind:'dust'})
+}
+function faEffects(dt){
+ const box=playerBox()
+ for(const w of fa.shocks){
+  w.t+=dt
+  for(const side of [-1,1]){
+   const x=w.x+side*(10+w.t*320)
+   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x)
+  }
+ }
+ fa.shocks=fa.shocks.filter(w=>w.t<.6)
+ for(const p of fa.fx){p.t+=dt;p.vy+=(p.kind==='ember'?-20:280)*dt;p.x+=p.vx*dt;p.y=Math.min(-1,p.y+p.vy*dt);p.vx*=1-dt*3}
+ fa.fx=fa.fx.filter(p=>p.t<p.life)
+}
+// ---- Dessin --------------------------------------------------------------------
+const faWhite=[]
+function faWhiteCell(f){
+ if(faWhite[f])return faWhite[f]
+ const c=document.createElement('canvas');c.width=FA.w;c.height=FA.h
+ const x=c.getContext('2d');x.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,0,0,FA.w,FA.h)
+ x.globalCompositeOperation='source-in';x.fillStyle='#ffffff';x.fillRect(0,0,FA.w,FA.h)
+ return faWhite[f]=c
+}
+function faucheDraw(ox,oy){
+ if(!FA||fa.state==='off'||fa.state==='gone')return
+ if(fa.x+ox<-140||fa.x+ox>wide+140)return
+ const f=faFrame(),[ax,ay]=FA.anchor
+ g.save()
+ g.translate(Math.round((ox+fa.x)*scale),Math.round(oy*scale))
+ // Un pixel du dessin = un pixel de l'héroïne (2 points du canvas).
+ g.scale(fa.face*FAS*scale,FAS*scale)
+ if(fa.fade>0)g.globalAlpha=Math.max(0,1-fa.fade/1.6)
+ if(fa.hurt>=0&&fa.hurt<.07)g.drawImage(faWhiteCell(f),-ax,-ay)
+ else g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+ g.restore()
+}
+function faucheFront(ox,oy){
+ if(!FA||fa.state==='off')return
+ // Préavis : la pointe de la lame scintille, plus fort à mesure que le geste approche.
+ if(fa.state==='act'&&faRole()==='tell'){
+  const b=FA.blade[faFrame()]
+  if(b){
+   const corners=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]]
+   const [tx,ty]=corners.reduce((a,c)=>Math.hypot(c[0],c[1]+50)>Math.hypot(a[0],a[1]+50)?c:a)
+   const x=ox+fa.x+fa.face*tx,y=oy+ty,p=clamp(fa.t/faStep()[1],0,1)
+   const r=Math.round(2+4*Math.sin(Math.min(1,p*1.2)*Math.PI/2))
+   for(let i=-r;i<=r;i++){dot(x+i,y,'#ffffff',1-Math.abs(i)/(r+1),2);dot(x,y+i,'#ffffff',1-Math.abs(i)/(r+1),2)}
+   dot(x-1,y-1,'#fbc45d',1,2);dot(x+1,y-1,'#fbc45d',1,2);dot(x-1,y+1,'#fbc45d',1,2);dot(x+1,y+1,'#fbc45d',1,2)
+  }
+ }
+ for(const w of fa.shocks){
+  const q=w.t/.6
+  for(const side of [-1,1]){
+   const x=w.x+side*(10+w.t*320),h=Math.round(14*(1-q))
+   for(let k=0;k<7;k++)for(let y=0;y<h-k;y++)dot(ox+x-side*k,oy-1-y,y<h*.45?'#fbc45d':y<h*.8?'#e8952a':'#a3602a',(1-q)*.95,2)
+  }
+ }
+ for(const p of fa.fx){
+  const a=1-p.t/p.life,x=ox+p.x,y=oy+p.y
+  if(p.kind==='dust')dot(x,y,p.t<p.life*.4?'#eadbc4':'#bbab97',a*.85,2)
+  else if(p.kind==='spark'){dot(x,y,'#fff1c0',a,2);dot(x-1,y,'#f59a23',a*.8,2)}
+  else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a,2)
+ }
+}

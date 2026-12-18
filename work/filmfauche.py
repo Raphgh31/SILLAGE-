@@ -74,3 +74,142 @@ if __name__ == '__main__':
     if sys.argv[1] == 'relecture':
         rows = sys.argv[2:] or ['repos']
         film(rows, OUT / 'faucheastre-relecture.mp4')
+
+
+# ---- Films en jeu ----------------------------------------------------------------
+# Servir output sur le port 3000 (ou SILLAGE_URL).
+import base64, io, os
+GESTES = [('repos', 'Garde', 1.8), ('course', 'Course', 1.0), ('recul', 'Saut arrière', .9), ('fauchage', 'Fauchage', 1.6),
+          ('frappe', 'Frappe lourde', 2.6), ('ascension', 'Ascension', 2.0), ('charge', 'Charge', 2.4), ('revers', 'Revers', 1.6),
+          ('degats', 'Coup reçu', .7), ('desequilibre', 'Déséquilibre', 2.6), ('mort', 'Mort', 3.4)]
+GESTE_JS = r"""(name)=>{
+ window.requestAnimationFrame=()=>0
+ resetRoom();px=4700;py=0;dir=1;ground=true;mode='idle';hearts=5;invuln=99
+ fa.x=5010;fa.face=-1;fa.cool={};fa.habits=[]
+ if(name==='repos'){fa.state='garde';fa.wait=99;faPlay('repos')}
+ else if(name==='course'){fa.state='course';faPlay('course');fa.x=5200;px=4600}
+ else if(name==='recul'){fa.state='recul';faPlay('recul');fa.from=fa.x;fa.cool.recul=99;px=4990}
+ else if(name==='degats'){fa.state='degats';faPlay('degats')}
+ else if(name==='desequilibre'){fa.state='desequilibre';faPlay('desequilibre')}
+ else if(name==='mort'){fa.state='mort';faPlay('mort');fa.hp=0}
+ else{faStart(name);fa.face=-1;if(name==='revers')px=5090;if(name==='charge')px=4800}
+ window.shots=(n)=>{const res=[],c=document.querySelector('canvas')
+  for(let j=0;j<n;j++){for(let k=0;k<4;k++){tick(1/240);if(fa.state==='garde'&&name!=='repos')fa.wait=99;invuln=99;cam=4960}
+   render();res.push(c.toDataURL('image/png').split(',')[1])}
+  return res}
+}"""
+
+
+def _browser(pw):
+    br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=['--no-sandbox'])
+    p = br.new_page(viewport={'width': 1280, 'height': 720})
+    p.goto(os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?fauche')
+    p.wait_for_function('last>0')
+    return br, p
+
+
+def gestes():
+    from playwright.sync_api import sync_playwright
+    out = OUT / 'faucheastre-gestes-v63.mp4'
+    bold = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans-Bold.ttf'), 26)
+    font = ImageFont.truetype(str(HERE / 'polices' / 'DejaVuSans.ttf'), 20)
+    with sync_playwright() as pw:
+        br, p = _browser(pw)
+        clips = []
+        for name, label, secs in GESTES:
+            p.evaluate('(' + GESTE_JS + f")('{name}')")
+            frames = []
+            for _ in range(int(secs * 60 / 20) + 1):
+                frames += p.evaluate('shots(20)')
+            clips.append((label, frames))
+        br.close()
+    proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
+                             '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', str(out)], stdin=subprocess.PIPE)
+    for slow in (1, 4):
+        for label, frames in clips:
+            for fr in frames:
+                im = Image.open(io.BytesIO(base64.b64decode(fr))).convert('RGB')
+                # Cadre serré autour du Fauche-Astre (vue 720p : 2 points d'écran par pixel).
+                im = im.crop((640 - 330, 150, 640 + 330, 640))
+                im = im.resize((im.width * 2 // 2 * 1, im.height), Image.NEAREST)
+                d = ImageDraw.Draw(im)
+                d.rectangle((0, 0, im.width, 44), fill=(34, 35, 38))
+                d.text((14, 8), label, font=bold, fill=(245, 245, 240))
+                d.text((im.width - 190, 12), 'vitesse réelle' if slow == 1 else 'ralenti ×4', font=font, fill=(255, 200, 120))
+                buf = io.BytesIO(); im.save(buf, 'PNG')
+                for _ in range(slow):
+                    proc.stdin.write(buf.getvalue())
+    proc.stdin.close(); assert proc.wait() == 0
+    print('écrit', out)
+
+
+RENCONTRE_JS = r"""
+(()=>{
+ window.requestAnimationFrame=()=>0
+ resetRoom();px=4660;cam=4760;py=0;dir=1;ground=true;mode='idle'
+ let time=0
+ const ac=new OfflineAudioContext(1,24000*40,24000),demo=createMix(ac)
+ window.acFa=ac
+ fx=(kind,gain=1)=>demo.play(kind,gain,time)
+ window.filmAudio={ctx:ac,out:demo.out,time:()=>time}
+ const role=()=>FA_MOVES[fa.move][Math.min(fa.k,FA_MOVES[fa.move].length-1)][2]||''
+ window.film=()=>{
+  const res=[],c=document.querySelector('canvas')
+  for(let j=0;j<20;j++){
+   keys.delete('ArrowRight');keys.delete('ArrowLeft')
+   const d=Math.abs(fa.x-px),to=Math.sign(fa.x-px)||1,r=role()
+   const away=()=>{if(ground)keys.add(to>0?'ArrowLeft':'ArrowRight')},close=()=>{if(ground)keys.add(to>0?'ArrowRight':'ArrowLeft')}
+   const wave=fa.shocks.some(w=>[-1,1].some(s=>Math.abs(w.x+s*(10+w.t*320)-px)<46&&w.t<.5))
+   if(hearts<3)hearts=5
+   if(fa.state==='gone'||fa.state==='mort'){}
+   else if(wave){if(ground)jumpPress()}
+   else if(fa.state==='act'&&fa.move==='charge'&&(r==='dash'||r==='tell')){if(r==='dash'&&ground&&d<95)jumpPress()}
+   else if(fa.state==='act'&&(r==='tell'||r==='hit')){if(d<175)away()}
+   else if(r==='open'||fa.state==='desequilibre'||fa.state==='degats'){
+    if(d<64){if(mode!=='attack'&&ground){dir=to;action('attack')}}else close()
+   }
+   else if(fa.state==='garde'||fa.state==='wait'||fa.state==='course'){
+    if(d>165)close();else if(d<120)away()
+   }
+   for(let n=0;n<4;n++){tick(1/240);time+=1/240}
+   render();res.push(c.toDataURL('image/png').split(',')[1])
+  }
+  return res
+ }
+})()
+"""
+
+
+def rencontre(seconds=34, slow=(2.0, 9.0)):
+    from playwright.sync_api import sync_playwright
+    out = OUT / 'faucheastre-v63.mp4'
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+        br, p = _browser(pw)
+        p.evaluate(RENCONTRE_JS)
+        v = Path(tmp) / 'v.mp4'
+        proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60', '-i', '-',
+                                 '-pix_fmt', 'yuv420p', '-crf', '18', str(v)], stdin=subprocess.PIPE)
+        for _ in range(int(seconds * 3)):
+            for fr in p.evaluate('film()'):
+                proc.stdin.write(base64.b64decode(fr))
+        proc.stdin.close(); assert proc.wait() == 0
+        print(p.evaluate("JSON.stringify({hearts,fa:[fa.state,fa.hp]})"))
+        audio = p.evaluate("""async()=>{const a=(await acFa.startRendering()).getChannelData(0);let b='';for(const v of a){const s=Math.max(-32767,Math.min(32767,Math.round(v*32767)));b+=String.fromCharCode(s&255,(s>>8)&255)}return btoa(b)}""")
+        br.close()
+        real = Path(tmp) / 'real.mp4'
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(v), '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '-', '-shortest',
+                        '-c:v', 'copy', '-c:a', 'aac', str(real)], input=base64.b64decode(audio), check=True)
+        sl = Path(tmp) / 'slow.mp4'
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(slow[0]), '-to', str(slow[1]), '-i', str(v),
+                        '-vf', f"setpts=4*PTS,drawtext=fontfile={HERE / 'polices' / 'DejaVuSans.ttf'}:text='Ralenti ×0,25':x=24:y=h-48:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.45:boxborderw=8",
+                        '-r', '60', '-an', '-pix_fmt', 'yuv420p', '-crf', '18', str(sl)], check=True)
+        sa = Path(tmp) / 'slowa.mp4'
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(sl), '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono', '-shortest', '-c:v', 'copy', '-c:a', 'aac', str(sa)], check=True)
+        lst = Path(tmp) / 'l.txt'; lst.write_text(f"file '{real}'\nfile '{sa}'\n")
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c:v', 'libx264', '-crf', '22',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', str(out)], check=True)
+    print('écrit', out)
+
+
+if __name__ == '__main__' and sys.argv[1] in ('gestes', 'rencontre'):
+    {'gestes': gestes, 'rencontre': rencontre}[sys.argv[1]]()

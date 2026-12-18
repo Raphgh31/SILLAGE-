@@ -30,8 +30,8 @@ append_spiral(append(impulse_sheet())).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
 meta=json.loads(Path('data.json').read_text())
 # V57 : boss (python boss.py) et météorites (python meteors.py), planches versionnées.
-assets['boss']=url('boss.png');assets['meteors']=url('meteors.png');assets['duel']=url('duel.png');assets['scar']=url('scarabraise.png')
-meta['boss']=json.loads(Path('boss.json').read_text());meta['meteors']=json.loads(Path('meteors.json').read_text());meta['duel']=json.loads(Path('duel.json').read_text());meta['scar']=json.loads(Path('scarabraise.json').read_text())
+assets['boss']=url('boss.png');assets['meteors']=url('meteors.png');assets['duel']=url('duel.png');assets['scar']=url('scarabraise.png');assets['fauche']=url('faucheastre.png')
+meta['boss']=json.loads(Path('boss.json').read_text());meta['meteors']=json.loads(Path('meteors.json').read_text());meta['duel']=json.loads(Path('duel.json').read_text());meta['scar']=json.loads(Path('scarabraise.json').read_text());meta['fauche']=json.loads(Path('faucheastre.json').read_text())
 meta['approach']=track
 s=Path('game.html').read_text()
 s=s.replace('@soundmap@',Path('audio/bank.json').read_text()).replace('@soundbank@',base64.b64encode(Path('audio/bank.pcm').read_bytes()).decode())

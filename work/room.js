@@ -7,7 +7,9 @@ block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
 // V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
 // V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
-block(4600,-1500,1980,1500)
+// V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
+// Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
+block(5440,-1500,1140,1500)
 block(-4100,-1700,10500,940)
 const dropTest=new URLSearchParams(location.search).has('feline')
 const spinTest=new URLSearchParams(location.search).has('sabre')
@@ -177,7 +179,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -203,6 +205,7 @@ function resetRoom(){
  bossReset()
  duelReset()
  scarabReset()
+ faucheReset()
  $('reset').blur()
 }
 $('reset').onclick=resetRoom
@@ -876,7 +879,8 @@ function tick(dt){
  const focus=arenaFocus(px+look)
  cam+=(focus-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,4600-wide*.34))
+ // V63 : la vue s'arrête à la porte tant qu'elle est fermée, puis au mur de la terrasse.
+ cam=clamp(cam,Math.min(0,-384+wide*.34),Math.max(1900,(blocks.includes(FA_DOOR)?4600:5440)-wide*.34))
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
@@ -895,4 +899,5 @@ function tick(dt){
  bossTick(dt)
  duelTick(dt)
  scarabTick(dt)
+ faucheTick(dt)
 }
