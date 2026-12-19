@@ -97,7 +97,7 @@ function faPhase2(){return fa.hp<=FA_HP/2}
 function faStep(){return FA_MOVES[fa.move][Math.min(fa.k,FA_MOVES[fa.move].length-1)]}
 function faFrame(){return fa.state==='saut'?fa.jump.frame:faStep()[0]}
 function faRole(){return fa.state==='saut'?'':faStep()[2]||''}
-function faPlay(name){fa.move=name;fa.k=0;fa.t=0;fa.struck.clear()}
+function faPlay(name){fa.move=name;fa.k=0;fa.t=0}
 function faBox(list,f){
  const b=FA[list][f]
  if(!b)return null
@@ -105,7 +105,7 @@ function faBox(list,f){
 }
 function faToward(){return Math.sign(px-fa.x)||fa.face}
 // Un coup porté par le Fauche-Astre rompt l'enchaînement de l'héroïne.
-function faHurts(){const h=hearts;hurtPlayer(fa.x);if(hearts<h)fa.chainHits=0}
+function faHurts(){const h=hearts;hurtPlayer(fa.x,'Fauche-Astre · '+fa.move,fa.move==='charge'?'charge':fa.move==='ascension'?'ascension':'blessure');if(hearts<h)fa.chainHits=0}
 // ---- Saut de survie --------------------------------------------------------------
 // Repère du corps : le crâne de l'image (y depuis les pieds de l'ancre).
 function faHead(f){return (FA.head[f]||[0,-78])[1]}
@@ -231,7 +231,7 @@ function faDecide(){
  const total=options.reduce((a,o)=>a+weight(o),0)
  if(total<=0){fa.state='garde';fa.wait=.25;return}
  let x=rand()*total
- for(const o of options)if((x-=weight(o))<=0){
+ for(const o of options)if((x-=weight(o))<0){
   if(o[0]==='course'){fa.state='course';faPlay('course');return}
   if(o[0][0]==='*'){fa.last=o[0];return faPattern(o[0].slice(1))}
   return faStart(o[0])
@@ -308,7 +308,7 @@ function faucheTick(dt){
   // Frappe lourde : à l'impact, une onde de choc file au sol des deux côtés.
   if(fa.move==='frappe'&&before<4&&fa.k>=4){
    const tipX=fa.x+fa.face*38
-   fa.shocks.push({x:tipX,t:0});shake(.25,3);bossSound('slam',.95)
+   fa.shocks.push({x:tipX,t:0});feedback('sol',tipX,0,fa.face,'Fauche-Astre','sol',0,fa.move,'pierre');bossSound('slam',.95)
    for(let i=0;i<10;i++)fa.fx.push({x:tipX+(rand()-.5)*14,y:-2,vx:(rand()-.5)*160,vy:-60-rand()*120,t:0,life:.35+rand()*.25,kind:'spark'})
   }
   if(before!==fa.k&&role==='hit'&&FA_MOVES[fa.move][before]?.[2]!=='hit'){
@@ -368,16 +368,16 @@ function strikeFauche(){
  // En plein saut de survie, il est hors d'atteinte ; le petit saut, lui, se punit.
  if(fa.state==='saut'&&fa.jump.kind!=='hop')return
  const body=faBox('body',faFrame())
- if(!body||!overlap(s,body))return
+ const pt=contact(s,body)
+ if(!pt)return
+ fa.struck.clear()
  fa.struck.add(key)
  const role=faRole()
- fa.hp=Math.max(0,fa.hp-1);fa.hurt=0;fa.lagWait=.45
+ const breakStance=role==='open'&&fa.posture+(fa.move==='frappe'?2:1)>=4
+ blade(fa,s,pt,'Fauche-Astre','lame',1,breakStance?'rupture':null);fa.hurt=0;fa.lagWait=.45
  // Coups enchaînés : moins d'une seconde d'écart entre deux coups reçus.
  fa.chainHits=fa.clock-fa.chainLast<=FA_CHAIN_GAP?fa.chainHits+1:1;fa.chainLast=fa.clock
- const hx=clamp(dir>0?s.r:s.l,body.l,body.r),hy=clamp((s.t+s.b)/2,body.t,body.b)
- for(let i=0;i<9;i++)fa.fx.push({x:hx,y:hy,vx:dir*(40+rand()*150)*(rand()<.8?1:-1),vy:-40-rand()*130,t:0,life:.25+rand()*.2,kind:'spark'})
- shake(.08,1.5);bossSound('hit',1)
- if(!fa.hp){fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
+ if(!fa.hp){fa.arcs=[];fa.shocks=[];fa.cut=null;fa.state='mort';faPlay('mort');fa.fade=0;bossSound('boom',.6);bossSound('flash',.4);return}
  // Instinct de survie : au septième coup d'affilée, il bondit hors de portée.
  if(fa.chainHits>=FA_ESCAPE&&fa.clock-fa.escaped>FA_ESCAPE_COOL){faEscape();return}
  if(fa.state==='saut')return
@@ -428,7 +428,7 @@ function faEffects(dt){
   w.t+=dt
   for(const side of [-1,1]){
    const x=w.x+side*(10+w.t*320)
-   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x)
+   if(w.t<.5&&ground&&py>-2&&Math.abs(px-x)<11)hurtPlayer(w.x,'onde')
   }
  }
  fa.shocks=fa.shocks.filter(w=>w.t<.6)
@@ -459,9 +459,13 @@ function faucheDraw(ox,oy){
  g.translate(Math.round((ox+fa.x)*scale),Math.round((oy+fa.y)*scale))
  // Un pixel du dessin = un pixel de l'héroïne (2 points du canvas).
  g.scale(fa.face*FAS*scale,FAS*scale)
+ if(fa.state==='degats'||fa.state==='desequilibre')g.translate(reaction(fa)*fa.face,0)
  if(fa.fade>0)g.globalAlpha=Math.max(0,1-fa.fade/1.6)
- if(fa.hurt>=0&&fa.hurt<.07)g.drawImage(faWhiteCell(f),-ax,-ay)
- else g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+ g.drawImage(imgs.fauche,f%6*FA.w,Math.floor(f/6)*FA.h,FA.w,FA.h,-ax,-ay,FA.w,FA.h)
+  if(fa.hurt>=0&&fa.hurt<.052&&hits.flash){
+   g.save();g.globalAlpha*=hits.flash*.48*(1-fa.hurt/.052)
+   g.drawImage(faWhiteCell(f),-ax,-ay);g.restore()
+  }
  g.restore()
 }
 function faucheFront(ox,oy){

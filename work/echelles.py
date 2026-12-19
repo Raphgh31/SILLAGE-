@@ -126,5 +126,24 @@ def faucheastre():
     print('écrit', OUT / 'echelles-faucheastre.png', idle.size, small.size)
 
 
+def bastion():
+    """V66 : le Bastion (76 × 56) à ×1, à côté de l'héroïne et du Fauche-Astre (98 px)."""
+    def first(name):
+        m = json.loads((HERE / f'{name}.json').read_text()); sh = Image.open(HERE / f'{name}.png')
+        return trim(sh.crop((0, 0, m['w'], m['h'])))
+    ba, fa = first('bastion'), first('faucheastre')
+    p = capture()
+    d = ImageDraw.Draw(p)
+    for im, x, label in ((fa, 470, 'Fauche-Astre 98 px'), (ba, 790, 'Bastion 76 × 56 px')):
+        big = im.resize((im.width * K, im.height * K), Image.NEAREST)
+        p.alpha_composite(big, (x - big.width // 2, FLOOR - big.height))
+        d.text((x - 60, FLOOR + 8), label, font=ImageFont.truetype(str(FONT_R), 18), fill=(235, 235, 235, 255))
+    d.text((590, FLOOR + 8), 'héroïne 68 px', font=ImageFont.truetype(str(FONT_R), 18), fill=(235, 235, 235, 255))
+    d.rectangle((0, 0, p.width, 62), fill=(34, 35, 38, 255))
+    d.text((20, 14), 'Bastion à ×1 (pixels de l’héroïne), 76 × 56 pixels · cadre 720p', font=ImageFont.truetype(str(FONT), 28), fill=(245, 245, 245, 255))
+    p.convert('RGB').save(OUT / 'echelles-bastion.png')
+    print('écrit', OUT / 'echelles-bastion.png')
+
+
 if __name__ == '__main__':
-    {'faucheastre': faucheastre}[sys.argv[1]]()
+    {'faucheastre': faucheastre, 'bastion': bastion}[sys.argv[1]]()

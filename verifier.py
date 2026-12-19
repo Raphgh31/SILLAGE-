@@ -31,6 +31,8 @@ checks = [
     ["checkduel.py"],
     ["checkscarab.py"],
     ["checkfauche.py"],
+    ["checkbastion.py"],
+    ["checkimpacts.py"],
     ["checksound.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]

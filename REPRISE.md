@@ -1,10 +1,20 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V65 du 18 décembre 2026**
+**Salle grise · V67 du 18 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v65`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V65 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v67`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V67 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V67 · Impacts
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+
+[Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
+
+Les deux arcs du sabre conservent leurs portées. Un arc ne peut toucher une même cible qu’une fois, même si elle change de pose. La garde du Bastion absorbe trois quarts du dégât. Le cinquième blocage la brise si le Bastion survit. Le noyau pulse pendant la fenêtre de double dégât.
+
+Le moteur appelle `impactFrame(dt)` après la lecture de la manette. Les tests de logique qui appellent `tick` directement ignorent la pause. Pour vérifier le temps réel, utiliser `work/checkimpacts.py`. Le jeu autonome embarque les effets. Les exports HD optionnels peuvent être recherchés avec `?hd` après restauration locale.
 
 | Mouvement proposé et intégré | Comment le déclencher | Effet recherché |
 | --- | --- | --- |
@@ -15,6 +25,50 @@ Lire `MESSAGE.txt`, repartir de `main` (repère `v65`), servir `output` sur le p
 Le double saut a été retiré. La course analogique, les sauts vertical et en course, la prise et le rebond muraux, la glissade, la lévitation au repos et les attaques font aussi partie de la V25.
 
 Le dépôt ne contient pas la liste complète des anciennes propositions restées sans suite. Si la conversation d’origine est accessible, la consulter pour les retrouver. Présenter séparément toute nouvelle suggestion.
+
+## V66 · Le Bastion, créature blindée du monde du feu
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=66) · [Directement dans son passage](https://raphgh31.github.io/SILLAGE-/?bastion&v=66) · [Rencontre, vitesse réelle puis ralenti](output/bastion-v66.mp4) · [Gestes en jeu, vitesse réelle puis ralenti](output/bastion-gestes-v66.mp4) · [Planche contre relecture](output/bastion-relecture.mp4) · [Tailles](output/echelles-bastion.png) · [Bestiaire](BESTIAIRE.md) · [Archive V65](versions/v65/index.html)
+
+Demande du joueur (cahier des charges complet) : le Bastion, ennemi lourd et défensif, d'environ 56 × 76 pixels, à partir de trois planches de 12 animations. Pince-bouclier qui réduit les dégâts de face, quatre attaques (pilon, poussée, charge, balayage) avec de petits halos blancs, garde et bris de garde, comportement selon la distance, mort qui ne disparaît pas brutalement.
+
+- **Grille** (`work/bastion.py`) :
+  - dessin agrandi d'environ ×2,37 ; au repos, 180 × 133 points, soit 76 × 56 pixels, la taille demandée ;
+  - chaque pixel est lu au cœur de son bloc, sur une grille recalée image par image ;
+  - découpage par taches sur toute la rangée, sous les numéros de colonne ;
+  - palette de 11 couleurs en rampes : obsidienne, noyau, poussière, émeraude ;
+  - aplats, stabilisation (9 % de clignotement au repos, 10 % à la marche) ;
+  - chaque image posée sur la ligne de sol par le bas de son corps, rien sous le sol.
+- **Comportement** (`work/bastion.js`) :
+  - il observe, marche à à-coups et se tourne avec retard ;
+  - pilon à mi-distance, poussée ou balayage de près, charge de loin, avec temps de récupération et peu de répétitions ;
+  - préavis : poussée 0,46 s, balayage 0,47 s, charge 0,76 s, pilon 0,78 s ; la gemme de la pince s'allume ;
+  - halos blancs sobres, de la couleur des arcs de l'héroïne, qui ne blessent qu'une fois par attaque et jamais pendant les préparations ;
+  - poussée et charge projettent l'héroïne ; la charge, verrouillée dès sa préparation, accélère progressivement et freine dans la poussière ;
+  - impact du pilon : éclats d'obsidienne, étincelles, secousse.
+- **Garde.** Sous la pression (deux attaques en 1,6 s), au plus toutes les 5 s :
+  - les coups de face sont bloqués (un quart de dégât, animation de blocage) ;
+  - après deux blocages, il peut répondre d'un coup de bouclier ;
+  - cinq blocages brisent la garde, et le noyau reste exposé 1,4 s ;
+  - de dos, la garde ne protège pas.
+
+  Noyau exposé (pilon, charge, bris) : double dégât. 22 points de vie.
+- **Corps solide.** Au sol, sa carapace repousse l'héroïne, qui ne peut pas se tenir dans sa silhouette.
+- **Mort.** Les pattes cèdent, la carapace se désagrège ; les débris restent environ 3 s, puis s'effacent avec des braises.
+- **Passage.** De 5440 à 6280, après la terrasse du Fauche-Astre. Son mur du fond devient une porte, qui s'ouvre à la chute du Fauche-Astre ; la vue s'arrête à chaque porte fermée. Si l'on tombe, on repart à l'entrée du passage et le Fauche-Astre reste vaincu.
+- **Tests.** `work/checkbastion.py`, ajouté à `verifier.py`, vérifie dans les deux sens :
+  - la planche ;
+  - les absences et la porte ;
+  - le choix selon la distance et chaque préavis ;
+  - aucun dégât en préparation et un seul coup par attaque ;
+  - le balayage sauté, la poussée qui projette et la charge verrouillée ;
+  - la garde sous la pression, le blocage au quart, le bris, le noyau exposé et le coup de dos ;
+  - la mort et ses débris ;
+  - 30 s de combat libre (garde 10 % du temps).
+
+  `python verifier.py` passe entièrement.
+- **Films** (`work/filmbastion.py`) : `relecture`, `gestes`, `rencontre` (pilote automatique, environ 22 s de combat).
+- **Bestiaire.** II · Courant, 9 sur 24.
 
 ## V65 · Saut de survie du Fauche-Astre
 
