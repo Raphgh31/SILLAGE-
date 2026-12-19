@@ -13,7 +13,7 @@
 const BA=meta.bastion,BA_HP=22,BA_L=5440,BA_R=6280,BA_START=5960
 const BAQ=new URLSearchParams(location.search)
 const baTest=BAQ.has('bastion')
-const baQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees','fauche'].some(k=>BAQ.has(k))
+const baQuiet=['mur','feline','sabre','salto','essai','boss','scarabees','fauche'].some(k=>BAQ.has(k))
 const BR=(row,c)=>BA.rows.indexOf(row)*6+c
 // Gestes : [image, durée en ms, rôle, pas en px]. Rôles : tell (préavis), hit (actif),
 // open (noyau exposé), dash, brake, down (bris de garde), remains (débris).
@@ -64,7 +64,7 @@ function bastionReset(){
  Object.assign(ba,{state:(navigator.webdriver||baQuiet)&&!baTest?'off':'wait',move:'repos',k:0,t:0,x:BA_START,face:-1,
   hp:BA_HP,lag:BA_HP,lagWait:0,bar:0,hurt:-1,wait:0,guardHits:0,clock:0,cool:{},last:'',fade:0,run:0,speed:0,
   struck:new Set(),arcs:[],fx:[],hitDone:false,pressure:[],turn:0,guardUntil:0,guardCool:-99,hitsTaken:[],slide:0})
- if(baTest){if(typeof fa!=='undefined')fa.state='gone';if(typeof duel!=='undefined')duel.state='gone'}
+ if(baTest&&typeof fa!=='undefined')fa.state='gone'
  baDoor(baTest||(typeof fa!=='undefined'&&fa.state==='gone'))
 }
 bastionReset()

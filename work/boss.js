@@ -186,6 +186,8 @@ function rain(x,d,kind,lean,time){
  if(meteors.length%3===1)bossSound('whoosh',.5)
 }
 // ---- Boucle -------------------------------------------------------------------
+// Recouvrement de deux boîtes (déplacé ici depuis duel.js en V68).
+const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
 function playerBox(){
  const h=(mode==='slide'&&slideHeight)||mode==='low'?LOW:BODY
  return {l:px-HALF+5,r:px+HALF-5,t:py-h+6,b:py}
@@ -212,17 +214,16 @@ function respawn(){
  // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
  // V63 : sur la terrasse du Fauche-Astre, retour à son entrée, porte ouverte.
  // V66 : dans le passage du Bastion, retour à son entrée, le Fauche-Astre reste vaincu.
- const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inDuel=px>DUEL_L-40&&!inFa&&!inBa,inRoom=px<ARENA_L-120
- const keepFa={...fa}
- const keepBoss={...boss},keepDuel={...duel}
+ // V68 : le Bretteur est retiré ; le couloir qui suit l'arène ramène à l'arène.
+ const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inRoom=px<ARENA_L-120
+ const keepFa={...fa},keepBoss={...boss}
  resetRoom()
  furyLeft=keepFury
  // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
- if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
- else if(inBa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
- else if(inFa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();faDoor(true);px=cam=FA_L+70;dir=1}
- else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
- else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
+ if(inRoom)Object.assign(boss,keepBoss)
+ else if(inBa){Object.assign(boss,keepBoss);Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
+ else if(inFa){Object.assign(boss,keepBoss);faDoor(true);px=cam=FA_L+70;dir=1}
+ else{if(keepBoss.state==='gone')Object.assign(boss,keepBoss);px=cam=ARENA_L+90;dir=1}
  hearts=HEARTS
 }
 function shake(time,power){shakeTime=Math.max(shakeTime,time);shakePower=Math.max(shakeTime>time?shakePower:0,power)}
@@ -390,7 +391,7 @@ function layerReady(){
   layer.img=layer.x.createImageData(layer.w,layer.h);layer.u32=new Uint32Array(layer.img.data.buffer)
  }
 }
-// Taille du point en points du canvas : 3 pour le Gardien et le Bretteur (×1,5).
+// Taille du point en points du canvas : 3 pour le Gardien (×1,5), 2 pour les créatures à ×1.
 function dot(x,y,c,a=1,k=3){
  if(a<=0)return
  const cx=Math.floor(x*scale/k)*k,cy=Math.floor(y*scale/k)*k
@@ -593,12 +594,10 @@ function bossFront(ox,oy){
  for(const b of blasts)drawBlast(b,ox,oy)
  drawWaves(ox,oy)
  drawSparks(ox,oy)
- duelFront(ox,oy)
  scarabFront(ox,oy)
  faucheFront(ox,oy)
  bastionFront(ox,oy)
  flushLayer()
- duelVeil(ox,oy)
  if(veil){
   // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
   g.globalAlpha=veil*hits.flash;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
@@ -651,13 +650,13 @@ function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 // Vue : dans l'arène, la caméra garde le boss et le sol dans le cadre.
 // Le cadre glisse vers le boss, dans la limite déjà fixée autour du joueur.
 function arenaFocus(x){
- // Cadre tiré vers le centre du Gardien (torse et cape).
- // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
  // Dans le passage, le cadre garde aussi le Bastion.
  if(px>BA_L-40)return ba.state==='off'||ba.state==='gone'||ba.state==='wait'?x:x+(ba.x-x)*.3
  // Sur la terrasse, le cadre garde l'héroïne et le Fauche-Astre.
  if(px>FA_L-40)return fa.state==='off'||fa.state==='gone'||fa.state==='wait'?x:x+(fa.x-x)*.35
- if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
+ // Couloir qui suit l'arène (ancienne arène du Bretteur) : cadre libre.
+ if(px>ARENA_R)return x
+ // Cadre tiré vers le centre du Gardien (torse et cape).
  return x+(BX+38-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
 }
 function arenaWeight(){return BOSS?clamp((px-ARENA_L+120)/240,0,1)**2:0}
@@ -716,7 +715,7 @@ function bossSound(kind,level=1,info=null){
  else if(kind==='hurt'){noise(.26,'lowpass',950,140,.7,.75);tone(.25,'sine',170,68,.5)}
  else if(kind==='whoosh'){noise(.9,'bandpass',420,1500,1.6,.22,.4)}
  else if(kind==='wave'){noise(.65,'lowpass',520,110,.8,.5,.03)}
- // Bretteur : lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles.
+ // Lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles (sons partagés).
  else if(kind==='swish'){noise(.28,'bandpass',900,3400,1.3,.5,.05);noise(.12,'highpass',5200,3000,.7,.18,.02)}
  else if(kind==='spin'){noise(.42,'bandpass',600,2400,1.6,.45,.08);tone(.3,'triangle',300,700,.08,.05)}
  else if(kind==='charge'){noise(.8,'bandpass',300,2200,2.5,.22,.5);tone(.8,'sine',220,660,.08,.4)}

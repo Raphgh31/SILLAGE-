@@ -338,7 +338,7 @@ function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:t
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
 // V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
-// V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
+// V68 : le Bretteur est retiré ; de 3400 à 4600, un couloir mène à la terrasse.
 // V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
 // Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
 // V66 : ce mur devient à son tour une porte (bastion.js), sur le passage du Bastion
@@ -513,7 +513,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -538,7 +538,6 @@ function resetRoom(){
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
  dropStart()
  bossReset()
- duelReset()
  scarabReset()
  faucheReset()
  bastionReset()
@@ -1233,7 +1232,6 @@ function tick(dt){
  base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
  base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
  bossTick(dt)
- duelTick(dt)
  scarabTick(dt)
  faucheTick(dt)
  bastionTick(dt)
@@ -1442,7 +1440,6 @@ function render(){
  for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,1,VIEW,'#21232612')
  for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,1,'#21232612')
  bossBack(ox,oy)
- duelBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t
@@ -1746,6 +1743,8 @@ function rain(x,d,kind,lean,time){
  if(meteors.length%3===1)bossSound('whoosh',.5)
 }
 // ---- Boucle -------------------------------------------------------------------
+// Recouvrement de deux boîtes (déplacé ici depuis duel.js en V68).
+const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
 function playerBox(){
  const h=(mode==='slide'&&slideHeight)||mode==='low'?LOW:BODY
  return {l:px-HALF+5,r:px+HALF-5,t:py-h+6,b:py}
@@ -1772,17 +1771,16 @@ function respawn(){
  // Reprise à l'entrée de l'arène où l'on est tombé ; l'autre combat reste en l'état.
  // V63 : sur la terrasse du Fauche-Astre, retour à son entrée, porte ouverte.
  // V66 : dans le passage du Bastion, retour à son entrée, le Fauche-Astre reste vaincu.
- const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inDuel=px>DUEL_L-40&&!inFa&&!inBa,inRoom=px<ARENA_L-120
- const keepFa={...fa}
- const keepBoss={...boss},keepDuel={...duel}
+ // V68 : le Bretteur est retiré ; le couloir qui suit l'arène ramène à l'arène.
+ const keepFury=furyLeft,inBa=px>BA_L-20,inFa=px>FA_L-20&&!inBa,inRoom=px<ARENA_L-120
+ const keepFa={...fa},keepBoss={...boss}
  resetRoom()
  furyLeft=keepFury
  // Hors des arènes (couloir des Scarabraises) : retour au départ de la salle.
- if(inRoom){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set()}
- else if(inBa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
- else if(inFa){Object.assign(boss,keepBoss);Object.assign(duel,keepDuel);duel.struck=new Set();faDoor(true);px=cam=FA_L+70;dir=1}
- else if(inDuel){Object.assign(boss,keepBoss);px=cam=DUEL_L+40;dir=1}
- else{Object.assign(duel,keepDuel);duel.struck=new Set();px=cam=ARENA_L+90;dir=1}
+ if(inRoom)Object.assign(boss,keepBoss)
+ else if(inBa){Object.assign(boss,keepBoss);Object.assign(fa,keepFa);fa.struck=new Set();faDoor(true);baDoor(true);px=cam=BA_L+70;dir=1}
+ else if(inFa){Object.assign(boss,keepBoss);faDoor(true);px=cam=FA_L+70;dir=1}
+ else{if(keepBoss.state==='gone')Object.assign(boss,keepBoss);px=cam=ARENA_L+90;dir=1}
  hearts=HEARTS
 }
 function shake(time,power){shakeTime=Math.max(shakeTime,time);shakePower=Math.max(shakeTime>time?shakePower:0,power)}
@@ -1950,7 +1948,7 @@ function layerReady(){
   layer.img=layer.x.createImageData(layer.w,layer.h);layer.u32=new Uint32Array(layer.img.data.buffer)
  }
 }
-// Taille du point en points du canvas : 3 pour le Gardien et le Bretteur (×1,5).
+// Taille du point en points du canvas : 3 pour le Gardien (×1,5), 2 pour les créatures à ×1.
 function dot(x,y,c,a=1,k=3){
  if(a<=0)return
  const cx=Math.floor(x*scale/k)*k,cy=Math.floor(y*scale/k)*k
@@ -2153,12 +2151,10 @@ function bossFront(ox,oy){
  for(const b of blasts)drawBlast(b,ox,oy)
  drawWaves(ox,oy)
  drawSparks(ox,oy)
- duelFront(ox,oy)
  scarabFront(ox,oy)
  faucheFront(ox,oy)
  bastionFront(ox,oy)
  flushLayer()
- duelVeil(ox,oy)
  if(veil){
   // Flash du GIF (images 29 à 32) : voile plein écran, puis le boss par-dessus.
   g.globalAlpha=veil*hits.flash;g.fillStyle='rgb('+BOSS.veil_rgb+','+BOSS.veil_rgb+','+BOSS.veil_rgb+')'
@@ -2211,13 +2207,13 @@ function playerAlpha(){return invuln>0&&Math.floor(invuln*16)%2?.35:1}
 // Vue : dans l'arène, la caméra garde le boss et le sol dans le cadre.
 // Le cadre glisse vers le boss, dans la limite déjà fixée autour du joueur.
 function arenaFocus(x){
- // Cadre tiré vers le centre du Gardien (torse et cape).
- // Dans l'arène du Bretteur, le cadre garde les deux duellistes.
  // Dans le passage, le cadre garde aussi le Bastion.
  if(px>BA_L-40)return ba.state==='off'||ba.state==='gone'||ba.state==='wait'?x:x+(ba.x-x)*.3
  // Sur la terrasse, le cadre garde l'héroïne et le Fauche-Astre.
  if(px>FA_L-40)return fa.state==='off'||fa.state==='gone'||fa.state==='wait'?x:x+(fa.x-x)*.35
- if(px>DUEL_L-40)return duel.state==='gone'?x:x+(duel.x-x)*.4
+ // Couloir qui suit l'arène (ancienne arène du Bretteur) : cadre libre.
+ if(px>ARENA_R)return x
+ // Cadre tiré vers le centre du Gardien (torse et cape).
  return x+(BX+38-x)*.45*arenaWeight()*(boss.state==='gone'?0:1)
 }
 function arenaWeight(){return BOSS?clamp((px-ARENA_L+120)/240,0,1)**2:0}
@@ -2276,7 +2272,7 @@ function bossSound(kind,level=1,info=null){
  else if(kind==='hurt'){noise(.26,'lowpass',950,140,.7,.75);tone(.25,'sine',170,68,.5)}
  else if(kind==='whoosh'){noise(.9,'bandpass',420,1500,1.6,.22,.4)}
  else if(kind==='wave'){noise(.65,'lowpass',520,110,.8,.5,.03)}
- // Bretteur : lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles.
+ // Lame, toupie, concentration, ruée, frappe, parade, alerte, étoiles (sons partagés).
  else if(kind==='swish'){noise(.28,'bandpass',900,3400,1.3,.5,.05);noise(.12,'highpass',5200,3000,.7,.18,.02)}
  else if(kind==='spin'){noise(.42,'bandpass',600,2400,1.6,.45,.08);tone(.3,'triangle',300,700,.08,.05)}
  else if(kind==='charge'){noise(.8,'bandpass',300,2200,2.5,.22,.5);tone(.8,'sine',220,660,.08,.4)}
@@ -2286,372 +2282,6 @@ function bossSound(kind,level=1,info=null){
  else if(kind==='growl'){noise(.7,'lowpass',260,700,1.2,.4,.2);tone(.6,'sawtooth',70,110,.05,.3)}
  else if(kind==='glint'){tone(.22,'sine',2640,3520,.08,.02);tone(.18,'sine',3960,3960,.04,.04)}
  else if(kind==='star'){tone(.14,'sine',1760,1320,.07);noise(.08,'highpass',4500,4500,.7,.08)}
-}
-// V59 · Le Bretteur, seconde arène de la salle grise.
-// Copie des 79 images du GIF de référence (work/duel.py), sur la même grille que
-// l'héroïne : un pixel du GIF = un pixel du jeu. Chaque geste du GIF devient une
-// phase : garde, coupe céleste, balayage tournant, concentration, ruée, salto,
-// frappe au sol et retour en garde. Les gestes s'orientent vers l'héroïne par
-// effet miroir. Dans le GIF, la ruée reste sur place : en jeu, elle traverse
-// l'arène à grande vitesse. Le salto retombe là où se trouvait l'héroïne.
-// V60 · Le Bretteur à ×1,5 : un pixel du GIF = 1,5 pixel de l'héroïne (102 px de haut).
-const DUEL=meta.duel,DUEL_L=3440,DUEL_R=4600,DUEL_HP=28,DUEL_START=3960,DS=1.5
-// [images, durée par image en ms, sens d'origine (+1 droite, -1 gauche)]
-const MOVES={
- guard:{frames:[0,1,2,1],ms:150,face:1},
- ready:{frames:[2],ms:0,face:1},
- arc:{frames:[3,4,5,6,7,8,9,10,11],ms:70,face:1,hit:[4,9],step:[3,5,22]},
- sweep:{frames:[12,13,14,15,16,17,18,19,20,21],ms:60,face:-1,hit:[12,16],step:[13,18,-34]},
- focus:{frames:[22,23,24,25,26,27,28,29,30,31,32,33,34,35],ms:60,face:1},
- // Contact de la ruée : le corps allongé et son nuage cyan (44 px de haut), sans l'anneau ni les traînées.
- dash:{frames:[36,37,38,39,40,41,42,43,44,45,46,47,48,49,50],ms:[70,70,50,50,50,50,50,50,50,50,50,50,50,50,50],face:-1,body:[37,50],box:[-48,-46,32,-2]},
- brake:{frames:[22,23],ms:90,face:1},
- salto:{frames:[51,52,53,54,55,56,57,58,59,60,61],ms:70,face:-1,hit:[53,61],body:[53,61]},
- slam:{frames:[62,63,64,65,66,67,68,69,70,71],ms:70,face:-1,hit:[63,66]},
- back:{frames:[72,73,74,75,76,77,78],ms:66,face:1},
- stagger:{frames:[22,23],ms:300,face:1}
-}
-const duel={state:'idle',x:DUEL_START,s:-1,face:-1,move:null,k:0,t:0,frame:0,wait:0,hp:DUEL_HP,lag:DUEL_HP,lagWait:0,
- hurt:-1,recoil:0,bar:0,seen:0,plan:[],parries:[],hits:[],from:0,to:0,hold:0,tell:0,glint:0,struck:new Set(),clock:0,staggered:-99}
-let stars=[],shocks=[],flecks=[]
-foes.push({bar:()=>duel.bar,hp:()=>duel.hp,lag:()=>duel.lag,max:DUEL_HP,fill:'#2f9a7c',top:'#7ff0e0',chip:'#e8fbff'})
-// Herse : elle tombe à l'entrée quand le duel s'engage et se relève à la fin.
-const GATE={l:3404,r:3426,t:-260,b:0,arena:true,gate:true}
-function gate(on){
- const i=blocks.indexOf(GATE)
- if(on&&i<0){
-  blocks.push(GATE);shake(.2,2);bossSound('slam',.45)
-  for(let k=0;k<12;k++)flecks.push({x:3415+(rand()-.5)*30,y:-2,vx:(rand()-.5)*160,vy:-30-rand()*70,t:0,life:.5+rand()*.3,c:rand()<.5})
- }
- if(!on&&i>=0)blocks.splice(i,1)
-}
-function duelReset(){
- gate(false)
- Object.assign(duel,{state:'idle',x:DUEL_START,s:-1,face:-1,move:null,k:0,t:0,frame:0,wait:0,hp:DUEL_HP,lag:DUEL_HP,lagWait:0,
-  hurt:-1,recoil:0,bar:0,seen:0,plan:[],parries:[],hits:[],hold:0,tell:0,glint:0,clock:0,staggered:-99,last:''})
- duel.struck=new Set();stars=[];shocks=[];flecks=[]
-}
-function duelPhase2(){return duel.hp<=DUEL_HP/2}
-function duelVisible(){
- const sx=duel.x+Math.round(wide/2-cam)
- return sx>20&&sx<wide-20&&px>GATE.r+HALF+4
-}
-// Sens vers l'héroïne, figé au début de chaque geste.
-function towards(){return Math.sign(px-duel.x)||duel.s}
-function msOf(m,i){return Array.isArray(m.ms)?m.ms[i]:m.ms}
-function startMove(name,tell=0){
- const m=MOVES[name]
- duel.move=name;duel.k=0;duel.t=0;duel.s=towards();duel.face=m.face*duel.s
- duel.tell=tell;duel.frame=m.frames[0]
- if(name==='dash'){
-  // La ruée dépasse l'héroïne pour finir derrière elle.
-  const dist=clamp(Math.abs(px-duel.x)+140,260,520)
-  duel.from=duel.x;duel.to=clamp(duel.x+duel.s*dist,DUEL_L+30,DUEL_R-30)
- }
- if(name==='salto'){
-  duel.from=duel.x;duel.to=clamp(px+vx*.25,DUEL_L+30,DUEL_R-30)
-  if(Math.abs(duel.to-duel.from)>400)duel.to=duel.from+Math.sign(duel.to-duel.from)*400
- }
- if(name==='arc')bossSound('swish',.9)
- if(name==='sweep')bossSound('spin',.9)
- if(name==='focus')bossSound('charge',.7)
- if(name==='salto')bossSound('swish',.6)
-}
-// Plans : une suite de gestes, chacun précédé de son avertissement.
-function plan(list){duel.plan=list.slice();nextMove()}
-function nextMove(){
- const step=duel.plan.shift()
- if(!step){duel.state='guard';duel.move=null;duel.wait=duelPhase2()?.45+rand()*.3:.75+rand()*.45;return}
- duel.state='act'
- const [name,tell]=step
- if(tell){duel.state='tell';duel.tell=tell;duel.pending=name;duel.s=towards();duel.face=duel.s;duel.frame=2;duel.glint=0;bossSound('glint',.6);return}
- startMove(name)
-}
-// Choix pondérés selon la distance ; le geste qui vient d'être joué perd des
-// chances, pour un combat qui se lit plutôt qu'il ne se récite.
-const PLANS={
- arc:[['arc',.5],['back']],
- sweep:[['sweep',.45],['back']],
- salto:[['salto',.5],['slam'],['back']],
- dash:[['focus'],['dash'],['brake']],
- rush:[['focus'],['dash'],['salto',.15],['slam'],['back']],
- cross:[['arc',.45],['sweep',.45],['back']],
- feint:[['feint',.55]],
- full:[['arc',.5],['sweep',.45],['focus'],['dash'],['salto',.15],['slam'],['back']]
-}
-function decide(){
- const d=Math.abs(px-duel.x),p2=duelPhase2()
- // Seconde phase : l'animation entière du GIF, enchaînée, environ une fois sur trois.
- if(p2&&duel.last!=='full'&&rand()<.33){duel.last='full';return plan(PLANS.full)}
- const options=d<115?[['sweep',4],['arc',3],['salto',2],['feint',1]]:
-  d<250?[['arc',4],[p2?'cross':'sweep',2.5],['salto',3],[p2?'rush':'dash',1.5],['feint',1]]:
-  d<440?[['salto',4],[p2?'rush':'dash',4],['feint',.6]]:[[p2?'rush':'dash',1]]
- const weight=([n,w])=>n===duel.last?w*.3:w
- let x=rand()*options.reduce((a,o)=>a+weight(o),0)
- for(const o of options)if((x-=weight(o))<=0){duel.last=o[0];return plan(PLANS[o[0]])}
- duel.last=options[0][0];plan(PLANS[options[0][0]])
-}
-function duelStep(dt){
- const name=duel.move,m=MOVES[name]
- const before=duel.k
- duel.t+=dt*1000
- while(duel.k<m.frames.length&&duel.t>=msOf(m,duel.k)){duel.t-=msOf(m,duel.k);duel.k++}
- if(name==='guard'){duel.k%=m.frames.length}
- const k=Math.min(duel.k,m.frames.length-1),f=m.frames[k]
- duel.frame=f
- // Déplacements : pas en avant de la coupe, recul du balayage, ruée et salto.
- if(m.step){
-  const [a,b,dist]=m.step,i0=m.frames.indexOf(a),i1=m.frames.indexOf(b)
-  if(k>=i0&&k<=i1)duel.x=clamp(duel.x+duel.s*dist*DS*dt*1000/((i1-i0+1)*msOf(m,0)),DUEL_L+30,DUEL_R-30)
- }
- if(name==='dash'&&k>=1){
-  const total=m.ms.slice(1).reduce((a,b)=>a+b,0),done=m.ms.slice(1,k).reduce((a,b)=>a+b,0)+duel.t
-  const u=clamp(done/total,0,1),e=u<.85?u/.85*.93:.93+.07*(1-(1-(u-.85)/.15)**2)
-  duel.x=duel.from+(duel.to-duel.from)*e
-  if(before<2&&k>=2){bossSound('rush',.9);for(let i=0;i<10;i++)flecks.push({x:duel.from,y:-2,vx:-duel.s*(40+rand()*120),vy:-20-rand()*60,t:0,life:.5+rand()*.3,c:rand()<.5})}
- }
- if(name==='salto'){
-  const total=m.frames.length*m.ms,u=clamp((duel.k*m.ms+duel.t)/total,0,1)
-  duel.x=duel.from+(duel.to-duel.from)*(u*u*(3-2*u))
- }
- if(name==='slam'&&before<1&&duel.k>=1){
-  // Image 63 : impact. L'onde de poussière file au sol des deux côtés.
-  shake(.25,3);bossSound('slam',1)
-  shocks.push({x:duel.x,t:0})
- }
- if(name==='slam'&&f===62)veilDuel=1
- if(name==='arc'&&before<2&&duel.k>=2&&duelPhase2())fallStars()
- if(duel.k>=m.frames.length&&name!=='guard'){
-  if(name==='stagger'){plan([['sweep',.45],['back']]);return}
-  nextMove()
- }
-}
-let veilDuel=0
-function fallStars(){
- // Seconde phase : les étoiles de la coupe céleste retombent devant le bretteur.
- for(let i=0;i<6;i++){
-  const x=clamp(duel.x+duel.s*(60+i*50+rand()*26),DUEL_L+10,DUEL_R-10)
-  stars.push({x,y:-180-rand()*40,vy:20+rand()*20,t:0,delay:i*.12,land:0})
- }
-}
-function duelBox(){
- const b=DUEL.bodies[duel.frame]||DUEL.bodies[0]
- return mirrorBox(b)
-}
-function mirrorBox(b){
- return duel.face>0?{l:duel.x+b[0]*DS,r:duel.x+b[2]*DS,t:b[1]*DS,b:b[3]*DS}:{l:duel.x-b[2]*DS,r:duel.x-b[0]*DS,t:b[1]*DS,b:b[3]*DS}
-}
-const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
-function duelTick(dt){
- if(!DUEL)return
- duel.clock+=dt;veilDuel=0
- if(duel.hurt>=0&&(duel.hurt+=dt)>.2)duel.hurt=-1
- if(duel.lagWait>0)duel.lagWait-=dt
- else duel.lag+=(duel.hp-duel.lag)*(1-Math.exp(-dt*5))
- duel.bar+=((duel.seen&&duel.state!=='gone'&&px>DUEL_L-160?1:0)-duel.bar)*(1-Math.exp(-dt*6))
- duel.parries=duel.parries.filter(t=>duel.clock-t<3)
- duel.hits=duel.hits.filter(t=>duel.clock-t<1.8)
- const visible=duelVisible()
- if(duel.state==='idle'){
-  duel.move='guard';duelStep(dt);duel.s=towards();duel.face=duel.s
-  duel.seen=visible?duel.seen+dt:duel.seen&&px>DUEL_L-160?duel.seen:0
-  // Engagement : il salue d'une levée de sabre (images 72 à 78), puis se met en garde.
-  if(duel.seen>=1){duel.seen=1;gate(true);bossSound('glint',.8);plan([['back']])}
- }else if(duel.state==='guard'){
-  duel.move='guard';duelStep(dt);duel.s=towards();duel.face=duel.s
-  if(px<DUEL_L-160){duel.state='idle';duel.seen=0}
-  else if((duel.wait-=dt)<=0)decide()
- }else if(duel.state==='tell'){
-  duel.frame=2;duel.glint+=dt
-  if(duel.glint>=duel.tell){
-   // Feinte : la lame scintille, puis il reste en garde.
-   if(duel.pending==='feint'){nextMove();duel.wait=.25+rand()*.2}
-   else{duel.state='act';startMove(duel.pending)}
-  }
- }else if(duel.state==='act'){
-  duelStep(dt)
- }else if(duel.state==='dying'){
-  duel.frame=22;duel.t+=dt
-  if(duel.t>.8&&duel.t<1.08)veilDuel=.5*(1-(duel.t-.8)/.28)
-  if(duel.t>1.8){duel.state='gone';gate(false)}
- }
- // Étoiles qui tombent, ondes de poussière et éclats.
- const box=playerBox()
- for(const s of stars){
-  s.t+=dt
-  if(s.t<s.delay||s.land)continue
-  s.vy+=320*dt;s.y+=s.vy*dt
-  if(s.y>=-1){s.y=-1;s.land=s.t;bossSound('star',.35)}
-  else if(circleHits(s.x,s.y,4,box))hurtPlayer(s.x,'étoile')
- }
- stars=stars.filter(s=>!s.land||s.t-s.land<.35)
- for(const w of shocks){
-  w.t+=dt
-  for(const side of [-1,1]){
-   const x=w.x+side*(39+w.t*400)
-   if(w.t<.62&&ground&&py>-2&&Math.abs(px-x)<12)hurtPlayer(w.x,'onde')
-  }
- }
- shocks=shocks.filter(w=>w.t<.8)
- for(const p of flecks){p.t+=dt;p.vy+=240*dt;p.x+=p.vx*dt;p.y=Math.min(-1,p.y+p.vy*dt);p.vx*=1-dt*2.5}
- flecks=flecks.filter(p=>p.t<p.life)
- if(duel.state==='gone'||duel.state==='dying'||duel.state==='idle')return
- // Coups portés par le bretteur : lames et arcs relevés image par image.
- const m=duel.move&&MOVES[duel.move]
- if(duel.state==='act'&&m){
-  const f=duel.frame
-  let hurt=false
-  if(m.hit&&f>=m.hit[0]&&f<=m.hit[1])hurt=DUEL.blades[f].some(b=>overlap(mirrorBox(b),box))
-  if(!hurt&&m.body&&f>=m.body[0]&&f<=m.body[1]&&(m.box||DUEL.bodies[f]))hurt=overlap(mirrorBox(m.box||DUEL.bodies[f]),box)
-  if(hurt)hurtPlayer(duel.x,'Bretteur')
- }
- // Coups de l'héroïne : parés en garde, portés pendant les gestes.
- strikeDuel()
-}
-function strikeDuel(){
- const s=slashBox()
- if(!s)return
- const key=attackCount*4+s.cut
- if(duel.struck.has('p'+key))return
- const body=mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])
- const pt=contact(s,body)
- if(!pt)return
- duel.struck.clear()
- duel.struck.add('p'+key)
- if(duel.state==='guard'||duel.state==='tell'){
-  // Parade : étincelle, recul de l'héroïne, et riposte après deux parades.
-  duel.parries.push(duel.clock)
-  blade(duel,s,pt,'Bretteur','acier',0,'parade')
-  moveX(-dir*16,BODY)
-  if(duel.parries.length>=2){duel.parries=[];plan([['sweep',.45],['back']])}
-  return
- }
- blade(duel,s,pt,'Bretteur','acier',1);duel.hurt=0;duel.recoil=dir;duel.lagWait=.45
- duel.hits.push(duel.clock)
-
- if(!duel.hp){stars=[];shocks=[];duel.state='dying';duel.t=0;duel.plan=[];bossSound('flash',1);return}
- // Quatre coups en moins de 1,8 s : il chancelle (au plus une fois toutes les 7 s),
- // puis se dégage d'un balayage. Sinon, trois coups suffisent à déclencher la riposte.
- if(duel.move==='stagger'||duel.move==='slam')return
- if(duel.hits.length>=4&&duel.clock-duel.staggered>7){
-  duel.hits=[];duel.staggered=duel.clock;duel.plan=[];duel.state='act';startMove('stagger')
- }else if(duel.hits.length>=3&&duel.clock-duel.staggered>1){
-  duel.hits=[];plan([['sweep',.45],['back']])
- }
-}
-// ---- Dessin --------------------------------------------------------------------
-let duelBackdrop=null
-function duelBackdropCanvas(){
- if(duelBackdrop)return duelBackdrop
- // Fond du GIF, ligne par ligne jusqu'au sol (une colonne pour 10 pixels de
- // large), fondu vers la salle au-dessus et à l'entrée de l'arène.
- const H=DUEL.floor.length+140,C=(DUEL_R-3400)/10,c=document.createElement('canvas')
- c.width=C;c.height=H
- const x=c.getContext('2d'),img=x.createImageData(C,H),d=img.data
- for(let i=0;i<C;i++){
-  const u=Math.min(1,Math.max(0,(i*10+5-20)/160)),hx=u*u*(3-2*u)
-  for(let j=0;j<H;j++){
-   const row=j-140,v=row<0?DUEL.grey:DUEL.floor[row],a=row<0?Math.max(0,1+row/140):1,k=(j*C+i)*4
-   d[k]=d[k+1]=d[k+2]=v;d[k+3]=Math.round(255*hx*Math.min(1,a*a*(3-2*a)))
-  }
- }
- x.putImageData(img,0,0)
- return duelBackdrop=c
-}
-const duelWhite=[]
-function duelWhiteCell(f){
- if(duelWhite[f])return duelWhite[f]
- const c=document.createElement('canvas'),src=document.createElement('canvas')
- c.width=src.width=DUEL.w;c.height=src.height=DUEL.h
- const sx=src.getContext('2d');sx.drawImage(imgs.duel,f%DUEL.cols*DUEL.w,Math.floor(f/DUEL.cols)*DUEL.h,DUEL.w,DUEL.h,0,0,DUEL.w,DUEL.h)
- const data=sx.getImageData(0,0,DUEL.w,DUEL.h),o=c.getContext('2d').createImageData(DUEL.w,DUEL.h)
- for(let i=0;i<data.data.length;i+=4){
-  const d=data.data
-  if(d[i+3]&&Math.max(Math.abs(d[i]-DUEL.grey),Math.abs(d[i+1]-DUEL.grey),Math.abs(d[i+2]-DUEL.grey))>30){o.data[i]=o.data[i+1]=o.data[i+2]=o.data[i+3]=255}
- }
- c.getContext('2d').putImageData(o,0,0)
- return duelWhite[f]=c
-}
-function duelBack(ox,oy){
- if(!DUEL||ox+DUEL_R<0||ox+3400>wide)return
- const b=duelBackdropCanvas(),top=(-(DUEL.floor.length-1)-140)*DS
- g.imageSmoothingEnabled=true
- // Une ligne du fond du GIF = 3 points du canvas, alignée sur les pieds.
- g.drawImage(b,0,0,b.width,b.height,Math.round((ox+3400)*scale),Math.round((oy+top)*scale),Math.round((DUEL_R-3400)*scale),b.height*DS*scale)
- g.imageSmoothingEnabled=false
- if(!veilDuel)drawDuel(ox,oy)
-}
-function drawDuel(ox,oy){
- if(duel.state==='gone')return
- const f=duel.frame,{w,h,cols}=DUEL,[ax,ay]=DUEL.anchor
- g.save()
- g.translate(Math.round((ox+duel.x+(duel.hurt>=0&&duel.hurt<.1?duel.recoil*DS:0))*scale),Math.round(oy*scale))
- // Chaque pixel du GIF devient un carré de 3 points du canvas.
- g.scale(duel.face<0?-DS*scale:DS*scale,DS*scale)
- if(duel.state==='dying'){
-  const c=duel.t
-  if(c>.8){g.globalAlpha=Math.max(0,1-(c-.8)/.9);g.translate(0,-Math.round((c-.8)*16))}
-  if(c>.8||Math.floor(c/.08)%2===0)g.drawImage(duelWhiteCell(f),-ax,-ay)
-  else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
- }else if(duel.hurt>=0&&duel.hurt<.035*hits.flash)g.drawImage(duelWhiteCell(f),-ax,-ay)
- else g.drawImage(imgs.duel,f%cols*w,Math.floor(f/cols)*h,w,h,-ax,-ay,w,h)
- g.restore()
-}
-function duelMarks(ox,oy){
- // Ombre d'arrivée du salto et points d'impact des étoiles.
- if(duel.state==='act'&&duel.move==='salto'){
-  const u=clamp((duel.k*70+duel.t)/770,0,1),half=Math.round(21+24*u)
-  for(let x=-half;x<=half;x++)if(Math.abs(x)<half*.6||(x+Math.floor(duel.clock*30))%3)dot(ox+duel.to+x,oy-1,Math.abs(x)<half*.3?'#e8fbff':'#7ff0e0',.35+.6*u)
- }
- if(duel.state==='tell'&&duel.pending==='salto'){
-  for(let x=-10;x<=10;x++)dot(ox+clamp(px,DUEL_L+30,DUEL_R-30)+x,oy-1,'#7ff0e0',.3)
- }
- for(const s of stars){
-  if(s.land)continue
-  const k=clamp((s.t-s.delay+.6)/1.2,0,1)
-  for(let x=-3;x<=3;x++)dot(ox+s.x+x,oy-1,Math.abs(x)<2?'#e8fbff':'#52d8bc',.3+.6*k)
- }
-}
-function duelFront(ox,oy){
- if(!DUEL)return
- // Scintillement d'alerte à la pointe de la lame, avant chaque geste.
- if(duel.state==='tell'){
-  const [tx,ty]=DUEL.tip,x=ox+duel.x+(duel.face>0?tx:-tx)*DS,y=oy+ty*DS,p=Math.min(1,duel.glint/Math.max(.1,duel.tell))
-  const r=Math.round(2+4*Math.sin(p*Math.PI))
-  for(let i=-r;i<=r;i++){dot(x+i,y,'#ffffff',1-Math.abs(i)/(r+1));dot(x,y+i,'#ffffff',1-Math.abs(i)/(r+1))}
-  dot(x-1,y-1,'#7ff0e0');dot(x+1,y-1,'#7ff0e0');dot(x-1,y+1,'#7ff0e0');dot(x+1,y+1,'#7ff0e0')
- }
- for(const s of stars){
-  if(s.t<s.delay)continue
-  const x=ox+s.x,y=oy+s.y
-  if(s.land){
-   const q=(s.t-s.land)/.35
-   for(let i=1;i<6;i++){const a=1-q;dot(x-i*q*2,y-i*.6,'#7ff0e0',a);dot(x+i*q*2,y-i*.6,'#7ff0e0',a)}
-   continue
-  }
-  dot(x,y,'#ffffff');dot(x-1,y,'#52d8bc',.7);dot(x+1,y,'#52d8bc',.7);dot(x,y-1,'#52d8bc',.7)
-  for(let i=1;i<5;i++)dot(x,y-1-i,'#52698e',.5*(1-i/5))
- }
- for(const w of shocks){
-  const q=w.t/.8
-  for(const side of [-1,1]){
-   const x=w.x+side*(39+w.t*400),h=Math.round(21*(1-q))
-   for(let k=0;k<9;k++)for(let y=0;y<h-k*.8;y++)dot(ox+x-side*k,oy-1-y,y<h*.4?'#efe7d9':y<h*.8?'#c9bfae':'#9c9486',(1-q)*.95)
-  }
- }
- for(const p of flecks){
-  const a=1-p.t/p.life
-  if(p.spark){dot(ox+p.x,oy+p.y,'#fff6d8',a);dot(ox+p.x-1,oy+p.y,'#ffb23a',a*.7)}
-  else dot(ox+p.x,oy+p.y,p.c?'#d9cfbf':'#a79f92',a*.8)
- }
-}
-function duelVeil(ox,oy){
- // Image 62 du GIF : flash blanc plein écran, le bretteur par-dessus.
- if(veilDuel){
-  g.globalAlpha=veilDuel*hits.flash;g.fillStyle='rgb('+DUEL.veil_rgb+','+DUEL.veil_rgb+','+DUEL.veil_rgb+')'
-  g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
-  drawDuel(ox,oy)
- }
 }
 // V61 · Scarabraise, ennemi de base du monde du feu (planche du joueur remise
 // sur grille par work/scarabraise.py), affiché à ×1,5 comme les adversaires.
@@ -2669,7 +2299,7 @@ const scarTest=new URLSearchParams(location.search).has('scarabees')
 // longue piste, un sur la marche haute, un dans le couloir, un en hauteur.
 const SCAR_SPOTS=[{x:1300,y:0,l:1030,r:1550},{x:2008,y:-116,l:1966,r:2050},{x:2170,y:0,l:2096,r:2256},{x:1188,y:-380,l:1150,r:1226}]
 // Pas de Scarabraise dans les modes d'essai du mouvement.
-const scarQuiet=['mur','feline','sabre','salto','essai','boss','duel'].some(k=>new URLSearchParams(location.search).has(k))
+const scarQuiet=['mur','feline','sabre','salto','essai','boss'].some(k=>new URLSearchParams(location.search).has(k))
 let scarabs=[],scarFx=[],scarHud=0
 function scarabReset(){
  scarabs=(navigator.webdriver||scarQuiet)&&!scarTest?[]:SCAR_SPOTS.map((p,i)=>({...p,dir:i%2?-1:1,state:'repos',anim:'repos',k:0,t:0,
@@ -2795,8 +2425,8 @@ function scarabFront(ox,oy){
   else dot(x,y,Math.floor(p.t*12)%2?'#f9b93e':'#e78f21',a)
  }
 }
-// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit l'arène
-// du Bretteur (4600 à 5440). Planches du joueur remises sur grille par
+// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit le couloir
+// de l'arène du Gardien (4600 à 5440). Planches du joueur remises sur grille par
 // work/faucheastre.py : dessin de 768 × 512 relu pixel par pixel, 56 × 98 au repos.
 // Affiché à ×1 : un pixel du dessin = un pixel de l'héroïne (98 px de haut).
 // Il garde ses distances, lit la position de l'héroïne et répond par un geste
@@ -2817,7 +2447,7 @@ const FA=meta.fauche,FAS=1,FA_HP=16,FA_L=4600,FA_R=5440,FA_START=5150
 const FR=(row,c)=>FA.rows.indexOf(row)*6+c,PLOIE=FR('desequilibre',1)
 const faQuery=new URLSearchParams(location.search)
 const faTest=faQuery.has('fauche')
-const faQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees'].some(k=>faQuery.has(k))
+const faQuiet=['mur','feline','sabre','salto','essai','boss','scarabees'].some(k=>faQuery.has(k))
 // Gestes : suite d'étapes [image, durée en ms, rôle]. Rôles : tell (préavis, lame
 // qui scintille), hit (lame active), open (ouverture), dash, brake ; step : pas en px.
 const FA_MOVES={
@@ -2873,8 +2503,8 @@ const FA_PATTERNS={
 const fa={state:'off',move:'repos',k:0,t:0,x:FA_START,face:-1,hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,
  posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null}
 foes.push({bar:()=>fa.bar,hp:()=>fa.hp,lag:()=>fa.lag,max:FA_HP,fill:'#e8952a',top:'#fbc45d',chip:'#f1e3cc'})
-// Porte de la terrasse : là où se dressait le mur du fond, elle s'ouvre quand le
-// Bretteur tombe (ou d'emblée avec ?fauche).
+// Porte de la terrasse : au bout du couloir de l'arène, elle s'ouvre quand le Gardien
+// tombe (ou d'emblée avec ?fauche). V68 : le Bretteur est retiré du jeu.
 const FA_DOOR={l:FA_L,r:FA_L+24,t:-760,b:0}
 function faDoor(open){
  const i=blocks.indexOf(FA_DOOR)
@@ -2885,9 +2515,8 @@ function faucheReset(){
  Object.assign(fa,{state:(navigator.webdriver||faQuiet)&&!faTest?'off':'wait',move:'repos',k:0,t:0,x:FA_START,face:-1,
   hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',cut:null,y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null})
  fa.struck=new Set()
- // Avec ?fauche, on arrive directement sur la terrasse : le Bretteur n'y est pas.
- if(faTest&&typeof duel!=='undefined')duel.state='gone'
- faDoor(faTest||(typeof duel!=='undefined'&&duel.state==='gone'))
+ // Avec ?fauche, on arrive directement sur la terrasse.
+ faDoor(faTest||(typeof boss!=='undefined'&&boss.state==='gone')||fa.state==='gone')
 }
 faucheReset()
 function faPhase2(){return fa.hp<=FA_HP/2}
@@ -3040,7 +2669,8 @@ function faGuard(pause){
 }
 function faucheTick(dt){
  if(!FA)return
- faDoor(faTest||duel.state==='gone')
+ // Ouverte quand le Gardien est vaincu, ou dès que le Fauche-Astre l'est (passage déjà fait).
+ faDoor(faTest||boss.state==='gone'||fa.state==='gone')
  if(fa.state==='off')return
  fa.clock+=dt
  if(fa.hurt>=0&&(fa.hurt+=dt)>.18)fa.hurt=-1
@@ -3331,7 +2961,7 @@ function faucheFront(ox,oy){
 const BA=meta.bastion,BA_HP=22,BA_L=5440,BA_R=6280,BA_START=5960
 const BAQ=new URLSearchParams(location.search)
 const baTest=BAQ.has('bastion')
-const baQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees','fauche'].some(k=>BAQ.has(k))
+const baQuiet=['mur','feline','sabre','salto','essai','boss','scarabees','fauche'].some(k=>BAQ.has(k))
 const BR=(row,c)=>BA.rows.indexOf(row)*6+c
 // Gestes : [image, durée en ms, rôle, pas en px]. Rôles : tell (préavis), hit (actif),
 // open (noyau exposé), dash, brake, down (bris de garde), remains (débris).
@@ -3382,7 +3012,7 @@ function bastionReset(){
  Object.assign(ba,{state:(navigator.webdriver||baQuiet)&&!baTest?'off':'wait',move:'repos',k:0,t:0,x:BA_START,face:-1,
   hp:BA_HP,lag:BA_HP,lagWait:0,bar:0,hurt:-1,wait:0,guardHits:0,clock:0,cool:{},last:'',fade:0,run:0,speed:0,
   struck:new Set(),arcs:[],fx:[],hitDone:false,pressure:[],turn:0,guardUntil:0,guardCool:-99,hitsTaken:[],slide:0})
- if(baTest){if(typeof fa!=='undefined')fa.state='gone';if(typeof duel!=='undefined')duel.state='gone'}
+ if(baTest&&typeof fa!=='undefined')fa.state='gone'
  baDoor(baTest||(typeof fa!=='undefined'&&fa.state==='gone'))
 }
 bastionReset()
@@ -3783,7 +3413,6 @@ function onSurface(obj,s,point){
  if(obj===boss)return point
  const [sheet,data,f,k,b]=obj===ba?[imgs.bastion,BA,baFrame(),1,baBox('body',baFrame())]:
   obj===fa?[imgs.fauche,FA,faFrame(),FAS,faBox('body',faFrame())]:
-  obj===duel?[imgs.duel,DUEL,duel.frame,DS,mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])]:
   [imgs.scar,SCAR,scarFrame(obj),SCS,scarBox(obj)]
  if(!sheet?.naturalWidth||!b)return point
  let rgba=contactSheets.get(sheet)
@@ -3897,12 +3526,6 @@ function diagnose(ox,oy){
   if(faRole()==='hit')box(faBox('blade',faFrame()),danger)
  }
  for(const s of scarabs)if(s.hp)box(scarBox(s),s.state==='charge'?danger:ally)
- if(duel.hp){
-  box(mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0]),['guard','tell'].includes(duel.state)?guard:ally)
-  const m=MOVES[duel.move]
-  if(duel.state==='act'&&m?.hit&&duel.frame>=m.hit[0]&&duel.frame<=m.hit[1])
-   for(const b of DUEL.blades[duel.frame])box(mirrorBox(b),danger)
- }
  if(boss.hp&&bossVisible()){
   g.globalAlpha=.35
   for(const [x,y] of hurtMask())rect(ox+BX+(x-BOSS.anchor[0])*BP,oy+BY+(y-BOSS.anchor[1]+bossBob())*BP,BP,BP,ally)
@@ -3930,7 +3553,7 @@ function impactLab(){
 @media(max-width:620px){#fury{width:84px;font-size:12px;gap:4px}#brand{max-width:23vw}}
 @media(max-width:355px){#brand{display:none}header{justify-content:flex-end}}
 </style><details open><summary style="cursor:pointer">SILLAGE · Impacts</summary>
- <select aria-label="Adversaire"><option>Bastion</option><option>Fauche-Astre</option><option>Scarabraise</option><option>Bretteur</option><option>Gardien</option></select>
+ <select aria-label="Adversaire"><option>Bastion</option><option>Fauche-Astre</option><option>Scarabraise</option><option>Gardien</option></select>
  <select aria-label="Situation"></select>
  <button>Rejouer</button>
  <select aria-label="Vitesse"><option value="1">×1</option><option value=".5">×½</option><option value=".25">×¼</option><option value="0">Pause</option></select>
@@ -3949,7 +3572,9 @@ function impactLab(){
  function start(){
   resetRoom();seed=0x51a6e
   const n=foe.selectedIndex,choice=scene.value
-  ba.state=fa.state='off';duel.state='gone';scarabs=[]
+  ba.state=fa.state='off';scarabs=[]
+  // Scènes de créatures : le Gardien est réputé vaincu, les portes de la terrasse s'ouvrent.
+  if(n<3)boss.state='gone'
   if(n===0){
    fa.state='gone';faDoor(true);baDoor(true)
    baObserve(3)
@@ -3966,9 +3591,8 @@ function impactLab(){
    }
   }
   if(n===2)scarabs=[{...SCAR_SPOTS[0],dir:-1,state:'repos',anim:'repos',k:0,t:0,wait:2,hp:SCAR_HP,hurt:-1,struck:new Set(),speed:0,run:0,fade:0,from:1300}]
-  if(n===3){duel.state='act';startMove('stagger')}
-  const obj=[ba,fa,scarabs[0],duel,boss][n]
-  px=cam=(obj.x||BX)-55;py=base=n===4?-170:0;dir=1
+  const obj=[ba,fa,scarabs[0],boss][n]
+  px=cam=(obj.x||BX)-55;py=base=n===3?-170:0;dir=1
   if(choice==='Fatal')obj.hp=1
   if(choice==='Pilon')baStart('pilon')
   else if(choice==='Fauchage')faStart('fauchage')

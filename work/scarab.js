@@ -14,7 +14,7 @@ const scarTest=new URLSearchParams(location.search).has('scarabees')
 // longue piste, un sur la marche haute, un dans le couloir, un en hauteur.
 const SCAR_SPOTS=[{x:1300,y:0,l:1030,r:1550},{x:2008,y:-116,l:1966,r:2050},{x:2170,y:0,l:2096,r:2256},{x:1188,y:-380,l:1150,r:1226}]
 // Pas de Scarabraise dans les modes d'essai du mouvement.
-const scarQuiet=['mur','feline','sabre','salto','essai','boss','duel'].some(k=>new URLSearchParams(location.search).has(k))
+const scarQuiet=['mur','feline','sabre','salto','essai','boss'].some(k=>new URLSearchParams(location.search).has(k))
 let scarabs=[],scarFx=[],scarHud=0
 function scarabReset(){
  scarabs=(navigator.webdriver||scarQuiet)&&!scarTest?[]:SCAR_SPOTS.map((p,i)=>({...p,dir:i%2?-1:1,state:'repos',anim:'repos',k:0,t:0,

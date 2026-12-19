@@ -94,7 +94,6 @@ function onSurface(obj,s,point){
  if(obj===boss)return point
  const [sheet,data,f,k,b]=obj===ba?[imgs.bastion,BA,baFrame(),1,baBox('body',baFrame())]:
   obj===fa?[imgs.fauche,FA,faFrame(),FAS,faBox('body',faFrame())]:
-  obj===duel?[imgs.duel,DUEL,duel.frame,DS,mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0])]:
   [imgs.scar,SCAR,scarFrame(obj),SCS,scarBox(obj)]
  if(!sheet?.naturalWidth||!b)return point
  let rgba=contactSheets.get(sheet)
@@ -208,12 +207,6 @@ function diagnose(ox,oy){
   if(faRole()==='hit')box(faBox('blade',faFrame()),danger)
  }
  for(const s of scarabs)if(s.hp)box(scarBox(s),s.state==='charge'?danger:ally)
- if(duel.hp){
-  box(mirrorBox(DUEL.bodies[duel.frame]||DUEL.bodies[0]),['guard','tell'].includes(duel.state)?guard:ally)
-  const m=MOVES[duel.move]
-  if(duel.state==='act'&&m?.hit&&duel.frame>=m.hit[0]&&duel.frame<=m.hit[1])
-   for(const b of DUEL.blades[duel.frame])box(mirrorBox(b),danger)
- }
  if(boss.hp&&bossVisible()){
   g.globalAlpha=.35
   for(const [x,y] of hurtMask())rect(ox+BX+(x-BOSS.anchor[0])*BP,oy+BY+(y-BOSS.anchor[1]+bossBob())*BP,BP,BP,ally)
@@ -233,7 +226,7 @@ function impactLab(){
  #atelier :is(select,button){display:inline-block;width:auto;height:auto;background:#37373d;color:white;padding:4px 6px;font:inherit;border:0;border-radius:3px;cursor:pointer}
  #atelier label{white-space:nowrap;margin-right:6px}#atelier output{display:block;font:12px/1.5 monospace}
  </style><details open><summary style="cursor:pointer">SILLAGE · Impacts</summary>
- <select aria-label="Adversaire"><option>Bastion</option><option>Fauche-Astre</option><option>Scarabraise</option><option>Bretteur</option><option>Gardien</option></select>
+ <select aria-label="Adversaire"><option>Bastion</option><option>Fauche-Astre</option><option>Scarabraise</option><option>Gardien</option></select>
  <select aria-label="Situation"></select>
  <button>Rejouer</button>
  <select aria-label="Vitesse"><option value="1">×1</option><option value=".5">×½</option><option value=".25">×¼</option><option value="0">Pause</option></select>
@@ -252,7 +245,9 @@ function impactLab(){
  function start(){
   resetRoom();seed=0x51a6e
   const n=foe.selectedIndex,choice=scene.value
-  ba.state=fa.state='off';duel.state='gone';scarabs=[]
+  ba.state=fa.state='off';scarabs=[]
+  // Scènes de créatures : le Gardien est réputé vaincu, les portes de la terrasse s'ouvrent.
+  if(n<3)boss.state='gone'
   if(n===0){
    fa.state='gone';faDoor(true);baDoor(true)
    baObserve(3)
@@ -269,9 +264,8 @@ function impactLab(){
    }
   }
   if(n===2)scarabs=[{...SCAR_SPOTS[0],dir:-1,state:'repos',anim:'repos',k:0,t:0,wait:2,hp:SCAR_HP,hurt:-1,struck:new Set(),speed:0,run:0,fade:0,from:1300}]
-  if(n===3){duel.state='act';startMove('stagger')}
-  const obj=[ba,fa,scarabs[0],duel,boss][n]
-  px=cam=(obj.x||BX)-55;py=base=n===4?-170:0;dir=1
+  const obj=[ba,fa,scarabs[0],boss][n]
+  px=cam=(obj.x||BX)-55;py=base=n===3?-170:0;dir=1
   if(choice==='Fatal')obj.hp=1
   if(choice==='Pilon')baStart('pilon')
   else if(choice==='Fauchage')faStart('fauchage')

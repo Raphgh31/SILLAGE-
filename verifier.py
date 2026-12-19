@@ -28,7 +28,6 @@ checks = [
     ["checkspiral.py"],
     ["checkboss.py"],
     ["checkattack.py"],
-    ["checkduel.py"],
     ["checkscarab.py"],
     ["checkfauche.py"],
     ["checkbastion.py"],

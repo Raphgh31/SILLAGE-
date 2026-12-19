@@ -202,7 +202,6 @@ function render(){
  for(let x=mod(ox,64);x<wide;x+=64)rect(x,0,1,VIEW,'#21232612')
  for(let y=mod(oy,64);y<VIEW;y+=64)rect(0,y,wide,1,'#21232612')
  bossBack(ox,oy)
- duelBack(ox,oy)
  const activeBlocks=blocks.filter(b=>b.r+ox>-20&&b.l+ox<wide+20&&b.t+oy<VIEW+20&&b.b+oy>-20)
  for(const b of activeBlocks){
   const x=b.l+ox,y=b.t+oy,w=b.r-b.l,h=b.b-b.t

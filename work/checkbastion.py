@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     url = os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000')
-    for q in ('/', '/?duel', '/?boss', '/?fauche', '/?scarabees'):
+    for q in ('/', '/?boss', '/?fauche', '/?scarabees'):
         p.goto(url + q)
         p.wait_for_function('last>0')
         assert p.evaluate('ba.state') == 'off', 'pas de Bastion ailleurs ' + q

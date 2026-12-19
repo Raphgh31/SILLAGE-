@@ -1,5 +1,5 @@
-// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit l'arène
-// du Bretteur (4600 à 5440). Planches du joueur remises sur grille par
+// V63 · Le Fauche-Astre, duelliste du monde du feu, sur la terrasse qui suit le couloir
+// de l'arène du Gardien (4600 à 5440). Planches du joueur remises sur grille par
 // work/faucheastre.py : dessin de 768 × 512 relu pixel par pixel, 56 × 98 au repos.
 // Affiché à ×1 : un pixel du dessin = un pixel de l'héroïne (98 px de haut).
 // Il garde ses distances, lit la position de l'héroïne et répond par un geste
@@ -20,7 +20,7 @@ const FA=meta.fauche,FAS=1,FA_HP=16,FA_L=4600,FA_R=5440,FA_START=5150
 const FR=(row,c)=>FA.rows.indexOf(row)*6+c,PLOIE=FR('desequilibre',1)
 const faQuery=new URLSearchParams(location.search)
 const faTest=faQuery.has('fauche')
-const faQuiet=['mur','feline','sabre','salto','essai','boss','duel','scarabees'].some(k=>faQuery.has(k))
+const faQuiet=['mur','feline','sabre','salto','essai','boss','scarabees'].some(k=>faQuery.has(k))
 // Gestes : suite d'étapes [image, durée en ms, rôle]. Rôles : tell (préavis, lame
 // qui scintille), hit (lame active), open (ouverture), dash, brake ; step : pas en px.
 const FA_MOVES={
@@ -76,8 +76,8 @@ const FA_PATTERNS={
 const fa={state:'off',move:'repos',k:0,t:0,x:FA_START,face:-1,hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,
  posture:0,struck:new Set(),from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null}
 foes.push({bar:()=>fa.bar,hp:()=>fa.hp,lag:()=>fa.lag,max:FA_HP,fill:'#e8952a',top:'#fbc45d',chip:'#f1e3cc'})
-// Porte de la terrasse : là où se dressait le mur du fond, elle s'ouvre quand le
-// Bretteur tombe (ou d'emblée avec ?fauche).
+// Porte de la terrasse : au bout du couloir de l'arène, elle s'ouvre quand le Gardien
+// tombe (ou d'emblée avec ?fauche). V68 : le Bretteur est retiré du jeu.
 const FA_DOOR={l:FA_L,r:FA_L+24,t:-760,b:0}
 function faDoor(open){
  const i=blocks.indexOf(FA_DOOR)
@@ -88,9 +88,8 @@ function faucheReset(){
  Object.assign(fa,{state:(navigator.webdriver||faQuiet)&&!faTest?'off':'wait',move:'repos',k:0,t:0,x:FA_START,face:-1,
   hp:FA_HP,lag:FA_HP,lagWait:0,bar:0,hurt:-1,wait:0,posture:0,from:0,run:0,cool:{},habits:[],last:'',fade:0,clock:0,shocks:[],fx:[],chain:'',queue:[],arcs:[],pattern:'',cut:null,y:0,chainHits:0,chainLast:-9,escaped:-99,jump:null})
  fa.struck=new Set()
- // Avec ?fauche, on arrive directement sur la terrasse : le Bretteur n'y est pas.
- if(faTest&&typeof duel!=='undefined')duel.state='gone'
- faDoor(faTest||(typeof duel!=='undefined'&&duel.state==='gone'))
+ // Avec ?fauche, on arrive directement sur la terrasse.
+ faDoor(faTest||(typeof boss!=='undefined'&&boss.state==='gone')||fa.state==='gone')
 }
 faucheReset()
 function faPhase2(){return fa.hp<=FA_HP/2}
@@ -243,7 +242,8 @@ function faGuard(pause){
 }
 function faucheTick(dt){
  if(!FA)return
- faDoor(faTest||duel.state==='gone')
+ // Ouverte quand le Gardien est vaincu, ou dès que le Fauche-Astre l'est (passage déjà fait).
+ faDoor(faTest||boss.state==='gone'||fa.state==='gone')
  if(fa.state==='off')return
  fa.clock+=dt
  if(fa.hurt>=0&&(fa.hurt+=dt)>.18)fa.hurt=-1

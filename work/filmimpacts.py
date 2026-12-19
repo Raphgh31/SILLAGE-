@@ -18,9 +18,8 @@ with sync_playwright() as pw:
   p.wait_for_function('Object.values(imgs).every(i=>i.complete)&&Object.keys(imgs).length>3',polling=50,timeout=30000)
   p.evaluate("""([q,s])=>{
   resetRoom()
-  let target={fauche:fa,bastion:ba,duel:duel,boss,scarabees:scarabs[0]}[q]
+  let target={fauche:fa,bastion:ba,boss,scarabees:scarabs[0]}[q]
   px=cam=(target.x||BX)-55;py=base=q==='boss'?-170:0;dir=1
-  if(q==='duel'){duel.state='act';startMove('stagger')}
   if(q==='bastion'){baObserve(3)
    if(['bloc','bris'].includes(s)){ba.state='garde';baPlay('gardeTiens');ba.guardUntil=5;ba.guardHits=s==='bris'?4:0}
    if(s==='coeur'){ba.state='bris';baPlay('bris');ba.k=3}

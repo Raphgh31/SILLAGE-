@@ -43,15 +43,15 @@ with sync_playwright() as pw:
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     url = os.getenv('SILLAGE_URL', 'http://127.0.0.1:3000')
-    for q in ('/', '/?duel', '/?boss', '/?scarabees'):
+    for q in ('/', '/?boss', '/?scarabees'):
         p.goto(url + q)
         p.wait_for_function('last>0')
         assert p.evaluate("fa.state") == 'off', 'pas de Fauche-Astre ailleurs ' + q
-    # Porte : fermée tant que le Bretteur tient, ouverte quand il tombe.
+    # Porte : fermée tant que le Gardien tient, ouverte quand il tombe.
     p.goto(url + '/')
     p.wait_for_function('last>0')
     door = p.evaluate("""()=>{window.requestAnimationFrame=()=>0
-      const a=blocks.includes(FA_DOOR);duel.state='gone';tick(1/240);return [a,blocks.includes(FA_DOOR)]}""")
+      const a=blocks.includes(FA_DOOR);boss.state='gone';tick(1/240);return [a,blocks.includes(FA_DOOR)]}""")
     assert door == [True, False], f'porte {door}'
     p.goto(url + '/?fauche')
     p.wait_for_function('last>0')

@@ -20,13 +20,13 @@ with sync_playwright() as pw:
        check(Math.abs(cam-px)<120,'cadrage initial')
      }
      for(const hz of [30,60,120,144]){
-      for(let i=0;i<5;i++){
+      for(let i=0;i<4;i++){
        setup(i);run(Math.round(.19*hz),hz);render()
        check(hits.last?.damage===1&&hits.events.length===1,'coup unique '+i+' '+hz)
        check(Math.abs(cam-px)<wide/2,'hors champ')
        setup(i,'Fatal');run(Math.round(.21*hz),hz);render()
        check(hits.last?.fatal&&hits.last.damage===1,'mort '+i)
-       check(!fa.arcs.length&&!ba.arcs.length&&!fa.shocks.length&&!meteors.length&&!stars.length,'dangers résiduels')
+       check(!fa.arcs.length&&!ba.arcs.length&&!fa.shocks.length&&!meteors.length,'dangers résiduels')
       }
      }
      setup(0,'Bris');ba.hp=.25;run(12)
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
       impactFrame(1/60)
       check(hits.events.length<=12&&Number.isFinite(px+py+ba.x),'stabilité')
      }
-     return 'Impacts : 5 ennemis, 30–144 Hz, garde, commandes, confort, 180 s simulées.'
+     return 'Impacts : 4 ennemis, 30–144 Hz, garde, commandes, confort, 180 s simulées.'
     }"""))
     p.goto(url+'/?bastion')
     p.wait_for_function('last>0')

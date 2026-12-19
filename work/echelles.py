@@ -1,4 +1,4 @@
-"""Planche d'échelles d'un nouvel adversaire, à côté de l'héroïne et du Bretteur, en 720p.
+"""Planche d'échelles d'un nouvel adversaire, à côté de l'héroïne et du Fauche-Astre, en 720p.
 
 Le jeu est capturé tel qu'il s'affiche en 1280 × 720 (vue de 360 px : deux points
 d'écran par pixel de l'héroïne). Chaque option pose l'image de repos de l'adversaire
@@ -17,7 +17,7 @@ FONT = HERE / 'polices' / 'DejaVuSans-Bold.ttf'
 FONT_R = HERE / 'polices' / 'DejaVuSans.ttf'
 K = 2            # points d'écran par pixel de l'héroïne, en 720p
 FLOOR = 542      # haut du sol à l'écran
-BX = 470         # Bretteur, à gauche de l'héroïne, loin des blocs du décor
+BX = 470         # repère (Fauche-Astre), à gauche de l'héroïne, loin des blocs du décor
 
 
 def capture():
@@ -51,9 +51,10 @@ def trim(im):
     return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
 
-def bretteur():
-    m = json.loads((HERE / 'duel.json').read_text())
-    sheet = Image.open(HERE / 'duel.png')
+def repere(name='bastion'):
+    """V68 : le repère de taille est une créature à ×1 déjà en jeu (le Bretteur est retiré)."""
+    m = json.loads((HERE / f'{name}.json').read_text())
+    sheet = Image.open(HERE / f'{name}.png')
     return trim(sheet.crop((0, 0, m['w'], m['h'])))
 
 
@@ -74,13 +75,13 @@ def reduce(im, f):
     return Image.fromarray(out, 'RGBA')
 
 
-def panel(bg, foe, s, title, note, hero_h=68):
+def panel(bg, foe, s, title, note, hero_h=68, ref='bastion', ref_label='Bastion', foe_label='Fauche-Astre'):
     p = bg.copy()
     d = ImageDraw.Draw(p)
     x = 760
-    b = bretteur()
+    b = repere(ref)
     bw, bh = b.size
-    bb = b.resize((int(bw * 3), int(bh * 3)), Image.NEAREST)
+    bb = b.resize((int(bw * K), int(bh * K)), Image.NEAREST)
     p.alpha_composite(bb, (BX - bb.width // 2, FLOOR - bb.height))
     fw, fh = foe.size
     ff = foe.resize((int(round(fw * s * K)), int(round(fh * s * K))), Image.NEAREST)
@@ -92,8 +93,8 @@ def panel(bg, foe, s, title, note, hero_h=68):
     d.rectangle((0, p.height - 64, p.width, p.height), fill=(84, 85, 88, 255))
     d.text((20, p.height - 48), note, font=fr, fill=(240, 240, 240, 255))
     fs = ImageFont.truetype(str(FONT_R), 18)
-    d.text((BX - 40, FLOOR + 8), 'Bretteur', font=fs, fill=(235, 235, 235, 255))
-    d.text((x - 50, FLOOR + 8), 'Fauche-Astre', font=fs, fill=(235, 235, 235, 255))
+    d.text((BX - 40, FLOOR + 8), ref_label, font=fs, fill=(235, 235, 235, 255))
+    d.text((x - 50, FLOOR + 8), foe_label, font=fs, fill=(235, 235, 235, 255))
     d.text((600, FLOOR + 8), 'héroïne', font=fs, fill=(235, 235, 235, 255))
     return p
 
@@ -116,7 +117,7 @@ def faucheastre():
     for im, s, title, pw_, ph_ in opts:
         H = ph_ * s
         note = (f'Héroïne {hero} px · Fauche-Astre {pw_} × {ph_} pixels, {round(pw_ * s)} × {round(H)} px, '
-                f'soit {round(100 * H / hero)} % de sa hauteur · Bretteur 102 px · cadre 720p')
+                f'soit {round(100 * H / hero)} % de sa hauteur · Bastion 56 px · cadre 720p')
         panels.append(panel(bg, im, s, title, note))
     W, H = panels[0].size
     out = Image.new('RGBA', (W * 2 + 20, H * 2 + 20), (30, 31, 34, 255))

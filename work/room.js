@@ -6,7 +6,7 @@ function block(left,top,width,height){blocks.push({l:left,r:left+width,t:top,b:t
 block(-4100,0,10500,1200)
 block(-4100,-1500,3716,1500)
 // V57 : la salle s'ouvre sur l'arène du Gardien (2280 à 3400).
-// V59 : puis sur celle du Bretteur (3400 à 4600), fermée par un mur à 4600.
+// V68 : le Bretteur est retiré ; de 3400 à 4600, un couloir mène à la terrasse.
 // V63 : le mur devient une porte (fauche.js), qui ouvre sur la terrasse du
 // Fauche-Astre (4600 à 5440), fermée par le nouveau mur du fond.
 // V66 : ce mur devient à son tour une porte (bastion.js), sur le passage du Bastion
@@ -181,7 +181,7 @@ function flipFrame(dt){
 const turnPose=poseSelector(meta.clips.virage,meta.turn_ms)
 const turnDuration=meta.turn_ms.reduce((a,b)=>a+b,0)/1000
 let turnTime=Infinity,runTime=0,turnWindow=0
-const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('duel')?3480:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
+const roomStart=dropTest||spinTest?700:new URLSearchParams(location.search).has('boss')?2370:new URLSearchParams(location.search).has('fauche')?4700:new URLSearchParams(location.search).has('bastion')?5540:new URLSearchParams(location.search).has('mur')?1430:new URLSearchParams(location.search).has('salto')?790:new URLSearchParams(location.search).has('scarabees')?1090:0
 px=cam=roomStart
 let feline=null
 function dropStart(){
@@ -206,7 +206,6 @@ function resetRoom(){
  followUp=false;stride=0;runningJump=compactLanding=false;runSpeed=launchRise=0
  dropStart()
  bossReset()
- duelReset()
  scarabReset()
  faucheReset()
  bastionReset()
@@ -901,7 +900,6 @@ function tick(dt){
  base+=(arenaBase(groundLevel)-base)*(1-Math.exp(-dt*7))
  base=clamp(base,py-50-24*arenaWeight(),py+164+90*arenaWeight())
  bossTick(dt)
- duelTick(dt)
  scarabTick(dt)
  faucheTick(dt)
  bastionTick(dt)

@@ -22,7 +22,7 @@ for name,speed in [('comparatif',1),('ralenti',4)]:
   graph+=f"[{i}:v]crop=680:480:140:160,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='SILLAGE   /   V{v}':fontcolor=white:fontsize=19:box=1:boxcolor=black@0.65:boxborderw=9:x=22:y=24[c{i}];"
  graph+=f"[c0][c1]hstack=inputs=2,setpts={speed}*PTS[v]"
  run('-i','suite66.mp4','-i','suite67.mp4','-filter_complex',graph,'-map','[v]',*(['-map','1:a','-c:a','copy'] if speed==1 else ['-an']),'-r','60' if speed==1 else '15','-threads','2','-crf','16','-preset','veryfast','-movflags','+faststart',name+'.mp4')
-for name,scenes in {'sabre':'scarabees-double fauche-double bastion-bloc bastion-coeur','blessures':'fauche-recu bastion-recu scarabees-double','bastion':'bastion-bloc bastion-bris bastion-coeur bastion-recu bastion-mort','fauche':'fauche-double fauche-rupture fauche-saut fauche-recu fauche-mort','fatals':'scarabees-mort duel-mort fauche-mort bastion-mort boss-mort'}.items():
+for name,scenes in {'sabre':'scarabees-double fauche-double bastion-bloc bastion-coeur','blessures':'fauche-recu bastion-recu scarabees-double','bastion':'bastion-bloc bastion-bris bastion-coeur bastion-recu bastion-mort','fauche':'fauche-double fauche-rupture fauche-saut fauche-recu fauche-mort','fatals':'scarabees-mort fauche-mort bastion-mort boss-mort'}.items():
  join(name,' '.join('67'+s for s in scenes.split()))
 for name in 'comparatif ralenti sabre blessures bastion fauche fatals'.split():
  path=Path(name+'.mp4')
