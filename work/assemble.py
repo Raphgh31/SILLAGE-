@@ -138,8 +138,8 @@ s=s.replace(" c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160
  }
  if(tab===13)c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160,112)
  else c.drawImage(tintedCell(i,tab===12||!!furyLeft),0,0)""")
-s=s.replace("function loop(now){",Path("looks.js").read_text()+"\nfunction loop(now){")
-s=s.replace("then(()=>requestAnimationFrame(loop))","then(()=>paletteQuery.has('nuancier')?showLooks():requestAnimationFrame(loop))")
+s=s.replace("function loop(now){",Path("looks.js").read_text()+Path('dash.js').read_text()+"\nfunction loop(now){")
+s=s.replace("then(()=>requestAnimationFrame(loop))","then(()=>paletteQuery.has('dash')?dashLab():paletteQuery.has('nuancier')?showLooks():requestAnimationFrame(loop))")
 s=s.replace("kind==='step'?", "kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?")
 s=s.replace('<div class="hint" id="attackHint">','<div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Dash</div><div class="hint" id="attackHint">')
 s=s.replace('<button data-act="jump"', '<button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump"').replace("pointers.set(e.pointerId,b.dataset.act);","pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');")

@@ -1,0 +1,42 @@
+# Sillage · Le dash V69
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=69) · [Comparer dans le moteur](https://raphgh31.github.io/SILLAGE-/?dash&v=69) · [Archive autonome V68](versions/v68/index.html)
+
+Commencer par **Temps réel**, puis sélectionner **V69 · Finale** et **Course**. Couper les effets pour examiner le geste. Le curseur et les boutons ±1 avancent par pas de 1/240 s. La grille mesure 16 pixels du monde. Le bassin laisse une trace rouge, les chevilles une trace bleue et une verte. Le jaune indique les intervalles d'appui prévus sur terrain plat. La vitesse horizontale est signée.
+
+## Ce qui change à distance
+
+Sur les 19 images environ que dure le mouvement à 60 Hz, la V68 consacrait une grande partie de la lecture à un aller-retour du buste de 18° à 56° puis 10°. Le pied arrière quittait sa contrainte de sol en une seule image du moteur. L'œil suivait cette cassure et la remontée des épaules.
+
+Le buste se stabilise maintenant autour de 31° pendant la traversée. La poussée vient de la jambe arrière, la jambe libre se replie puis vient chercher le sol. Les mèches terminent leur mouvement après le bassin. En vol, les jambes restent libres et la chute a sa propre entrée. La [revue biomécanique du départ de sprint](https://pmc.ncbi.nlm.nih.gov/articles/PMC6684547/) décrit le rôle de la hanche et de la jambe arrière dans la poussée. La durée et les proportions restent celles de Sillage.
+
+A projette davantage le genou et les bras. B rassemble les jambes pendant la suspension. C allonge la jambe avant et retient les épaules. La finale resserre la foulée, maintient la tête et pose le pied avant à partir du pas 56. La marche partage le départ de base. La course, le changement de direction, la réception, la sortie d'attaque et la chute disposent de dessins de raccord sur les 17 premiers pas.
+
+Deux rémanences bleues, ou teintées sous Fury, conservent les positions réellement traversées. Avec une seule, la trace se confond souvent avec le manteau. Avec cinq, elle masque davantage les jambes. Au pic de vitesse, le corps garde 65 % de son opacité. La poussière part de la chaussure au sol. Le souffle est raccourci et le freinage reste silencieux si la course continue dans le même sens. Aucun arrêt sur image ni secousse supplémentaire.
+
+## Planches
+
+[V68](output/dash69-v68.png) · [Sol](output/dash69-sol.png) · [Air](output/dash69-air.png) · [A, B et C](output/dash69-abc.png) · [Silhouettes](output/dash69-silhouettes.png)
+
+## Films du moteur à 60 images par seconde
+
+[Avant et après](output/dash69-comparaison.mp4) · [Ralenti au quart](output/dash69-ralenti.mp4) · [Trois propositions](output/dash69-abc.mp4) · [Sans effets](output/dash69-sans.mp4) · [Avec effets et Fury](output/dash69-avec.mp4)
+
+[Marche et reprise de course](output/dash69-course.mp4) · [Freinage et retournements](output/dash69-freinage.mp4) · [Montée et chute](output/dash69-air.mp4) · [Cheveux et manteau](output/dash69-cheveux.mp4) · [Fauche-Astre et Bastion](output/dash69-combat.mp4)
+
+Les films sont muets. Les sons sont dans le jeu. La comparaison emploie les dessins de la V68 avec la simulation commune de l'atelier. Pour retrouver aussi la chronologie exacte de ses effets, utiliser l'archive V68.
+
+## Mesures
+
+Déplacement maximal entre deux pas consécutifs, en pixels locaux avant arrondi, sur les 76 dessins de base. Le cou sert de repère pour la tête.
+
+| Repère | V68 sol | V69 sol | V68 air | V69 air |
+|---|---:|---:|---:|---:|
+| Bassin | 1,23 | 0,50 | 1,46 | 0,12 |
+| Cheville arrière | 15,55 | 2,56 | 7,85 | 1,55 |
+| Genou arrière | 12,41 | 2,45 | 6,36 | 1,08 |
+| Cou | 1,60 | 0,60 | 2,17 | 0,32 |
+
+Sur sol plat, le point de cheville reste à moins de 0,011 px horizontalement et à 1 px verticalement sur les pas 0–17 et 56–75, dans les deux sens, Fury comprise. Le contrôle porte sur le squelette. Les contours des chaussures dépendent aussi de l'arrondi et les collisions peuvent interrompre l'appui. Portée à l'arrêt de 143,8 px ou 163,8 sous Fury. La sortie anticipée en course reste possible au pas 62.
+
+Depuis la racine, lancer `python reconstruire.py`, puis `python verifier.py`. Pour les captures, servir le dossier output sur le port 3000 puis exécuter `python filmdash69.py` depuis work avec Chromium et FFmpeg. Les commandes ont été simulées. Le ressenti sur DualSense physique reste à confirmer.

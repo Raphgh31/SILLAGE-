@@ -1,8 +1,14 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V67** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V69** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)
 
+
+## V69 · Dash au sol et en vol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=69) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=69) · [Planches, films et mesures](DASH.md)
+
+Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Les notes V69 priment pour le dash.
 
 ## V67 · Impacts
 

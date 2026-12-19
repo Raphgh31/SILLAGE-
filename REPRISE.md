@@ -1,10 +1,16 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V68 du 19 décembre 2026**
+**Salle grise · V69 du 19 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v68`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V68 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v69`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V69 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V69 · Dash au sol et en vol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=69) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=69) · [Planches, films et mesures](DASH.md)
+
+Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Les notes V69 priment pour le dash.
 
 ## V68 · Bretteur retiré, Bastion en crabe
 

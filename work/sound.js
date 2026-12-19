@@ -40,7 +40,7 @@ function createMix(ac){
   const key=count===1?kind:kind+(takes[i%8]%count)
   const src=ac.createBufferSource(),gain=ac.createGain()
   src.buffer=clips[key]
-  src.playbackRate.value=kind==='fury'?1:rates[i%8]
+  src.playbackRate.value=kind==='wind'?1.18:kind==='fury'?1:rates[i%8]
   gain.gain.value=level
   src.connect(gain).connect(bus);src.start(now)
  }

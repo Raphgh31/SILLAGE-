@@ -2,6 +2,12 @@
 
 Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux notes les plus récentes. Vérifier git status et récupérer origin/main avant de travailler. Si une autre session a avancé, intégrer ses changements sans écraser ses commits, ses tags ou le travail local.
 
+## V69 · Dash au sol et en vol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=69) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=69) · [Planches, films et mesures](DASH.md)
+
+Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Les notes V69 priment pour le dash.
+
 ## État de départ
 
 ## V67 · Impacts

@@ -193,7 +193,7 @@ dropStart()
 function resetRoom(){
  resetHits()
  spin=null
- impulse=wake=brakeDust=null;spentAir=false;echoes=[]
+ lastCut=-Infinity;impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -279,6 +279,8 @@ function startJump(side,input){
 let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
 const GROUND_FIRST=AIR_FIRST+76
+let lastCut=-Infinity
+let dashStyle="F",dashEffects=true,dashMono=false,dashCount=2
 let echoes=[],brakeDust=null
 // Les poses suivent les collisions existantes. Aucune commande en attente.
 const CAT_FIRST=GROUND_FIRST+76
@@ -359,12 +361,13 @@ function catPose(dt){
  pose=CAT_FIRST+(moving?42:5)+Math.floor(c.frame+1e-7)
 }
 function dashBurst(b,floor){
- wake={x:px-b.side*(floor?18:16),y:py-(floor?0:25),side:b.side,time:0,floor}
- fx('wind',furyLeft?1.09:1)
+ wake={x:px-b.side*(floor?4+b.travel:16),y:py-(floor?0:25),side:b.side,time:0,floor}
+ fx('wind',furyLeft?.91:.78)
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
- impulse={side,time:0,ground:true,extra:furyLeft?20:0,travel:0,
+ const entry=side!==dir?'turn':landing?'land':t-lastCut<.24?'cut':mode==='run'&&Math.abs(runSpeed)>200?'run':null
+ impulse={side,entry,time:0,ground:true,extra:furyLeft?20:0,travel:0,
           hover:mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
  dir=side;mode='dash';pose=GROUND_FIRST
  age=entryLeft=landing=runSpeed=jumpRequest=0
@@ -383,7 +386,7 @@ function stepGroundDash(dt,input){
  const b=impulse
  b.time+=dt
  const f=Math.min(76,b.time*240+1e-8)
- if(f>=14&&!b.pushed){b.pushed=true;dashBurst(b,true)}
+ if(f>=17&&!b.pushed){b.pushed=true;dashBurst(b,true)}
  const travel=dashTravel(f,b.extra)
  const dx=b.side*(travel-b.travel)
  const hit=b.stopped||moveX(dx,BODY)
@@ -402,8 +405,9 @@ function stepGroundDash(dt,input){
   return
  }
  if((hit||f>=56)&&!b.braked){
-  b.braked=true;fx('brake')
-  brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
+  b.braked=true
+  if(hit||input!==dir)fx('brake',.64)
+  if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
   mode='run';runSpeed=dir*pace()
@@ -421,7 +425,7 @@ function pressAir(){
  if(mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
  const side=Math.sign(direction())||dir
  if(nearbyWall(side))return
- impulse={side,time:0,from:vx,peak:furyLeft?856:730}
+ impulse={side,entry:vy>0?"fall":null,time:0,from:vx,peak:furyLeft?856:730}
  spentAir=true
  dir=side;runningJump=true;flipping=false;climbKick=launchLock=grace=0
  setStride(1)
@@ -823,6 +827,7 @@ function tick(dt){
     moveX(rawInput*172*dt,LOW);pose=54
     if(!overhead())mode='idle'
    }
+   if(before==='attack'&&mode==='idle')lastCut=t
    if(mode==='idle'&&before!=='idle'&&before!=='run'){
     age=old=0;slideHeight=false
     if(queued&&ttl>0)action(queued)
@@ -887,9 +892,9 @@ function tick(dt){
  if(mode!=='dash'&&(ground||wall||mode!=='air'))impulse=null
  if(impulse){
   const frame=impulse.time*240
-  // Une silhouette toutes les 7 images de la glisse (16 à 44).
-  if(frame>=16&&frame<45&&frame>=(impulse.nextEcho||16)){
-   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft})
+  // Échantillons du trajet réel. Ne pas empiler de doubles contre un mur.
+  if(!impulse.stopped&&frame>=16&&frame<50&&frame>=(impulse.nextEcho||16)){
+   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft,frame,entry:impulse.entry})
    impulse.nextEcho=(impulse.nextEcho||16)+7
   }
  }

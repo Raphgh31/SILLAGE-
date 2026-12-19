@@ -22,17 +22,26 @@ sheet,track=build()
 buffer=BytesIO()
 sheet.save(buffer,format='PNG')
 assets={'atlas':url('atlas.png'),'approach':'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()}
-from impulse import build as impulse_sheet
+from impulse import build as impulse_sheet, entries
 buffer=BytesIO()
 from feline import append
 from pirouette import append as append_spiral
-append_spiral(append(impulse_sheet())).save(buffer,format='PNG')
+tracks={v:[] for v in ['V68','A','B','C','F']}
+stream=BytesIO()
+entries(tracks).save(stream,format='PNG')
+assets['dashEntry']='data:image/png;base64,'+base64.b64encode(stream.getvalue()).decode()
+for v in ['V68','A','B','C']:
+    stream=BytesIO()
+    impulse_sheet(v,tracks[v]).save(stream,format='PNG')
+    assets[v]='data:image/png;base64,'+base64.b64encode(stream.getvalue()).decode()
+append_spiral(append(impulse_sheet('F',tracks['F']))).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
 meta=json.loads(Path('data.json').read_text())
 # V57 : boss (python boss.py) et météorites (python meteors.py), planches versionnées.
 assets['boss']=url('boss.png');assets['meteors']=url('meteors.png');assets['scar']=url('scarabraise.png');assets['fauche']=url('faucheastre.png');assets['bastion']=url('bastion.png')
 meta['boss']=json.loads(Path('boss.json').read_text());meta['meteors']=json.loads(Path('meteors.json').read_text());meta['scar']=json.loads(Path('scarabraise.json').read_text());meta['fauche']=json.loads(Path('faucheastre.json').read_text());meta['bastion']=json.loads(Path('bastion.json').read_text())
 meta['approach']=track
+meta['dashTracks']=tracks
 s=Path('game.html').read_text()
 s=s.replace('@soundmap@',Path('audio/bank.json').read_text()).replace('@soundbank@',base64.b64encode(Path('audio/bank.pcm').read_bytes()).decode())
 s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps(assets)).replace('@json@',json.dumps(meta))

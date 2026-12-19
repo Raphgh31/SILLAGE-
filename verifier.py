@@ -24,6 +24,7 @@ checks = [
     ["checkback.py"],
     ["checkclimb.py"],
     ["checkair.py"],
+    ["checkdash69.py"],
     ["checkfeline.py"],
     ["checkspiral.py"],
     ["checkboss.py"],

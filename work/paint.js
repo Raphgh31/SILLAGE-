@@ -54,13 +54,17 @@ const everydayPalette=colorsFor(Number.isInteger(costume)&&looks[costume]?costum
 const palettes=[everydayPalette,lit(everydayPalette,flare)]
 $('fury').style.setProperty('--spark',flare[4])
 const coloredCells=[new Map(),new Map()]
-function tintedCell(i,hot){
+const dashEntries=['run','turn','land','cut','fall']
+function tintedCell(i,hot,entry=impulse?.entry){
  const cache=coloredCells[+hot],palette=palettes[+hot]
- if(cache.has(i))return cache.get(i)
+ const variant=i>=AIR_FIRST&&i<CAT_FIRST&&dashStyle!=='F'
+ const launch=entry&&dashStyle==='F'&&i>=AIR_FIRST&&i<CAT_FIRST&&(i-AIR_FIRST)%76<17
+ const id=launch?entry+i:variant?dashStyle+i:i
+ if(cache.has(id))return cache.get(id)
  const cell=document.createElement('canvas')
  cell.width=160;cell.height=112
  const ctx=cell.getContext('2d')
- const [source,j,cols]=i>=AIR_FIRST?[imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
+ const [source,j,cols]=launch?[imgs.dashEntry,dashEntries.indexOf(entry)*17+(i-AIR_FIRST)%76,8]:i>=AIR_FIRST?[variant?imgs[dashStyle]:imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
  ctx.drawImage(source,j%cols*160,Math.floor(j/cols)*112,160,112,0,0,160,112)
  const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
  for(let j=0;j<d.length;j+=4){
@@ -79,7 +83,7 @@ function tintedCell(i,hot){
   }
  }
  ctx.putImageData(pixels,0,0)
- cache.set(i,cell)
+ cache.set(id,cell)
  return cell
 }
 // Two windblown filaments, drawn behind the cape in local sprite space.
@@ -136,12 +140,12 @@ function rect(x,y,w,h,fill){
 // World-space effects, clipped by the same level geometry as the player.
 const echoCache=new Map()
 function ghost(e){
- const key=e.pose*2+Number(e.hot)
+ const key=dashStyle+":"+e.entry+":"+e.pose+":"+e.hot
  if(!echoCache.has(key)){
   const c=document.createElement('canvas')
   c.width=160;c.height=112
   const ctx=c.getContext('2d')
-  ctx.drawImage(tintedCell(e.pose,e.hot),0,0)
+  ctx.drawImage(tintedCell(e.pose,e.hot,e.entry),0,0)
   ctx.globalCompositeOperation='source-in'
   ctx.fillStyle=e.hot?flare[4]:'#19667d'
   ctx.fillRect(0,0,160,112)
@@ -168,16 +172,29 @@ function dust(b,ox,oy,braking){
  g.restore()
 }
 function gust(ox,oy){
- // V44 : un seul nuage de poussière au départ du dash au sol, rien en vol.
+ const t=wake.time/.14
+ if(t<1&&dashStyle!=='V68'){
+  g.save()
+  g.globalAlpha=.65*(1-t)
+  for(const [d,h,len] of [[6,30,25],[22,22,13]]){
+   const x=wake.x+wake.side*(d+t*42),w=Math.round(len*(1-t))
+   rect(ox+x+(wake.side<0?-w:0),oy+wake.y+(wake.floor?0:25)-h,w,1,furyLeft?flare[4]:'#e0f6f7')
+  }
+  g.restore()
+ }
  if(wake.floor)dust(wake,ox,oy,false)
 }
 function drawDash(ox,oy){
+ if(!dashEffects)return
  if(wake)gust(ox,oy)
  if(brakeDust)dust(brakeDust,ox,oy,true)
- for(const e of echoes){
+ const legacy=dashStyle==='V68'
+ const trail=legacy?echoes.filter(e=>e.frame>=16&&e.frame<45):dashCount?echoes.slice(-dashCount):[]
+ for(const e of trail){
   g.save()
   // Rémanences unies : la signature du dash, de plus en plus pâles.
-  g.globalAlpha=(e.hot ? .42 : .36)*(1-e.time/.13)**1.5
+  g.globalAlpha=legacy?(e.hot?.42:.36)*(1-e.time/.13)**1.5:
+   (e.hot?.58:.52)*Math.max(0,1-e.time/.084)**1.35
   g.translate(Math.round((ox+e.x)*scale),Math.round((oy+e.y)*scale))
   g.scale(e.side,1)
   g.drawImage(ghost(e),Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
@@ -297,7 +314,7 @@ function render(){
  }else{
   g.translate(Math.round((x+dir*drift)*scale),Math.round((sy-rise)*scale));g.scale(spin?spin.side:flipping?rollDir:dir,1)
  }
- if(furyLeft){
+ if(furyLeft&&dashEffects){
   g.save()
   if(corner){
    // Only the streamers turn. The character is rasterised at native resolution.
@@ -310,7 +327,11 @@ function render(){
   embers(FURY_TIME-furyLeft)
   g.restore()
  }
- g.globalAlpha=playerAlpha()
+ // Garder le visage lisible pendant le passage le plus rapide.
+ const phase=impulse?impulse.time*240:0
+ const flash=clamp(Math.min((phase-14)/9,(55-phase)/12),0,1)
+ g.globalAlpha=playerAlpha()*(dashEffects&&dashStyle!=='V68'?1-.35*flash:1)
+ if(dashMono)g.filter='brightness(0)'
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
  bossFront(ox,oy)
