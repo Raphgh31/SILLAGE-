@@ -81,7 +81,7 @@ with sync_playwright() as pw:
      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{vibrationActuator:{playEffect:(k,v)=>pulses.push(v)}}]})
      padMode=true;hits.pulse=-1;muted=true;run(12);check(pulses.length===1&&pulses[0].duration<=110,'vibration simulée')
      hits.vibration=hits.camera=hits.particles=hits.flash=hits.freeze=0
-     setup(0);run(5);render();check(!hits.stop&&kick(true)===0&&pulses.length===1&&ba.hp===21,'effets coupés')
+     setup(0);run(5);render();check(!hits.stop&&kick(true)===0&&pulses.length===1&&ba.hp===BA_HP-1,'effets coupés')
      hits.speed=0;const clock=ba.clock;run(3);check(ba.clock===clock,'pause')
      hits.step=true;run(1);check(Math.abs(ba.clock-clock-1/60)<1e-6,'pas')
      hits.speed=1;hits.infinite=true

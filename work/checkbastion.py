@@ -8,9 +8,9 @@ from playwright.sync_api import sync_playwright
 meta = json.load(open('bastion.json'))
 sheet = np.asarray(Image.open('bastion.png'))
 W, H = meta['w'], meta['h']
-assert sheet.shape[:2] == (12 * H, 6 * W), 'planche 12 × 6'
+assert sheet.shape[:2] == (14 * H, 6 * W), 'planche 14 × 6 (12 rangées du joueur, trot et ruée)'
 assert len(meta['palette']) <= 12, 'palette courte'
-for n in range(72):
+for n in range(84):
     r, c = divmod(n, 6)
     assert (sheet[r * H:(r + 1) * H, c * W:(c + 1) * W, 3] > 0).any(), f'image {r}·{c} vide'
 # Taille demandée : environ 76 × 56 pixels au repos, la même sur toutes les poses debout.
@@ -43,7 +43,21 @@ def flicker(rn, a, b):
 for rn in (0, 1):
     v = [flicker(rn, k, (k + 1) % 6) for k in range(6)]
     assert max(v) < .3 and sum(v) / 6 < .2, f'clignotement rangée {rn} : {v}'
-print(f'Planche : 12 rangées × 6 images, {len(meta["palette"])} couleurs, repos {rw} × {rh} pixels, '
+# V68 · Trot de crabe : d'une image à l'autre, les pattes bougent nettement (sous la hanche),
+# la carapace reste la même (au rebond d'un pixel près).
+ay = meta['anchor'][1]
+for name in ('trot', 'ruee'):
+    r = meta['rows'].index(name)
+    legs, shell = [], []
+    for k in range(6):
+        A = sheet[r * H:(r + 1) * H, k * W:(k + 1) * W, 3] > 0
+        B = sheet[r * H:(r + 1) * H, (k + 1) % 6 * W:((k + 1) % 6 + 1) * W, 3] > 0
+        legs.append((A[ay - 9:ay] != B[ay - 9:ay]).sum())
+        top = min((A[:ay - 9] != B[:ay - 9]).sum(), (A[:ay - 10] != B[1:ay - 9]).sum(), (A[1:ay - 9] != B[:ay - 10]).sum())
+        shell.append(top)
+    assert min(legs) >= 25, f'pattes du {name} trop immobiles : {legs}'
+    assert max(shell) <= 12, f'carapace du {name} qui bouge : {shell}'
+print(f'Planche : 14 rangées × 6 images, {len(meta["palette"])} couleurs, repos {rw} × {rh} pixels, '
       'poses debout de même hauteur, pieds sur le sol, repos et marche sans clignotement.')
 
 with sync_playwright() as pw:
@@ -97,7 +111,13 @@ with sync_playwright() as pw:
        check(hits===1,name+' blesse une seule fois ('+hits+')')
        check(ba.x>=BA_L+44&&ba.x<=BA_R-44,'reste dans le passage')
       }
-      check(tells.pilon>=700,'anticipation longue du pilon')
+      check(tells.pilon>=500,'anticipation lisible du pilon')
+      // Charge plus rapide (au moins 400 px/s en pleine course).
+      setup(side,300);baStart('charge');until(()=>baRole()==='dash',2);run(.35);const cx0=ba.x;run(.1)
+      check(Math.abs(ba.x-cx0)>=40||ba.state!=='act','charge rapide ('+Math.round(Math.abs(ba.x-cx0)*10)+' px/s)')
+      // Créature de passage : pas de jauge de boss, les cœurs de l'héroïne s'affichent.
+      check(!foes.some(f=>f.max===BA_HP),'pas de jauge de boss')
+      setup(side,120);ba.state='observe';run(.1);check(heartsShown()>0,'cœurs affichés pendant la rencontre')
       // Balayage : bas, il se saute.
       setup(side,50);baStart('balayage');until(()=>role()==='hit',2);py=-50;ground=false;mode='air';vy=0
       until(()=>{py=-50;vy=0;return ba.state!=='act'},2);check(hearts===5,'sauter le balayage')

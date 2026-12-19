@@ -6,7 +6,7 @@ Jeu de plateforme 2D en pixel art. La salle grise de la **V67** sert à régler 
 
 ## V67 · Impacts
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
 
 [Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
 
@@ -64,9 +64,9 @@ Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clign
 
 ## V60 · Adversaires à ×1,5
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
 
-Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de la planche d'échelles d'alors, retirée en V68).
 
 - **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
   - 720p : ×2, vue de 360 px ;
@@ -94,7 +94,7 @@ Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plut
 
 ## V59 · Grille unique et Bretteur
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=59) · [Duel, vitesse réelle puis ralenti](output/duel-v59.mp4) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Bretteur](output/comparatif-bretteur-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
 
 **Grille unique.** Demande du joueur : un jeu construit entièrement en pixels égaux. Le canvas a désormais la résolution du jeu (un pixel = un pixel de jeu). L'écran l'agrandit d'un facteur entier, au plus proche voisin (×2 en 720p, ×3 en 1080p, ×4 sur iPad). La hauteur de vue varie ainsi de 360 à 480 pixels selon l'écran, au lieu de 464 fixes. Dégradés, effets, rotations et traits du quadrillage tombent tous sur la même grille, et la caméra se cale sur des pixels entiers. Réglage : `resize` dans `work/assemble.py`, `VIEW` devient variable.
 

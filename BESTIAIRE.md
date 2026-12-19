@@ -98,46 +98,9 @@ Sous la nouvelle grille, la frappe se donne depuis le bord de la corniche haute 
 
 Fichiers : `work/boss.js` (combat), `work/boss.py` (copie du GIF), `work/meteors.py` (pierres), `work/checkboss.py` (contrôles).
 
-### Le Bretteur · rang III, Houle · 13 sur 24 (14 en seconde phase)
-
-*Nom provisoire, à choisir. Prototype V59, copie au pixel près des 79 images du GIF, affichée à ×1,5 en V60 : 102 px de haut, une fois et demie l'héroïne. Seconde arène de la salle grise, `/?duel`.*
-
-Un duel au sol. Une herse ferme l'arène quand il salue d'une levée de sabre. En garde, il pare tout coup venu de face : l'héroïne recule d'un pas, et deux parades d'affilée déclenchent sa riposte. On le touche pendant ses gestes et surtout pendant ses retours en garde. Avant chaque coup, la pointe de sa lame scintille (0,45 à 0,5 s). Parfois elle scintille pour rien : c'est une feinte.
-
-| Critère | Note | Mesure |
-| --- | --- | --- |
-| Préavis | 3 | scintillement de 0,45 s avant la riposte, 0,5 s avant la coupe et le salto ; concentration de 0,84 s avant la ruée ; ombre d'arrivée pendant tout le salto (0,77 s) |
-| Marge | 2 | la coupe porte à 175 px devant lui, le balayage à 135 px de chaque côté ; la ruée (66 px de haut) se franchit d'un saut lancé tôt |
-| Densité | 1 | lui seul, plus l'onde de la frappe ; six étoiles filantes en seconde phase (note 2) |
-| Mobilité | 2 | saut au bon moment (ruée, onde au sol), recul hors de portée, retour au contact |
-| Endurance | 3 | 28 coups à donner, environ trois par ouverture, 60 à 90 s de combat |
-| Sanction | 2 | un cœur sur cinq (barème : un cœur = 2), recul, 1,4 s d'invulnérabilité ; on recommence à l'entrée de son arène |
-| **Total** | **13** | haut du rang III : exigeant par la lecture plus que par la quantité. Corrigé en V61 : la sanction avait été notée 1 au lieu de 2 |
-
-Ce qui fait sa difficulté n'apparaît qu'en partie dans la note : il faut lire ses feintes et respecter sa parade. Les essais de jeu diront s'il doit monter d'un rang (règle 6).
-
-| Geste | Images du GIF | Préavis | Réponse attendue |
-| --- | --- | --- | --- |
-| Salut | 72 à 78 | — | se placer |
-| Coupe céleste | 3 à 11 | 0,5 s | reculer hors de portée (175 px), puis frapper pendant le retour |
-| Balayage tournant | 12 à 21 | 0,45 s | s'écarter de 135 px, frapper quand il se relève |
-| Concentration puis ruée | 22 à 35, puis 36 à 50 | 0,84 s | sauter tôt au passage ; elle traverse 260 à 520 px en 0,72 s |
-| Salto puis frappe au sol | 51 à 61, puis 62 à 71 | 0,5 s et ombre d'arrivée | quitter l'ombre, sauter l'onde, frapper pendant le retour |
-| Feinte | 2 (scintillement) | 0,55 s | ne pas frapper sa garde |
-| Chancellement | 22 et 23 | — | après quatre coups en moins de 1,8 s (une fois toutes les 7 s) ; sinon, trois coups déclenchent un balayage |
-
-En seconde phase (14 coups restants), il joue une fois sur trois l'animation entière du GIF, dans l'ordre : coupe, balayage, concentration, ruée, salto, frappe et retour. Après une ruée, il enchaîne toujours salto et frappe, et la coupe fait tomber six étoiles. Ses pauses passent de 0,75 à 0,45 s.
-
-**Pour le rendre plus accessible** (vers II) : pas de feinte, préavis de 0,6 s, 20 coups.
-**Pour une version Tempête** : enchaînement complet une fois sur deux, préavis de 0,45 s partout, parade aussi de dos.
-
-Fichiers : `work/duel.js` (combat), `work/duel.py` (copie du GIF, zones de coup relevées image par image), `work/checkduel.py` (contrôles).
-
-La V67 conserve les rangs et les PV. [Profils et situations de test](IMPACTS.md).
-
 ### Le Fauche-Astre · rang III, Houle (haut du rang) · 13 sur 24
 
-*Duelliste du monde du feu, V63, rendu plus offensif en V64, saut de survie en V65. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos, presque la taille du Bretteur. Il se trouve sur la terrasse qui suit l'arène du Bretteur (4600 à 5440). La porte de la terrasse s'ouvre quand le Bretteur tombe ; `/?fauche` y mène directement.*
+*Duelliste du monde du feu, V63, rendu plus offensif en V64, saut de survie en V65. Trois planches du joueur (`references/fauche-astre-0*.png`). Ce sont des dessins de 768 × 512 pixels agrandis ×2, relus pixel par pixel par `work/faucheastre.py`. Il est affiché à ×1, un pixel du dessin pour un pixel de l'héroïne : 56 × 98 px au repos. Il se trouve sur la terrasse qui suit le couloir de l'arène du Gardien (4600 à 5440). La porte de la terrasse s'ouvre quand le Gardien tombe ; `/?fauche` y mène directement.*
 
 Il garde ses distances : il court vers l'héroïne si elle s'éloigne et saute en arrière si elle le colle. Il lit sa position et répond par un geste, toujours annoncé par le scintillement de sa lame :
 - fauchage à mi-distance ;
@@ -206,16 +169,16 @@ En V67, le Fauche-Astre conserve la mémoire du dernier arc à travers ses chang
 
 En V67, un blocage à 0,25 PV déclenche la mort avant toute riposte. Quand toutes les attaques proches sont en recharge, il observe pendant 0,3 s.
 
-*Créature blindée du monde du feu, V66. Trois planches du joueur (`references/bastion-0*.png`), relues sur une grille de 2,37 points par pixel par `work/bastion.py`. Il mesure 76 × 56 pixels au repos, affiché à ×1 : moins haut que l'héroïne, nettement plus petit que le Fauche-Astre. Il occupe le passage qui suit la terrasse du Fauche-Astre (5440 à 6280), derrière une porte qui s'ouvre à la chute du Fauche-Astre ; `/?bastion` y mène directement.*
+*Créature blindée du monde du feu, V66, retouchée en V68 (trot de crabe, charge et pilon plus vifs, halos plus grands, créature de passage sans jauge de boss). Trois planches du joueur (`references/bastion-0*.png`), relues sur une grille de 2,37 points par pixel par `work/bastion.py`. Il mesure 76 × 56 pixels au repos, affiché à ×1 : moins haut que l'héroïne, nettement plus petit que le Fauche-Astre. Il occupe le passage qui suit la terrasse du Fauche-Astre (5440 à 6280), derrière une porte qui s'ouvre à la chute du Fauche-Astre ; `/?bastion` y mène directement.*
 
-Lourd et défensif, ce n'est pas un Scarabraise plus lent. Il observe, s'approche pas à pas (marche à à-coups, 44 px/s) et se tourne avec un temps de retard. Il choisit son attaque selon la distance :
+Lourd et défensif, ce n'est pas un Scarabraise plus lent. C'est une créature qu'on croise en chemin : beaucoup de vie, peu d'attaques, pas de jauge de boss (une petite barre au-dessus de lui après un coup reçu ; les cœurs de l'héroïne s'affichent pendant la rencontre). Il observe longuement (1,3 à 2,1 s), trotte comme un crabe pressé (92 px/s, pattes qui s'alternent à 50 ms par image) et se tourne avec un temps de retard. Il choisit son attaque selon la distance :
 - **pilon** à mi-distance ;
 - **poussée** ou **balayage** de près ;
 - **charge** de loin.
 
 Il ne répète pas volontiers la même attaque, et chacune a son temps de récupération.
 
-Sous une pression soutenue (deux attaques de l'héroïne en 1,6 s), il se met parfois en garde, au plus toutes les 5 s, pour 1,3 à 2,1 s :
+Sous une pression soutenue (deux attaques de l'héroïne en 1,6 s), il se met parfois en garde, au plus toutes les 5 s, pour 1,3 à 2,1 s (V67 : la garde absorbe trois quarts du dégât) :
 - la pince-bouclier descend devant le noyau ;
 - les coups de face sont bloqués : un quart de dégât, animation de blocage, l'héroïne est repoussée ;
 - après deux blocages, il peut répondre d'un coup de bouclier ;
@@ -226,25 +189,27 @@ Après le pilon, la charge ou un bris de garde, son noyau exposé prend double d
 
 | Critère | Note | Mesure |
 | --- | --- | --- |
-| Préavis | 3 | poussée 0,46 s ; balayage 0,47 s ; charge 0,76 s ; pilon 0,78 s |
-| Marge | 2 | le halo du pilon porte à environ 66 px devant lui ; la charge (360 px) et le balayage (bas) se sautent |
+| Préavis | 3 | poussée 0,46 s ; balayage 0,47 s ; pilon 0,56 s ; charge 0,76 s |
+| Marge | 2 | le halo du pilon porte à environ 88 px devant lui ; la charge (380 px, 460 px/s) et le balayage (bas) se sautent |
 | Densité | 0 | lui seul, une menace à la fois |
 | Mobilité | 1 | sauter le balayage et la charge, le contourner |
-| Endurance | 1 | 22 points de vie, double dégât sur le noyau exposé ; une vingtaine de secondes |
+| Endurance | 1 | 19 points de vie, double dégât sur le noyau exposé ; une vingtaine de secondes, car il attaque peu |
 | Sanction | 2 | un cœur ; la poussée et la charge projettent l'héroïne plus loin |
 | **Total** | **9** | haut du rang II : il apprend à attendre son tour et à punir une ouverture, avant les duellistes de Houle |
 
 | Geste | Images | Préavis | Réponse attendue | Ouverture |
 | --- | --- | --- | --- | --- |
-| Pilon | pilon 1 à 5, puis ouverture 2 à 6 | 0,78 s, gemme qui s'allume | reculer hors du halo | 0,89 s, noyau exposé |
+| Pilon | pilon 1 à 5, puis ouverture 2 à 6 | 0,56 s, gemme qui s'allume | reculer hors du halo | 0,89 s, noyau exposé |
 | Poussée | poussée 1 à 6 | 0,46 s | ne pas rester collée | 0,19 s |
-| Charge | charge 1 à 6 | 0,76 s, direction verrouillée | la sauter | 0,48 s après le freinage, noyau exposé |
+| Charge | charge 1 à 3, ruée (pattes qui pompent), charge 5 et 6 | 0,76 s, direction verrouillée | la sauter | 0,48 s après le freinage, noyau exposé |
 | Balayage | balayage 1 à 6 | 0,47 s | sauter | 0,21 s |
 | Garde | garde 1 à 6, blocage 1 à 6 | — | le contourner, ou briser la garde | — |
 | Bris de garde | bris 1 à 6 | — | frapper le noyau | 1,4 s |
 | Mort | mort 1 à 6 | — | — | les débris restent environ 3 s, puis s'effacent avec des braises |
 
 **Pour le rendre plus accessible** (vers I) : pas de charge, 14 points de vie, garde plus rare.
+
+Pattes : `work/bastion_pattes.py` fabrique le trot et la ruée à partir des pixels du repos et de la pose de charge (pattes qui se lèvent et avancent deux à deux, carapace qui rebondit d'un pixel).
 **Pour une version Houle** : garde plus fréquente avec coup de bouclier systématique, pilon suivi d'une charge.
 
 Fichiers :
@@ -290,8 +255,8 @@ Pistes pour remplir les rangs autour du Gardien, à valider avec les planches de
 
 - **I · Brise.** Le Scarabraise. D'autres petites bêtes du feu pourront l'accompagner : un ennemi lent qui avance vers le joueur et tombe en un ou deux coups, pour apprendre la portée de l'attaque.
 - **II · Courant.** Le Bastion. Un tireur posté qui annonce son tir une seconde à l'avance et reste vulnérable après. Il apprend l'alternance esquive et attaque, utile contre la Traque.
-- **III · Houle.** Le Bretteur, le Fauche-Astre.
-- **IV · Tempête.** Le Gardien des météores, au seuil. Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural, ou le Bretteur dans sa version Tempête.
+- **III · Houle.** Le Fauche-Astre. (Le Bretteur, tiré d'une référence d'un jeu existant, a été retiré en V68.)
+- **IV · Tempête.** Le Gardien des météores, au seuil. Un adversaire qui pare de face comme de dos et oblige à le déborder par un rebond mural.
 - **V · Lame de fond.** Le Gardien en épreuve facultative, ses deux pluies enchaînées sans pause.
 
 Pour classer un nouvel ennemi : relever ses six mesures, noter chaque critère, vérifier les règles de cohérence, puis ajouter sa fiche dans l'ordre des rangs.

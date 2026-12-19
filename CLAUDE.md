@@ -6,13 +6,21 @@ Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux
 
 ## V67 · Impacts
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
 
 [Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
 
 Les deux arcs du sabre conservent leurs portées. Un arc ne peut toucher une même cible qu’une fois, même si elle change de pose. La garde du Bastion absorbe trois quarts du dégât. Le cinquième blocage la brise si le Bastion survit. Le noyau pulse pendant la fenêtre de double dégât.
 
 Les notes V67 priment. Les profils et le laboratoire sont dans `work/impacts.js`. Après tout changement, exécuter `python reconstruire.py` puis `python verifier.py`. Les notes de publication V66 ci-dessous sont historiques. Vérifier les références distantes avec Git avant de créer un tag.
+
+## V68 · Bretteur retiré, Bastion en crabe
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=68) · [Passage du Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=68) · [Gestes du Bastion](output/bastion-gestes-v68.mp4) · [Rencontre](output/bastion-v68.mp4) · V67 non archivée (elle contient le Bretteur ; voir le commit 96db5ca)
+
+- **Bretteur retiré** à la demande du joueur : sa référence vient d'un jeu existant. Code, planche, données, contrôle, GIF, films et fiche sont supprimés. Ne pas le réintroduire. Les archives `versions/v59` à `v67` et l'historique Git le contiennent encore.
+- **Couloir et portes.** Le couloir de 3400 à 4600 est libre. La porte de la terrasse du Fauche-Astre s'ouvre à la chute du Gardien, ou si le Fauche-Astre est déjà vaincu. `overlap` est passé dans `work/boss.js`. L'atelier d'impacts compte quatre adversaires.
+- **Bastion.** Trot de crabe et ruée (`work/bastion_pattes.py`, deux rangées ajoutées après les 72 images, numéros inchangés). Marche à 92 px/s, charge à 460 px/s, pilon plus vif (préavis 0,56 s). Halos plus grands, 19 points de vie. Plus de jauge de boss : une petite barre au-dessus de lui après un coup, et les cœurs de l'héroïne s'affichent. Longues pauses : il attaque peu.
 
 ## V66 · Le Bastion
 
@@ -104,9 +112,9 @@ Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clign
 
 ## V60 · Adversaires à ×1,5
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
 
-Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de la planche d'échelles d'alors, retirée en V68).
 
 - **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
   - 720p : ×2, vue de 360 px ;
@@ -132,7 +140,7 @@ Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le 
 
 Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plutôt que le copier tel quel.
 
-V66 sur main et sur gh-pages. Bastion : `work/bastion.js`, `work/bastion.py`, `work/checkbastion.py`, `work/filmbastion.py`, passage 5440 à 6280 (`BA_DOOR`). Fauche-Astre : `work/fauche.js`, `work/faucheastre.py`, `work/checkfauche.py`, `work/filmfauche.py`, `work/echelles.py`, terrasse 4600 à 5440 derrière une porte (`FA_DOOR`). Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Adversaires à ×1,5 (BP et GS dans `work/boss.js`, DS dans `work/duel.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Bretteur : `work/duel.js`, `work/duel.py`, `work/checkduel.py`, seconde arène 3400 à 4600 avec herse. Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61, v62, v63, v64, v65 et v66 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
+V68 sur main et sur gh-pages. Le Bretteur est retiré (référence tirée d'un jeu existant) : ne pas le réintroduire. Le couloir 3400 à 4600 mène à la terrasse du Fauche-Astre, dont la porte s'ouvre à la chute du Gardien. Bastion : `work/bastion.js`, `work/bastion.py` puis `work/bastion_pattes.py` (trot et ruée), `work/checkbastion.py`, `work/filmbastion.py`, passage 5440 à 6280 (`BA_DOOR`). Fauche-Astre : `work/fauche.js`, `work/faucheastre.py`, `work/checkfauche.py`, `work/filmfauche.py`, `work/echelles.py`, terrasse 4600 à 5440 derrière une porte (`FA_DOOR`, ouverte à la chute du Gardien). Scarabraise : `work/scarab.js`, `work/scarabraise.py` (grille 4,2, palette 11 couleurs, stabilisation), `work/checkscarab.py`, `work/filmscarab.py`. Grille fine : canvas à deux points par pixel de l'héroïne (`scale`=2), zoom d'écran pair (`resize` dans `work/assemble.py`), `VIEW` variable. Gardien à ×1,5 (BP et GS dans `work/boss.js`). Gardien à ×1 : `work/boss.js` (calque de pixels `dot`/`flushLayer`, interface `drawHud` et registre `foes`), `work/meteors.py` (28, 40, 58 px). Attaque réactive V58 : tables CUT1, GUARD, CUT2, RETURN de `work/room.js`, `work/checkattack.py`. Bestiaire : `BESTIAIRE.md`, à compléter à chaque nouvel ennemi. Acquis conservés : pirouette suspendue (SPIN_ON=false), réception féline, dash au sol et en vol (L2 ou I), Fury (R2 ou U, 10 s, recharge 30 s) avec course murale et raccord V41, Nacre validée, trois Fury dans /?furies (Marée par défaut), bruitages avec volume à 65 %. Réveil de Fury et saltos en pause. Le dash reste à retravailler. Tags : depuis une session cloud, le proxy Git refuse la poussée des tags (HTTP 403). Seuls v48 à v53 existent sur GitHub ; créer v54 (951ca0e), v55 (b927782), v56 (1f6fd92), v57 (83abd23), v58, v59, v60, v61, v62, v63, v64, v65, v66, v67 et v68 depuis un poste local ou l'interface GitHub (Releases). Pour Chromium, `verifier.py` essaie aussi /opt/pw-browsers/chromium.
 
 ## Développement
 

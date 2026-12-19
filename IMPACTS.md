@@ -1,6 +1,6 @@
 # Sillage · Impacts V67
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
 
 ## En pratique
 
@@ -22,7 +22,7 @@ La référence est `804cb89`. Dans la V66, `faPlay` et `startMove` effaçaient l
 
 - `room.js` lance les attaques. Chaque lancement reçoit un numéro, puis chaque coupe sa clé. `slashBox` conserve les poses 12–13 et 19–20. `strikeBoss`, `strikeDuel`, `scarabTick`, `strikeFauche` et `strikeBastion` gardent les conditions propres aux adversaires.
 - `contact` vérifie le chevauchement et l’obstacle horizontal au niveau de la touche. `onSurface` cherche un pixel opaque dans cette intersection et conserve le contact de boîte en dernier recours. `blade` borne les dégâts aux PV restants. Les portes et les réactions restent dans les machines d’états existantes.
-- `hurtPlayer` conserve le recul, la perte d’appui et les 1,4 s d’invulnérabilité. Les dégâts reçus interrompent le sabre. Les dangers du Gardien, du Bretteur, du Fauche-Astre et du Bastion sont retirés à leur mort.
+- `hurtPlayer` conserve le recul, la perte d’appui et les 1,4 s d’invulnérabilité. Les dégâts reçus interrompent le sabre. Les dangers du Gardien, du Fauche-Astre et du Bastion sont retirés à leur mort. (V68 : le Bretteur est retiré du jeu.)
 - `feedback` lance le son, la vibration disponible et le gel. `impactFrame` consomme le gel avant de poursuivre par pas de 1/240 s au maximum. Les gels concurrents prennent le maximum. Les entrées d’action sont mémorisées pendant le gel. Le saut garde son tampon existant. Les contacts graphiques expirent après 360 ms de simulation, avec un plafond de 12.
 - `kick` amortit la secousse sur la grille. `drawHits` dessine les filets, éclats et ponctuations avant l’interface. `bossSound` utilise le bus existant avec bruit filtré et oscillateurs. Les moteurs standard du navigateur sont sollicités au plus une fois par intervalle de 88 ms de simulation.
 
@@ -85,7 +85,7 @@ Servir la racine du dépôt avec `python -m http.server 3011 --bind 127.0.0.1`, 
 ```sh
 python work/benchimpacts.py
 python work/filmimpacts.py 66 fauche-double bastion-bris bastion-coeur scarabees-double
-python work/filmimpacts.py 67 bastion-coeur bastion-bloc bastion-bris fauche-double scarabees-double fauche-rupture fauche-saut bastion-recu fauche-recu boss-mort duel-mort scarabees-mort fauche-mort bastion-mort
+python work/filmimpacts.py 67 bastion-coeur bastion-bloc bastion-bris fauche-double scarabees-double fauche-rupture fauche-saut bastion-recu fauche-recu boss-mort scarabees-mort fauche-mort bastion-mort
 python work/montageimpacts.py
 ```
 

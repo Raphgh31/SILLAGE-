@@ -1,14 +1,45 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V67 du 18 décembre 2026**
+**Salle grise · V68 du 19 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v67`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V67 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v68`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V68 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V68 · Bretteur retiré, Bastion en crabe
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=68) · [Passage du Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=68) · [Gestes du Bastion, vitesse réelle puis ralenti](output/bastion-gestes-v68.mp4) · [Rencontre, vitesse réelle puis ralenti](output/bastion-v68.mp4) · V67 non archivée (elle contient le Bretteur ; voir le commit 96db5ca)
+
+Demandes du joueur :
+- le Bastion doit trotter comme un crabe très rapide, aux pattes qui s'alternent vite et se voient bien ;
+- une charge et un coup de bouclier au sol plus rapides, des halos un peu plus larges et plus longs ;
+- un peu moins de vie et pas d'affichage de boss : une créature croisée en chemin, avec beaucoup de vie et peu d'attaques ;
+- retirer totalement le Bretteur, dont la référence appartient à un jeu existant (plagiat).
+
+- **Bretteur.** `work/duel.js`, `duel.py`, `duel.json`, `duel.png`, `duel-planche.png`, `checkduel.py`, `references/bretteur.gif`, ses films et la planche d'échelles qui le montrait sont supprimés. Sa scène est coupée du film des coups fatals de la V67, et sa fiche retirée du bestiaire. Les outils de film du Gardien n'ont plus de mode Bretteur. L'atelier d'impacts compte quatre adversaires. La planche d'échelles prend le Bastion comme repère. Les archives `versions/v59` à `v67` et l'historique Git le contiennent encore.
+- **Couloir et portes.** Le couloir de 3400 à 4600, ancienne arène, est libre, et le cadre n'y est plus tiré vers le Gardien. La porte de la terrasse du Fauche-Astre s'ouvre à la chute du Gardien, ou si le Fauche-Astre est déjà vaincu. `overlap` est déplacé dans `work/boss.js`. Si l'on tombe dans le couloir, on repart à l'entrée de l'arène.
+- **Pattes de crabe** (`work/bastion_pattes.py`, appelé à la fin de `work/bastion.py`) :
+  - à partir des pixels du repos et de la pose de charge, deux cycles de 6 images (trot et ruée) ;
+  - chaque patte, repérée par colonnes sous la hanche, se lève (5 px) et avance (4 px), puis se pose et recule sous le corps ;
+  - les pattes opposées vont deux à deux, et le déplacement est nul à la hanche, plein au pied ;
+  - la carapace rebondit d'un pixel à chaque appui ;
+  - les deux rangées s'ajoutent après les 72 images (numéros inchangés pour l'atelier d'impacts).
+- **Rythme.**
+  - Trot à 92 px/s, 50 ms par image ; ruée à 40 ms par image ; charge à 460 px/s (accélération 1600 px/s²).
+  - Pilon : préavis 0,56 s (contre 0,78), pas de 12 px.
+  - Halos agrandis : pilon (rayon 62, environ 88 px devant lui), poussée (30) et balayage (80).
+  - Il attaque peu : observations de 1,3 à 2,1 s, recharges de 2,4 à 4,8 s, 1,2 s de pause après le pilon.
+- **Créature de passage.** 19 points de vie (contre 22). Plus de jauge en haut de l'écran : une petite barre au-dessus de lui pendant 2,4 s après un coup reçu, et les cœurs de l'héroïne s'affichent autour de la rencontre.
+- **Tests.** `work/checkbastion.py` vérifie en plus :
+  - les pattes qui bougent nettement d'une image à l'autre, la carapace stable ;
+  - le pilon lisible (au moins 0,5 s) et la charge à au moins 400 px/s ;
+  - l'absence de jauge de boss et les cœurs affichés.
+
+  `work/checkfauche.py` et `work/checkimpacts.py` sont adaptés au retrait du Bretteur. `python verifier.py` passe entièrement.
 
 ## V67 · Impacts
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
 
 [Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
 
@@ -207,9 +238,9 @@ Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clign
 
 ## V60 · Adversaires à ×1,5
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Duel, vitesse réelle puis ralenti](output/duel-v60.mp4) · [Échelles des adversaires](output/echelles-ennemis.png) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
 
-Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de `output/echelles-ennemis.png`).
+Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de la planche d'échelles d'alors, retirée en V68).
 
 - **Grille fine.** Le canvas compte deux points par pixel de l'héroïne. Un pixel des adversaires vaut trois points, si bien qu'à l'intérieur de chaque personnage les pixels restent strictement égaux. L'écran agrandit le canvas d'un facteur entier, avec un zoom toujours pair :
   - 720p : ×2, vue de 360 px ;
@@ -237,7 +268,7 @@ Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plut
 
 ## V59 · Grille unique et Bretteur
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Duel du Bretteur](https://raphgh31.github.io/SILLAGE-/?duel&v=59) · [Duel, vitesse réelle puis ralenti](output/duel-v59.mp4) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Bretteur](output/comparatif-bretteur-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
 
 **Grille unique.** Demande du joueur : un jeu construit entièrement en pixels égaux. Le canvas a désormais la résolution du jeu (un pixel = un pixel de jeu). L'écran l'agrandit d'un facteur entier, au plus proche voisin (×2 en 720p, ×3 en 1080p, ×4 sur iPad). La hauteur de vue varie ainsi de 360 à 480 pixels selon l'écran, au lieu de 464 fixes. Dégradés, effets, rotations et traits du quadrillage tombent tous sur la même grille, et la caméra se cale sur des pixels entiers. Réglage : `resize` dans `work/assemble.py`, `VIEW` devient variable.
 

@@ -330,3 +330,6 @@ if __name__ == '__main__':
     on = sheet[:CH, :CW, 3] > 0
     ys, xs = np.nonzero(on)
     print('repos :', xs.max() - xs.min() + 1, '×', ys.max() - ys.min() + 1, 'pixels ;', len(pal), 'couleurs')
+    # V68 : trot et ruée (pattes de crabe), ajoutés après les 72 images d'origine.
+    from bastion_pattes import build as pattes
+    pattes()

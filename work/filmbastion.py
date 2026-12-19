@@ -64,7 +64,7 @@ def _browser(pw):
     return br, p
 
 
-GESTES = [('repos', 'Repos', 2.0), ('marche', 'Marche', 2.0), ('garde', 'Garde puis levée', 2.6), ('blocage', 'Blocage', .9),
+GESTES = [('repos', 'Repos', 2.0), ('marche', 'Trot de crabe', 2.0), ('garde', 'Garde puis levée', 2.6), ('blocage', 'Blocage', .9),
           ('pilon', 'Pilon', 2.6), ('poussee', 'Poussée', 1.4), ('charge', 'Charge', 2.6), ('balayage', 'Balayage', 1.5),
           ('bris', 'Bris de garde', 2.6), ('degats', 'Dégâts', .8), ('mort', 'Mort', 6.0)]
 GESTE_JS = r"""(name)=>{
@@ -88,7 +88,7 @@ GESTE_JS = r"""(name)=>{
 
 def gestes():
     from playwright.sync_api import sync_playwright
-    out = OUT / 'bastion-gestes-v66.mp4'
+    out = OUT / 'bastion-gestes-v68.mp4'
     with sync_playwright() as pw:
         br, p = _browser(pw)
         clips = []
@@ -154,7 +154,7 @@ RENCONTRE_JS = r"""
 
 def rencontre(seconds=44, slow=(3.0, 10.0)):
     from playwright.sync_api import sync_playwright
-    out = OUT / 'bastion-v66.mp4'
+    out = OUT / 'bastion-v68.mp4'
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         br, p = _browser(pw)
         p.evaluate(RENCONTRE_JS)
