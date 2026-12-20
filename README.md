@@ -1,14 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V69** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V70** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)
 
 
+## V70 · Le dash reprend la course rapide
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=70) · [Comparer les dessins](https://raphgh31.github.io/SILLAGE-/?dash&v=70) · [Vidéo V69 et V70 à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v70.mp4) · [Atelier V69](https://raphgh31.github.io/SILLAGE-/v69.html?dash)
+
+Les deux dashs reprennent les 12 poses de course 26 à 37. Le front avance de 2 pixels et les gants restent légèrement en arrière. Le cycle suit la distance réelle, avec 12,64 pixels par pose. Une course enchaînée conserve sa phase. Au sol, le dash dure 44 pas de simulation au lieu de 76 et conserve ses 143,8 pixels, ou 163,8 sous Fury. En vol, il dure 38 pas hors interruption et conserve sa portée horizontale à stick neutre depuis une vitesse horizontale nulle.
+
+L'atelier compare les deux dessins à vitesse identique. Le film compare les vitesses des deux versions. Les sources sont dans `work/sprint.py` et `work/room.js`, les contrôles dans `work/checksprint.py` et `work/checkair.py`. Pour refaire le film, servir output sur le port 3000 et lancer `python filmsprint.py` depuis work.
+
 ## V69 · Dash au sol et en vol
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=69) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=69) · [Planches, films et mesures](DASH.md)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v69.html) · [Atelier](https://raphgh31.github.io/SILLAGE-/v69.html?dash) · [Planches, films et mesures](DASH.md)
 
-Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Les notes V69 priment pour le dash.
+Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Cette comparaison reste disponible dans l’archive V69.
 
 ## V67 · Impacts
 

@@ -52,7 +52,7 @@ function furyBoard(panel){
    palettes[1]=lit(palettes[0],flare);coloredCells[1]=cache
    g.fillStyle='#9da0a4';g.fillRect(0,0,345,96)
    g.fillStyle='#53555b';g.fillRect(0,88,345,8)
-   ;[68,30,AIR_FIRST+12,AIR_FIRST+30].forEach((id,j)=>{
+   ;[68,30,AIR_FIRST+2,GROUND_FIRST+7].forEach((id,j)=>{
     mode=j===0?'idle':j===1?'run':'air'
     runningJump=true;vx=350
     g.save();g.translate([40,122,208,298][j],88)

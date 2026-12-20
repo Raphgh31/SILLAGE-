@@ -193,7 +193,7 @@ dropStart()
 function resetRoom(){
  resetHits()
  spin=null
- lastCut=-Infinity;impulse=wake=brakeDust=null;spentAir=false;echoes=[]
+ impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -278,12 +278,11 @@ function startJump(side,input){
 // sweep and gravity. The windup inherits velocity even on direction changes.
 let impulse=null,spentAir=false,wake=null
 const AIR_FIRST=331+meta.approach.length
-const GROUND_FIRST=AIR_FIRST+76
-let lastCut=-Infinity
+const GROUND_FIRST=AIR_FIRST+12
 let dashStyle="F",dashEffects=true,dashMono=false,dashCount=2
 let echoes=[],brakeDust=null
 // Les poses suivent les collisions existantes. Aucune commande en attente.
-const CAT_FIRST=GROUND_FIRST+76
+const CAT_FIRST=GROUND_FIRST+12
 // Six expositions partagées avec le lecteur de planches. Un seul son
 // pour le tour entier, à la première apparition du blanc.
 const SPIN_FIRST=CAT_FIRST+56,spinMS=[80,40,64,42,48,90]
@@ -366,45 +365,51 @@ function dashBurst(b,floor){
 }
 function startGroundDash(side){
  if(!['idle','run'].includes(mode)||overhead()||nearbyWall(side))return
- const entry=side!==dir?'turn':landing?'land':t-lastCut<.24?'cut':mode==='run'&&Math.abs(runSpeed)>200?'run':null
- impulse={side,entry,time:0,ground:true,extra:furyLeft?20:0,travel:0,
+ const cycle=mode==='run'?age:0
+ const incoming=mode==='run'?Math.max(0,runSpeed*side)/240:0
+ const outgoing=Math.abs(direction())*pace()/240
+ impulse={side,cycle,incoming,outgoing,time:0,ground:true,extra:furyLeft?20:0,travel:0,
           hover:mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
- dir=side;mode='dash';pose=GROUND_FIRST
+ dir=side;mode='dash';pose=dashPose(impulse)
  age=entryLeft=landing=runSpeed=jumpRequest=0
  turnTime=Infinity;queued='';compactLanding=false
 }
-// Integral of the push, flight and braking speeds in native sprite pixels.
-// The final 12 px match the ankle trajectory in impulse.py.
-function dashTravel(f,extra){
- if(f<=14)return .7*f
- if(f<=22)return .7*f+.175*(f-14)**2
- if(f<=44)return 26.6+3.5*(f-22)+extra*(f-22)/22
- if(f<=56)return 103.6+extra+3.5*(f-44)-2.3*(f-44)**2/24
- return 143.8+extra-12*((76-f)/20)**2
+// La course parcourt 316 × 0,04 pixels par dessin. La foulée continue
+// depuis l'âge de course et suit le déplacement réel, même sous Fury.
+function dashPose(b){
+ return (b.ground?GROUND_FIRST:AIR_FIRST)+Math.floor(b.cycle/.04)%12
+}
+const DASH_TICKS=44, AIR_TICKS=38
+// Surface utile de la courbe aérienne à stick neutre, 34,5 pas en V69, 28 ici.
+function airDashPeak(){return (furyLeft?856:730)*34.5/28}
+function dashTravel(f,{extra,incoming,outgoing}){
+ // Intégrale d'une rampe de 6 pas, plateau puis freinage sur 10 pas.
+ const area=f<6?f*f/12:f<34?f-3:36-(DASH_TICKS-f)**2/20
+ // Raccorder les vitesses de course sans déplacer la cible du dash.
+ const u=Math.min(6,f),v=Math.max(0,f-34)
+ const peak=(143.8+extra-3*incoming-5*outgoing)/36
+ return peak*area+incoming*(u-u*u/12)+outgoing*v*v/20
 }
 function stepGroundDash(dt,input){
  const b=impulse
  b.time+=dt
- const f=Math.min(76,b.time*240+1e-8)
- if(f>=17&&!b.pushed){b.pushed=true;dashBurst(b,true)}
- const travel=dashTravel(f,b.extra)
+ const f=Math.min(DASH_TICKS,b.time*240+1e-8)
+ if(!b.pushed){b.pushed=true;dashBurst(b,true)}
+ const travel=dashTravel(f,b)
  const dx=b.side*(travel-b.travel)
- const hit=b.stopped||moveX(dx,BODY)
- if(hit&&!b.stopped){
-  b.stopped=true
-  b.time=Math.max(b.time,58/240)
-  b.pushed=true
- }
+ const x0=px
+ const hit=moveX(dx,BODY)
+ b.cycle=(b.cycle+Math.abs(px-x0)/RUN)%.48
  b.travel=travel
- pose=GROUND_FIRST+Math.min(75,Math.floor(Math.max(f,b.time*240)))
+ pose=dashPose(b)
  if(!onFloor()){
   ground=false;mode='air';vy=airTime=launchRise=0
   vx=dx/dt;runningJump=spentAir=true;setStride(1)
-  b.ground=false;b.from=vx;b.peak=furyLeft?856:730
-  pose=AIR_FIRST+Math.min(75,Math.floor(f))
+  b.ground=false;b.from=vx;b.peak=airDashPeak()
+  pose=dashPose(b)
   return
  }
- if((hit||f>=56)&&!b.braked){
+ if((hit||f>=38)&&!b.braked){
   b.braked=true
   if(hit||input!==dir)fx('brake',.64)
   if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
@@ -414,9 +419,9 @@ function stepGroundDash(dt,input){
   startJump(0,input);airStep(dt,input);return
  }
  jumpRequest=Math.max(0,jumpRequest-dt)
- if(f>=76||(f>=62&&input&&(!hit||input!==dir))){
+ if(hit||f>=DASH_TICKS){
   impulse=null
-  if(input&&(!hit||input!==dir)){mode='run';dir=input;age=.2;pose=31;runSpeed=input*stride*pace()}
+  if(input&&(!hit||input!==dir)){mode='run';dir=input;age=b.cycle;pose=26+Math.floor(age/.04);runSpeed=input*stride*pace()}
   else {mode='idle';age=entryLeft=0;pose=63}
  }
 }
@@ -425,7 +430,8 @@ function pressAir(){
  if(mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
  const side=Math.sign(direction())||dir
  if(nearbyWall(side))return
- impulse={side,entry:vy>0?"fall":null,time:0,from:vx,peak:furyLeft?856:730}
+ impulse={side,cycle:0,ground:false,time:0,from:vx,peak:airDashPeak()}
+ pose=dashPose(impulse)
  spentAir=true
  dir=side;runningJump=true;flipping=false;climbKick=launchLock=grace=0
  setStride(1)
@@ -435,15 +441,15 @@ function driveAir(dt,input){
  b.time+=dt
  const f=b.time*240
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
- if(f>=14&&!b.pushed){
+ if(f>=8&&!b.pushed){
   b.pushed=true
   // Brake a fall without resetting vertical speed to a second jump.
   if(vy>0)vy*=.38
   dashBurst(b,false)
  }
- const accel=ease((f-7)/17),release=ease((f-34)/32)
+ const accel=ease(f/8),release=ease((f-26)/12)
  vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
- if(f>=42&&input===-b.side)impulse=null
+ if(f>=28&&input===-b.side)impulse=null
 }
 
 function airStep(dt,input){
@@ -460,7 +466,9 @@ function airStep(dt,input){
   const glide=SPIN_GLIDE[spin.index]
   if(glide&&vx*spin.side<glide)vx=spin.side*glide
  }
+ const airX=px
  const hit=moveX(vx*dt,BODY)
+ if(impulse)impulse.cycle=(impulse.cycle+Math.abs(px-airX)/RUN)%.48
  if(hit){vx=0;impulse=null}
  // A short jump can be cut early. A wall kick always clears the practice shaft.
  const gravity=(spin?SPIN_FLOAT[spin.index]:1)*(!spin?.hop&&!spentWall&&!heldJump()&&vy<0&&airTime>.105?GRAVITY*2.35:GRAVITY)
@@ -510,10 +518,8 @@ function airStep(dt,input){
  }else if(wall)pose=wallFrame(wallTime)
  else if(impulse){
   const f=impulse.time*240
-  // Ease out into the running jump frame nearest the current fall speed.
-  const end=60+clamp((vy-120)/24,0,15)
-  if(f>=end){impulse=null;pose=runningPose((vy+645)/1290)}
-  else pose=AIR_FIRST+Math.floor(f)
+  if(f>=AIR_TICKS-1e-8){impulse=null;pose=runningPose((vy+645)/1290)}
+  else pose=dashPose(impulse)
  }
  else if(flipping)pose=flipFrame(dt)
  else if(!runningJump)pose=verticalPose()
@@ -827,7 +833,6 @@ function tick(dt){
     moveX(rawInput*172*dt,LOW);pose=54
     if(!overhead())mode='idle'
    }
-   if(before==='attack'&&mode==='idle')lastCut=t
    if(mode==='idle'&&before!=='idle'&&before!=='run'){
     age=old=0;slideHeight=false
     if(queued&&ttl>0)action(queued)
@@ -893,9 +898,9 @@ function tick(dt){
  if(impulse){
   const frame=impulse.time*240
   // Échantillons du trajet réel. Ne pas empiler de doubles contre un mur.
-  if(!impulse.stopped&&frame>=16&&frame<50&&frame>=(impulse.nextEcho||16)){
-   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft,frame,entry:impulse.entry})
-   impulse.nextEcho=(impulse.nextEcho||16)+7
+  if(frame<36&&frame>=(impulse.nextEcho||5)){
+   echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft,frame})
+   impulse.nextEcho=(impulse.nextEcho||5)+6
   }
  }
  catPose(dt)

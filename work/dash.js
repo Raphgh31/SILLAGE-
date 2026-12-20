@@ -16,10 +16,11 @@ function dashLab(){
  #dashLab input{accent-color:#ffb5ab}#dashLab [type=range]{width:100%}
  #dashLab a{color:#a1e2de}
  </style><header><strong>SILLAGE　/　Étude du dash</strong>
- <select aria-label="Variante" id="variants"><option value="all">Comparer les cinq</option></select>
+ <select aria-label="Variante" id="variants"><option value="all">Comparer les deux</option></select>
  <select aria-label="Situation" id="scene"></select>
  <select id="tempo" aria-label="Vitesse"><option value="1">Temps réel</option><option value=".5">50 %</option><option value=".25">25 %</option></select>
- <a href="?v=69">Jouer ↗</a></header>
+ <a href="v69.html?dash">Atelier V69</a>
+ <a href="?v=70">Jouer ↗</a></header>
  <canvas id="lanes"></canvas>
  <input id="seekDash" aria-label="Instant" type="range" min="0" max="287" value="0">
  <footer><button id="restartDash">Comparer ↺</button><button id="playDash">Pause</button>
@@ -29,9 +30,9 @@ function dashLab(){
  <select id="copies" aria-label="Rémanences"><option value="0">Sans fantôme</option><option value="1">1 fantôme</option><option value="2" selected>2 fantômes</option><option value="5">5 fantômes</option></select>
  <label><input id="monoDash" type="checkbox">Silhouettes</label>
  <label><input id="gridDash" type="checkbox">Grille 16 px</label>
- <label><input id="pathDash" type="checkbox">Bassin · pieds · appuis</label>
+ <label><input id="pathDash" type="checkbox">Trajectoire</label>
  <output id="metrics"></output></footer>`
- const titles={V68:'V68 · Original',A:'A · Foulée',B:'B · Bond',C:'C · Fente',F:'V69 · Finale'}
+ const titles={run:'Course originale · même vitesse',F:'V70 · Dash'}
  for(const [id,title] of Object.entries(titles))$('variants').add(new Option(title,id))
  for(const s of ['Repos','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))
  const out=$('lanes'),c=out.getContext('2d')
@@ -41,6 +42,7 @@ function dashLab(){
   step=0;speed=0;history=[]
   const s=$('scene').value
   if(['Marche','Course'].includes(s))px=cam=-300
+  if(['Fury','Après attaque'].includes(s))px=cam=-70
   axis=s==='Marche'?.42:['Course','Demi-tour'].includes(s)?1:0
   if(s==='Fury')activateFury()
   if(s==='Après attaque'){
@@ -63,16 +65,16 @@ function dashLab(){
     if(s==='Demi-tour')axis=-1
     pressAir()
    }
-   if(s==='Retour'&&step===start+51)axis=-1
+   if(s==='Retour'&&step===start+34)axis=-1
    const x0=px
    tick(1/240);step++
    speed=(px-x0)*240
-   if(impulse)history.push([px,py,dir,pose-AIR_FIRST,impulse.entry])
+   if(impulse)history.push([px,py])
   }
  }
  function paint(){
   const choice=$('variants').value,styles=choice==='all'?Object.keys(titles):choice.split(',')
-  const cols=styles.length===5?3:Math.min(styles.length,2)
+  const cols=Math.min(styles.length,2)
   const w=720,h=368
   if(out.width!==cols*w||out.height!==Math.ceil(styles.length/cols)*h){
    out.width=cols*w;out.height=Math.ceil(styles.length/cols)*h
@@ -93,14 +95,9 @@ function dashLab(){
     for(let i=0;i<w;i+=32)c.fillRect(i,0,1,h)
     for(let i=0;i<h;i+=32)c.fillRect(0,i,w,1)
    }
-   if($('pathDash').checked)for(const [x,y,d,k,entry] of history){
-    const points=v==='F'&&entry&&k%76<17?meta.dashTracks[entry][k%76]:meta.dashTracks[v][k]
-    if(!points)continue
-    for(let i=0;i<3;i++){
-     const [a,b]=points[i],plant=k>=76&&(i===1&&k<=93||i===2&&k>=132)
-     c.fillStyle=plant?'#ffe786':['#842744','#12516d','#355440'][i]
-     c.fillRect(Math.round((x+d*a-Math.round(left))*2)-2,Math.round((y+b-Math.round(top))*2)-2,4,4)
-    }
+   if($('pathDash').checked){
+    c.fillStyle='#842744'
+    for(const [x,y] of history)c.fillRect(Math.round((x-left)*2),Math.round((y-top)*2)-3,3,3)
    }
    c.fillStyle='#182331';c.fillRect(0,0,w,40)
    c.fillStyle=v==='F'?'#ffb5ab':'#fff3df';c.font='bold 22px system-ui';c.fillText(titles[v],18,28)
