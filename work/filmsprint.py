@@ -9,13 +9,13 @@ font=ImageFont.truetype('polices/DejaVuSans-Bold.ttf',18)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     pages=[]
-    for path in ('v69.html','index.html'):
+    for path in ('v70.html','index.html'):
         p=browser.new_page(viewport={'width':960,'height':640})
         p.add_init_script('window.requestAnimationFrame=()=>0')
         p.goto(url+path)
         p.wait_for_function('Object.values(imgs).every(im=>im.complete)&&imgs.impulse')
         pages.append(p)
-    video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x464','-r','60','-i','-','-threads','3','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',Path('../output/dash-v70.mp4')],stdin=subprocess.PIPE)
+    video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x464','-r','60','-i','-','-threads','3','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',Path('../output/dash-v71.mp4')],stdin=subprocess.PIPE)
     for name in ['Repos','Course','En vol','Demi-tour','Fury']:
         for p in pages:
             p.evaluate("""name=>{
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
                 im=Image.open(io.BytesIO(base64.b64decode(data.split(',')[1])))
                 top=100 if name=='En vol' else 170
                 frame.paste(im.crop((120,top,840,top+416)),(k*720,48))
-                draw.text((k*720+20,12),('V69    /    ' if k==0 else 'V70    /    ')+name,font=font,fill='#ffb5ab' if k else '#fff3df')
+                draw.text((k*720+20,12),('V70    /    ' if k==0 else 'V71    /    ')+name,font=font,fill='#ffb5ab' if k else '#fff3df')
             frames.append(frame.tobytes())
         for _ in range(2):
             for f in frames:video.stdin.write(f)

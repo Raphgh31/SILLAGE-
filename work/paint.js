@@ -56,13 +56,13 @@ $('fury').style.setProperty('--spark',flare[4])
 const coloredCells=[new Map(),new Map()]
 function tintedCell(i,hot){
  const cache=coloredCells[+hot],palette=palettes[+hot]
- if(dashStyle==='run'&&i>=AIR_FIRST&&i<CAT_FIRST)i=26+(i-AIR_FIRST)%12
- const id=i
+ const running=dashStyle==='run'&&i>=AIR_FIRST&&i<CAT_FIRST
+ const id=running?'run'+i:i
  if(cache.has(id))return cache.get(id)
  const cell=document.createElement('canvas')
  cell.width=160;cell.height=112
  const ctx=cell.getContext('2d')
- const [source,j,cols]=i>=AIR_FIRST?[imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
+ const [source,j,cols]=i>=AIR_FIRST?[running?imgs.movingLegs:imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
  ctx.drawImage(source,j%cols*160,Math.floor(j/cols)*112,160,112,0,0,160,112)
  const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
  for(let j=0;j<d.length;j+=4){
@@ -325,7 +325,7 @@ function render(){
  }
  // Garder le visage lisible pendant le passage le plus rapide.
  const phase=impulse?impulse.time*240:0
- const flash=clamp(Math.min((phase-3)/6,(39-phase)/9),0,1)
+ const flash=clamp(Math.min((phase-3)/6,(43-phase)/9),0,1)
  g.globalAlpha=playerAlpha()*(dashEffects?1-.22*flash:1)
  if(dashMono)g.filter='brightness(0)'
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))

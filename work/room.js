@@ -379,15 +379,15 @@ function startGroundDash(side){
 function dashPose(b){
  return (b.ground?GROUND_FIRST:AIR_FIRST)+Math.floor(b.cycle/.04)%12
 }
-const DASH_TICKS=44, AIR_TICKS=38
-// Surface utile de la courbe aérienne à stick neutre, 34,5 pas en V69, 28 ici.
-function airDashPeak(){return (furyLeft?856:730)*34.5/28}
+const DASH_TICKS=48, AIR_TICKS=41
+// Surface utile de la courbe aérienne à stick neutre, 34,5 pas en V69, 31 ici.
+function airDashPeak(){return (furyLeft?856:730)*34.5/31}
 function dashTravel(f,{extra,incoming,outgoing}){
  // Intégrale d'une rampe de 6 pas, plateau puis freinage sur 10 pas.
- const area=f<6?f*f/12:f<34?f-3:36-(DASH_TICKS-f)**2/20
+ const area=f<6?f*f/12:f<38?f-3:40-(DASH_TICKS-f)**2/20
  // Raccorder les vitesses de course sans déplacer la cible du dash.
- const u=Math.min(6,f),v=Math.max(0,f-34)
- const peak=(143.8+extra-3*incoming-5*outgoing)/36
+ const u=Math.min(6,f),v=Math.max(0,f-38)
+ const peak=(143.8+extra-3*incoming-5*outgoing)/40
  return peak*area+incoming*(u-u*u/12)+outgoing*v*v/20
 }
 function stepGroundDash(dt,input){
@@ -409,7 +409,7 @@ function stepGroundDash(dt,input){
   pose=dashPose(b)
   return
  }
- if((hit||f>=38)&&!b.braked){
+ if((hit||f>=42)&&!b.braked){
   b.braked=true
   if(hit||input!==dir)fx('brake',.64)
   if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
@@ -447,9 +447,9 @@ function driveAir(dt,input){
   if(vy>0)vy*=.38
   dashBurst(b,false)
  }
- const accel=ease(f/8),release=ease((f-26)/12)
+ const accel=ease(f/8),release=ease((f-29)/12)
  vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
- if(f>=28&&input===-b.side)impulse=null
+ if(f>=31&&input===-b.side)impulse=null
 }
 
 function airStep(dt,input){
@@ -898,7 +898,7 @@ function tick(dt){
  if(impulse){
   const frame=impulse.time*240
   // Échantillons du trajet réel. Ne pas empiler de doubles contre un mur.
-  if(frame<36&&frame>=(impulse.nextEcho||5)){
+  if(frame<40&&frame>=(impulse.nextEcho||5)){
    echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft,frame})
    impulse.nextEcho=(impulse.nextEcho||5)+6
   }

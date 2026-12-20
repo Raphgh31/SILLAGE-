@@ -711,15 +711,15 @@ function startGroundDash(side){
 function dashPose(b){
  return (b.ground?GROUND_FIRST:AIR_FIRST)+Math.floor(b.cycle/.04)%12
 }
-const DASH_TICKS=44, AIR_TICKS=38
-// Surface utile de la courbe aérienne à stick neutre, 34,5 pas en V69, 28 ici.
-function airDashPeak(){return (furyLeft?856:730)*34.5/28}
+const DASH_TICKS=48, AIR_TICKS=41
+// Surface utile de la courbe aérienne à stick neutre, 34,5 pas en V69, 31 ici.
+function airDashPeak(){return (furyLeft?856:730)*34.5/31}
 function dashTravel(f,{extra,incoming,outgoing}){
  // Intégrale d'une rampe de 6 pas, plateau puis freinage sur 10 pas.
- const area=f<6?f*f/12:f<34?f-3:36-(DASH_TICKS-f)**2/20
+ const area=f<6?f*f/12:f<38?f-3:40-(DASH_TICKS-f)**2/20
  // Raccorder les vitesses de course sans déplacer la cible du dash.
- const u=Math.min(6,f),v=Math.max(0,f-34)
- const peak=(143.8+extra-3*incoming-5*outgoing)/36
+ const u=Math.min(6,f),v=Math.max(0,f-38)
+ const peak=(143.8+extra-3*incoming-5*outgoing)/40
  return peak*area+incoming*(u-u*u/12)+outgoing*v*v/20
 }
 function stepGroundDash(dt,input){
@@ -741,7 +741,7 @@ function stepGroundDash(dt,input){
   pose=dashPose(b)
   return
  }
- if((hit||f>=38)&&!b.braked){
+ if((hit||f>=42)&&!b.braked){
   b.braked=true
   if(hit||input!==dir)fx('brake',.64)
   if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
@@ -779,9 +779,9 @@ function driveAir(dt,input){
   if(vy>0)vy*=.38
   dashBurst(b,false)
  }
- const accel=ease(f/8),release=ease((f-26)/12)
+ const accel=ease(f/8),release=ease((f-29)/12)
  vx=(b.from+(b.side*b.peak-b.from)*accel)*(1-release)+input*stride*pace()*release
- if(f>=28&&input===-b.side)impulse=null
+ if(f>=31&&input===-b.side)impulse=null
 }
 
 function airStep(dt,input){
@@ -1230,7 +1230,7 @@ function tick(dt){
  if(impulse){
   const frame=impulse.time*240
   // Échantillons du trajet réel. Ne pas empiler de doubles contre un mur.
-  if(frame<36&&frame>=(impulse.nextEcho||5)){
+  if(frame<40&&frame>=(impulse.nextEcho||5)){
    echoes.push({x:px,y:py,side:dir,pose,time:0,hot:!!furyLeft,frame})
    impulse.nextEcho=(impulse.nextEcho||5)+6
   }
@@ -1304,13 +1304,13 @@ $('fury').style.setProperty('--spark',flare[4])
 const coloredCells=[new Map(),new Map()]
 function tintedCell(i,hot){
  const cache=coloredCells[+hot],palette=palettes[+hot]
- if(dashStyle==='run'&&i>=AIR_FIRST&&i<CAT_FIRST)i=26+(i-AIR_FIRST)%12
- const id=i
+ const running=dashStyle==='run'&&i>=AIR_FIRST&&i<CAT_FIRST
+ const id=running?'run'+i:i
  if(cache.has(id))return cache.get(id)
  const cell=document.createElement('canvas')
  cell.width=160;cell.height=112
  const ctx=cell.getContext('2d')
- const [source,j,cols]=i>=AIR_FIRST?[imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
+ const [source,j,cols]=i>=AIR_FIRST?[running?imgs.movingLegs:imgs.impulse,i-AIR_FIRST,8]:i>=331?[imgs.approach,i-331,8]:[imgs.atlas,i,7]
  ctx.drawImage(source,j%cols*160,Math.floor(j/cols)*112,160,112,0,0,160,112)
  const pixels=ctx.getImageData(0,0,160,112),d=pixels.data
  for(let j=0;j<d.length;j+=4){
@@ -1573,7 +1573,7 @@ function render(){
  }
  // Garder le visage lisible pendant le passage le plus rapide.
  const phase=impulse?impulse.time*240:0
- const flash=clamp(Math.min((phase-3)/6,(39-phase)/9),0,1)
+ const flash=clamp(Math.min((phase-3)/6,(43-phase)/9),0,1)
  g.globalAlpha=playerAlpha()*(dashEffects?1-.22*flash:1)
  if(dashMono)g.filter='brightness(0)'
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
@@ -3729,7 +3729,7 @@ function setTab(k,single=false){
  if(k===9)durations=meta.turn_ms
  if(k===12){ids=[...meta.approach.map((_,i)=>331+i),...ids.slice(8),...ids.slice(0,8)];durations=[...meta.approach.map(()=>1000/240),...meta.wall_run.ms]}
  if(k===16)durations=spinMS
- else if(k>=14)durations=Array(12).fill(k===14?14:13)
+ else if(k>=14)durations=Array(12).fill(k===14?16:15)
  if(k===11)durations=meta.back_ms
  if(k===10)durations=meta.mantle.ms
  if(k===8)durations=meta.vault.ms
@@ -3863,8 +3863,8 @@ function dashLab(){
  <select aria-label="Variante" id="variants"><option value="all">Comparer les deux</option></select>
  <select aria-label="Situation" id="scene"></select>
  <select id="tempo" aria-label="Vitesse"><option value="1">Temps réel</option><option value=".5">50 %</option><option value=".25">25 %</option></select>
- <a href="v69.html?dash">Atelier V69</a>
- <a href="?v=70">Jouer ↗</a></header>
+ <a href="v70.html?dash">Atelier V70</a>
+ <a href="?v=71">Jouer ↗</a></header>
  <canvas id="lanes"></canvas>
  <input id="seekDash" aria-label="Instant" type="range" min="0" max="287" value="0">
  <footer><button id="restartDash">Comparer ↺</button><button id="playDash">Pause</button>
@@ -3876,7 +3876,7 @@ function dashLab(){
  <label><input id="gridDash" type="checkbox">Grille 16 px</label>
  <label><input id="pathDash" type="checkbox">Trajectoire</label>
  <output id="metrics"></output></footer>`
- const titles={run:'Course originale · même vitesse',F:'V70 · Dash'}
+ const titles={run:'V70 · Jambes mobiles à vitesse V71',F:'V71 · Jambes fixes'}
  for(const [id,title] of Object.entries(titles))$('variants').add(new Option(title,id))
  for(const s of ['Repos','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))
  const out=$('lanes'),c=out.getContext('2d')

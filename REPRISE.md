@@ -1,18 +1,24 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V70 du 20 décembre 2026**
+**Salle grise · V71 du 20 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v70`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V70 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v71`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V71 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V71 · Jambes fixes pendant le dash
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=71) · [Comparer les jambes à vitesse identique](https://raphgh31.github.io/SILLAGE-/?dash&v=71) · [Voir les deux versions à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v71.mp4)
+
+La pose 36 de la course sert de base aux jambes pendant toute la traversée. Les bras, le manteau et les cheveux continuent leur cycle. La distance parcourue pilote la lecture des dessins. À portée égale, le dash passe de 44 à 48 pas de simulation au sol (200 ms) et de 38 à 41 en vol (171 ms). La course ordinaire conserve sa vitesse et ses dessins. L’atelier V70 reste accessible dans [l’archive](https://raphgh31.github.io/SILLAGE-/v70.html?dash).
 
 ## V70 · Le dash reprend la course rapide
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=70) · [Comparer les dessins](https://raphgh31.github.io/SILLAGE-/?dash&v=70) · [Vidéo V69 et V70 à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v70.mp4) · [Atelier V69](https://raphgh31.github.io/SILLAGE-/v69.html?dash)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v70.html) · [Comparer les dessins](https://raphgh31.github.io/SILLAGE-/v70.html?dash) · [Vidéo V69 et V70 à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v70.mp4) · [Atelier V69](https://raphgh31.github.io/SILLAGE-/v69.html?dash)
 
 Les deux dashs reprennent les 12 poses de course 26 à 37. Le front avance de 2 pixels et les gants restent légèrement en arrière. Le cycle suit la distance réelle, avec 12,64 pixels par pose. Une course enchaînée conserve sa phase. Au sol, le dash dure 44 pas de simulation au lieu de 76 et conserve ses 143,8 pixels, ou 163,8 sous Fury. En vol, il dure 38 pas hors interruption et conserve sa portée horizontale à stick neutre depuis une vitesse horizontale nulle.
 
-L'atelier compare les deux dessins à vitesse identique. Le film compare les vitesses des deux versions. Les sources sont dans `work/sprint.py` et `work/room.js`, les contrôles dans `work/checksprint.py` et `work/checkair.py`. Pour refaire le film, servir output sur le port 3000 et lancer `python filmsprint.py` depuis work.
+L'atelier compare les deux dessins à vitesse identique. Le film compare les vitesses des deux versions. Les sources sont dans `work/sprint.py` et `work/room.js`, les contrôles dans `work/checksprint.py` et `work/checkair.py`. Le script du film V70 est disponible dans le tag v70.
 
 ## V69 · Dash au sol et en vol
 

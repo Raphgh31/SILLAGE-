@@ -1,4 +1,4 @@
-"""Contrôle du cycle V70 sur les pixels et sur les entrées réelles du moteur."""
+"""Contrôle du cycle V71 sur les pixels et sur les entrées réelles du moteur."""
 import os
 from playwright.sync_api import sync_playwright
 from sprint import Image, np, runner, build
@@ -10,7 +10,7 @@ for i in range(12):
     for index in (i,i+12):
         y,x=112*(index//8),160*(index%8)
         cell=dash[y:y+112,x:x+160]
-        assert np.array_equal(cell[69:],original[69:])
+        assert np.array_equal(cell[69:],dash[69:112,:160])
         assert np.array_equal(cell[:49,78:],np.roll(original[:49],2,axis=1)[:,78:])
         assert set(map(tuple,cell.reshape(-1,4))) <= set(map(tuple,original.reshape(-1,4)))
 
@@ -30,27 +30,27 @@ with sync_playwright() as pw:
         pressAir()
         check(pose-GROUND_FIRST===first-26,'phase initiale')
         let t=0,peak=0
-        while(t<44-1e-8){
+        while(t<48-1e-8){
           const step=240/rate, boundary=(Math.floor(t/step+1e-8)+1)*step
-          const d=Math.min(boundary-t,44-t,1),x=px
+          const d=Math.min(boundary-t,48-t,1),x=px
           tick(d/240);t+=d
           const index=Math.floor(((phase+Math.abs(px-start)/RUN)%.48)/.04)
           peak=Math.max(peak,Math.abs(px-x)*240/d)
-          if(t<44-1e-8)check(mode==='dash'&&pose===GROUND_FIRST+index,'cadence')
+          if(t<48-1e-8)check(mode==='dash'&&pose===GROUND_FIRST+index,'cadence')
           else check(mode==='run'&&pose===26+index,'reprise')
         }
         check(Math.abs(side*(px-start)-(fury?163.8:143.8))<.001,'portée')
-        check(peak>840,'vitesse')
+        check(peak>755&&peak<960,'vitesse')
       }
       resetRoom();keys.add('Space');jumpPress()
       for(let i=0;i<42;i++)tick(1/240)
       const x=px
       pressAir()
-      for(let i=1;i<=38;i++){
+      for(let i=1;i<=41;i++){
         tick(1/240)
-        if(i<38)check(pose===AIR_FIRST+Math.floor(Math.abs(px-x)/(316*.04)),'cadence en vol')
+        if(i<41)check(pose===AIR_FIRST+Math.floor(Math.abs(px-x)/(316*.04)),'cadence en vol')
       }
       check(!impulse&&Math.abs(px-x-730*34.5/240)<.001,'portée en vol')
     }""")
     browser.close()
-print('V70 · 12 poses de course, continuité, vitesse et portée au sol et en vol.')
+print('V71 · 12 poses de course, continuité, vitesse et portée au sol et en vol.')

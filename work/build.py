@@ -28,6 +28,9 @@ from feline import append
 from pirouette import append as append_spiral
 append_spiral(append(sprint_sheet())).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
+reference=BytesIO()
+sprint_sheet(hold=False).save(reference,format='PNG')
+assets['movingLegs']='data:image/png;base64,'+base64.b64encode(reference.getvalue()).decode()
 meta=json.loads(Path('data.json').read_text())
 # V57 : boss (python boss.py) et météorites (python meteors.py), planches versionnées.
 assets['boss']=url('boss.png');assets['meteors']=url('meteors.png');assets['scar']=url('scarabraise.png');assets['fauche']=url('faucheastre.png');assets['bastion']=url('bastion.png')
