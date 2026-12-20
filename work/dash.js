@@ -19,8 +19,8 @@ function dashLab(){
  <select aria-label="Variante" id="variants"><option value="all">Comparer les deux</option></select>
  <select aria-label="Situation" id="scene"></select>
  <select id="tempo" aria-label="Vitesse"><option value="1">Temps réel</option><option value=".5">50 %</option><option value=".25">25 %</option></select>
- <a href="v70.html?dash">Atelier V70</a>
- <a href="?v=71">Jouer ↗</a></header>
+ <a href="v71.html?dash">Atelier V71</a>
+ <a href="?v=72">Jouer ↗</a></header>
  <canvas id="lanes"></canvas>
  <input id="seekDash" aria-label="Instant" type="range" min="0" max="287" value="0">
  <footer><button id="restartDash">Comparer ↺</button><button id="playDash">Pause</button>
@@ -32,9 +32,10 @@ function dashLab(){
  <label><input id="gridDash" type="checkbox">Grille 16 px</label>
  <label><input id="pathDash" type="checkbox">Trajectoire</label>
  <output id="metrics"></output></footer>`
- const titles={run:'V70 · Jambes mobiles à vitesse V71',F:'V71 · Jambes fixes'}
+ const titles={run:'V72 · Jambes mobiles',F:'V72 · Dash et sortie'}
  for(const [id,title] of Object.entries(titles))$('variants').add(new Option(title,id))
- for(const s of ['Repos','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))
+ $('variants').value='F'
+ for(const s of ['Repos','Reprise','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))
  const out=$('lanes'),c=out.getContext('2d')
  let step=0,running=true,stamp=0,origin=0,speed=0,history=[],start=48
  function reset(){
@@ -42,7 +43,7 @@ function dashLab(){
   step=0;speed=0;history=[]
   const s=$('scene').value
   if(['Marche','Course'].includes(s))px=cam=-300
-  if(['Fury','Après attaque'].includes(s))px=cam=-70
+  if(['Fury','Après attaque','Reprise'].includes(s))px=cam=-190
   axis=s==='Marche'?.42:['Course','Demi-tour'].includes(s)?1:0
   if(s==='Fury')activateFury()
   if(s==='Après attaque'){
@@ -66,6 +67,7 @@ function dashLab(){
     pressAir()
    }
    if(s==='Retour'&&step===start+34)axis=-1
+   if(s==='Reprise'&&step===start+60)axis=1
    const x0=px
    tick(1/240);step++
    speed=(px-x0)*240

@@ -193,7 +193,7 @@ dropStart()
 function resetRoom(){
  resetHits()
  spin=null
- impulse=wake=brakeDust=null;spentAir=false;echoes=[]
+ skid=null;impulse=wake=brakeDust=null;spentAir=false;echoes=[]
  corner=null
  furyLeft=recharge=approach=climbKick=0
  turnTime=Infinity;runTime=turnWindow=0
@@ -368,7 +368,8 @@ function startGroundDash(side){
  const cycle=mode==='run'?age:0
  const incoming=mode==='run'?Math.max(0,runSpeed*side)/240:0
  const outgoing=Math.abs(direction())*pace()/240
- impulse={side,cycle,incoming,outgoing,time:0,ground:true,extra:furyLeft?20:0,travel:0,
+ skid=null
+ impulse={side,cycle,incoming,outgoing,fromIdle:mode==='idle',time:0,ground:true,extra:furyLeft?20:0,travel:0,
           hover:mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
  dir=side;mode='dash';pose=dashPose(impulse)
  age=entryLeft=landing=runSpeed=jumpRequest=0
@@ -390,12 +391,47 @@ function dashTravel(f,{extra,incoming,outgoing}){
  const peak=(143.8+extra-3*incoming-5*outgoing)/40
  return peak*area+incoming*(u-u*u/12)+outgoing*v*v/20
 }
+// V72. Après les six poses de pirouette, la rangée laisse deux cases libres.
+const SKID_FIRST=SPIN_FIRST+8
+let skid=null
+function skidPose(f){
+ return SKID_FIRST+clamp(Math.floor((f-36+1e-8)/4),0,15)
+}
+// Le stick a pu revenir au neutre depuis le départ. Repartir de la position réelle au pas 36.
+// Les 12 pas de compression se raccordent à 24 pas de glisse à freinage constant.
+function skidTravel(f,b){
+ const start=dashTravel(36,b),peak=start/33
+ const glide=(143.8+b.extra-start-3*peak)/21
+ if(f<48){
+  const u=(f-36)/12
+  return start+12*glide*u+3*(peak-glide)*(1-(1-u)**4)
+ }
+ return 143.8+b.extra-12*glide*Math.max(0,(72-f)/24)**2
+}
+function stepSkid(dt){
+ const b=skid
+ b.time+=dt
+ const f=b.time*240
+ const travel=skidTravel(f,b)
+ const dx=b.side*(travel-b.travel)
+ const hit=moveX(dx,BODY)
+ b.travel=travel
+ age=0
+ if(!onFloor()){
+  skid=null;ground=false;mode='air';vy=airTime=launchRise=0
+  vx=dx/dt;runningJump=spentAir=true;setStride(1)
+  pose=runningPose(.5)
+ }else if(hit||f>=100-1e-8){
+  skid=null;pose=63
+ }else pose=skidPose(f)
+}
 function stepGroundDash(dt,input){
  const b=impulse
  b.time+=dt
  const f=Math.min(DASH_TICKS,b.time*240+1e-8)
  if(!b.pushed){b.pushed=true;dashBurst(b,true)}
- const travel=dashTravel(f,b)
+ if(f>=36&&b.fromIdle&&b.skidding===undefined)b.skidding=!input
+ const travel=b.skidding?skidTravel(f,b):dashTravel(f,b)
  const dx=b.side*(travel-b.travel)
  const x0=px
  const hit=moveX(dx,BODY)
@@ -409,9 +445,10 @@ function stepGroundDash(dt,input){
   pose=dashPose(b)
   return
  }
- if((hit||f>=42)&&!b.braked){
+ if(b.skidding&&!hit)pose=skidPose(f)
+ if((hit||f>=(b.skidding?48:42))&&!b.braked){
   b.braked=true
-  if(hit||input!==dir)fx('brake',.64)
+  if(hit||input!==dir)fx('brake',b.skidding?.46:.64)
   if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
  }
  if(jumpRequest>0&&!overhead()){
@@ -422,7 +459,10 @@ function stepGroundDash(dt,input){
  if(hit||f>=DASH_TICKS){
   impulse=null
   if(input&&(!hit||input!==dir)){mode='run';dir=input;age=b.cycle;pose=26+Math.floor(age/.04);runSpeed=input*stride*pace()}
-  else {mode='idle';age=entryLeft=0;pose=63}
+  else {
+   mode='idle';age=entryLeft=0;pose=63
+   if(b.skidding&&!hit){skid=b;pose=skidPose(f)}
+  }
  }
 }
 function pressAir(){
@@ -786,7 +826,11 @@ function tick(dt){
  const rawInput=direction(),input=Math.sign(rawInput),before=mode
  stride=Math.abs(rawInput)
  if(ground)grace=COYOTE;else grace=Math.max(0,grace-dt)
- if(mode==='dash'){
+ // Les commandes interrompent la glissade dès la fin des 48 pas du dash.
+ if(skid&&(mode!=='idle'||!ground||input||jumpRequest>0))skid=null
+ if(skid){
+  stepSkid(dt)
+ }else if(mode==='dash'){
   stepGroundDash(dt,input)
  }else if(mode==='climb'){
   stepClimb(dt,input)

@@ -1,12 +1,22 @@
 # Sillage
 
-Jeu de plateforme 2D en pixel art. La salle grise de la **V71** sert à régler le personnage, les animations et les déplacements à la DualSense.
+Jeu de plateforme 2D en pixel art. La salle grise de la **V72** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)
 
 
+## V72 · Sortie du dash au sol
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=72) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=72) · [Comparatif V71 et V72](https://raphgh31.github.io/SILLAGE-/dash-v72.mp4)
+
+Dans l’atelier, choisir **Repos** pour voir le dérapage, **Course** pour suivre la foulée et **Reprise** pour repartir pendant le freinage.
+
+En pleine course, maintenir la direction conserve le raccord de la V71. Depuis le repos, si le stick est neutre à 150 ms, le personnage abaisse le bassin et tend la jambe. Au contact à 200 ms, le pied glisse sur les 8,2 derniers pixels de la portée normale en 100 ms. Le personnage se redresse ensuite et retrouve sa lévitation vers 417 ms. Dès le contact, une direction, un saut, une attaque ou un nouveau dash peuvent interrompre cette sortie. La portée totale reste de 143,8 px ou 163,8 sous Fury en terrain libre.
+
+Les 16 dessins sont produits par `work/skid.py`. Le mouvement et les interruptions sont gérés par `work/room.js`, les essais par `work/checksprint.py`. Pour recréer le film, servir output sur le port 3000 puis exécuter `python filmsprint.py` depuis work.
+
 ## V71 · Jambes fixes pendant le dash
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=71) · [Comparer les jambes à vitesse identique](https://raphgh31.github.io/SILLAGE-/?dash&v=71) · [Voir les deux versions à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v71.mp4)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v71.html) · [Comparer les jambes à vitesse identique](https://raphgh31.github.io/SILLAGE-/v71.html?dash) · [Voir les deux versions à vitesse réelle](https://raphgh31.github.io/SILLAGE-/dash-v71.mp4)
 
 La pose 36 de la course sert de base aux jambes pendant toute la traversée. Les bras, le manteau et les cheveux continuent leur cycle. La distance parcourue pilote la lecture des dessins. À portée égale, le dash passe de 44 à 48 pas de simulation au sol (200 ms) et de 38 à 41 en vol (171 ms). La course ordinaire conserve sa vitesse et ses dessins. L’atelier V70 reste accessible dans [l’archive](https://raphgh31.github.io/SILLAGE-/v70.html?dash).
 

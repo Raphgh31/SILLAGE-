@@ -26,7 +26,8 @@ from sprint import build as sprint_sheet
 buffer=BytesIO()
 from feline import append
 from pirouette import append as append_spiral
-append_spiral(append(sprint_sheet())).save(buffer,format='PNG')
+from skid import append as append_skid
+append_skid(append_spiral(append(sprint_sheet()))).save(buffer,format='PNG')
 assets['impulse']='data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode()
 reference=BytesIO()
 sprint_sheet(hold=False).save(reference,format='PNG')

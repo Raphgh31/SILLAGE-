@@ -51,6 +51,42 @@ with sync_playwright() as pw:
         if(i<41)check(pose===AIR_FIRST+Math.floor(Math.abs(px-x)/(316*.04)),'cadence en vol')
       }
       check(!impulse&&Math.abs(px-x-730*34.5/240)<.001,'portée en vol')
+      const run=n=>{for(let i=0;i<n;i++)tick(1/240)}
+      for(const side of [-1,1])for(const fury of [false,true]){
+        resetRoom();px=-60;dir=side
+        if(fury)activateFury()
+        const origin=px
+        pressAir();run(48)
+        check(skid&&brakeDust&&pose===SKID_FIRST+3,'contact')
+        const startSlide=px
+        let speed=Infinity
+        for(let i=0;i<24;i++){
+          const old=px
+          run(1)
+          const dx=side*(px-old)
+          check(dx>=0&&dx<=speed+1e-6,'glisse décroissante')
+          speed=dx
+        }
+        check(side*(px-startSlide)>8&&side*(px-startSlide)<10,'micro-dérapage')
+        check(Math.abs((px-origin)*side-(fury?163.8:143.8))<.001,'portée après freinage')
+        const stop=px
+        run(27);check(skid&&pose===SKID_FIRST+15&&px===stop,'redressement')
+        run(1);check(!skid&&mode==='idle'&&pose===63,'lévitation')
+      }
+      for(const next of ['run','air','attack','dash']){
+        resetRoom();px=-80;pressAir();run(54)
+        check(!!skid,'sortie depuis le repos')
+        if(next==='run')axis=1
+        if(next==='air')jumpPress()
+        if(next==='attack')action('attack')
+        if(next==='dash')pressAir()
+        run(1)
+        check(!skid&&mode===next,'interruption '+next)
+      }
+      resetRoom();px=-80;axis=1;run(35);pressAir();run(48)
+      check(mode==='run'&&!skid&&!brakeDust,'pleine course')
+      resetRoom();px=24;pressAir();run(80)
+      check(px===163&&!skid,'mur pendant la glisse')
     }""")
     browser.close()
-print('V71 · 12 poses de course, continuité, vitesse et portée au sol et en vol.')
+print('V72 · Sorties au repos et en course, interruptions, continuité, vitesse et portée au sol et en vol.')
