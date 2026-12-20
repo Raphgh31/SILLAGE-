@@ -726,8 +726,12 @@ function dashTravel(f,{extra,incoming,outgoing}){
 // V72. Après les six poses de pirouette, la rangée laisse deux cases libres.
 const SKID_FIRST=SPIN_FIRST+8
 let skid=null
+// V73 : prolonger uniquement les six dessins en appui. La glisse physique
+// reste identique et toutes les commandes restent disponibles dès le contact.
+const SKID_HOLD=24
 function skidPose(f){
- return SKID_FIRST+clamp(Math.floor((f-36+1e-8)/4),0,15)
+ const drawing=f-clamp((f-48)/2,0,SKID_HOLD)
+ return SKID_FIRST+clamp(Math.floor((drawing-36+1e-8)/4),0,15)
 }
 // Le stick a pu revenir au neutre depuis le départ. Repartir de la position réelle au pas 36.
 // Les 12 pas de compression se raccordent à 24 pas de glisse à freinage constant.
@@ -753,7 +757,7 @@ function stepSkid(dt){
   skid=null;ground=false;mode='air';vy=airTime=launchRise=0
   vx=dx/dt;runningJump=spentAir=true;setStride(1)
   pose=runningPose(.5)
- }else if(hit||f>=100-1e-8){
+ }else if(hit||f>=100+SKID_HOLD-1e-8){
   skid=null;pose=63
  }else pose=skidPose(f)
 }
@@ -781,7 +785,8 @@ function stepGroundDash(dt,input){
  if((hit||f>=(b.skidding?48:42))&&!b.braked){
   b.braked=true
   if(hit||input!==dir)fx('brake',b.skidding?.46:.64)
-  if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
+  if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0,
+    duration:b.skidding&&!hit?.24:.16,radius:b.skidding&&!hit?4.6:4}
  }
  if(jumpRequest>0&&!overhead()){
   mode='run';runSpeed=dir*pace()
@@ -1143,7 +1148,7 @@ function stepClimb(dt,input){
 }
 function tick(dt){
  if(wake&&(wake.time+=dt)>.28)wake=null
- if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
+ if(brakeDust&&(brakeDust.time+=dt)>brakeDust.duration)brakeDust=null
  for(const e of echoes)e.time+=dt
  while(echoes.length&&echoes[0].time>.13)echoes.shift()
  if(furyLeft){
@@ -1444,12 +1449,12 @@ function ghost(e){
  return echoCache.get(key)
 }
 function dust(b,ox,oy,braking){
- const p=b.time/(braking ? .16 : .28)
+ const p=b.time/(braking ? b.duration : .28)
  g.save()
  g.translate(Math.round((ox+b.x)*scale),Math.round((oy+b.y)*scale))
  g.scale(b.side,1)
  for(let j=0;j<7;j++){
-  const u=Math.max(0,p-j*.024),r=Math.round((braking?4:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
+  const u=Math.max(0,p-j*.024),r=Math.round((braking?b.radius:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
   if(r<1)continue
   const x=Math.round((braking?1:-1)*(3+j*3+(14+j*4)*(1-(1-u)**3)))
   const y=-Math.round(r*.55+u*(8+j%3*10))
@@ -3907,8 +3912,8 @@ function dashLab(){
  <select aria-label="Variante" id="variants"><option value="all">Comparer les deux</option></select>
  <select aria-label="Situation" id="scene"></select>
  <select id="tempo" aria-label="Vitesse"><option value="1">Temps réel</option><option value=".5">50 %</option><option value=".25">25 %</option></select>
- <a href="v71.html?dash">Atelier V71</a>
- <a href="?v=72">Jouer ↗</a></header>
+ <a href="v72.html?dash">Atelier V72</a>
+ <a href="?v=73">Jouer ↗</a></header>
  <canvas id="lanes"></canvas>
  <input id="seekDash" aria-label="Instant" type="range" min="0" max="287" value="0">
  <footer><button id="restartDash">Comparer ↺</button><button id="playDash">Pause</button>
@@ -3920,7 +3925,7 @@ function dashLab(){
  <label><input id="gridDash" type="checkbox">Grille 16 px</label>
  <label><input id="pathDash" type="checkbox">Trajectoire</label>
  <output id="metrics"></output></footer>`
- const titles={run:'V72 · Jambes mobiles',F:'V72 · Dash et sortie'}
+ const titles={run:'V73 · Jambes mobiles',F:'V73 · Dash et sortie'}
  for(const [id,title] of Object.entries(titles))$('variants').add(new Option(title,id))
  $('variants').value='F'
  for(const s of ['Repos','Reprise','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))

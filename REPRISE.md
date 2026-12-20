@@ -1,14 +1,20 @@
 # Sillage | Reprise du projet
 
-**Salle grise · V72 du 20 décembre 2026**
+**Salle grise · V73 du 20 décembre 2026**
 Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
-Lire `MESSAGE.txt`, repartir de `main` (repère `v72`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V72 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+Lire `MESSAGE.txt`, repartir de `main` (repère `v73`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V73 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
+
+## V73 · Freinage plus visible
+
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=73) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=73) · [Comparatif V72 et V73](https://raphgh31.github.io/SILLAGE-/dash-v73.mp4)
+
+Depuis le repos, les six dessins de la jambe tendue durent ensemble 200 ms au lieu de 100 ms. Le pied glisse puis reste posé avant le redressement. La poussière est un peu plus fournie et se dissipe en 240 ms au lieu de 160 ms. La portée, la vitesse du dash, les interruptions et la sortie en pleine course restent inchangées.
 
 ## V72 · Sortie du dash au sol
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=72) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=72) · [Comparatif V71 et V72](https://raphgh31.github.io/SILLAGE-/dash-v72.mp4)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v72.html) · [Atelier](https://raphgh31.github.io/SILLAGE-/v72.html?dash) · [Comparatif V71 et V72](https://raphgh31.github.io/SILLAGE-/dash-v72.mp4)
 
 Dans l’atelier, choisir **Repos** pour voir le dérapage, **Course** pour suivre la foulée et **Reprise** pour repartir pendant le freinage.
 

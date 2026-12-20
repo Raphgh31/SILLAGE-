@@ -152,12 +152,12 @@ function ghost(e){
  return echoCache.get(key)
 }
 function dust(b,ox,oy,braking){
- const p=b.time/(braking ? .16 : .28)
+ const p=b.time/(braking ? b.duration : .28)
  g.save()
  g.translate(Math.round((ox+b.x)*scale),Math.round((oy+b.y)*scale))
  g.scale(b.side,1)
  for(let j=0;j<7;j++){
-  const u=Math.max(0,p-j*.024),r=Math.round((braking?4:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
+  const u=Math.max(0,p-j*.024),r=Math.round((braking?b.radius:8)*(1-u)*Math.sin(Math.min(1,u*7)*1.57)*(1-j*.07))
   if(r<1)continue
   const x=Math.round((braking?1:-1)*(3+j*3+(14+j*4)*(1-(1-u)**3)))
   const y=-Math.round(r*.55+u*(8+j%3*10))

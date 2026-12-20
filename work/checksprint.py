@@ -70,11 +70,13 @@ with sync_playwright() as pw:
         check(side*(px-startSlide)>8&&side*(px-startSlide)<10,'micro-dérapage')
         check(Math.abs((px-origin)*side-(fury?163.8:143.8))<.001,'portée après freinage')
         const stop=px
-        run(27);check(skid&&pose===SKID_FIRST+15&&px===stop,'redressement')
+        run(23);check(skid&&pose===SKID_FIRST+8&&px===stop&&brakeDust,'appui prolongé')
+        run(12);check(!brakeDust&&skid&&px===stop,'dissipation')
+        run(16);check(skid&&pose===SKID_FIRST+15&&px===stop,'redressement')
         run(1);check(!skid&&mode==='idle'&&pose===63,'lévitation')
       }
-      for(const next of ['run','air','attack','dash']){
-        resetRoom();px=-80;pressAir();run(54)
+      for(const delay of [54,92])for(const next of ['run','air','attack','dash']){
+        resetRoom();px=-80;pressAir();run(delay)
         check(!!skid,'sortie depuis le repos')
         if(next==='run')axis=1
         if(next==='air')jumpPress()
@@ -89,4 +91,4 @@ with sync_playwright() as pw:
       check(px===163&&!skid,'mur pendant la glisse')
     }""")
     browser.close()
-print('V72 · Sorties au repos et en course, interruptions, continuité, vitesse et portée au sol et en vol.')
+print('V73 · Sorties au repos et en course, interruptions, continuité, vitesse et portée au sol et en vol.')

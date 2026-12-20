@@ -19,8 +19,8 @@ function dashLab(){
  <select aria-label="Variante" id="variants"><option value="all">Comparer les deux</option></select>
  <select aria-label="Situation" id="scene"></select>
  <select id="tempo" aria-label="Vitesse"><option value="1">Temps réel</option><option value=".5">50 %</option><option value=".25">25 %</option></select>
- <a href="v71.html?dash">Atelier V71</a>
- <a href="?v=72">Jouer ↗</a></header>
+ <a href="v72.html?dash">Atelier V72</a>
+ <a href="?v=73">Jouer ↗</a></header>
  <canvas id="lanes"></canvas>
  <input id="seekDash" aria-label="Instant" type="range" min="0" max="287" value="0">
  <footer><button id="restartDash">Comparer ↺</button><button id="playDash">Pause</button>
@@ -32,7 +32,7 @@ function dashLab(){
  <label><input id="gridDash" type="checkbox">Grille 16 px</label>
  <label><input id="pathDash" type="checkbox">Trajectoire</label>
  <output id="metrics"></output></footer>`
- const titles={run:'V72 · Jambes mobiles',F:'V72 · Dash et sortie'}
+ const titles={run:'V73 · Jambes mobiles',F:'V73 · Dash et sortie'}
  for(const [id,title] of Object.entries(titles))$('variants').add(new Option(title,id))
  $('variants').value='F'
  for(const s of ['Repos','Reprise','Marche','Course','Demi-tour','Saut','Chute','Après attaque','Fury','Retour','Réception'])$('scene').add(new Option(s,s))

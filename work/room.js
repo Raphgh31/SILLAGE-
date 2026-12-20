@@ -394,8 +394,12 @@ function dashTravel(f,{extra,incoming,outgoing}){
 // V72. Après les six poses de pirouette, la rangée laisse deux cases libres.
 const SKID_FIRST=SPIN_FIRST+8
 let skid=null
+// V73 : prolonger uniquement les six dessins en appui. La glisse physique
+// reste identique et toutes les commandes restent disponibles dès le contact.
+const SKID_HOLD=24
 function skidPose(f){
- return SKID_FIRST+clamp(Math.floor((f-36+1e-8)/4),0,15)
+ const drawing=f-clamp((f-48)/2,0,SKID_HOLD)
+ return SKID_FIRST+clamp(Math.floor((drawing-36+1e-8)/4),0,15)
 }
 // Le stick a pu revenir au neutre depuis le départ. Repartir de la position réelle au pas 36.
 // Les 12 pas de compression se raccordent à 24 pas de glisse à freinage constant.
@@ -421,7 +425,7 @@ function stepSkid(dt){
   skid=null;ground=false;mode='air';vy=airTime=launchRise=0
   vx=dx/dt;runningJump=spentAir=true;setStride(1)
   pose=runningPose(.5)
- }else if(hit||f>=100-1e-8){
+ }else if(hit||f>=100+SKID_HOLD-1e-8){
   skid=null;pose=63
  }else pose=skidPose(f)
 }
@@ -449,7 +453,8 @@ function stepGroundDash(dt,input){
  if((hit||f>=(b.skidding?48:42))&&!b.braked){
   b.braked=true
   if(hit||input!==dir)fx('brake',b.skidding?.46:.64)
-  if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0}
+  if(hit||input!==dir)brakeDust={x:px+b.side*(hit?9:16),y:py,side:b.side,time:0,
+    duration:b.skidding&&!hit?.24:.16,radius:b.skidding&&!hit?4.6:4}
  }
  if(jumpRequest>0&&!overhead()){
   mode='run';runSpeed=dir*pace()
@@ -811,7 +816,7 @@ function stepClimb(dt,input){
 }
 function tick(dt){
  if(wake&&(wake.time+=dt)>.28)wake=null
- if(brakeDust&&(brakeDust.time+=dt)>.16)brakeDust=null
+ if(brakeDust&&(brakeDust.time+=dt)>brakeDust.duration)brakeDust=null
  for(const e of echoes)e.time+=dt
  while(echoes.length&&echoes[0].time>.13)echoes.shift()
  if(furyLeft){
