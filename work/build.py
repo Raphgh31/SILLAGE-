@@ -38,6 +38,9 @@ assets['boss']=url('boss.png');assets['meteors']=url('meteors.png');assets['scar
 meta['boss']=json.loads(Path('boss.json').read_text());meta['meteors']=json.loads(Path('meteors.json').read_text());meta['scar']=json.loads(Path('scarabraise.json').read_text());meta['fauche']=json.loads(Path('faucheastre.json').read_text());meta['bastion']=json.loads(Path('bastion.json').read_text())
 meta['approach']=track
 s=Path('game.html').read_text()
+# Prototype ?vallee : géométrie, plans et images, décodés seulement avec ?vallee.
+from vallee.paquet import paquet
+s=s.replace('@vallee@',json.dumps(paquet()))
 s=s.replace('@soundmap@',Path('audio/bank.json').read_text()).replace('@soundbank@',base64.b64encode(Path('audio/bank.pcm').read_bytes()).decode())
 s=s.replace('@plate@',url('../output/Planche.png')).replace('@logo@',url('logo.png')).replace('@zip@',url('../output/Planches.zip')).replace('@atlas@',url('atlas.png')).replace('@assets@',json.dumps(assets)).replace('@json@',json.dumps(meta))
 Path('../output/index.html').write_text(s)

@@ -197,7 +197,7 @@ function drawDash(ox,oy){
   g.restore()
  }
 }
-function render(){
+function renderHud(){
  $('airHint').classList.toggle('used',spentAir)
  $('airHint').classList.toggle('live',!!impulse)
  const button=$('fury'),meter=$('meter')
@@ -206,6 +206,9 @@ function render(){
  button.classList.toggle('active',!!furyLeft)
  button.classList.toggle('cool',!!recharge)
  button.style.setProperty('--fill',100*(recharge?1-recharge/FURY_REST:furyLeft?furyLeft/FURY_TIME:1)+'%')
+}
+function render(){
+ renderHud()
  // Caméra calée sur la grille : tout le décor tombe sur des pixels entiers.
  const ox=Math.round(wide/2-cam)+kick(false),oy=Math.round(VIEW*.75-base)+kick(true)
  const bg=g.createLinearGradient(0,0,0,W.height)
@@ -238,6 +241,13 @@ function render(){
  scarabsDraw(ox,oy)
  faucheDraw(ox,oy)
  bastionDraw(ox,oy)
+ drawHeroine(ox,oy,activeBlocks)
+ bossFront(ox,oy)
+ renderHints()
+}
+// L'héroïne, son ombre et ses effets. Partagé avec le prototype de la vallée
+// (work/vallee.js), qui fournit ses propres sols et la teinte de l'ombre.
+function drawHeroine(ox,oy,activeBlocks,floors=activeBlocks,shade='#18191a'){
  let x=ox+px,sy=oy+py
  // Keep the planted hand fixed while the camera tracks smoothly.
  if(vault&&(vault.suspended?vault.index<=22:vault.index>=5&&vault.index<=14)){
@@ -269,14 +279,14 @@ function render(){
   const offset=n*5-(px-feline.origin)*dir
   drift=clamp(offset,-6,6)*clamp((10-n)/4,0,1)
  }
- const floor=activeBlocks.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
+ const floor=floors.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01).sort((a,b)=>a.t-b.t)[0]
  if(floor){
   const h=floor.t-py+height
   const spread=mode==='slide'||mode==='low'?31:clamp(20-h*.12,5,20)
   const l=Math.max(ox+floor.l,x-spread),r=Math.min(ox+floor.r,x+spread)
   g.save();g.globalAlpha=clamp(.65-h*.003,0,.65)
-  rect(l,oy+floor.t,r-l,2,'#18191ac0')
-  rect(l+2,oy+floor.t+2,Math.max(1,r-l-4),1,'#18191a99');g.restore()
+  rect(l,oy+floor.t,r-l,2,shade+'c0')
+  rect(l+2,oy+floor.t+2,Math.max(1,r-l-4),1,shade+'99');g.restore()
  }
  g.save()
  // Occlude any loose hair or effects beyond solid walls.
@@ -330,7 +340,8 @@ function render(){
  if(dashMono)g.filter='brightness(0)'
  g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
- bossFront(ox,oy)
+}
+function renderHints(){
  $('spinHint').classList.toggle('live',!!spin)
  for(let k of ['run','attack','slide','jump'])$(k+'Hint').classList.toggle('live',k==='jump'?!ground:mode===k)
 }

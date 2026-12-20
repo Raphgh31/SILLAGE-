@@ -6,6 +6,10 @@ Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de l
 
 Lire `MESSAGE.txt`, repartir de `main` (repère `v73`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V73 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
+## Prototype · Vallée des Dormeurs (`?vallee`, non publié)
+
+Première sous-zone jouable, avec trois cadrages comparables (A 640 × 360, B 720 × 405, C 960 × 540), touches 1, 2, 3 ou croix haut et bas. Il s'ouvre en B. G fige, N avance d'une image, T ralentit, H masque l'interface, E impose un facteur entier, R recommence en gardant le cadrage. Conception, coupe, palette et fichiers : [work/vallee/CONCEPTION.md](work/vallee/CONCEPTION.md). Contrôle : `work/checkvallee.py`, inclus dans `verifier.py`. Tout le prototype est inerte sans `?vallee` ; le rendu de la salle grise est inchangé au pixel près.
+
 ## V73 · Freinage plus visible
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=73) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=73) · [Comparatif V72 et V73](https://raphgh31.github.io/SILLAGE-/dash-v73.mp4)
