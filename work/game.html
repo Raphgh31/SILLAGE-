@@ -3729,7 +3729,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)hits.inputs.length=0
 })
 
-// ---- Vallée des Dormeurs · prototype ?vallee (V7) -----------------------------
+// ---- Vallée des Dormeurs · prototype ?vallee (V8) -----------------------------
 // Trois tableaux d'après les images de Raph : l'Arche, le Lagon, le Pont. Trois
 // cadrages comparables à tout moment. Tout ce fichier est inerte sans ?vallee.
 // Pour le retirer : supprimer vallee.js, sa ligne dans assemble.py et le bloc
@@ -4041,7 +4041,7 @@ function valleeFlat(ox,oy){
  // Volumes simples, avant le décor : ciel, eau et blocs en aplats.
  g.fillStyle='#8875c2';g.fillRect(0,0,W.width,W.height)
  for(const v of vVides)if(v.type==='eau')valleeRect(v.l+ox,oy+VDATA.lieu.eau,v.r-v.l,VIEW,'#7a8ee5')
- for(const b of blocks)if(b.r+ox>0&&b.l+ox<wide)valleeRect(b.l+ox,b.t+oy,b.r-b.l,b.b-b.t,b.m==='fut'?'#574f94':b.m==='main'?'#b08db3':b.m==='glace'?'#f1f4fe':'#213478')
+ for(const b of blocks)if(b.r+ox>0&&b.l+ox<wide)valleeRect(b.l+ox,b.t+oy,b.r-b.l,b.b-b.t,b.m==='fut'?'#574f94':b.m==='main'?'#b08db3':b.m==='pierre'?'#34445c':'#213478')
 }
 function valleeRender(){
  renderHud()
@@ -4065,7 +4065,18 @@ function valleeRender(){
  drawHeroine(ox,oy,[...active,...eaux],sols,plane('jeu')?.ombre||'#4f58ad')
  valleeSplash(ox,oy)
  // Les éperons proches restent sous la ligne des pieds.
- if(!VQ.has('volumes')&&vallee.pret()){drawPlane('avant');valleeNeige()}
+ if(!VQ.has('volumes')&&vallee.pret()){
+  drawPlane('avant')
+  // Au premier plan, l'ombre du contact doit rester sur le couronnement.
+  for(const b of active)if(b.m==='pierre'&&px>=b.l&&px<b.r&&py<=b.t){
+   const largeur=clamp(17-(b.t-py)*.12,3,17)
+   const l=Math.max(b.l,Math.round(px-largeur)),r=Math.min(b.r,Math.round(px+largeur))
+   g.globalAlpha=clamp(.52-(b.t-py)*.004,0,.52)
+   valleeRect(ox+l,oy+b.t,r-l,2,'#304363')
+   g.globalAlpha=1
+  }
+  valleeNeige()
+ }
  if(vSortie){
   g.globalAlpha=clamp(1-Math.abs(vSortie-.32)/.32,0,1)
   g.fillStyle=plane('ciel')?.haut||'#8875c2';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
@@ -4137,6 +4148,13 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
   if(impulse&&impulse!==avant)impulse.extra+=(V_PORTEE-1)*(143.8+impulse.extra)
  }
  airDashPeak=()=>V_PORTEE*picAerien()
+ // Les flancs lisses des piles conservent leurs collisions. Comme sur
+ // les anciens appuis, pas de prise murale automatique au-dessus de l'eau.
+ const mur=wallBlock
+ wallBlock=(side,hand=false)=>{
+  const bloc=mur(side,hand)
+  return bloc?.m==='pierre'?false:bloc
+ }
  vBaseMoveX=moveX
  moveX=valleeMoveX
  // Plafond : seulement un dessous de rocher au-dessus des pieds (pas la neige qui monte à côté).

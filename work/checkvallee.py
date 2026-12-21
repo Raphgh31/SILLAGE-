@@ -56,9 +56,9 @@ with sync_playwright() as pw:
     retour = p.evaluate(TRAVERSEE, -1)
     assert retour['px'] < 150 and retour['t'] < 40 and not retour['chutes'], retour
     print('retour', retour)
-    # 2. Chute dans le lagon : reprise immédiate sur le dernier appui sûr (la plaque de glace).
+    # 2. Chute dans le lagon : reprise immédiate sur le dernier appui sûr (la première pile).
     r = p.evaluate('''()=>{
-     vallee.placer(910,-128,1);axis=1
+     vallee.placer(910,-156,1);axis=1
      let tomb=false,prev=px
      for(let i=0;i<240*3;i++){tick(1/240);if(px<prev-5){tomb=true;axis=0};prev=px}
      return {px,py,ground,mode,tomb}
@@ -84,17 +84,36 @@ with sync_playwright() as pw:
         hauts = {b['t'] for b in monde if b['r'] > c['l'] and b['l'] < c['r']}
         assert hauts == {c['t']}, (c, hauts)
     print('tronçons vérifiés, pieds visibles :', len(lieu.plateformes()))
-    # Les appuis physiques sont tous peints, jusqu'aux deux bords des plaques.
+    # Les appuis sont peints au bon plan, jusqu'aux deux bords des piles.
     jeu = json.loads(open('vallee/plans/plans.json').read())['jeu']
     solide = np.array(Image.open('vallee/plans/jeu.png'))[..., 3]
+    assert [(b['l'],b['r'],b['t']) for b in monde if b['m']=='pierre']==lieu.PILES
+    assert not any(b['m']=='glace' for b in monde)
     for b in lieu.blocs():
         l, r = max(b['l'], lieu.CAMERA[0]), min(b['r'], lieu.CAMERA[1])
-        if r > l:
+        if b['m']=='pierre':
+            haut = b['t']-av['v']
+            colonnes = alpha[:, l-av['u']:r-av['u']]
+            assert not colonnes[:haut].any() and colonnes[haut].all(),b
+            assert colonnes[haut:lieu.EAU-av['v'],5:-5].all(),b
+            assert lieu.EAU-b['t']>=32 and r-l>=88,b
+        elif r > l:
             assert (solide[b['t']-jeu['v'], l-jeu['u']:r-jeu['u']] == 255).all(), b
+    # L'anneau porteur doit rester plein entre les tours, clef comprise.
+    import math
+    meta = json.loads(open('vallee/plans/plans.json').read())['vestiges']
+    arc = np.array(Image.open('vallee/plans/vestiges.png'))[:,:,3]
+    for degre in range(180,361):
+        a = math.radians(degre)
+        for rayon in range(135,161):
+            x = round(259+rayon*math.cos(a))-meta['u']
+            y = round(-126+rayon*math.sin(a))-meta['v']
+            assert arc[y,x]>0,(degre,rayon)
+    print("Voûte continue et trois piles de pierre au premier plan")
     # Même image si le temps est arrêté. Les reflets reprennent après un pas.
     p.evaluate('''()=>{
       vallee.geler(true)
-      vallee.placer(908,-128,1)
+      vallee.placer(908,-156,1)
       for(const v of ['A','C','B']){
         vallee.vue(v)
         const image=()=>{valleeRender();return W.toDataURL()}

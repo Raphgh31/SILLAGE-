@@ -1,4 +1,24 @@
-# Vallée des Dormeurs · prototype `?vallee` (V7)
+# Vallée des Dormeurs · prototype `?vallee` (V8)
+
+## V8 · Les statues et la chaussée du Lagon
+
+Les deux mains sont dessinées individuellement dans `statues.py`. Pour le Pont, le pouce se
+détache du poignet et les doigts se chevauchent sur la rive. Au col, la paume est tournée vers
+le ciel. La neige occupe son creux et le petit doigt se replie devant, en laissant visible
+l’espace qui sépare la main de la falaise. Les deux manchettes reprennent l’émail des bornes.
+
+La voûte est un demi-anneau plein. Les joints des vingt et un voussoirs suivent ses rayons.
+La clef centrale est encastrée entre les deux parties de l'arc. Le contrôle parcourt sa section
+de 180 à 360 degrés pour repérer toute interruption.
+
+Les piles de la chaussée remplacent les plaques de glace. Leurs largeurs sont de 110, 116 et
+94 pixels. Elles dépassent la ligne d'eau de 36, 58 et 40 pixels. Les collisions, le liseré de
+neige et la pierre de couronnement utilisent les trois mêmes intervalles de `lieu.PILES`.
+Le reflet des piles est peint sous la ligne d'eau. Le rendu de l'ombre de contact intervient
+après le premier plan pour rester visible.
+
+La gare du vide, l'astrolabe et l'orgue des vents sont des études indépendantes. Elles ne sont
+pas embarquées dans le jeu.
 
 ## V7 · La traversée des mains
 

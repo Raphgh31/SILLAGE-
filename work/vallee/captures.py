@@ -16,11 +16,11 @@ URL = os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?vallee&capture
 SERIES = {
     # Cadrage du moteur, même instant figé dans les trois vues.
     'arche': '''()=>{vallee.placer(126,-204,1);vallee.geler(true)}''',
-    'lagon': '''()=>{vallee.placer(622,-152,1);vallee.geler(true)}''',
+    'lagon': '''()=>{vallee.placer(1067,-178,1);vallee.geler(true)}''',
     'pont': '''()=>{vallee.placer(1800,-278,1);vallee.geler(true)}''',
     'paume': '''()=>{vallee.placer(2705,-332,1);vallee.geler(true)}''',
-    # En plein saut d'une plaque de glace à l'autre.
-    'deplacement': '''()=>{vallee.placer(900,-128,1);axis=1
+    # En plein saut d'une pile de pierre à l'autre.
+    'deplacement': '''()=>{vallee.placer(900,-156,1);axis=1
       for(let i=0;i<20;i++)tick(1/240)
       keys.add('Space');jumpPress()
       for(let i=0;i<70;i++)tick(1/240)

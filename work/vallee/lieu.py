@@ -1,7 +1,7 @@
-"""Vallée des Dormeurs · V7, relief et plans du décor.
+"""Vallée des Dormeurs · V8, relief et plans du décor.
 
 Les pièces extraites des images de Raph servent de gabarits pour les collisions.
-Le peintre dessine les corniches et les plaques à ces hauteurs, en pixels de
+Le peintre dessine les corniches et les piles à ces hauteurs, en pixels de
 l'héroïne, y vers le bas. Les quatre lieux se suivent de l'Arche au col.
 """
 import json
@@ -24,16 +24,12 @@ PONT = (1360, -542)
 EAU = LAGON[1] + 2 * 185        # surface du lagon (y du monde)
 
 # Pièces recopiées : (élément, (x, y) du monde où tombe le pixel (0, 0) de son image, options).
-# « avant » : falaise tordue de premier plan, peinte devant l'héroïne, sans collision. Les plaques de glace
-# restent jouables ; la main-pont est un décor, avec des corniches de neige plates posées sur son dos.
+# Les trois piles en pierre du Lagon. Bord gauche inclus, bord droit exclu.
+PILES = [(850,960,-156),(1012,1128,-178),(1170,1264,-160)]
 PIECES = [
     ('sol-arche-gauche', ARCHE, {'avant': True}),
     ('sol-arche-droite', ARCHE_DROITE, {'prolonge': 13, 'avant': True}),   # le fond du vallon rejoint la pente de gauche
     ('sol-lagon-rive', LAGON, {'avant': True}),
-    # Plaques de glace : posées sur l'eau, entre la rive et la falaise du Pont.
-    ('plaque-moyenne', (860, EAU - 8), {'flotte': True}),
-    ('plaque-grande', (1020, EAU - 8), {'flotte': True}),
-    ('plaque-petite', (1180, EAU - 6), {'flotte': True}),
     ('sol-pont-gauche', PONT, {'bord_gauche': True, 'avant': True}),
     ('sol-pont-milieu', PONT, {'avant': True}),
     ('sol-pont-droite', PONT, {'avant': True}),
@@ -191,9 +187,6 @@ def placements():
     for nom, (fx, fy), opt in PIECES:
         img = element(nom)
         gx, gy = origine(nom)
-        if opt.get('flotte'):
-            out.append((nom, img, fx, fy, opt))
-            continue
         if not opt.get('main'):
             img = adoucir(img)
         if opt.get('prolonge'):
@@ -209,7 +202,7 @@ def placements():
 
 
 def profil():
-    """x → (dessus, dessous, matière) des pièces dessinées (falaises, plaques, main), par colonnes de 2 px."""
+    """x → (dessus, dessous, matière) des pièces dessinées (falaises, main), par colonnes de 2 px."""
     cols = {}
 
     def poser(x, t, b, m):
@@ -232,15 +225,13 @@ def profil():
             fin = top
             while fin + 1 < h and sol[fin + 1, i]:
                 fin += 1
-            if opt.get('flotte'):
-                b = y0 + 2 * (fin + 1)
-            elif opt.get('main'):
+            if opt.get('main'):
                 b = y0 + 2 * (ys.max() + 1)
             elif ys.max() + 1 >= h:
                 b = FOND
             else:
                 b = y0 + 2 * (fin + 1)
-            m = 'main' if opt.get('main') else 'glace' if opt.get('flotte') else 'falaise'
+            m = 'main' if opt.get('main') else 'falaise'
             poser(int(x0 + 2 * i), int(y0 + 2 * top), int(b), m)
     return cols
 
@@ -252,7 +243,7 @@ def plateformes():
 
     def dessus(l, r):
         # Tout ce qui est peint devant (falaise ou main) reste sous le bord où l'on marche.
-        return [prof[x][0] for x in range(l, r, 2) if x in prof and prof[x][2] != 'glace']
+        return [prof[x][0] for x in range(l, r, 2) if x in prof]
 
     for l, r, style, *fixe in CORNICHES:
         r = FIN_MONDE + 40 if r is None else r
@@ -273,14 +264,14 @@ def plateformes():
 
 
 def colonnes():
-    """Collision, x → (dessus, dessous, matière) par colonnes de 2 px : corniches, plaques, masses."""
+    """Collision, x → (dessus, dessous, matière) par colonnes de 2 px : corniches, piles, masses."""
     cols = {}
     for p in plateformes():
         for x in range(p['l'], p['r'], 2):
             cols[x] = (p['t'], FOND, 'falaise')
-    for x, (t, b, m) in profil().items():
-        if m == 'glace' and x not in cols:
-            cols[x] = (t, b, m)
+    for l,r,t in PILES:
+        for x in range(l,r,2):
+            cols[x] = (t,FOND,'pierre')
     fin = plateformes()[-1]['t']
     for l, r, top, m in MASSES:
         t = fin if top is None else top
