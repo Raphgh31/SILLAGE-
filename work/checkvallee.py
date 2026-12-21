@@ -11,10 +11,10 @@ TRAVERSEE = r'''(sens)=>{
  vallee.geler(true)
  // Un joueur simple : course tenue, saut maintenu aux bords, direction réglée en vol.
  const plan=sens>0
-  ?[[726,910],[952,1060],[1110,1205],[1222,1380],[1556,1650]]
-  :[[1628,1540],[1352,1208],[1184,1070],[1024,910],[864,680],[206,110]]
+  ?[[726,910],[952,1060],[1110,1205],[1222,1380],[1556,1650],[2290,2380],[2594,2690],[2750,2830],[3186,3280],[3390,3480]]
+  :[[3466,3380],[3266,3180],[2822,2740],[2676,2590],[2364,2280],[1628,1540],[1352,1208],[1184,1070],[1024,910],[864,680],[206,110]]
  if(sens>0)vallee.placer(110,-210,1)
- else vallee.placer(2000,-310,-1)
+ else vallee.placer(3640,-334,-1)
  let t=0,i=0,cible=null,chutes=0
  axis=sens
  while(t<60*240){
@@ -32,7 +32,7 @@ TRAVERSEE = r'''(sens)=>{
   const x0=px
   tick(1/240);t++
   if((px-x0)*sens<-40)chutes++
-  if(sens>0&&px>2045)break
+  if(sens>0&&px>VDATA.lieu.sortie+5)break
   if(sens<0&&px<150)break
  }
  axis=0;keys.clear()
@@ -49,10 +49,10 @@ with sync_playwright() as pw:
     p.wait_for_function('window.vallee&&vallee.pret()')
     # 1. Traversée complète dans les deux sens, sur la physique du moteur.
     aller = p.evaluate(TRAVERSEE, 1)
-    assert aller['px'] > 2045 and aller['t'] < 30 and not aller['chutes'], aller
+    assert aller['px'] > 3700 and aller['t'] < 40 and not aller['chutes'], aller
     print('aller', aller)
     retour = p.evaluate(TRAVERSEE, -1)
-    assert retour['px'] < 150 and retour['t'] < 30 and not retour['chutes'], retour
+    assert retour['px'] < 150 and retour['t'] < 40 and not retour['chutes'], retour
     print('retour', retour)
     # 2. Chute dans le lagon : reprise immédiate sur le dernier appui sûr (la plaque de glace).
     r = p.evaluate('''()=>{
@@ -65,23 +65,58 @@ with sync_playwright() as pw:
     print('chute et reprise', r)
     # 2 bis. Corniches plates : le dessus de chaque corniche est d'un seul niveau, et les pieds de
     # l'héroïne restent visibles (aucun relief du premier plan ne dépasse le bord où l'on marche).
+    import json
+    import numpy as np
+    from PIL import Image
     from vallee import lieu
-    prof = lieu.profil()
+    av = json.loads(open('vallee/plans/plans.json').read())['avant']
+    alpha = np.array(Image.open('vallee/plans/avant.png'))[..., 3] > 0
+    # Les arbres recopiés sont au premier plan aussi : on passe derrière leur tronc, c'est voulu.
+    arbres = []
+    for nom, (fx_, fy_) in lieu.DECORS:
+        gx, gy = lieu.origine(nom)
+        w = lieu.element(nom).shape[1]
+        arbres.append((fx_ + 2 * gx, fx_ + 2 * (gx + w)))
     for c in lieu.plateformes():
-        devant = [prof[x][0] for x in range(c['l'], c['r'], 2) if x in prof and prof[x][2] != 'glace']
-        assert min(devant) >= c['t'] + 2, (c, min(devant))
-        haut = {b['t'] for b in p.evaluate('VDATA.lieu.blocs') if c['l'] <= b['l'] < c['r']}
-        assert haut == {c['t']}, (c, haut)
+        # (aux deux bouts, la lèvre de neige d'une marche plus haute peut déborder : on n'y tient pas debout)
+        for x in range(c['l'] + 3, c['r'] - 3):
+            if any(a <= x < b for a, b in arbres):
+                continue
+            col = alpha[:, x - av['u']]
+            ys = np.nonzero(col)[0]
+            # Rien du premier plan au-dessus du bord où l'on marche (la neige peut en être le bord).
+            haut = ys[ys + av['v'] >= c['t'] - 40]
+            assert not len(haut) or haut[0] + av['v'] >= c['t'], (c, x, haut[0] + av['v'])
+        hauts = {b['t'] for b in p.evaluate('VDATA.lieu.blocs') if c['l'] <= b['l'] < c['r']}
+        assert hauts == {c['t']}, (c, hauts)
     print('corniches plates, pieds visibles :', len(lieu.plateformes()))
     # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
     r = p.evaluate('''()=>{
-     vallee.placer(2000,-310,1);axis=1
+     vallee.placer(VDATA.lieu.sortie-40,-334,1);axis=1
      for(let i=0;i<240*1.5;i++)tick(1/240)
      axis=0
      return {px,py}
     }''')
     assert abs(r['px'] - 110) < 30, r
     print('sortie', r)
+    # 2 quater. Caméra posée : un saut sur place ne bouge pas le cadre ; un demi-tour ne le fait pas
+    # balancer (vitesse du cadre bornée, sans à-coup).
+    r = p.evaluate('''()=>{
+     vallee.vue('B');vallee.placer(300,-142,1)
+     for(let i=0;i<240;i++)tick(1/240)
+     const c0=cam,b0=base
+     keys.add('Space');jumpPress()
+     let dc=0,db=0
+     for(let i=0;i<240;i++){tick(1/240);if(i==40)keys.delete('Space');dc=Math.max(dc,Math.abs(cam-c0));db=Math.max(db,Math.abs(base-b0))}
+     axis=1;for(let i=0;i<120;i++)tick(1/240)
+     let v=0,a=0,prev=cam,pv=0
+     axis=-1
+     for(let i=0;i<480;i++){tick(1/240);const vi=(cam-prev)*240;a=Math.max(a,Math.abs(vi-pv)*240);v=Math.max(v,Math.abs(vi));pv=vi;prev=cam}
+     axis=0
+     return {saut_cam:dc,saut_haut:db,vitesse:v,acc:a}
+    }''')
+    assert r['saut_cam'] < .5 and r['saut_haut'] < .5 and r['vitesse'] < 320, r
+    print('caméra posée', {k: round(v, 1) for k, v in r.items()})
     # 3. Cadrages : même monde, même état, ancrage relatif conservé, en plein saut.
     r = p.evaluate('''()=>{
      vallee.placer(1420,-200,1);axis=1

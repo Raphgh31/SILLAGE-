@@ -1,9 +1,38 @@
-# Vallée des Dormeurs · prototype `?vallee` (V4)
+# Vallée des Dormeurs · prototype `?vallee` (V5)
 
 Première sous-zone jouable de Sillage, d'après les trois images de Raph (`references/vallee/` :
 Arche, Lagon, Pont), avec trois cadrages comparables à tout moment (A 640 × 360, B 720 × 405,
 C 960 × 540). Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`,
 `&volumes`). La V1 (colonnade) et la V2 (mains posées sur l'ancien parcours) restent dans l'historique Git.
+
+## Ce que la V5 change (retours de Raph du 21 décembre, après la vidéo)
+
+- **Un seul grain : celui de l'héroïne.** Tout le décor est peint au pixel de l'héroïne. Les recopies des
+  images passent par Scale2x (les escaliers des diagonales s'adoucissent, couleurs et aplats inchangés)
+  puis par un affinage des traits de deux pixels nés de l'agrandissement (`vallee/fin.py`). Les plans
+  peints par code calculent leurs formes au demi-pixel de grille (`Plan` de `peindre.py`) : trames,
+  rides, étoiles et liserés sont au pixel fin.
+- **Eau plus basse** : l'horizon (lac, montagnes, ciel) descend de 18 pixels de grille (`DESCENTE`) ;
+  il tombe vers 60 à 70 % de la hauteur, comme dans les images.
+- **Caméra posée** : fenêtre centrale de 6 % de la largeur où l'héroïne bouge sans entraîner le cadre ;
+  regard vers l'avant seulement après 0,45 s de course dans un sens, qui vient et part lentement ; rien ne
+  bouge au saut, au demi-tour ni à l'attaque (contrôlé) ; hauteur par paliers (un par grand tableau),
+  rejoints en douceur. Le moteur ne touche plus la hauteur de la caméra pendant son pas.
+- **Parallaxe propre** : le lac défile par rangées comme un sol en perspective (0,10 à l'horizon, comme
+  la chaîne, jusqu'à 1,0 au bas de l'écran, en racine de la profondeur) ; la main du Lagon et son reflet
+  forment un plan rigide qui glisse à la vitesse de l'eau où elle baigne (`mainlac`).
+- **Neige sur la main-pont** : le dos de la main est couvert de terrasses de neige plates, chacune assez
+  courte pour que la neige reste mince ; dessinées au premier plan, elles épousent la main, ont des bouts
+  arrondis, une lèvre au-dessus de chaque marche, un contact ombré et des grumeaux sur la peau.
+- **Le col du blizzard** (x 2080 à 3740), seconde sous-zone d'après la référence en blizzard : corniches
+  de roche sombre striée de neige (coups de pinceau courbes), rochers tordus au premier plan dont le pied
+  se noie dans la congère, aiguilles dans le brouillard, une main géante et une tête de géant couchée au
+  loin, un poing de pierre, neige qui tombe (trois profondeurs), ciel de brouillard en fondu. On y saute
+  de gouffre en gouffre ; une main de pierre tendue vers le ciel porte une corniche de neige dans sa paume.
+- **Mains générées** (`vallee/mains.py`) : capsules (phalanges, pouce, avant-bras) et paume, peau presque
+  plate marbrée, bande d'ombre du côté opposé à la lumière, liseré froid de deux pixels, dessous sombre,
+  neige seulement là où elle tient (bonnets sur les bouts), veine turquoise. Planche de comparaison avec
+  les mains des images : à reprendre encore (poses plus vivantes, doigts qui se chevauchent).
 
 ## Ce que la V4 change (retours de Raph du 21 décembre)
 

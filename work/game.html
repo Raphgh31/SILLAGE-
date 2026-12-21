@@ -3832,15 +3832,25 @@ function valleeLabel(){
  el.classList.add('on');clearTimeout(el.timer)
  el.timer=setTimeout(()=>el.classList.remove('on'),1300)
 }
+// Caméra posée. En largeur : une fenêtre au centre où l'héroïne bouge sans entraîner le cadre ; le
+// regard vers l'avant ne vient qu'après une course soutenue dans un sens, et vient et part lentement :
+// ni saut, ni demi-tour, ni coup d'arme ne font balancer le cadre. En hauteur : des paliers par
+// tableau (lieu.RAIL), rejoints en douceur ; un saut ne fait jamais bouger le cadre.
+let vCourse=0,vSens=1
 function valleeCamera(dt){
- const rawInput=direction()
- const aim=vault?vault.side*stride:mode==='run'?rawInput:mode==='slide'||mode==='attack'?dir:!ground&&!wall?rawInput*.55:0
- look+=(aim*wide*V_LOOK-look)*(1-Math.exp(-dt*5.2))
- cam+=(px+look-cam)*(1-Math.exp(-dt*10.5))
- cam=clamp(cam,px-wide*.22,px+wide*.22)
+ const sens=Math.sign(direction())
+ if(ground&&mode==='run'&&sens){
+  vCourse=sens===vSens?vCourse+dt:0
+  vSens=sens
+ }else if(ground)vCourse=0
+ const cible=vCourse>.45?vSens*wide*V_LOOK:look
+ look+=(cible-look)*(1-Math.exp(-dt*1.3))
+ const z=wide*.06,d=px+look-cam
+ const but=d>z?px+look-z:d<-z?px+look+z:cam
+ cam+=(but-cam)*(1-Math.exp(-dt*5))
+ cam=clamp(cam,px-wide*.3,px+wide*.3)
  cam=clamp(cam,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
- // Hauteur : le rail seul. Ni saut ni chute ne la font bouger.
- base=valleeRail(px)
+ base+=(valleeRail(px)-base)*(1-Math.exp(-dt*1.6))
 }
 // Montée et descente douces au sol : les colonnes à moins de V_PAS px au-dessus des
 // pieds ne font pas mur, et les pieds se reposent sur la neige sous eux.
@@ -3865,9 +3875,9 @@ function valleeMoveX(dx,h){
 function valleeVide(){return vVides.find(v=>px>v.l-HALF&&px<v.r+HALF&&py>v.limite)}
 function valleeTick(dt,baseTick){
  valleeCull(px)
- const c=cam,l=look
+ const c=cam,l=look,h=base
  baseTick(dt)
- cam=c;look=l
+ cam=c;look=l;base=h
  valleeCamera(dt)
  vTemps+=dt
  invuln=Math.max(0,invuln-dt)
@@ -3905,11 +3915,28 @@ function planeOrigin(p){
  const gr=p.grain||1
  return [gr*Math.round((wide/2-cam*p.fx)/gr),gr*Math.round((Math.round(VIEW*V_ANCRE)-base*p.fy)/gr)]
 }
+// Défilement par rangées (le lac) : chaque rangée glisse à la vitesse de sa profondeur.
+function planeRowFx(p,v){
+ const L=p.ligne
+ if(!L)return p.fx
+ return L.fx0+(L.fx1-L.fx0)*Math.sqrt(clamp((v-L.haut)/L.prof,0,1))
+}
+function planeRowX(p,v){return Math.round(wide/2-cam*planeRowFx(p,v))}
+function drawRows(p,im,cy){
+ const y=cy+p.v,r0=Math.max(0,Math.floor(-y),Math.floor(p.ligne.haut-p.v)),r1=Math.min(im.height,Math.ceil(VIEW-y))
+ for(let r=r0;r<r1;r++){
+  const x=planeRowX(p,p.v+r)+p.u
+  const sx=Math.max(0,Math.floor(-x)),w=Math.min(im.width-sx,Math.ceil(wide-x)-sx)
+  if(w>0)g.drawImage(im,sx,r,w,1,(x+sx)*2,(y+r)*2,w*2,2)
+ }
+ if(p.bas&&y+p.h<VIEW){g.fillStyle=p.bas;g.fillRect(0,(y+p.h)*2,W.width,W.height)}
+}
 function drawPlane(name){
  const p=plane(name),im=vImages[name]
  if(!p||!im)return
  const gr=p.grain||1
  const [cx,cy]=planeOrigin(p)
+ if(p.ligne)return drawRows(p,im,cy)
  const x=cx+p.u,y=cy+p.v
  if(p.haut){g.fillStyle=p.haut;g.fillRect(0,0,W.width,Math.max(0,y*2))}
  // Morceau visible, en pixels de l'image (un pixel = gr pixels de l'héroïne).
@@ -3917,6 +3944,33 @@ function drawPlane(name){
  const w=Math.min(im.width-sx,Math.ceil((wide-x)/gr)-sx),h=Math.min(im.height-sy,Math.ceil((VIEW-y)/gr)-sy)
  if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,(x+sx*gr)*2,(y+sy*gr)*2,w*gr*2,h*gr*2)
  if(p.bas&&y+p.h<VIEW){g.fillStyle=p.bas;g.fillRect(0,(y+p.h)*2,W.width,W.height)}
+}
+function valleeFondu(n){
+ const m=plane(n)
+ if(!m||!vImages[n])return
+ const [a,b]=m.fondu,t=clamp((cam-a)/(b-a),0,1),k=t*t*(3-2*t)
+ if(k>0){g.globalAlpha=k;drawPlane(n);g.globalAlpha=1}
+}
+function valleeBlizzard(){
+ const m=plane('blizzard')
+ if(!m)return 0
+ const [a,b]=m.fondu,t=clamp((cam-a)/(b-a),0,1)
+ return t*t*(3-2*t)
+}
+// Neige qui tombe au col, poussée par le vent : flocons d'un pixel, trois profondeurs (vitesse et
+// parallaxe), sans état (position calculée du temps) ; rien ailleurs, comme dans les images.
+function valleeNeige(){
+ const k=valleeBlizzard()
+ if(k<=0)return
+ const n=Math.round(140*k)
+ for(let i=0;i<n;i++){
+  const h1=((i*2654435761)>>>0)/4294967296,h2=((i*1597334677+7)>>>0)/4294967296
+  const prof=i%3,vit=[18,30,46][prof],par=[.6,.9,1.15][prof]
+  const W2=wide+40,H2=VIEW+40
+  const x=((h1*W2-cam*par+vTemps*vit*1.4+Math.sin(vTemps*.9+i)*6)%W2+W2)%W2-20
+  const y=((h2*H2+vTemps*vit)%H2+H2)%H2-20
+  valleeRect(Math.round(x),Math.round(y),prof==2?2:1,prof==2?2:1,prof==0?'#c9d3df':'#f7f9fc')
+ }
 }
 function valleeRect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x*2,y*2,w*2,h*2)}
 // Reflets brisés sous le soleil levant : des tirets qui se séparent puis se recollent.
@@ -3943,11 +3997,10 @@ function valleeGlints(){
  const x0=cx+lo.soleil[0]
  for(const [u0,u1,dy,w,off,ph] of lac.reflets){
   // Seulement là où le lac est en eau libre (pas sur la glace) : bornes en u du plan du lac.
-  const [lx]=planeOrigin(lac),xa=lx+u0,xb=lx+u1
-  const y=ly+lac.eau+dy,x=x0+off
+  const y=ly+lac.eau+dy,x=x0+off,lx=planeRowX(lac,lac.eau+dy),xa=lx+u0,xb=lx+u1
   if(y<0||y>=VIEW||x<xa||x>xb)continue
   if(libre){
-   const iu=Math.floor((x-lx-lac.u)/2),iv=Math.floor((y-ly-lac.v)/2)
+   const iu=Math.floor(x-lx-lac.u),iv=Math.floor(y-ly-lac.v)
    if(iu<0||iv<0||iu>=libre.w||iv>=libre.h||!libre.m[iv*libre.w+iu])continue
   }
   const u=(vTemps*.8+ph)%1
@@ -4057,14 +4110,17 @@ function valleeRender(){
  if(VQ.has('volumes')||!vImages.jeu)valleeFlat(ox,oy)
  else{
   drawPlane('ciel')
-  // Le matin gagne en allant vers le Pont : le ciel violet étoilé laisse place au rose.
-  const m=plane('matin')
-  if(m&&vImages.matin){
-   const [a,b]=m.fondu,t=clamp((cam-a)/(b-a),0,1),k=t*t*(3-2*t)
-   if(k>0){g.globalAlpha=k;drawPlane('matin');g.globalAlpha=1}
-  }
+  // Le matin gagne en allant vers le Pont (violet étoilé, puis rose) ; au col, le blizzard.
+  for(const n of ['matin','blizzard'])valleeFondu(n)
   for(const n of ['loin','chaine','lac'])drawPlane(n)
   valleeGlints()
+  drawPlane('mainlac')
+  // Au col, le brouillard mange le lointain, puis les géants et les aiguilles en sortent.
+  const kb=valleeBlizzard()
+  if(kb>0){
+   g.globalAlpha=kb*.94;g.fillStyle='#dde7ef';g.fillRect(0,0,W.width,W.height)
+   g.globalAlpha=kb;drawPlane('brume');drawPlane('aiguilles');g.globalAlpha=1
+  }
   valleePowder('chaine')
   valleeDrawBirds()
   drawPlane('coteau')
@@ -4080,6 +4136,7 @@ function valleeRender(){
  valleeSplash(ox,oy)
  // Premier plan : les falaises tordues des images passent devant l'héroïne (sans collision).
  if(!VQ.has('volumes'))drawPlane('avant')
+ valleeNeige()
  if(vSortie){
   g.globalAlpha=clamp(1-Math.abs(vSortie-.32)/.32,0,1)
   g.fillStyle=plane('ciel')?.haut||'#8875c2';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1

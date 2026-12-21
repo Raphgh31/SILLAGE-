@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import lieu  # noqa: E402
+import fin  # noqa: E402
 
 SORTIE = ICI / 'plans'
 ELEM = ICI / 'elements'
@@ -36,6 +37,14 @@ def rampe(*hs):
 # ---- Palette (relevée sur les références) -------------------------------------
 CIEL = ['#8673cb', '#8a76c8', '#9678cd', '#a77dcd', '#bb82ce', '#cf88cf', '#c0c0f4']
 ETOILE = c('#f1f4fe')
+# Palette relevée sur la référence en blizzard (falaise de droite, brouillard, tours lointaines).
+ROC_G = rampe('#2b3648', '#333f51', '#3a4456', '#404b5d', '#4a5467', '#515e72')
+ROC_AV = rampe('#1f2836', '#262f3f', '#2b3648', '#333f51', '#3d4859')
+NEIGE_G = {'h': c('#fafbfd'), 'b': c('#eef2f7'), 'm': c('#e2e6ed'), 'o': c('#c9d3df'), 'p': c('#b7c5d6')}
+BRUME_G = rampe('#e5edf4', '#dde7ef', '#d5e0eb', '#c9d3df', '#c1cbdb')
+LOINTAIN = rampe('#93a5ba', '#899db7', '#8094ae', '#768ba6')
+
+
 SOLEIL, HALO, ARCHE_C, ARCHE_O, ARCHE_F = c('#fee49f'), c('#cd97ce'), c('#d1c0f1'), c('#afa0de'), c('#9790cd')
 LOIN_R = rampe('#b9acdc', '#c3b3e8', '#d1c0f1')
 LOIN_N = rampe('#dcd3f3', '#e6e8fd')
@@ -54,11 +63,26 @@ PLAQUE = {'dessus': c('#f1f4fe'), 'flanc': c('#c0c0f4'), 'dessous': c('#93adef')
 PIERRE = {'clair': c('#6d62a7'), 'corps': c('#574f94'), 'ombre': c('#473f82'), 'joint': c('#3a336d'),
           'creux': c('#2c275c')}
 
+# L'horizon (lac, montagnes, ciel) descend de 18 pixels de grille par rapport à la V4 : l'eau reprend la
+# place qu'elle a dans les images (l'horizon vers 60 à 70 % de la hauteur de l'écran).
+DESCENTE = 18
+# Le lac défile par rangées, comme un sol vu en perspective : à l'horizon il suit la chaîne (0,10), au bas
+# de l'écran le plan de jeu (1,0) ; entre les deux, en racine de la profondeur (LAC_PROF rangées de grille).
+LAC_FX = (0.10, 1.0)
+LAC_PROF = 70
+EXTRA = {}
+
 BAYER = np.array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]).reshape(4, 4)
 
 
 def bayer(x, y):
-    return (BAYER[np.asarray(y) & 3, np.asarray(x) & 3] + 0.5) / 16
+    """Trame 4 × 4 au pixel de l'héroïne. Coordonnées entières : pixels ; décimales : grille au demi-pixel."""
+    x, y = np.asarray(x), np.asarray(y)
+    if x.dtype.kind == 'f':
+        x = np.floor(x * 2).astype(np.int64)
+    if y.dtype.kind == 'f':
+        y = np.floor(y * 2).astype(np.int64)
+    return (BAYER[y & 3, x & 3] + 0.5) / 16
 
 
 def choisir(n, v, x, y, bande=0.3):
@@ -118,42 +142,71 @@ def fbm2(x, y, o=4, s=0):
     return v / tot
 
 
+def agrandir(rgba, fois=1):
+    """Une image dessinée au pixel des références, au grain de l'héroïne : Scale2x puis traits affinés."""
+    for _ in range(fois):
+        rgba = fin.affiner(fin.scale2x(rgba))
+    return rgba
+
+
+def lisse2(x, y, e, s):
+    return bruit2(np.asarray(x) / e, np.asarray(y) / e, s)
+
+
 class Plan:
-    """Image d'un plan en pixels de grille ; (u0, v0) en pixels de grille aussi."""
+    """Image d'un plan. Les coordonnées (u, v) sont en pixels de grille (ceux des références, 2 pixels de
+    l'héroïne pour les plans du fond) ; l'image, elle, est peinte au grain de l'héroïne : un pixel de
+    grille y compte `f` × `f` pixels, et les formes se calculent au demi-pixel de grille."""
 
     def __init__(self, nom, u0, v0, u1, v1, grain):
         self.nom, self.u0, self.v0, self.grain = nom, u0, v0, grain
+        self.f = grain                      # finesse : l'image est toujours au pixel de l'héroïne
         self.w, self.h = u1 - u0, v1 - v0
-        self.a = np.zeros((self.h, self.w, 4), np.uint8)
+        self.W, self.H = self.w * self.f, self.h * self.f
+        self.a = np.zeros((self.H, self.W, 4), np.uint8)
 
     def grille(self):
-        vv, uu = np.mgrid[self.v0:self.v0 + self.h, self.u0:self.u0 + self.w]
-        return uu, vv
+        vv, uu = np.mgrid[0:self.H, 0:self.W]
+        if self.f == 1:
+            return uu + self.u0, vv + self.v0
+        return self.u0 + uu / self.f, self.v0 + vv / self.f
+
+    def ix(self, u):
+        return int(round((u - self.u0) * self.f))
+
+    def iy(self, v):
+        return int(round((v - self.v0) * self.f))
 
     def masque(self, pts):
-        im = Image.new('1', (self.w, self.h), 0)
-        ImageDraw.Draw(im).polygon([(u - self.u0, v - self.v0) for u, v in pts], fill=1)
+        im = Image.new('1', (self.W, self.H), 0)
+        ImageDraw.Draw(im).polygon([((u - self.u0) * self.f, (v - self.v0) * self.f) for u, v in pts], fill=1)
         return np.array(im, bool)
 
     def rect(self, u0, v0, u1, v1, col):
-        a, b = max(0, u0 - self.u0), min(self.w, u1 - self.u0)
-        d, e = max(0, v0 - self.v0), min(self.h, v1 - self.v0)
+        a, b = max(0, self.ix(u0)), min(self.W, self.ix(u1))
+        d, e = max(0, self.iy(v0)), min(self.H, self.iy(v1))
         if a < b and d < e:
             self.a[d:e, a:b] = col
 
     def point(self, u, v, col):
-        x, y = u - self.u0, v - self.v0
-        if 0 <= x < self.w and 0 <= y < self.h:
+        """Un pixel de l'héroïne (le plus petit trait possible), au coin haut gauche de (u, v)."""
+        x, y = self.ix(u), self.iy(v)
+        if 0 <= x < self.W and 0 <= y < self.H:
             self.a[y, x] = col
 
+    def lire(self, m, u, v):
+        """Valeur d'un masque du plan au point (u, v) de la grille (False hors du plan)."""
+        x, y = self.ix(u), self.iy(v)
+        return bool(0 <= x < self.W and 0 <= y < self.H and m[y, x])
+
     def coller(self, rgba, u, v, k=1):
-        """Colle une image RGBA (agrandie k fois au plus proche) en (u, v)."""
-        if k != 1:
-            rgba = np.repeat(np.repeat(rgba, k, 0), k, 1)
+        """Colle une image RGBA dessinée à k pixels de grille par pixel (k = 1 : un sprite des références)."""
+        fois = {1: 0, 2: 1, 4: 2}[k * self.f]
+        rgba = agrandir(rgba, fois)
         h, w = rgba.shape[:2]
-        x0, y0 = u - self.u0, v - self.v0
-        a, b = max(0, x0), min(self.w, x0 + w)
-        d, e = max(0, y0), min(self.h, y0 + h)
+        x0, y0 = self.ix(u), self.iy(v)
+        a, b = max(0, x0), min(self.W, x0 + w)
+        d, e = max(0, y0), min(self.H, y0 + h)
         if a >= b or d >= e:
             return
         src = rgba[d - y0:e - y0, a - x0:b - x0]
@@ -164,7 +217,7 @@ class Plan:
         SORTIE.mkdir(exist_ok=True)
         Image.fromarray(self.a, 'RGBA').save(SORTIE / f'{self.nom}.png', optimize=True)
         g = self.grain
-        info = {'fx': fx, 'fy': fy, 'grain': g, 'u': self.u0 * g, 'v': self.v0 * g, 'w': self.w * g, 'h': self.h * g}
+        info = {'fx': fx, 'fy': fy, 'grain': 1, 'u': self.u0 * g, 'v': self.v0 * g, 'w': self.w * g, 'h': self.h * g}
         info.update(meta)
         return info
 
@@ -214,7 +267,7 @@ def ciel():
     p = Plan('ciel', u0, v0, u1, v1, g)
     uu, vv = p.grille()
     # Bandes : violet en haut, puis rose au-dessus des montagnes, comme dans l'Arche et le Lagon.
-    limites = [-74, -67, -60, -53, -47, -41]        # en pixels de grille : le rose juste au-dessus des cimes
+    limites = [v + DESCENTE for v in (-74, -67, -60, -53, -47, -41)]   # le rose juste au-dessus des cimes
     bande = np.zeros(vv.shape, int)
     for i, lim in enumerate(limites):
         vague = np.round(np.sin(uu / 23 + i * 1.7) * .6 + np.sin(uu / 9 + i) * .4).astype(int)
@@ -234,8 +287,8 @@ def ciel():
                {'plan': 'ciel', 'u': 118, 'v': -214, 'depart': 200, 'retard': .3, 'vite': 34},
                {'plan': 'ciel', 'u': 150, 'v': -224, 'depart': 200, 'retard': .6, 'vite': 36},
                # L'oiseau du Lagon, posé sur le pouce de la main (plan du lac), et son oisillon.
-               {'plan': 'lac', 'u': 0, 'v': 0, 'depart': 1000, 'vite': 80, 'main': True},
-               {'plan': 'lac', 'u': 0, 'v': 0, 'depart': 1000, 'retard': .5, 'vite': 92, 'oisillon': True, 'main': True}]
+               {'plan': 'mainlac', 'u': 0, 'v': 0, 'depart': 1000, 'vite': 80, 'main': True},
+               {'plan': 'mainlac', 'u': 0, 'v': 0, 'depart': 1000, 'retard': .5, 'vite': 92, 'oisillon': True, 'main': True}]
     return p.enregistrer(fx, fy, haut='#%02x%02x%02x' % tuple(c(CIEL[0])[:3]), oiseaux=oiseaux)
 
 
@@ -246,7 +299,7 @@ def ciel_matin():
     uu, vv = p.grille()
     roses = ['#f8a2be', '#f6a7c3', '#f2adc9', '#e9b4d3', '#dcbbe0', '#cdbde5']
     bande = np.zeros(vv.shape, int)
-    for i, lim in enumerate([-60, -53, -47, -42, -38]):
+    for i, lim in enumerate([v + DESCENTE for v in (-60, -53, -47, -42, -38)]):
         vague = np.round(np.sin(uu / 23 + i * 1.7) * .6 + np.sin(uu / 9 + i) * .4).astype(int)
         bande += (vv >= lim + vague).astype(int)
     for i, h in enumerate(roses):
@@ -257,20 +310,103 @@ def ciel_matin():
     return p.enregistrer(fx, fy, haut='#f8a2be', fondu=[1150, 1650])
 
 
+def ciel_blizzard():
+    """Le ciel du col : un blanc bleuté de brouillard, plus clair vers le bas (la neige soulevée)."""
+    fx, fy, g = 0.02, 0.01, 2
+    u0, v0, u1, v1 = etendue(fx, fy, g)
+    p = Plan('blizzard', u0, v0, u1, v1, g)
+    uu, vv = p.grille()
+    t = np.clip((vv - (-150)) / 130, 0, .999)
+    p.a[...] = BRUME_G[choisir(len(BRUME_G), 1 - t, uu, vv, .5)]
+    return p.enregistrer(fx, fy, haut='#c9d3df', fondu=[2120, 2520])
+
+
+def estomper(rgba, k, vers='#d5e0eb'):
+    """Perspective atmosphérique : mêle l'image à la couleur du brouillard (k = 0 : rien, 1 : tout)."""
+    out = rgba.copy()
+    cible = c(vers)[:3].astype(float)
+    out[..., :3] = np.round(out[..., :3] * (1 - k) + cible * k).astype(np.uint8)
+    return out
+
+
+def tete_couchee(p, u, v, r, graine):
+    """Une tête de géant couchée sur la joue, à demi enfouie : front, arcade, nez, paupière close."""
+    uu, vv = p.grille()
+    x, y = (uu - u) / r, (vv - v) / r
+    crane = (x / 1.15) ** 2 + (y / .8) ** 2 < 1
+    nez = ((x - .95) / .22) ** 2 + ((y - .18) / .16) ** 2 < 1
+    m = (crane | nez) & (y < .35 + .08 * np.sin(uu / 3.0))     # la neige l'enterre jusqu'à la joue
+    lum = .55 + .3 * (lisse2(uu, vv, 4, graine) - .5) - .25 * y + .15 * x
+    col = LOINTAIN[choisir(len(LOINTAIN), np.clip(1 - lum, 0, .999), uu, vv, .3)]
+    paupiere = m & (np.abs(y - (-.08 + .05 * (x - .45) ** 2)) < .035) & (x > .25) & (x < .75)
+    arcade = m & (np.abs(y - (-.22)) < .03) & (x > .2) & (x < .8)
+    col = np.where((paupiere | arcade)[..., None], c('#6c7f9a'), col)
+    dessus = m & ~np.roll(m, 1, 0)
+    col = np.where(dessus[..., None], c('#dbe3ec'), col)
+    p.a[m] = col[m]
+
+
+def brume():
+    """Le lointain du col : bancs de brouillard, géants de pierre endormis, un poing posé dans la neige."""
+    fx, fy, g = 0.30, 0.10, 2
+    u0, v0, u1, v1 = etendue(fx, fy, g)
+    p = Plan('brume', u0, v0, u1, v1, g)
+    uu, vv = p.grille()
+    # Une main géante qui sort du brouillard, très loin (ramenée à la grille du plan, puis estompée),
+    # une tête de géant couchée, et un poing de pierre posé dans la neige.
+    import mains
+    main = estomper(mains.main_tendue('pierre', 13), .5)
+    p.coller(main, 470, -40 - main.shape[0] // 2 - 30)
+    tete_couchee(p, 360, -12, 34, 3)
+    poing = estomper(mains.poing('pierre', 9), .35)
+    p.coller(poing[::2, ::2], 590, -8 - poing.shape[0] // 4)
+    # Bancs de brouillard au ras du sol, en bandes ondulées.
+    for k, (dy, col) in enumerate([(-30, BRUME_G[3]), (-18, BRUME_G[2]), (-6, BRUME_G[1]), (6, BRUME_G[0])]):
+        b = vv >= dy + 3 * np.sin(uu / 19 + k) + 2 * np.sin(uu / 7 + k * 2)
+        voile = b & ((vv > dy + 4) | (bayer(uu, vv) < .5))
+        p.a[voile & (p.a[..., 3] == 0) | voile & (k >= 2)] = col
+    return p.enregistrer(fx, fy, bas='#e5edf4', zone=[1900, lieu.FIN_MONDE + 600])
+
+
+def aiguilles():
+    """Plan moyen du col : aiguilles de roche à demi dans le brouillard."""
+    fx, fy, g = 0.55, 0.25, 2
+    u0, v0, u1, v1 = etendue(fx, fy, g)
+    p = Plan('aiguilles', u0, v0, u1, v1, g)
+    uu, vv = p.grille()
+    rng = random.Random(41)
+    u = 560
+    while u < u1:
+        larg, h = rng.randint(14, 34), rng.randint(40, 110)
+        x = (uu - u) / larg
+        top = -h * (1 - np.abs(x) ** 1.6) + 6 * (lisse2(uu, uu * 0, 4, u) - .5)
+        m = (np.abs(x) < 1) & (vv > top) & (vv < 40)
+        lum = .55 - .35 * x + .3 * (lisse2(uu, vv, 5, u) - .5)
+        col = rampe('#5c6d86', '#66789a', '#768ba6', '#8094ae')[choisir(4, np.clip(lum, 0, .999), uu, vv, .3)]
+        neige = m & (vv < top + 2 + 2 * lisse2(uu, vv, 3, u + 1)) & (np.abs(x) < .8)
+        col = np.where(neige[..., None], c('#dbe3ec'), col)
+        brume = np.clip((vv - (-10)) / 40, 0, 1)
+        pas = np.floor(brume * 3 + bayer(uu, vv) - .5) / 3
+        col = np.where((pas > .66)[..., None], BRUME_G[2], np.where((pas > .33)[..., None], BRUME_G[4], col))
+        p.a[m] = col[m]
+        u += rng.randint(50, 120)
+    return p.enregistrer(fx, fy, zone=[1900, lieu.FIN_MONDE + 600])
+
+
 # ---- Lointains : montagnes pâles, brume, l'arche et le soleil levant -----------
 def loin():
     fx, fy, g = 0.05, 0.04, 2
     u0, v0, u1, v1 = etendue(fx, fy, g)
     p = Plan('loin', u0, v0, u1, v1, g)
     uu, vv = p.grille()
-    hz = -40                                   # horizon dans ce plan : l'arche repose sur le lac
-    xs = np.arange(u0, u1)
+    hz = -40 + DESCENTE                        # horizon dans ce plan : l'arche repose sur le lac
+    xs = uu[0]
     crete = hz - 10 - 18 * fbm1(xs * 0.018, 4, 5) - 14 * np.maximum(0, np.sin(xs / 61.0 + 1.2)) ** 2
-    crete = np.round(crete).astype(int)
+    crete = np.round(crete * p.f) / p.f
     m = (vv >= crete[None, :]) & (vv < hz + 30)
     p.a[m] = LOIN_R[1]
     # Versant à l'ombre : à gauche des sommets, par larges pans (pente lissée sur 9 colonnes).
-    pente = np.convolve(np.diff(crete, prepend=crete[0]), np.ones(9) / 9, 'same')
+    pente = np.convolve(np.diff(crete, prepend=crete[0]) * p.f, np.ones(9 * p.f) / (9 * p.f), 'same')
     p.a[m & (pente < -.25)[None, :]] = LOIN_R[0]
     neige = m & (vv < crete[None, :] + 2) & (crete[None, :] < hz - 27)
     p.a[neige] = LOIN_N[1]
@@ -296,16 +432,17 @@ def loin():
 def sommet(p, pk, hz):
     """Un sommet peint par la forme : arête serpentine, flanc droit éclairé, neige dans les couloirs."""
     x0, x1 = pk['x'] - pk['rl'], pk['x'] + pk['rr']
-    xs = np.arange(x0, x1 + 1)
+    f = p.f
+    xs = np.arange(x0 * f, (x1 + 1) * f) / f
     dx = xs - pk['x']
     R = np.where(dx < 0, pk['rl'], pk['rr'])
     t = np.abs(dx) / R
     forme = .55 * np.clip(1 - t, 0, 1) ** 1.8 + .45 * np.clip(1 - t, 0, 1)
     dent = (fbm1(xs * .09, 4, pk['g']) - .5) * pk['h'] * .16 + (bruit1(xs * .7, pk['g'] + 5) - .5) * 1.6
     haut = pk['h'] * forme + dent * (0.35 + 0.65 * np.clip(1 - t, 0, 1))
-    top = np.round(hz - haut).astype(int)
-    vmin = int(top.min())
-    yy, xx = np.mgrid[vmin:hz + 40, x0:x1 + 1]
+    top = np.round((hz - haut) * f) / f
+    vmin = int(np.floor(top.min()))
+    yy, xx = np.mgrid[vmin * f:(hz + 40) * f, x0 * f:(x1 + 1) * f] / f
     m = (yy >= top[None, :]) & (haut[None, :] > 0)
     sY = hz - pk['h']
     prof = np.clip((yy - sY) / pk['h'], 0, 1.4)
@@ -328,9 +465,9 @@ def sommet(p, pk, hz):
     pas = np.floor(hb * 3 + bayer(xi, yi) - .5) / 3
     brume = np.clip(pas, 0, 1)[..., None]
     col = np.where(brume > .66, BRUME[1], np.where(brume > .33, np.where(lit[..., None], col, BRUME[0]), col))
-    y0, x0p = vmin - p.v0, x0 - p.u0
-    ya, yb = max(0, y0), min(p.h, y0 + m.shape[0])
-    xa, xb = max(0, x0p), min(p.w, x0p + m.shape[1])
+    y0, x0p = (vmin - p.v0) * f, (x0 - p.u0) * f
+    ya, yb = max(0, y0), min(p.H, y0 + m.shape[0])
+    xa, xb = max(0, x0p), min(p.W, x0p + m.shape[1])
     if ya >= yb or xa >= xb:
         return
     sub = p.a[ya:yb, xa:xb]
@@ -342,7 +479,7 @@ def chaine():
     fx, fy, g = 0.10, 0.08, 2
     u0, v0, u1, v1 = etendue(fx, fy, g)
     p = Plan('chaine', u0, v0, u1, v1, g)
-    hz = -40
+    hz = -40 + DESCENTE
     rng = random.Random(23)
     pics = []
     u = u0 + 10
@@ -372,7 +509,7 @@ def lac():
     u0, v0, u1, v1 = etendue(fx, fy, g)
     p = Plan('lac', u0, v0, u1, v1, g)
     uu, vv = p.grille()
-    hz = -56
+    hz = -56 + DESCENTE
     rng = random.Random(31)
     eau = vv >= hz
     prof = vv - hz
@@ -405,8 +542,8 @@ def lac():
         a, b = rng.randrange(u0, 200), rng.randrange(hz + 8, hz + 90)
         for j in range(rng.randint(5, 12)):
             u_, v_ = a + j, b + (j // 3) * rng.choice((-1, 0, 1))
-            if glace[min(max(v_ - p.v0, 0), p.h - 1), min(max(u_ - p.u0, 0), p.w - 1)]:
-                p.point(u_, v_, GLACE_LAC[1])
+            if p.lire(glace, u_, v_):
+                p.rect(u_, v_, u_ + 1, v_ + .5, GLACE_LAC[1])
     # Glace mince près du bord : elle prend le bleu de l'eau qu'on devine dessous (passage tramé).
     reste = bord.astype(int) - uu
     mince = glace & (reste <= 10) & ~sentier
@@ -425,9 +562,10 @@ def lac():
         u_ = rng.randrange(160, u1)
         n = 2 + int(d * .07 * rng.uniform(.4, 1.6))
         col = c('#d7dffd') if d < 14 and rng.random() < .4 else EAU['loin']
-        for k in range(n):
-            x, y = u_ + k - p.u0, v_ - p.v0
-            if 0 <= x < p.w and 0 <= y < p.h and libre[y, x] and not sous[y, x]:
+        # Un trait d'un pixel de haut, au grain de l'héroïne.
+        for k in range(2 * n):
+            x, y = p.ix(u_) + k, p.iy(v_)
+            if 0 <= x < p.W and 0 <= y < p.H and libre[y, x] and not sous[y, x]:
                 p.a[y, x] = col
     # Plaques dérivantes : dessus blanc, flanc lavande, liseré bleu ciel (comme dans le Lagon).
     def plaque(u, v, w):
@@ -444,15 +582,22 @@ def lac():
         d = int(4 + rng.random() ** 1.4 * 112)
         v_ = hz + d
         u_ = rng.randrange(150, u1)
-        x, y = u_ - p.u0, v_ - p.v0
-        if not (0 <= x < p.w and 0 <= y < p.h) or not libre[y, x]:
+        if not p.lire(libre, u_, v_):
             continue
         w = 3 + d * .16 * rng.uniform(.5, 1.5)
         plaque(u_, v_, w)
-    # La main ouverte du Lagon, recopiée au pixel près ; son reflet sombre et brisé en dessous.
+    # La main ouverte du Lagon, recopiée au pixel près, et son reflet sombre et brisé : un plan à elle,
+    # rigide, qui glisse à la vitesse de l'eau où elle baigne (défilement par rangées du lac).
+    ligne = {'haut': hz * g, 'fx0': LAC_FX[0], 'fx1': LAC_FX[1], 'prof': LAC_PROF * g}
     main = sprite('main-lagon')
     mh, mw = main.shape[:2]
-    mu, mv = 400 - mw // 2, 0 - mh + 1
+    fxm = round(LAC_FX[0] + (LAC_FX[1] - LAC_FX[0]) * math.sqrt(min(1, (DESCENTE - hz) / LAC_PROF)), 4)
+    lac_p = p
+    um0, vm0, um1, vm1 = etendue(fxm, fy, g)
+    p = Plan('mainlac', um0, vm0, um1, vm1, g)
+    # Centre de la main au même endroit de l'écran qu'avant, quand la caméra est au milieu du Lagon.
+    centre = (480 - 360 + 850 * fxm) / g
+    mu, mv = int(round(centre - mw / 2)), DESCENTE - mh + 1
     plein = main[..., 3] > 0
     cyan = plein & (main[..., 1] > 150) & (main[..., 0] < 130)
     for k in range(1, 24, 2):
@@ -471,7 +616,8 @@ def lac():
             if rng.random() > trou:
                 for j in range(x, min(x + n, cols.max() + 1)):
                     if plein[src, j]:
-                        p.point(mu + j + ondule, mv + mh - 1 + k, c('#4298cd') if cyan[src, j] else sombre)
+                        p.rect(mu + j + ondule, mv + mh - 1 + k, mu + j + ondule + 1, mv + mh - .5 + k,
+                               c('#4298cd') if cyan[src, j] else sombre)
             x += n + rng.randint(1, 2 + k // 6)
     # L'oiseau du pouce sera dessiné par le jeu (posé puis en vol) : on le retire du sprite.
     jaune = (main[..., 0] > 200) & (main[..., 1] > 150) & (main[..., 2] < 175) & (main[..., 3] > 0)
@@ -487,9 +633,11 @@ def lac():
     else:
         oiseau = [mu * g, mv * g]
     p.coller(main, mu, mv)
+    EXTRA['mainlac'] = p.enregistrer(fxm, fy, oiseau=oiseau)
+    p = lac_p
     reflets = [[0, u1 * g, (3 + k * 5 + rng.randint(0, 2)) * g, (3 + k) * g, rng.randint(-4, 4) * g,
                 round(rng.random(), 3)] for k in range(10)]
-    return p.enregistrer(fx, fy, eau=hz * g, reflets=reflets, oiseau=oiseau,
+    return p.enregistrer(fx, fy, eau=hz * g, reflets=reflets, ligne=ligne,
                          bas='#%02x%02x%02x' % tuple(EAU['corps'][:3]))
 
 
@@ -666,60 +814,185 @@ def corniche_roc(largeur, rng):
     return np.concatenate([img, np.repeat(bas, 160, 0)], 0)
 
 
-def congere(p, c_, prof, rng):
-    """Congère plate posée sur le dos de la main, peinte comme la neige des images : une mince couche
-    blanche au soleil, puis l'ombre lavande qui descend jusqu'à la main ; les faces latérales taillées
-    par le vent (bord irrégulier), une lèvre qui déborde et goutte, le contact sombre avec la main."""
-    t = c_['t']
-    blanc, clair, voile = c('#fefefe'), c('#f1f4fe'), c('#dfe0fb')
-    ombre, ombre2, fond = c('#cdcef9'), c('#c6c2f3'), c('#b6aeec')
-    l, r = c_['l'], c_['r']
-    # Sur une face latérale, la neige recule d'une colonne ou deux selon la hauteur (taille du vent).
-    def retrait(y, cote):
-        return int(bruit1(y * .45, 7 + cote) * 2.2) if y >= 3 else 0
-    for x in range(l - 2, r + 2, 2):
-        cote = 0 if x < (l + r) // 2 else 1
-        main = prof.get(min(max(x, l), r - 2))
-        base = (main[0] if main and main[2] == 'main' else t + 40) + 4
-        haut = (base - t) // 2
-        for y in range(haut):
-            v = t + 2 * y
-            g = retrait(y, cote)
-            if x < l + 2 * g or x >= r - 2 * g:
+def neige_sur_main(p, rng):
+    """La neige tassée par le vent sur le dos de la main-pont, au premier plan. Son dessus est le bord plat
+    où l'on marche ; dessous, elle épouse la main. Couleurs de la neige de la main (image du Pont) : blanc
+    au soleil, bleu très pâle dans le corps, lavande au contact. Chaque congère a des bouts arrondis et,
+    au-dessus d'une marche, une lèvre qui déborde et s'enroule ; dessous, des grumeaux sur la peau."""
+    blanc, clair, bleu = c('#fefefe'), c('#f0f5fd'), c('#dee9fc')
+    voile, lav, ombre, creux = c('#d5ccf3'), c('#c6c2f3'), c('#b9acdc'), c('#a9aadd')
+    peau_o = c('#9274a3')
+    alpha = p.a[..., 3] > 0
+    toutes = lieu.plateformes()
+    neiges = [q for q in toutes if q['style'] == 'neige']
+
+    def surface(x, t):
+        col = alpha[:, x - p.u0]
+        ys = np.nonzero(col[t - p.v0:])[0]
+        return t + (int(ys[0]) if len(ys) else 60)
+
+    def poser(x, y, col):
+        if 0 <= x - p.u0 < p.W and 0 <= y - p.v0 < p.H:
+            p.a[y - p.v0, x - p.u0] = col
+
+    for n, q in enumerate(neiges):
+        t, l, r = q['t'], q['l'], q['r']
+        voisin_g = next((o for o in toutes if o['r'] == l), None)
+        voisin_d = next((o for o in toutes if o['l'] == r), None)
+        marche_g = voisin_g is not None and voisin_g['t'] > t          # à gauche, plus bas : une face
+        marche_d = voisin_d is not None and voisin_d['t'] > t
+        for x in range(l - 3, r + 3):
+            dans = l <= x < r
+            dg, dd = x - l, r - 1 - x
+            # Arrondi des bouts : seulement aux faces (au-dessus d'une marche), jamais au milieu.
+            R = 5
+            arr = 0
+            if marche_g and dg < R:
+                arr = R - int(math.sqrt(max(0, R * R - (R - dg) ** 2)))
+            if marche_d and dd < R:
+                arr = max(arr, R - int(math.sqrt(max(0, R * R - (R - dd) ** 2))))
+            if not dans:
+                # Lèvre qui déborde au-dessus d'une marche : 1 à 2 pixels, sur trois rangées.
+                ext = -dg if x < l else -dd
+                if ext > 2 or not (marche_g if x < l else marche_d):
+                    continue
+                y0 = t + 2 + ext
+                for y in range(y0, y0 + 3 - ext):
+                    poser(x, y, blanc if y == y0 else lav)
                 continue
-            face = x < l + 2 * g + 2 or x >= r - 2 * g - 2
-            dehors = x < l or x >= r
-            if dehors and y > 1:
-                # La lèvre de neige déborde sur deux rangées ; dessous, une goutte de temps en temps.
-                if y == 2 and ih(x, 3, 5) > .55:
-                    p.rect(x, v, x + 2, v + 2, ombre)
-                continue
-            k = y / max(1, haut - 1)
-            if y == 0:
-                col = blanc
-            elif y == 1:
-                col = blanc if not face else clair
-            elif y == haut - 1:
-                col = fond
-            elif face:
-                col = ombre2 if bayer(x // 2, y) < .6 + k * .4 else ombre
-            elif y == 2:
-                col = clair
-            elif k < .35:
-                col = voile if bayer(x // 2, y) > k * 2.2 else ombre
-            elif k < .8:
-                col = ombre if bayer(x // 2, y) > (k - .35) * 1.6 else ombre2
-            else:
-                col = ombre2
-            p.rect(x, v, x + 2, v + 2, col)
-    # Petites traînées de vent dans l'ombre.
-    for _ in range((r - l) // 20):
-        x = rng.randrange(l + 6, r - 8) // 2 * 2
-        main = prof.get(x)
-        if not main or main[2] != 'main' or main[0] - t < 16:
-            continue
-        v = rng.randrange(t + 6, main[0] - 4) // 2 * 2
-        p.rect(x, v, x + 2 * rng.randint(2, 4), v + 2, voile)
+            s_ = surface(x, t)
+            haut = t + arr
+            fond = s_ + 2
+            for y in range(haut, fond):
+                k, reste = y - haut, fond - y
+                if k == 0:
+                    col = blanc
+                elif reste <= 1:
+                    col = creux
+                elif reste <= 2:
+                    col = ombre
+                elif reste <= 4:
+                    col = lav if bayer(x, y) < .55 else voile
+                elif k < 3:
+                    col = blanc
+                elif k < 6:
+                    col = clair if bayer(x, y) < .75 else blanc
+                elif reste <= 7:
+                    col = bleu if bayer(x, y) < .6 else voile
+                else:
+                    col = clair if bayer(x, y) < .5 else bleu
+                # Face au-dessus d'une marche : à l'ombre.
+                if (marche_g and dg < 2) or (marche_d and dd < 2):
+                    if k > 1 and reste > 2:
+                        col = voile if bayer(x, y) < .5 else lav
+                poser(x, y, col)
+            # Un petit creux, d'un pixel, dans la lumière du dessus (jamais au-dessus du bord).
+            if 3 < min(dg, dd) and ih(x // 3, t, 17) > .88:
+                poser(x, t + 1, clair)
+            # Ombre portée sur la peau juste sous la neige.
+            if alpha[fond - p.v0, x - p.u0] and p.a[fond - p.v0, x - p.u0, 0] < 200:
+                poser(x, fond, peau_o)
+            # Grumeaux qui pendent sous le bord de la neige, ici et là.
+            if ih(x // 2, n, 23) > .8:
+                for y in range(fond, fond + 1 + int(ih(x, n, 3) * 3)):
+                    if alpha[y - p.v0, x - p.u0]:
+                        poser(x, y, lav if y > fond else voile)
+    # Plaques de neige éparses sur la main, sous les congères.
+    for _ in range(30):
+        q = rng.choice(neiges)
+        x = rng.randrange(q['l'], q['r'])
+        s_ = surface(x, q['t'])
+        y = s_ + rng.randint(6, 18)
+        w = rng.randint(2, 6)
+        for k in range(w):
+            if alpha[y - p.v0, x + k - p.u0] and p.a[y - p.v0, x + k - p.u0, 0] < 200:
+                p.a[y - p.v0, x + k - p.u0] = voile if 0 < k < w - 1 else blanc
+
+
+# ---- Le col du blizzard : roche sombre striée de neige, brouillard, géants de pierre ----------
+def roche(p, x0, x1, haut, bas, rng, rampe_roc, eclat=1.0, graine=0, epais=(5, 3), pied=(130, BRUME_G[4])):
+    """Une masse de roche du col, au pixel du monde : dessus = haut(x) (tableau), jusqu'à bas.
+    Chapeau de neige d'épaisseur variable, faces qui reculent sous la corniche, fissures verticales,
+    traînées de neige plaquées par le vent en diagonale (comme sur la falaise de la référence)."""
+    xs = np.arange(x0, x1)
+    ya, yb = int(min(haut)) - 4, bas
+    yy, xx = np.mgrid[ya:yb, x0:x1]
+    top = np.asarray(haut, float)[None, :]
+    k = yy - top
+    # Faces latérales : la roche recule sous la neige du bord, en dents irrégulières.
+    retrait = np.clip(k - 5, 0, None) * .12 + 3 * lisse2(yy, xx * 0 + graine, 7, graine + 1)
+    dedans = (k >= 0) & (xx >= x0 + retrait) & (xx < x1 - retrait)
+    n = len(rampe_roc)
+    # Grands volumes arrondis (lumière à gauche), puis le grain de la pierre.
+    lum = .42 + .45 * (lisse2(xx, yy, 46, graine + 2) - .5) + .18 * (lisse2(xx, yy, 11, graine + 9) - .5) \
+        + .22 * (xx - x0 < retrait + 4) - .22 * (x1 - xx < retrait + 4)
+    idx = choisir(n, np.clip(lum, 0, .999), xx, yy, .25)
+    col = rampe_roc[idx]
+    fissure = (lisse2(xx, xx * 0, 2.6, graine + 3) > .9) & (k > 9) & (k < 70) & (lisse2(xx, yy, 30, graine + 4) > .55)
+    col = np.where(fissure[..., None], rampe_roc[0], col)
+    # Traînées de neige plaquées par le vent : quelques longs coups de pinceau courbes, rares, surtout
+    # dans le haut des faces (comme sur la grande falaise de la référence) ; cœur clair, bord gris-bleu.
+    rs = random.Random(graine * 7919 + x0)
+    H_, W_ = m_ = col.shape[:2]
+    for _ in range(int((x1 - x0) * eclat / 70)):
+        cx, cy = rs.uniform(0, W_), rs.uniform(8, 70) + int(min(haut)) - ya
+        ang, courb = math.radians(rs.uniform(30, 55)) * rs.choice((1, -1)), rs.uniform(-.025, .025)
+        L, ep_ = rs.randint(24, 70), rs.choice((2, 3, 3))
+        for j in range(L):
+            a_ = ang + courb * j
+            px_, py_ = int(cx + j * math.cos(a_) * .7), int(cy + j * math.sin(abs(a_)))
+            for e in range(ep_ + (1 if L // 3 < j < 2 * L // 3 else 0)):
+                if 0 <= py_ < H_ and 0 <= px_ + e < W_ and dedans[py_, px_ + e] and k[py_, px_ + e] > 6:
+                    col[py_, px_ + e] = NEIGE_G['m'] if e == 1 and j % 4 else NEIGE_G['o'] if e < 2 else NEIGE_G['p']
+    # Chapeau de neige : épaisseur variable, dessous irrégulier qui goutte.
+    ep = epais[0] + epais[1] * lisse2(xx, xx * 0, 9, graine + 7)
+    goutte = (lisse2(xx, xx * 0, 2.2, graine + 8) > .78) * 3
+    neige = (k >= 0) & (k < ep + goutte) & (xx >= x0 - 2) & (xx < x1 + 2)
+    nc = np.where((k == 0)[..., None], NEIGE_G['h'], np.where((k < 3)[..., None], NEIGE_G['b'],
+                  np.where((k >= ep - 1)[..., None], NEIGE_G['o'], NEIGE_G['m'])))
+    nc = np.where(((k >= ep) & (goutte > 0))[..., None], NEIGE_G['p'], nc)
+    col = np.where(neige[..., None], nc, col)
+    # Le pied se noie : brouillard (corniches) ou congère (premier plan), par paliers tramés.
+    hb = np.clip((k - pied[0]) / 60, 0, 1) + .25 * (lisse2(xx, yy, 13, graine + 10) - .5)
+    pas = np.floor(np.clip(hb, 0, 1) * 3 + bayer(xx, yy) - .5) / 3
+    col = np.where((pas > .66)[..., None], pied[1], np.where((pas > .33)[..., None],
+                   np.where((bayer(xx, yy) < .5)[..., None], pied[1], col), col))
+    m = dedans | neige
+    a, b = x0 - p.u0, ya - p.v0
+    sub = p.a[max(0, b):b + m.shape[0], a:a + m.shape[1]]
+    mm = m[max(0, -b):]
+    sub[mm[:sub.shape[0]]] = col[max(0, -b):][:sub.shape[0]][mm[:sub.shape[0]]]
+
+
+def corniches_col(p, rng):
+    for q in lieu.plateformes():
+        if q['style'] == 'gris':
+            haut = np.full(q['r'] - q['l'], q['t'])
+            roche(p, q['l'], q['r'], haut, 300, rng, ROC_G, graine=q['l'] % 97)
+
+
+def avant_col(p, rng):
+    """Premier plan du col : rochers tordus devant l'héroïne (sans collision), toujours sous le bord
+    des corniches ; bas dans les gouffres pour qu'on les lise. Un rocher avale l'avant-bras du géant."""
+    ps = lieu.plateformes()
+    x0, x1 = lieu.FIN_MAIN - 30, lieu.FIN_MONDE + 400
+    xs = np.arange(x0, x1)
+    haut = np.zeros(len(xs))
+    for i, x in enumerate(xs):
+        q = next((o for o in ps if o['l'] <= x < o['r']), None)
+        if q is not None:
+            bord = min(x - q['l'], q['r'] - 1 - x)
+            haut[i] = q['t'] + 8 + 30 * bruit1(x / 37.0, 61) + (40 if bord < 6 else 0) * 0
+        else:
+            g_ = max(o['t'] for o in ps if o['r'] <= x + 120 and o['r'] > x - 200) if any(
+                o['r'] <= x + 120 and o['r'] > x - 200 for o in ps) else -280
+            haut[i] = g_ + 90 + 20 * bruit1(x / 13.0, 62)
+    # L'avant-bras du géant entre dans la roche : ici le rocher monte jusque sous la corniche.
+    entree = (xs >= lieu.FIN_MAIN - 30) & (xs < lieu.FIN_MAIN + 70)
+    haut[entree] = np.minimum(haut[entree], ps[[o['l'] for o in ps].index(lieu.FIN_MAIN)]['t'] + 5)
+    haut = np.round(np.convolve(haut, np.ones(9) / 9, 'same'))
+    haut[:5], haut[-5:] = haut[5], haut[-6]
+    roche(p, x0, x1, haut, 300, rng, ROC_AV, eclat=1.6, graine=7, epais=(4, 4), pied=(80, c('#dbe3ec')))
 
 
 def jeu():
@@ -738,13 +1011,17 @@ def jeu():
     for c_ in lieu.plateformes():
         if c_['style'] == 'roc':
             p.coller(corniche_roc((c_['r'] - c_['l']) // 2, rng), c_['l'], c_['t'] - 16, k=2)
-        else:
-            congere(p, c_, prof, rng)
+        # « neige » : peinte sur la main, au premier plan (avant).
     for nom, img, x, y, opt in places:
         if opt.get('flotte'):
-            p.coller(np.repeat(np.repeat(img, 2, 0), 2, 1), x, y)
+            p.coller(agrandir(img), x, y)
+    # Le col du blizzard : corniches de roche, et la main de pierre tendue (sa paume enneigée se marche).
+    corniches_col(p, rng)
+    import mains
+    hx, hy = lieu.MAIN_TENDUE
+    p.coller(mains.main_tendue(), hx, hy)
     # Paroi de gauche et falaise de sortie (hors du cadre, pour les vues larges).
-    masses = [b for b in blocs if b['m'] == 'paroi' or (b['m'] == 'falaise' and b['l'] >= lieu.FIN_MAIN + 40)]
+    masses = [b for b in blocs if b['m'] == 'paroi' or (b['m'] == 'falaise' and b['l'] >= lieu.FIN_MONDE + 40)]
     terrain(p, masses, rng)
     rgb = lambda k: '#%02x%02x%02x' % tuple(k[:3])
     return p.enregistrer(fx, fy, miroir=rgb(EAU['reflet']), ombre='#7c87c9',
@@ -760,7 +1037,7 @@ def avant():
     for nom, img, x, y, opt in places:
         if not opt.get('avant'):
             continue
-        big = np.repeat(np.repeat(img, 2, 0), 2, 1)
+        big = agrandir(img)
         bas = big[-1]
         sombre = (bas[:, 3] > 0) & (bas[:, :3].mean(1) < 90)
         ext = np.repeat(bas[None], 320, 0)
@@ -770,11 +1047,12 @@ def avant():
     # de son dos, et ses doigts restent posés sur la falaise comme dans l'image.
     for nom, img, x, y, opt in places:
         if opt.get('main'):
-            p.coller(np.repeat(np.repeat(img, 2, 0), 2, 1), x, y)
+            p.coller(agrandir(img), x, y)
+    neige_sur_main(p, random.Random(7))
+    avant_col(p, random.Random(8))
     for nom, (fx_, fy_) in lieu.DECORS:
         gx, gy = lieu.origine(nom)
         p.coller(sprite(nom), fx_ + 2 * gx, fy_ + 2 * gy, k=2)
-    rgb = lambda k: '#%02x%02x%02x' % tuple(k[:3])
     return p.enregistrer(1.0, 1.0)
 
 
@@ -802,16 +1080,18 @@ if __name__ == '__main__':
     ancien = SORTIE / 'plans.json'
     if ancien.exists():
         plans.update({k: v for k, v in json.loads(ancien.read_text()).items() if (SORTIE / f'{k}.png').exists()})
-    for f in (ciel, ciel_matin, loin, chaine, lac, coteau, jeu, avant):
-        if choix and f.__name__ not in choix and not (f.__name__ == 'ciel_matin' and 'matin' in choix):
+    for f in (ciel, ciel_matin, ciel_blizzard, loin, chaine, lac, brume, aiguilles, coteau, jeu, avant):
+        nom = {'ciel_matin': 'matin', 'ciel_blizzard': 'blizzard'}.get(f.__name__, f.__name__)
+        if choix and nom not in choix:
             continue
-        nom = 'matin' if f.__name__ == 'ciel_matin' else f.__name__
         plans[nom] = f()
         print(nom, plans[nom]['w'], '×', plans[nom]['h'])
-    if 'lac' in plans and 'ciel' in plans:
+    plans.update(EXTRA)
+    if 'mainlac' in plans and 'ciel' in plans:
         for o in plans['ciel']['oiseaux']:
             if o.get('main'):
-                o['u'], o['v'] = plans['lac']['oiseau']
+                o['plan'] = 'mainlac'
+                o['u'], o['v'] = plans['mainlac']['oiseau']
                 if o.get('oisillon'):
                     o['u'] += 8
     (SORTIE / 'plans.json').write_text(json.dumps(plans, separators=(',', ':')))

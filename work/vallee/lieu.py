@@ -14,6 +14,8 @@ import numpy as np
 from PIL import Image
 
 ICI = Path(__file__).resolve().parent
+import sys  # noqa: E402
+sys.path.insert(0, str(ICI))   # mains.py, fin.py
 ELEM = ICI / 'elements'
 FOND = 640
 
@@ -57,25 +59,36 @@ CORNICHES = [
     (412, 736, 'roc'),            # la marche aux stalactites et la corniche du Lagon, jusqu'à l'eau
     (1346, 1566, 'roc'),          # Pont : la falaise à l'arbre tordu
     (1608, 1698, 'roc'),          # au pied des doigts
-    (1698, 1778, 'neige'),        # trois congères sur le dos de la main, jusqu'à la sortie
-    (1778, 1880, 'neige'),
-    (1880, FIN_MAIN + 40, 'neige'),
+    (1698, FIN_MAIN, 'main'),        # le dos de la main : terrasses de neige plates, découpées seules
+    # Le col du blizzard (seconde sous-zone, d'après la référence en blizzard) : de la roche, plus d'eau.
+    # Dessus donnés à la main : rien n'est peint devant ces corniches au-dessus de leur bord.
+    (FIN_MAIN, 2300, 'gris', -334),   # l'épaule de roche où plonge l'avant-bras
+    (2352, 2520, 'gris', -302),
+    (2520, 2604, 'gris', -358),
+    (2664, 2760, 'paume', None),      # la paume d'une main de pierre tendue vers le ciel
+    (2808, 3050, 'gris', -302),
+    (3050, 3196, 'gris', -346),
+    (3254, 3400, 'gris', -316),
+    (3452, None, 'gris', -334),       # jusqu'au bout du monde : la sortie
 ]
+FIN_MONDE = FIN_MAIN + 1660
+# La main tendue : coin haut gauche de son image dans le monde ; sa paume enneigée est une corniche.
+MAIN_TENDUE = (2600, -480)
+PENTE_TERRASSE = 14     # une terrasse couvre au plus 14 px de montée de la main : sa neige reste peu épaisse
 MARGE = 4
 MASSES = [
     (-700, ARCHE[0], -440, 'paroi'),      # mur invisible : le bord gauche de l'image est le bord du monde
-    (FIN_MAIN + 40, 3200, None, 'falaise'),   # dessus : la dernière congère (hors du cadre)
+    (FIN_MONDE + 40, FIN_MONDE + 600, None, 'falaise'),   # dessus : la dernière corniche (hors du cadre)
 ]
 DEPART = (110, -206)
-SORTIE = FIN_MAIN - 40          # on quitte la vallée par le haut de l'avant-bras, au bord de l'image
-DECOR = (-700, 3200)
+SORTIE = FIN_MONDE - 40         # on quitte la vallée au bout du col
+DECOR = (-700, FIN_MONDE + 600)
 # Bords du monde visibles : du bord gauche de l'Arche au bord droit du Pont, rien au-delà.
-CAMERA = (ARCHE[0], FIN_MAIN)
+CAMERA = (ARCHE[0], FIN_MONDE)
 
-# Rail de la caméra : hauteur placée à 70 % de l'écran, selon x seulement (aucun mouvement vertical
-# pendant un saut). Réglé pour retrouver le cadrage de chaque image en vue B.
-RAIL = [(-700, -214), (380, -214), (700, -206), (1300, -206), (1520, -252), (1900, -268), (2150, -292),
-        (3200, -292)]
+# Rail de la caméra : hauteur placée à 70 % de l'écran, par paliers (un par grand tableau), rejoints en
+# douceur au-dessus de l'eau. Aucun mouvement vertical pendant un saut ni d'une corniche à l'autre.
+RAIL = [(-700, -212), (1240, -212), (1460, -258), (2060, -258), (2280, -306), (FIN_MONDE + 600, -306)]
 
 
 def couleurs_decor(rgb):
@@ -218,12 +231,39 @@ def plateformes():
     """Les corniches jouables : dessus plat, au-dessus du relief dessiné (falaise devant, ou main dessous)."""
     prof = profil()
     out = []
-    for l, r, style in CORNICHES:
+
+    def dessus(l, r):
         # Tout ce qui est peint devant (falaise ou main) reste sous le bord où l'on marche.
-        tops = [prof[x][0] for x in range(l, r, 2) if x in prof and prof[x][2] != 'glace']
-        top = min(tops) - MARGE
-        top -= top % 2
-        out.append({'l': l, 'r': r, 't': int(top), 'style': style})
+        return [prof[x][0] for x in range(l, r, 2) if x in prof and prof[x][2] != 'glace']
+
+    for l, r, style, *fixe in CORNICHES:
+        r = FIN_MONDE + 40 if r is None else r
+        if style == 'gris':
+            out.append({'l': l, 'r': r, 't': fixe[0], 'style': style})
+            continue
+        if style == 'paume':
+            import mains
+            hx, hy = MAIN_TENDUE
+            out.append({'l': l, 'r': r, 't': hy + mains.PLATEAU_TENDUE[2], 'style': style})
+            continue
+        if style != 'main':
+            top = min(dessus(l, r)) - MARGE
+            out.append({'l': l, 'r': r, 't': int(top - top % 2), 'style': style})
+            continue
+        # Le dos de la main monte : on le couvre de terrasses de neige plates, chacune assez courte pour
+        # que la neige reste mince ; d'une terrasse à l'autre, une marche de 8 px au plus (on la monte en
+        # marchant).
+        x = l
+        while x < r:
+            w = 24
+            while x + w < r and dessus(x, x + w + 2) and \
+                    max(dessus(x, x + w + 2)) - min(dessus(x, x + w + 2)) <= PENTE_TERRASSE:
+                w += 2
+            seg = dessus(x, min(r, x + w)) or [out[-1]['t'] + MARGE]
+            top = min(seg) - MARGE
+            fin = r if not dessus(x + w, r) else x + w
+            out.append({'l': x, 'r': fin, 't': int(top - top % 2), 'style': 'neige'})
+            x = fin
     return out
 
 
