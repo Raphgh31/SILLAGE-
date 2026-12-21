@@ -1,4 +1,17 @@
-# Vallée des Dormeurs · prototype `?vallee` (V8)
+# Vallée des Dormeurs · prototype `?vallee` (V9)
+
+## V9 · La ligne muette
+
+Voir [le carnet de direction artistique](DIRECTION.md). Le niveau utilise une ancienne ligne
+de transport. Les deux mains sont retirées du rendu et de la construction du terrain.
+Le pont à tôles superposées et la cabine suivent les mêmes hauteurs que les anciens appuis.
+La silhouette du Dormeur, l'Arche et les piles de pierre sont conservées.
+
+Les signaux laissent une trace lumineuse et sonore du trajet. Le temps simulé commande tous
+les événements visuels, y compris l'envol des oiseaux et la réponse tardive de la tempe.
+Les dégradés sont calculés une fois, puis recopiés sur la grille. Les cloches sont synthétisées
+sur la sortie du jeu. Les trois fréquences des piles se répètent à l'octave basse sur le pont
+et la cabine. Une huitième couche de végétation et de suspentes encadre la traversée.
 
 ## V8 · Les statues et la chaussée du Lagon
 

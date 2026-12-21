@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · V8. Peinture hors ligne à la résolution de jeu.
+"""Vallée des Dormeurs · V9. Peinture hors ligne à la résolution de jeu.
 
 Les coordonnées de chaque plan sont celles de la caméra multipliées par sa
 parallaxe. Les tracés restent entiers, même sur les volumes éclairés en 3D.
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageColor
 
 import lieu
-import statues
+import ligne
 
 DOSSIER = Path(__file__).parent / 'plans'
 PLANS = {}
@@ -77,10 +77,10 @@ def ciel():
     y, x = np.mgrid[-430:270, -560:680]
     n = bruit(x/120, y/72, 1) + .36*bruit(x/40, y/26, 2)
     nuages = bruit((x+.4*y)/128, y/16, 3) + .4*bruit(x/36, y/6, 4)
-    lumiere = np.exp(-((x-130)/211)**2-((y+154)/190)**2)
-    air = melange(rgb('#8ba5c1'), rgb('#e8eff6'), (y+420)/320 + n*.08)
-    air = melange(air, rgb('#fffdf6'), lumiere*.85 + np.maximum(0, nuages-.2)*.22)
-    p.im.paste(Image.fromarray((air/2).round().astype('uint8')*2))
+    lumiere = np.exp(-((x-78)/202)**2-((y+154)/190)**2)
+    air = melange(rgb('#506d92'), rgb('#d1e4f0'), (y+420)/320 + n*.08)
+    air = melange(air, rgb('#ffebd4'), lumiere*.98 + np.maximum(0, nuages-.2)*.22)
+    p.im.paste(Image.fromarray(np.clip((air/2).round()*2,0,255).astype('uint8')))
     p.sauver(haut='#91aac3')
 
 
@@ -384,6 +384,7 @@ def vestiges():
         p.boite('#4d6987',x-41,y,83,3)
         p.boite('#b4c6d9',x-41,y-1,75,1)
         p.boite('#68819e',x-38,y+12,68,1)
+    ligne.bannieres(p)
     # Voiles bas qui dissolvent les fondations.
     a = np.array(p.im)
     v,u = np.mgrid[p.t:210,p.l:2580]
@@ -532,33 +533,31 @@ def jeu():
     p = Plan('jeu', -80,-760,3900,100)
     roches = [b for b in lieu.plateformes() if b['style'] in ('roc','gris')]
     for i,c in enumerate(roches):
-        # Un éperon sous les doigts prolonge la rive jusqu'au contact.
+        # La culée basse s'avance sous le tablier.
         r = 1686 if c['r']==1660 else c['r']
         mineral(p,c['l'],r,c['t'],361,311+i)
     for c in roches:
         corniche(p,c['l'],c['r'],c['t'])
-    mains(p)
+    ligne.pont(p)
+    ligne.cabine(p)
     R.seed(86)
     for x,y,h,d in [(43,-212,103,-1),(338,-142,54,1),(1410,-216,96,1),(2888,-302,52,-1)]:
         arbre(p,x,y,h,d)
     for x,y,h,g in [(151,-212,44,0),(444,-166,48,1),(704,-166,35,0),
                      (1378,-216,34,0),(1542,-216,54,1),(2266,-334,42,0),
-                     (2424,-302,46,1),(3135,-346,36,0),(3575,-334,48,1)]:
+                     (2424,-302,46,1),(3135,-346,36,0),(3526,-334,48,1)]:
         balise(p,x,y,h,g)
     # Rive oblique en retrait de la surface jouable du lagon.
     p.forme('#8598b1',[(630,-166),(650,-174),(677,-179),(685,-186),
                          (691,-182),(704,-178),(741,-166)])
     p.forme('#c2d1e4',[(625,-165),(666,-179),(686,-187),(673,-176)])
     # Bancs de neige à la base des bornes.
-    for x,y,h,g in [(435,-166,9,0),(1526,-216,7,0),(3560,-334,14,0)]:
+    for x,y,h,g in [(435,-166,9,0),(1526,-216,7,0),(3511,-334,14,0)]:
         p.forme('#a3b7cd',[(x-25,y),(x,y-h),(x+16,y-4),(x+55,y)])
         p.trait('#edf6ff',[(x-25,y),(x,y-h),(x+15,y-4),(x+55,y)],2)
-    # Le dernier seuil, dressé dans l'axe du carillon.
-    couronne(p,3654,-423,53)
-    for x,h in [(3587,24),(3660,103),(3682,49),(3724,31)]:
-        p.forme('#1d293b',[(x-10,-334),(x-6,-330-h),(x+2,-334-h),(x+7,-334-h),(x+11,-334)])
-        p.forme('#425169',[(x-9,-334),(x-6,-330-h),(x,-334-h),(x-4,-347)])
-        p.trait('#bacadd',[(x-6,-330-h),(x+2,-334-h),(x+7,-334-h)],2)
+    ligne.fil(p,(3526,-398),(3586,-426),18,'#39495f')
+    ligne.fil(p,(3526,-398),(3586,-426),23,'#65798f')
+    ligne.seuil(p)
     p.sauver(miroir='#344863',ombre='#677c9b',balises=BALISES)
 
 
@@ -582,46 +581,6 @@ def avant():
     p.sauver()
 
 
-def manteau(p,style):
-    """Une seule congère par main, sans découpe verticale entre les appuis."""
-    debut,fin = lieu.PROFILS[style][0][0],lieu.PROFILS[style][-1][0]
-    for x in range(debut,fin):
-        y = lieu.neige(style,x-x%2)
-        ep = 8+2.6*math.sin(x/16)+1.4*math.cos(x/6)+.6*math.sin(x*.77)
-        bord = min(x-debut,fin-1-x)
-        if style=='main':
-            bord=x-debut
-        h = max(1,min(round(ep),2+bord))
-        joint=0
-        while joint<42 and not p.im.getpixel((x-p.l,y+joint-p.t))[3]:
-            joint+=1
-        assert joint<42,(x,y)
-        p.boite('#7187a6',x,y,1,max(h+1,joint+1))
-        p.boite('#b7c9df',x,y,1,h)
-        p.boite('#e0ecf7',x,y,1,round(.65*h))
-        p.boite('#f9fdff',x,y,1,max(1,round(.38*h)))
-
-
-def mains(p):
-    # Dos de la main. Le petit doigt s'enroule sous les autres. Le pouce
-    # opposé s'écarte au premier plan, sous la masse du métacarpe.
-    rive = p.im.crop((2080-p.l,-335-p.t,2170-p.l,-205-p.t))
-    statues.pont(p)
-    manteau(p,'main')
-    # Le bras disparaît sous les strates de la rive droite. Leur découpe
-    # existante évite une ligne verticale au raccord.
-    y,x = np.mgrid[:rive.height,:rive.width]
-    seuil = 32-19*np.sin(y/36)+bruit(x/7,y/11,19)*3
-    cache = np.asarray(rive)[:,:,3].copy()
-    cache[x<seuil] = 0
-    p.im.paste(rive,(2080-p.l,-335-p.t),Image.fromarray(cache))
-    p.forme('#c1d0e3',[(2067,-329),(2080,-334),(2136,-334),(2110,-327),(2097,-321)])
-    p.trait('#f6fcff',[(2069,-332),(2077,-334),(2136,-334)],2)
-
-    statues.paume(p)
-    manteau(p,'paume')
-
-
 def construire():
     R.seed(37)
     BALISES.clear()
@@ -637,6 +596,10 @@ def construire():
     coteau()
     jeu()
     avant()
+    bord = Plan('lisiere',-230,-710,4520,54)
+    ligne.lisiere(bord)
+    ligne.portiques(bord)
+    bord.sauver()
     (DOSSIER/'plans.json').write_text(json.dumps(PLANS,separators=(',',':')))
 
 

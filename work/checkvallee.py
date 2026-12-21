@@ -53,7 +53,13 @@ with sync_playwright() as pw:
     aller = p.evaluate(TRAVERSEE, 1)
     assert aller['px'] > 3700 and aller['t'] < 40 and not aller['chutes'], aller
     print('aller', aller)
+    relais = p.evaluate('[...vEveils]')
+    assert [x for x,t in relais] == [259,905,1070,1217,1782,1975,2712,3656], relais
     retour = p.evaluate(TRAVERSEE, -1)
+    assert p.evaluate('[...vEveils]') == relais, 'un relais a sonné deux fois'
+    p.evaluate('valleeReset()')
+    assert p.evaluate('vEveils.size') == 0
+    print('huit relais, un seul éveil par traversée')
     assert retour['px'] < 150 and retour['t'] < 40 and not retour['chutes'], retour
     print('retour', retour)
     # 2. Chute dans le lagon : reprise immédiate sur le dernier appui sûr (la première pile).
@@ -71,7 +77,8 @@ with sync_playwright() as pw:
     import numpy as np
     from PIL import Image
     from vallee import lieu
-    av = json.loads(open('vallee/plans/plans.json').read())['avant']
+    plans = json.loads(open('vallee/plans/plans.json').read())
+    av = plans['avant']
     alpha = np.array(Image.open('vallee/plans/avant.png'))[..., 3] > 0
     monde = p.evaluate('VDATA.lieu.blocs')
     for c in lieu.plateformes():
@@ -85,7 +92,7 @@ with sync_playwright() as pw:
         assert hauts == {c['t']}, (c, hauts)
     print('tronçons vérifiés, pieds visibles :', len(lieu.plateformes()))
     # Les appuis sont peints au bon plan, jusqu'aux deux bords des piles.
-    jeu = json.loads(open('vallee/plans/plans.json').read())['jeu']
+    jeu = plans['jeu']
     solide = np.array(Image.open('vallee/plans/jeu.png'))[..., 3]
     assert [(b['l'],b['r'],b['t']) for b in monde if b['m']=='pierre']==lieu.PILES
     assert not any(b['m']=='glace' for b in monde)
@@ -99,9 +106,27 @@ with sync_playwright() as pw:
             assert lieu.EAU-b['t']>=32 and r-l>=88,b
         elif r > l:
             assert (solide[b['t']-jeu['v'], l-jeu['u']:r-jeu['u']] == 255).all(), b
+    # Toute la neige des ouvrages porte sur une épaisseur pleine, sans jour.
+    assert set(lieu.PROFILS) == {'tablier', 'cabine'}
+    for style,profil in lieu.PROFILS.items():
+        for x in range(profil[0][0],profil[-1][0]):
+            y = lieu.neige(style,x-x%2) - jeu['v']
+            assert (solide[y:y+20,x-jeu['u']] == 255).all(), (style,x)
+    # La végétation et les suspentes laissent libre la bande des appuis.
+    bord = plans['lisiere']
+    bord_alpha = np.array(Image.open('vallee/plans/lisiere.png'))[...,3]
+    decalage = round((1-bord['fy'])*296)
+    for b in monde:
+        if b['l'] < 0 or b['l'] > lieu.FIN_MONDE:
+            continue
+        x = round(b['l']*bord['fx'])-bord['u']
+        droite = round(b['r']*bord['fx'])-bord['u']
+        y = b['t']+decalage-bord['v']
+        assert not bord_alpha[y-86:y+2,x-40:droite+40].any(), b
+    print('tablier et cabine pleins, premier plan dégagé')
     # L'anneau porteur doit rester plein entre les tours, clef comprise.
     import math
-    meta = json.loads(open('vallee/plans/plans.json').read())['vestiges']
+    meta = plans['vestiges']
     arc = np.array(Image.open('vallee/plans/vestiges.png'))[:,:,3]
     for degre in range(180,361):
         a = math.radians(degre)
@@ -125,7 +150,7 @@ with sync_playwright() as pw:
       }
     }''')
     print('appuis peints et décor animé dans les trois cadrages')
-    # Les deux mains se parcourent en continu, sans saut dans un sens ou
+    # Le pont et la cabine se parcourent en continu, sans saut dans un sens ou
     # dans l'autre. Le cadre suit x sans dériver en hauteur ni après l'arrêt.
     passage = p.evaluate('''()=>{
       const out=[]
@@ -147,7 +172,7 @@ with sync_playwright() as pw:
       }
       return out
     }''')
-    print('mains sans saut, caméra fixe en hauteur',passage)
+    print('métal sans saut, caméra fixe en hauteur',passage)
     # Départ immobile, stick neutre. Le freinage et la glisse font partie
     # de la portée. Mesure sur la pente pour contrôler aussi les contacts.
     portees = p.evaluate('''()=>{
@@ -168,7 +193,7 @@ with sync_playwright() as pw:
     }''')
     assert all(abs(d-cible)<.01 for d,cible in zip(portees,[287.6,327.6,209.875,246.1])), portees
     print('dash sol et air, normal et Fury', [round(d,2) for d in portees])
-    # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
+    # 2 ter. Sortie : à la dernière station, fondu puis retour au départ.
     r = p.evaluate('''()=>{
      vallee.placer(VDATA.lieu.sortie-40,-334,1);axis=1
      for(let i=0;i<240*1.5;i++)tick(1/240)
@@ -292,6 +317,23 @@ with sync_playwright() as pw:
     assert pixels.shape[:2] == (1008,1792)
     assert np.array_equal(pixels,pixels[::2,::2].repeat(2,0).repeat(2,1))
     print("Grille à 150 % : chaque pixel occupe 2 × 2 points physiques.")
+    # Une cloche utilise quatre partiels. Ni le mode muet ni le pas à
+    # pas ne doivent lancer de voix. Les autres sons partagent la sortie.
+    dpr.mouse.click(640, 360)
+    dpr.wait_for_function("typeof ctx!=='undefined' && ctx.state==='running'")
+    voix = dpr.evaluate('''()=>{
+      const creer=ctx.createOscillator.bind(ctx),resultat=[]
+      let n=0
+      ctx.createOscillator=()=>{n++;return creer()}
+      for(const [gel,silence] of [[true,false],[false,true],[false,false]]){
+        vallee.geler(gel);muted=silence
+        valleeCloche(220)
+        resultat.push(n)
+      }
+      return resultat
+    }''')
+    assert voix == [0,0,4], voix
+    print('cloche active en jeu, silencieuse au gel et en mode muet')
     dpr.close()
     assert not errors, errors
     browser.close()

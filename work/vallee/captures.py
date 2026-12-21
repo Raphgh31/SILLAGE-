@@ -18,7 +18,7 @@ SERIES = {
     'arche': '''()=>{vallee.placer(126,-204,1);vallee.geler(true)}''',
     'lagon': '''()=>{vallee.placer(1067,-178,1);vallee.geler(true)}''',
     'pont': '''()=>{vallee.placer(1800,-278,1);vallee.geler(true)}''',
-    'paume': '''()=>{vallee.placer(2705,-332,1);vallee.geler(true)}''',
+    'cabine': '''()=>{vallee.placer(2705,-332,1);vallee.geler(true)}''',
     # En plein saut d'une pile de pierre à l'autre.
     'deplacement': '''()=>{vallee.placer(900,-156,1);axis=1
       for(let i=0;i<20;i++)tick(1/240)

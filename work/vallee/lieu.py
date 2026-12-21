@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · V8, relief et plans du décor.
+"""Vallée des Dormeurs · V9, relief et plans du décor.
 
 Les pièces extraites des images de Raph servent de gabarits pour les collisions.
 Le peintre dessine les corniches et les piles à ces hauteurs, en pixels de
@@ -12,7 +12,7 @@ from PIL import Image
 
 ICI = Path(__file__).resolve().parent
 import sys  # noqa: E402
-sys.path.insert(0, str(ICI))   # mains.py, fin.py
+sys.path.insert(0, str(ICI))
 ELEM = ICI / 'elements'
 FOND = 640
 
@@ -33,45 +33,40 @@ PIECES = [
     ('sol-pont-gauche', PONT, {'bord_gauche': True, 'avant': True}),
     ('sol-pont-milieu', PONT, {'avant': True}),
     ('sol-pont-droite', PONT, {'avant': True}),
-    ('main-pont', PONT, {'main': True}),
 ]
 # Décors recopiés à leur place dans leur image, au premier plan avec leur falaise (sans collision).
 DECORS = [('buisson', LAGON), ('arbre-pont', PONT)]
 # Fonds recopiés tels quels, derrière le sol : la paroi aux trois pins, bord gauche du monde.
 FONDS = [('paroi-arche', ARCHE)]
 
-# Masses peintes par code, dans le style des images : la paroi lavande à gauche (limite du monde) et la
-# falaise où plonge l'avant-bras du géant, qui mène à la sortie.
-FIN_MAIN = PONT[0] + 720
-# Corniches jouables, à plat comme dans un jeu de plateforme classique : (gauche, droite, style). Leur dessus
-# est calculé juste au-dessus du plus haut relief dessiné devant elles (on voit toujours les pieds).
-# « roc » : falaise bleu nuit à chapeau de neige ; « neige » : congère posée sur le dos de la main.
+# Les deux appuis métalliques suivent le même profil dans la peinture et le moteur.
+FIN_PONT = PONT[0] + 720
 CORNICHES = [
     (ARCHE[0], 168, 'roc'),       # Arche : la falaise du départ
     (168, 412, 'roc'),            # le fond du vallon
     (412, 736, 'roc'),            # la marche aux stalactites et la corniche du Lagon, jusqu'à l'eau
     (1346, 1566, 'roc'),          # Pont : la falaise à l'arbre tordu
-    (1608, 1660, 'gris', -220),          # au pied des doigts
-    (1660, FIN_MAIN, 'main'),        # le dos de la main : pente de neige continue
+    (1608, 1660, 'gris', -220),          # culée basse
+    (1660, FIN_PONT, 'tablier'),        # tôles couchées sur les deux culées
     # Le col du blizzard (seconde sous-zone, d'après la référence en blizzard) : de la roche, plus d'eau.
-    # Dessus donnés à la main : rien n'est peint devant ces corniches au-dessus de leur bord.
-    (FIN_MAIN, 2300, 'gris', -334),   # l'épaule de roche où plonge l'avant-bras
+    # Hauteurs fixées : rien n'est peint devant ces corniches au-dessus de leur bord.
+    (FIN_PONT, 2300, 'gris', -334),   # culée haute
     (2352, 2520, 'gris', -302),
     (2520, 2604, 'gris', -358),
-    (2664, 2760, 'paume', None),      # la paume d'une main de pierre tendue vers le ciel
+    (2664, 2760, 'cabine', None),      # toit de la cabine
     (2808, 3050, 'gris', -302),
     (3050, 3196, 'gris', -346),
     (3254, 3400, 'gris', -316),
     (3452, None, 'gris', -334),       # jusqu'au bout du monde : la sortie
 ]
-FIN_MONDE = FIN_MAIN + 1660
+FIN_MONDE = FIN_PONT + 1660
 # Les mêmes profils servent à la peinture et aux collisions. Une colonne
 # mesure deux pixels. Les extrémités rejoignent exactement les deux rives.
 PROFILS = {
-    'main': [(1660,-220),(1672,-222),(1706,-241),(1748,-263),(1788,-277),
+    'tablier': [(1660,-220),(1672,-222),(1706,-241),(1748,-263),(1788,-277),
              (1832,-296),(1860,-302),(1904,-305),(1956,-310),(1990,-311),
              (2044,-327),(2074,-334),(2080,-334)],
-    'paume': [(2664,-326),(2674,-330),(2694,-333),(2716,-332),
+    'cabine': [(2664,-326),(2674,-330),(2694,-333),(2716,-332),
               (2736,-334),(2750,-332),(2760,-329)],
 }
 
@@ -187,8 +182,7 @@ def placements():
     for nom, (fx, fy), opt in PIECES:
         img = element(nom)
         gx, gy = origine(nom)
-        if not opt.get('main'):
-            img = adoucir(img)
+        img = adoucir(img)
         if opt.get('prolonge'):
             # La falaise continue vers la gauche, sous le versant aux pins (sa première colonne, répétée).
             n = opt['prolonge']
@@ -202,7 +196,7 @@ def placements():
 
 
 def profil():
-    """x → (dessus, dessous, matière) des pièces dessinées (falaises, main), par colonnes de 2 px."""
+    """x → (dessus, dessous, matière) des falaises, par colonnes de 2 px."""
     cols = {}
 
     def poser(x, t, b, m):
@@ -225,14 +219,11 @@ def profil():
             fin = top
             while fin + 1 < h and sol[fin + 1, i]:
                 fin += 1
-            if opt.get('main'):
-                b = y0 + 2 * (ys.max() + 1)
-            elif ys.max() + 1 >= h:
+            if ys.max() + 1 >= h:
                 b = FOND
             else:
                 b = y0 + 2 * (fin + 1)
-            m = 'main' if opt.get('main') else 'falaise'
-            poser(int(x0 + 2 * i), int(y0 + 2 * top), int(b), m)
+            poser(int(x0 + 2 * i), int(y0 + 2 * top), int(b), 'falaise')
     return cols
 
 
@@ -242,7 +233,7 @@ def plateformes():
     out = []
 
     def dessus(l, r):
-        # Tout ce qui est peint devant (falaise ou main) reste sous le bord où l'on marche.
+        # Le relief peint reste sous le bord où l'on marche.
         return [prof[x][0] for x in range(l, r, 2) if x in prof]
 
     for l, r, style, *fixe in CORNICHES:
@@ -318,7 +309,7 @@ def filet():
 PLANS = {
     "ciel": (.035, .01, 1), "loin": (.12, .07, 1), "chaine": (.29, .16, 1),
     "vestiges": (.56, .33, 1), "coteau": (.81, .62, 1),
-    "jeu": (1, 1, 1), "avant": (1, 1, 1),
+    "jeu": (1, 1, 1), "avant": (1, 1, 1), "lisiere": (1.19, .94, 1),
 }
 
 
