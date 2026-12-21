@@ -1,9 +1,34 @@
-# Vallée des Dormeurs · prototype `?vallee` (V3)
+# Vallée des Dormeurs · prototype `?vallee` (V4)
 
 Première sous-zone jouable de Sillage, d'après les trois images de Raph (`references/vallee/` :
 Arche, Lagon, Pont), avec trois cadrages comparables à tout moment (A 640 × 360, B 720 × 405,
 C 960 × 540). Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`,
 `&volumes`). La V1 (colonnade) et la V2 (mains posées sur l'ancien parcours) restent dans l'historique Git.
+
+## Ce que la V4 change (retours de Raph du 21 décembre)
+
+- **Deux sols.** Les falaises tordues recopiées des images (et la main-pont entière) passent au
+  **premier plan** (plan `avant`, peint après l'héroïne, sans collision). On marche sur des **corniches
+  plates** placées juste au-dessus d'elles, derrière (`lieu.CORNICHES`) : leur dessus est calculé à 4 px
+  au-dessus du plus haut relief peint devant, donc les pieds restent toujours visibles (contrôlé).
+- **Corniches** : la falaise la plus plate du Pont, chaque colonne recalée au même niveau, tuilée (une
+  tuile sur deux en miroir) entre ses deux faces. Sur la main : trois **congères** plates posées derrière
+  l'arête de neige de l'avant-bras, en marches à sauter (22 à 64 px).
+- **Eau** : une seule eau, celle du lac, descend jusqu'au bas de l'écran (plus d'aplat dans le plan de
+  jeu). Banquise pâle sur l'horizon, rides claires tassées par la perspective, plaques dérivantes au bord
+  clair et liseré bleu ciel, reflet sombre et brisé de la main (relevé sur le Lagon), lac gelé de l'Arche
+  qui s'ouvre en fuyant vers l'horizon, avec glace mince, liseré et ombre au bord.
+
+| Corniche | x | Dessus |
+| --- | --- | --- |
+| Falaise du départ | −20 à 168 | −212 |
+| Fond du vallon | 168 à 412 | −142 |
+| Marche aux stalactites, corniche du Lagon | 412 à 736 | −166 |
+| (eau et trois plaques de glace) | 736 à 1346 | −128 |
+| Falaise à l'arbre tordu | 1346 à 1566 | −216 |
+| (gouffre) | 1566 à 1608 | — |
+| Au pied des doigts | 1608 à 1698 | −220 |
+| Congères sur la main | 1698 à 2120 | −274, −296, −332 (sortie à 2040) |
 
 ## Ce que la V3 change (retour de Raph : « le parcours doit changer lui aussi »)
 

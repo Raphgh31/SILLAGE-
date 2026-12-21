@@ -24,21 +24,23 @@ LAGON = (490, -490)
 PONT = (1360, -542)
 EAU = LAGON[1] + 2 * 185        # surface du lagon (y du monde)
 
-# Pièces du sol : (élément, (x, y) du monde où tombe le pixel (0, 0) de son image, options).
+# Pièces recopiées : (élément, (x, y) du monde où tombe le pixel (0, 0) de son image, options).
+# « avant » : falaise tordue de premier plan, peinte devant l'héroïne, sans collision. Les plaques de glace
+# restent jouables ; la main-pont est un décor, avec des corniches de neige plates posées sur son dos.
 PIECES = [
-    ('sol-arche-gauche', ARCHE, {}),
-    ('sol-arche-droite', ARCHE_DROITE, {'prolonge': 13}),   # le fond du vallon rejoint la pente de gauche
-    ('sol-lagon-rive', LAGON, {}),
+    ('sol-arche-gauche', ARCHE, {'avant': True}),
+    ('sol-arche-droite', ARCHE_DROITE, {'prolonge': 13, 'avant': True}),   # le fond du vallon rejoint la pente de gauche
+    ('sol-lagon-rive', LAGON, {'avant': True}),
     # Plaques de glace : posées sur l'eau, entre la rive et la falaise du Pont.
     ('plaque-moyenne', (860, EAU - 8), {'flotte': True}),
     ('plaque-grande', (1020, EAU - 8), {'flotte': True}),
     ('plaque-petite', (1180, EAU - 6), {'flotte': True}),
-    ('sol-pont-gauche', PONT, {'bord_gauche': True}),
-    ('sol-pont-milieu', PONT, {}),
-    ('sol-pont-droite', PONT, {}),
+    ('sol-pont-gauche', PONT, {'bord_gauche': True, 'avant': True}),
+    ('sol-pont-milieu', PONT, {'avant': True}),
+    ('sol-pont-droite', PONT, {'avant': True}),
     ('main-pont', PONT, {'main': True}),
 ]
-# Décors recopiés à leur place dans leur image (au-dessus du sol, sans collision).
+# Décors recopiés à leur place dans leur image, au premier plan avec leur falaise (sans collision).
 DECORS = [('buisson', LAGON), ('arbre-pont', PONT)]
 # Fonds recopiés tels quels, derrière le sol : la paroi aux trois pins, bord gauche du monde.
 FONDS = [('paroi-arche', ARCHE)]
@@ -46,11 +48,25 @@ FONDS = [('paroi-arche', ARCHE)]
 # Masses peintes par code, dans le style des images : la paroi lavande à gauche (limite du monde) et la
 # falaise où plonge l'avant-bras du géant, qui mène à la sortie.
 FIN_MAIN = PONT[0] + 720
+# Corniches jouables, à plat comme dans un jeu de plateforme classique : (gauche, droite, style). Leur dessus
+# est calculé juste au-dessus du plus haut relief dessiné devant elles (on voit toujours les pieds).
+# « roc » : falaise bleu nuit à chapeau de neige ; « neige » : congère posée sur le dos de la main.
+CORNICHES = [
+    (ARCHE[0], 168, 'roc'),       # Arche : la falaise du départ
+    (168, 412, 'roc'),            # le fond du vallon
+    (412, 736, 'roc'),            # la marche aux stalactites et la corniche du Lagon, jusqu'à l'eau
+    (1346, 1566, 'roc'),          # Pont : la falaise à l'arbre tordu
+    (1608, 1698, 'roc'),          # au pied des doigts
+    (1698, 1778, 'neige'),        # trois congères sur le dos de la main, jusqu'à la sortie
+    (1778, 1880, 'neige'),
+    (1880, FIN_MAIN + 40, 'neige'),
+]
+MARGE = 4
 MASSES = [
     (-700, ARCHE[0], -440, 'paroi'),      # mur invisible : le bord gauche de l'image est le bord du monde
-    (FIN_MAIN, 3200, None, 'falaise'),     # dessus : la hauteur du poignet
+    (FIN_MAIN + 40, 3200, None, 'falaise'),   # dessus : la dernière congère (hors du cadre)
 ]
-DEPART = (110, -202)
+DEPART = (110, -206)
 SORTIE = FIN_MAIN - 40          # on quitte la vallée par le haut de l'avant-bras, au bord de l'image
 DECOR = (-700, 3200)
 # Bords du monde visibles : du bord gauche de l'Arche au bord droit du Pont, rien au-delà.
@@ -161,8 +177,8 @@ def placements():
     return out
 
 
-def colonnes():
-    """x → (dessus, dessous, matière), par colonnes de 2 px."""
+def profil():
+    """x → (dessus, dessous, matière) des pièces dessinées (falaises, plaques, main), par colonnes de 2 px."""
     cols = {}
 
     def poser(x, t, b, m):
@@ -192,14 +208,40 @@ def colonnes():
             elif ys.max() + 1 >= h:
                 b = FOND
             else:
-                b = y0 + 2 * (fin + 1)       # corniche : seule la neige déborde
+                b = y0 + 2 * (fin + 1)
             m = 'main' if opt.get('main') else 'glace' if opt.get('flotte') else 'falaise'
             poser(int(x0 + 2 * i), int(y0 + 2 * top), int(b), m)
-    poignet = cols[FIN_MAIN - 2][0]
+    return cols
+
+
+def plateformes():
+    """Les corniches jouables : dessus plat, au-dessus du relief dessiné (falaise devant, ou main dessous)."""
+    prof = profil()
+    out = []
+    for l, r, style in CORNICHES:
+        # Tout ce qui est peint devant (falaise ou main) reste sous le bord où l'on marche.
+        tops = [prof[x][0] for x in range(l, r, 2) if x in prof and prof[x][2] != 'glace']
+        top = min(tops) - MARGE
+        top -= top % 2
+        out.append({'l': l, 'r': r, 't': int(top), 'style': style})
+    return out
+
+
+def colonnes():
+    """Collision, x → (dessus, dessous, matière) par colonnes de 2 px : corniches, plaques, masses."""
+    cols = {}
+    for p in plateformes():
+        for x in range(p['l'], p['r'], 2):
+            cols[x] = (p['t'], FOND, 'falaise')
+    for x, (t, b, m) in profil().items():
+        if m == 'glace' and x not in cols:
+            cols[x] = (t, b, m)
+    fin = plateformes()[-1]['t']
     for l, r, top, m in MASSES:
-        t = poignet if top is None else top
+        t = fin if top is None else top
         for x in range(l, r, 2):
-            poser(x, t, FOND, m)
+            if x not in cols:
+                cols[x] = (t, FOND, m)
     return cols
 
 
@@ -217,33 +259,34 @@ def blocs():
 
 
 def vides():
-    """L'eau du lagon et le gouffre du Pont : une chute y ramène sur le dernier appui sûr."""
-    cols = colonnes()
-    plein = sorted(x for x, (t, b, m) in cols.items() if b >= FOND - 1)
-    rive = max(x for x in plein if x < 1000) + 2
-    pont_g = min(x for x in plein if x > 1000)
-    gouffre_g = max(x for x in plein if pont_g <= x < PONT[0] + 230) + 2
-    gouffre_d = min(x for x in plein if x > gouffre_g)
-
-    def sol(x):
-        return min(cols[c][0] for c in range(x - 18, x + 18, 2) if c in cols)
-    out = [{'l': rive, 'r': pont_g, 'type': 'eau', 'limite': EAU + 28},
-           {'l': gouffre_g, 'r': gouffre_d, 'type': 'gouffre', 'limite': PONT[1] + 2 * 203 - 40}]
-    for v in out:
-        v['gauche'] = [v['l'] - 24, sol(v['l'] - 24)]
-        v['droite'] = [v['r'] + 24, sol(v['r'] + 24)]
+    """Les trous entre corniches : l'eau du lagon et le gouffre du Pont. Une chute y ramène sur le
+    dernier appui sûr."""
+    ps = plateformes()
+    out = []
+    for a, b in zip(ps, ps[1:]):
+        if b['l'] <= a['r']:
+            continue
+        eau = a['r'] < LAGON[0] + 400 < b['l']
+        out.append({'l': a['r'], 'r': b['l'], 'type': 'eau' if eau else 'gouffre',
+                    'limite': EAU + 28 if eau else max(a['t'], b['t']) + 60,
+                    'gauche': [a['r'] - 24, a['t']], 'droite': [b['l'] + 24, b['t']]})
     return out
+
+
+def filet():
+    """Sous la plus basse corniche : aucune chute ne dure."""
+    return max(t for t, b, m in colonnes().values()) + 160
 
 
 # Plans du décor : (fx, fy, grain). Les plans du fond sont au grain des références.
 PLANS = {
-    'ciel': (0.02, 0.01, 2), 'loin': (0.05, 0.04, 2), 'chaine': (0.10, 0.08, 2), 'lac': (0.60, 0.20, 2),
-    'coteau': (0.75, 0.50, 2), 'jeu': (1.0, 1.0, 1),
+    'ciel': (0.02, 0.01, 2), 'loin': (0.05, 0.04, 2), 'chaine': (0.10, 0.08, 2), 'lac': (0.80, 0.20, 2),
+    'coteau': (0.75, 0.50, 2), 'jeu': (1.0, 1.0, 1), 'avant': (1.0, 1.0, 1),
 }
 
 
 def donnees():
-    return {'blocs': blocs(), 'vides': vides(), 'eau': EAU, 'depart': list(DEPART), 'sortie': SORTIE,
+    return {'blocs': blocs(), 'vides': vides(), 'filet': filet(), 'eau': EAU, 'depart': list(DEPART), 'sortie': SORTIE,
             'decor': list(DECOR), 'camera': list(CAMERA), 'rail': RAIL,
             'plans': {k: {'fx': v[0], 'fy': v[1], 'grain': v[2]} for k, v in PLANS.items()}}
 

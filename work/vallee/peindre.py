@@ -375,55 +375,104 @@ def lac():
     hz = -56
     rng = random.Random(31)
     eau = vv >= hz
-    # Limite de la glace : lac gelé sous l'Arche, eau libre dès le Lagon (u = 230 en grille), bord découpé.
-    prof = np.clip(vv[:, 0] - hz, 0, None)
-    bord = 230 + prof * 0.3 + (fbm1(vv[:, 0] * .15, 3, 4) * 22 - 11)
-    glace = eau & (uu < bord[:, None].astype(int))
-    # Plaques détachées le long du bord.
-    for _ in range(26):
-        b = rng.randrange(hz + 3, hz + 120)
-        a = int(230 + (b - hz) * 0.3) + rng.randint(4, 40)
-        w = int(3 + (b - hz) * .12 * rng.uniform(.7, 1.3))
-        p.rect(a, b, a + w, b + max(1, w // 5), GLACE_LAC[0])
-    libre = eau & ~glace
+    prof = vv - hz
+    # Glace : le lac gelé de l'Arche s'ouvre en s'éloignant de la falaise du départ ; son bord fuit
+    # vers l'horizon en perspective (les rangées proches s'ouvrent d'abord), par paliers nets.
+    t = np.clip(prof[:, :1] / 58.0, 0, 1)
+    bord = 262 - 96 * t ** .8 + (fbm1(vv[:, :1] * .3, 3, 4) - .5) * 9
+    glace = eau & (prof >= 1) & (uu < bord.astype(int))
+    # Banquise lointaine : la longue bande pâle posée sur l'horizon du Lagon, coupée par endroits.
+    epais = 3 + (bruit1(uu * .045, 12) > .55)
+    bande = eau & (prof >= 1) & (prof <= epais) & (fbm1(uu * .02, 3, 13) > .3)
+    libre = eau & ~glace & ~bande
     p.a[libre] = EAU['corps']
-    p.a[libre & (vv < hz + 6)] = EAU['loin']
-    p.a[libre & (vv == hz + 1)] = EAU['ligne']
-    # Glace : le lac gelé de l'Arche, et le sentier enneigé qui serpente vers l'horizon.
+    p.a[libre & (prof <= 1)] = EAU['loin']
+    p.a[bande] = c('#d7dffd')
+    p.a[bande & (prof == 1)] = c('#e6e8fd')
+    p.a[bande & (prof == epais)] = c('#cdcef9')
+    sous = libre & np.roll(bande, 1, 0)
+    p.a[sous] = EAU['loin']
+    # Lac gelé et sentier enneigé qui serpente vers l'horizon.
     p.a[glace] = GLACE_LAC[0]
-    p.a[glace & (vv < hz + 4)] = GLACE_LAC[2]
-    t = (vv - hz) / 70.0
-    axe = 112 + 36 * np.sin(t * 7.5) * np.clip(t * 1.6, .1, 1) - 30 * t
-    larg = 1 + 3.2 * np.clip(t, 0, 1)
-    sentier = glace & (np.abs(uu - axe) < larg) & (vv > hz + 2)
+    p.a[glace & (prof < 4)] = GLACE_LAC[2]
+    tt = prof / 70.0
+    axe = 112 + 36 * np.sin(tt * 7.5) * np.clip(tt * 1.6, .1, 1) - 30 * tt
+    larg = 1 + 3.2 * np.clip(tt, 0, 1)
+    sentier = glace & (np.abs(uu - axe) < larg) & (prof > 2)
     p.a[sentier] = GLACE_LAC[2]
-    p.a[sentier & (np.abs(uu - axe) < larg - 1.2) & (vv > hz + 20)] = c('#d1c0f1')
+    p.a[sentier & (np.abs(uu - axe) < larg - 1.2) & (prof > 20)] = c('#d1c0f1')
     for _ in range(14):
         a, b = rng.randrange(u0, 200), rng.randrange(hz + 8, hz + 90)
         for j in range(rng.randint(5, 12)):
-            p.point(a + j, b + (j // 3) * rng.choice((-1, 0, 1)), GLACE_LAC[1])
-    # Plaques de glace sur l'eau libre, à plusieurs distances (plus grandes devant).
-    for _ in range(40):
-        a = rng.randrange(270, u1)
-        b = rng.randrange(hz + 4, hz + 110)
-        w = int(4 + (b - hz) * .18 * rng.uniform(.6, 1.4))
-        h = max(1, w // 6)
-        p.rect(a, b, a + w, b + h, PLAQUE['dessus'])
-        p.rect(a + 1, b + h, a + w - 1, b + h + 1, PLAQUE['flanc'])
-        p.rect(a + 1, b + h + 1, a + w - 2, b + h + 2, EAU['sombre'])
-    # La main ouverte du Lagon, recopiée au pixel près ; son reflet en dessous.
+            u_, v_ = a + j, b + (j // 3) * rng.choice((-1, 0, 1))
+            if glace[min(max(v_ - p.v0, 0), p.h - 1), min(max(u_ - p.u0, 0), p.w - 1)]:
+                p.point(u_, v_, GLACE_LAC[1])
+    # Glace mince près du bord : elle prend le bleu de l'eau qu'on devine dessous (passage tramé).
+    reste = bord.astype(int) - uu
+    mince = glace & (reste <= 10) & ~sentier
+    melange = mince & ((reste <= 4) | (bayer(uu, vv) > (reste - 4) / 6.0))
+    p.a[melange] = c('#8f98df')
+    p.a[mince & (reste <= 2)] = c('#8792dd')
+    # Bord de la glace : un liseré clair, puis l'ombre de l'épaisseur sur l'eau.
+    fin = glace & ~np.roll(glace, -1, 1)
+    p.a[fin | (glace & ~np.roll(glace, -2, 1))] = c('#d7dffd')
+    p.a[libre & np.roll(fin, 1, 1)] = c('#5969c5')
+    p.a[libre & np.roll(fin, 1, 1) & np.roll(np.roll(fin, 1, 1), 1, 0)] = c('#5969c5')
+    # Rides : petits traits clairs, plus serrés vers l'horizon (la perspective les tasse).
+    for _ in range(260):
+        d = int(2 + rng.random() ** 2.2 * 118)
+        v_ = hz + d
+        u_ = rng.randrange(160, u1)
+        n = 2 + int(d * .07 * rng.uniform(.4, 1.6))
+        col = c('#d7dffd') if d < 14 and rng.random() < .4 else EAU['loin']
+        for k in range(n):
+            x, y = u_ + k - p.u0, v_ - p.v0
+            if 0 <= x < p.w and 0 <= y < p.h and libre[y, x] and not sous[y, x]:
+                p.a[y, x] = col
+    # Plaques dérivantes : dessus blanc, flanc lavande, liseré bleu ciel (comme dans le Lagon).
+    def plaque(u, v, w):
+        hh = max(2, round(w / 5.5))
+        for y in range(hh):
+            k = (y + .5) / hh
+            demi = w / 2 * math.sqrt(max(0.0, 1 - (1 - k) ** 2 * .55)) * (1 - .25 * k)
+            a = int(round(u - demi + rng.choice((0, 0, 1)))) 
+            b = int(round(u + demi - rng.choice((0, 0, 1))))
+            col = c('#f1f4fe') if k < .5 else c('#cdcef9')
+            p.rect(a, v + y, b, v + y + 1, col)
+        p.rect(int(u - w * .3), v + hh, int(u + w * .3), v + hh + 1, c('#93c7f6'))
+    for _ in range(70):
+        d = int(4 + rng.random() ** 1.4 * 112)
+        v_ = hz + d
+        u_ = rng.randrange(150, u1)
+        x, y = u_ - p.u0, v_ - p.v0
+        if not (0 <= x < p.w and 0 <= y < p.h) or not libre[y, x]:
+            continue
+        w = 3 + d * .16 * rng.uniform(.5, 1.5)
+        plaque(u_, v_, w)
+    # La main ouverte du Lagon, recopiée au pixel près ; son reflet sombre et brisé en dessous.
     main = sprite('main-lagon')
     mh, mw = main.shape[:2]
     mu, mv = 400 - mw // 2, 0 - mh + 1
-    for k in range(1, 26):
-        if k % 3 != 1:
-            continue
-        src = mh - k
+    plein = main[..., 3] > 0
+    cyan = plein & (main[..., 1] > 150) & (main[..., 0] < 130)
+    for k in range(1, 24, 2):
+        src = mh - 1 - int(k * 2.2)
         if src < 0:
             break
-        cols = np.nonzero(main[src][..., 3] > 0)[0]
-        for j in cols:
-            p.point(mu + j + (k % 5 == 2), mv + mh - 1 + k, EAU['sombre'])
+        cols = np.nonzero(plein[src])[0]
+        if not len(cols):
+            continue
+        ondule = int(round(math.sin(k * 1.7) * 1.4))
+        sombre = c('#4f58ad') if k < 15 else c('#5969c5')
+        trou = .12 + k * .03
+        x = cols.min()
+        while x <= cols.max():
+            n = rng.randint(3, 10)
+            if rng.random() > trou:
+                for j in range(x, min(x + n, cols.max() + 1)):
+                    if plein[src, j]:
+                        p.point(mu + j + ondule, mv + mh - 1 + k, c('#4298cd') if cyan[src, j] else sombre)
+            x += n + rng.randint(1, 2 + k // 6)
     # L'oiseau du pouce sera dessiné par le jeu (posé puis en vol) : on le retire du sprite.
     jaune = (main[..., 0] > 200) & (main[..., 1] > 150) & (main[..., 2] < 175) & (main[..., 3] > 0)
     pos = np.argwhere(jaune)
@@ -583,66 +632,150 @@ def fut(p, b, rng):
         p.point(x0 + k, t + ep, NEIGE['ombre'])
 
 
-def lagon_eau(p, blocs):
-    """L'eau du lagon dans le plan de jeu : bleu du Lagon, reflets interrompus des plaques."""
-    E = lieu.EAU
-    uu, vv = p.grille()
-    rng = random.Random(9)
-    for v in lieu.vides():
-        if v['type'] != 'eau':
-            continue
-        zone = (uu >= v['l']) & (uu < v['r']) & (vv >= E)
-        # Même bleu que le lac derrière : pas de liseré, l'eau ne se lit pas comme un sol.
-        p.a[zone] = EAU['corps']
-        for b in blocs:
-            if b['m'] != 'glace' or not (v['l'] <= b['l'] < v['r']):
+# ---- Corniches jouables : plates, dans la matière des falaises recopiées -----------
+def texture_corniche():
+    """La falaise la plus plate du Pont, chaque colonne recalée pour que la neige soit d'un seul niveau
+    (8 rangées de marge au-dessus pour les herbes). Bords : sa face gauche, et la même en miroir."""
+    src = sprite('sol-pont-droite')
+    sol = lieu.masque_sol(src)
+    h, w, _ = src.shape
+    out = np.zeros((h + 8, w, 4), np.uint8)
+    for i in range(w):
+        t = int(np.nonzero(sol[:, i])[0].min())
+        out[8:8 + h - t, i] = src[t:, i]
+        out[:8, i][8 - min(8, t):] = src[max(0, t - 8):t, i]
+        out[8 + h - t:, i] = src[-1, i]
+    return out
+
+
+def corniche_roc(largeur, rng):
+    """Une corniche de `largeur` pixels de grille : bord gauche, tuiles du milieu (une sur deux en miroir,
+    départ tiré au hasard), bord droit en miroir ; la roche continue sous le cadre."""
+    t = texture_corniche()
+    bord, milieu = t[:, :7], t[:, 7:]
+    n = milieu.shape[1]
+    reste = max(0, largeur - 14)
+    cols, k = [], rng.randrange(n)
+    while len(cols) < reste:
+        tuile = milieu if (k // n) % 2 == 0 else milieu[:, ::-1]
+        cols.append(tuile[:, k % n])
+        k += 1
+    corps = np.stack(cols, 1) if cols else np.zeros((t.shape[0], 0, 4), np.uint8)
+    img = np.concatenate([bord, corps, bord[:, ::-1]], 1)[:, :max(largeur, 1)]
+    bas = img[-1:]
+    return np.concatenate([img, np.repeat(bas, 160, 0)], 0)
+
+
+def congere(p, c_, prof, rng):
+    """Congère plate posée sur le dos de la main, peinte comme la neige des images : une mince couche
+    blanche au soleil, puis l'ombre lavande qui descend jusqu'à la main ; les faces latérales taillées
+    par le vent (bord irrégulier), une lèvre qui déborde et goutte, le contact sombre avec la main."""
+    t = c_['t']
+    blanc, clair, voile = c('#fefefe'), c('#f1f4fe'), c('#dfe0fb')
+    ombre, ombre2, fond = c('#cdcef9'), c('#c6c2f3'), c('#b6aeec')
+    l, r = c_['l'], c_['r']
+    # Sur une face latérale, la neige recule d'une colonne ou deux selon la hauteur (taille du vent).
+    def retrait(y, cote):
+        return int(bruit1(y * .45, 7 + cote) * 2.2) if y >= 3 else 0
+    for x in range(l - 2, r + 2, 2):
+        cote = 0 if x < (l + r) // 2 else 1
+        main = prof.get(min(max(x, l), r - 2))
+        base = (main[0] if main and main[2] == 'main' else t + 40) + 4
+        haut = (base - t) // 2
+        for y in range(haut):
+            v = t + 2 * y
+            g = retrait(y, cote)
+            if x < l + 2 * g or x >= r - 2 * g:
                 continue
-            # Comme dans l'image : à peine une ombre bleue sous la plaque, qui s'efface.
-            for k, retrait in ((4, 4), (8, 10)):
-                p.rect(b['l'] + retrait, E + k, b['r'] - retrait, E + k + 2, EAU['sombre'])
-        for _ in range((v['r'] - v['l']) // 30):
-            a = rng.randrange(v['l'], v['r'] - 16) // 2 * 2
-            y = (E + 8 + rng.randrange(0, 120)) // 2 * 2
-            p.rect(a, y, a + rng.choice((6, 8, 12)), y + 2, EAU['clair'])
+            face = x < l + 2 * g + 2 or x >= r - 2 * g - 2
+            dehors = x < l or x >= r
+            if dehors and y > 1:
+                # La lèvre de neige déborde sur deux rangées ; dessous, une goutte de temps en temps.
+                if y == 2 and ih(x, 3, 5) > .55:
+                    p.rect(x, v, x + 2, v + 2, ombre)
+                continue
+            k = y / max(1, haut - 1)
+            if y == 0:
+                col = blanc
+            elif y == 1:
+                col = blanc if not face else clair
+            elif y == haut - 1:
+                col = fond
+            elif face:
+                col = ombre2 if bayer(x // 2, y) < .6 + k * .4 else ombre
+            elif y == 2:
+                col = clair
+            elif k < .35:
+                col = voile if bayer(x // 2, y) > k * 2.2 else ombre
+            elif k < .8:
+                col = ombre if bayer(x // 2, y) > (k - .35) * 1.6 else ombre2
+            else:
+                col = ombre2
+            p.rect(x, v, x + 2, v + 2, col)
+    # Petites traînées de vent dans l'ombre.
+    for _ in range((r - l) // 20):
+        x = rng.randrange(l + 6, r - 8) // 2 * 2
+        main = prof.get(x)
+        if not main or main[2] != 'main' or main[0] - t < 16:
+            continue
+        v = rng.randrange(t + 6, main[0] - 4) // 2 * 2
+        p.rect(x, v, x + 2 * rng.randint(2, 4), v + 2, voile)
 
 
 def jeu():
+    """Plan de jeu, derrière l'héroïne : la paroi aux pins, les corniches plates jouables,
+    les plaques de glace. L'eau n'est pas peinte ici : celle du lac descend jusqu'au bas de l'écran."""
     fx, fy = 1.0, 1.0
     u0, u1 = lieu.DECOR
     p = Plan('jeu', u0, -760, u1, 300, 1)
     rng = random.Random(101)
     blocs = lieu.blocs()
-    lagon_eau(p, blocs)
+    prof = lieu.profil()
     for nom, (fx_, fy_) in lieu.FONDS:
         gx, gy = lieu.origine(nom)
         p.coller(sprite(nom), fx_ + 2 * gx, fy_ + 2 * gy, k=2)
-    # Les pièces recopiées des images, agrandies ×2 au plus proche ; la roche bleu nuit continue sous le cadre.
-    for nom, img, x, y, opt in lieu.placements():
-        big = np.repeat(np.repeat(img, 2, 0), 2, 1)
-        if not opt.get('flotte') and not opt.get('main'):
-            bas = big[-1]
-            sombre = (bas[:, 3] > 0) & (bas[:, :3].mean(1) < 90)
-            ext = np.repeat(bas[None], 320, 0)
-            ext[:, ~sombre] = 0
-            big = np.concatenate([big, ext], 0)
-        p.coller(big, x, y)
-    # Arbre du Pont, arbuste du Lagon : à leur place dans leur image.
-    cols = lieu.colonnes()
-    for nom, (fx_, fy_) in lieu.DECORS:
-        gx, gy = lieu.origine(nom)
-        s_ = sprite(nom)
-        ys = np.nonzero(s_[..., 3].any(1))[0]
-        x = fx_ + 2 * gx
-        # Le pied posé sur la neige réelle, sous le milieu du tronc.
-        pied = x + (s_.shape[1] // 2) * 2 // 2 * 2
-        sol = min(cols[c][0] for c in range(pied - 6, pied + 6, 2) if c in cols)
-        p.coller(s_, x, sol - 2 * (ys.max() + 1) + 4, k=2)
-    # Paroi de gauche et falaise de sortie, peintes dans le style des images.
-    masses = [b for b in blocs if b['m'] == 'paroi' or (b['m'] == 'falaise' and b['l'] >= lieu.FIN_MAIN)]
+    places = lieu.placements()
+    for c_ in lieu.plateformes():
+        if c_['style'] == 'roc':
+            p.coller(corniche_roc((c_['r'] - c_['l']) // 2, rng), c_['l'], c_['t'] - 16, k=2)
+        else:
+            congere(p, c_, prof, rng)
+    for nom, img, x, y, opt in places:
+        if opt.get('flotte'):
+            p.coller(np.repeat(np.repeat(img, 2, 0), 2, 1), x, y)
+    # Paroi de gauche et falaise de sortie (hors du cadre, pour les vues larges).
+    masses = [b for b in blocs if b['m'] == 'paroi' or (b['m'] == 'falaise' and b['l'] >= lieu.FIN_MAIN + 40)]
     terrain(p, masses, rng)
     rgb = lambda k: '#%02x%02x%02x' % tuple(k[:3])
-    return p.enregistrer(fx, fy, bas=rgb(NAVY['corps']), miroir=rgb(EAU['reflet']), ombre='#7c87c9',
+    return p.enregistrer(fx, fy, miroir=rgb(EAU['reflet']), ombre='#7c87c9',
                          cretes=[[lieu.FIN_MAIN + 120, lieu.colonnes()[lieu.FIN_MAIN][0] + 1, 2]])
+
+
+def avant():
+    """Premier plan, devant l'héroïne et sans collision : les falaises tordues recopiées des images, le
+    la main-pont, l'arbre tordu et l'arbuste du Lagon."""
+    u0, u1 = lieu.DECOR
+    p = Plan('avant', u0, -760, u1, 300, 1)
+    places = lieu.placements()
+    for nom, img, x, y, opt in places:
+        if not opt.get('avant'):
+            continue
+        big = np.repeat(np.repeat(img, 2, 0), 2, 1)
+        bas = big[-1]
+        sombre = (bas[:, 3] > 0) & (bas[:, :3].mean(1) < 90)
+        ext = np.repeat(bas[None], 320, 0)
+        ext[:, ~sombre] = 0
+        p.coller(np.concatenate([big, ext], 0), x, y)
+    # La main-pont entière, devant : les congères où l'on marche s'appuient derrière l'arête de neige
+    # de son dos, et ses doigts restent posés sur la falaise comme dans l'image.
+    for nom, img, x, y, opt in places:
+        if opt.get('main'):
+            p.coller(np.repeat(np.repeat(img, 2, 0), 2, 1), x, y)
+    for nom, (fx_, fy_) in lieu.DECORS:
+        gx, gy = lieu.origine(nom)
+        p.coller(sprite(nom), fx_ + 2 * gx, fy_ + 2 * gy, k=2)
+    rgb = lambda k: '#%02x%02x%02x' % tuple(k[:3])
+    return p.enregistrer(1.0, 1.0)
 
 
 def apercu():
@@ -669,7 +802,7 @@ if __name__ == '__main__':
     ancien = SORTIE / 'plans.json'
     if ancien.exists():
         plans.update({k: v for k, v in json.loads(ancien.read_text()).items() if (SORTIE / f'{k}.png').exists()})
-    for f in (ciel, ciel_matin, loin, chaine, lac, coteau, jeu):
+    for f in (ciel, ciel_matin, loin, chaine, lac, coteau, jeu, avant):
         if choix and f.__name__ not in choix and not (f.__name__ == 'ciel_matin' and 'matin' in choix):
             continue
         nom = 'matin' if f.__name__ == 'ciel_matin' else f.__name__

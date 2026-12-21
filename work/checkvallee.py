@@ -11,7 +11,7 @@ TRAVERSEE = r'''(sens)=>{
  vallee.geler(true)
  // Un joueur simple : course tenue, saut maintenu aux bords, direction réglée en vol.
  const plan=sens>0
-  ?[[398,470],[650,700],[726,910],[952,1060],[1110,1205],[1222,1380],[1556,1650]]
+  ?[[726,910],[952,1060],[1110,1205],[1222,1380],[1556,1650]]
   :[[1628,1540],[1352,1208],[1184,1070],[1024,910],[864,680],[206,110]]
  if(sens>0)vallee.placer(110,-210,1)
  else vallee.placer(2000,-310,-1)
@@ -63,20 +63,16 @@ with sync_playwright() as pw:
     }''')
     assert r['tomb'] and 860 < r['px'] < 966 and r['py'] < -118 and r['ground'], r
     print('chute et reprise', r)
-    # 2 bis. Sol non plat : on monte le dos de la main-pont en marchant, et on le redescend.
-    r = p.evaluate('''()=>{
-     vallee.placer(1660,-186,1);axis=1
-     let air=0
-     for(let i=0;i<240*2.2&&px<2000;i++){tick(1/240);if(!ground)air++}
-     const haut={px,py,air}
-     axis=-1;air=0
-     for(let i=0;i<240*2.2&&px>1700;i++){tick(1/240);if(!ground)air++}
-     axis=0
-     return {haut,bas:{px,py,air}}
-    }''')
-    assert r['haut']['px'] >= 2000 and r['haut']['py'] <= -308 and r['haut']['air'] < 30, r
-    assert r['bas']['px'] <= 1700 and r['bas']['air'] < 30, r
-    print('main-pont praticable', r)
+    # 2 bis. Corniches plates : le dessus de chaque corniche est d'un seul niveau, et les pieds de
+    # l'héroïne restent visibles (aucun relief du premier plan ne dépasse le bord où l'on marche).
+    from vallee import lieu
+    prof = lieu.profil()
+    for c in lieu.plateformes():
+        devant = [prof[x][0] for x in range(c['l'], c['r'], 2) if x in prof and prof[x][2] != 'glace']
+        assert min(devant) >= c['t'] + 2, (c, min(devant))
+        haut = {b['t'] for b in p.evaluate('VDATA.lieu.blocs') if c['l'] <= b['l'] < c['r']}
+        assert haut == {c['t']}, (c, haut)
+    print('corniches plates, pieds visibles :', len(lieu.plateformes()))
     # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
     r = p.evaluate('''()=>{
      vallee.placer(2000,-310,1);axis=1
@@ -136,10 +132,10 @@ with sync_playwright() as pw:
     print('manette', r['seq'])
     # 4 quater. Parallaxe en course : chaque plan avance dans un seul sens, sans aller-retour.
     r = p.evaluate('''()=>{
-     vallee.geler(true);vallee.vue('B');vallee.placer(-100,-200,1);axis=1
+     vallee.geler(true);vallee.vue('B');vallee.placer(0,-212,1);axis=1
      const names=Object.keys(VDATA.plans),last={},dir={},bad=[]
-     // De la première falaise au pied de la marche aux stalactites (chute, fond du vallon, pente).
-     for(let f=0;f<92;f++){
+     // De la falaise du départ au pied de la marche aux stalactites (chute, fond du vallon).
+     for(let f=0;f<70;f++){
       for(let i=0;i<4;i++)tick(1/240)
       for(const n of names){
        const [x]=planeOrigin(VDATA.plans[n])

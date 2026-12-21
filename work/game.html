@@ -3882,7 +3882,7 @@ function valleeTick(dt,baseTick){
  }
  // Chute dans l'eau ou le gouffre : reprise immédiate sur le dernier appui sûr.
  // Filet de sécurité : jamais de chute sans fin.
- const v=valleeVide()||(py>VDATA.lieu.eau+200?{type:'gouffre',gauche:[px,py],droite:[px,py]}:null)
+ const v=valleeVide()||(py>VDATA.lieu.filet?{type:'gouffre',gauche:[px,py],droite:[px,py]}:null)
  if(v){
   if(v.type==='eau')vEclabousse={x:clamp(px,v.l+4,v.r-4),t:0}
   const s=vSur||{x:dir>0?v.gauche[0]:v.droite[0],y:dir>0?v.gauche[1]:v.droite[1],dir}
@@ -4078,6 +4078,8 @@ function valleeRender(){
  const eaux=valleeEaux().map(v=>({l:v.l,r:v.r,t:VDATA.lieu.eau,b:VDATA.lieu.eau+400}))
  drawHeroine(ox,oy,[...active,...eaux],sols,plane('jeu')?.ombre||'#4f58ad')
  valleeSplash(ox,oy)
+ // Premier plan : les falaises tordues des images passent devant l'héroïne (sans collision).
+ if(!VQ.has('volumes'))drawPlane('avant')
  if(vSortie){
   g.globalAlpha=clamp(1-Math.abs(vSortie-.32)/.32,0,1)
   g.fillStyle=plane('ciel')?.haut||'#8875c2';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
