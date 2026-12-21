@@ -1,11 +1,8 @@
-"""Vallée des Dormeurs · géométrie du prototype, V3 (source unique du jeu et du peintre).
+"""Vallée des Dormeurs · parcours de la V5 conservé pour le décor de la V6.
 
-Le sol jouable est recopié des trois images de Raph (references/vallee) : chaque falaise, rive, plaque
-de glace et la main-pont sont des pièces découpées au pixel près (vallee/extraire.py), posées comme dans
-leur image (un pixel dessiné = 2 pixels de l'héroïne). Le dessus de chaque pièce est sa collision, colonne
-par colonne : le bord visible est exactement le bord où l'on marche, corniches de neige comprises.
-
-Coordonnées en pixels de l'héroïne, y vers le bas. Les trois tableaux se suivent : Arche, Lagon, Pont.
+Les pièces extraites des images de Raph servent de gabarits pour les collisions.
+Le peintre dessine les corniches et les plaques à ces hauteurs, en pixels de
+l'héroïne, y vers le bas. Les quatre lieux se suivent de l'Arche au col.
 """
 import json
 from pathlib import Path
@@ -318,10 +315,11 @@ def filet():
     return max(t for t, b, m in colonnes().values()) + 160
 
 
-# Plans du décor : (fx, fy, grain). Les plans du fond sont au grain des références.
+# Plans du décor : (fx, fy, grain). Un pixel du plan vaut un pixel de l'héroïne.
 PLANS = {
-    'ciel': (0.02, 0.01, 2), 'loin': (0.05, 0.04, 2), 'chaine': (0.10, 0.08, 2), 'lac': (0.80, 0.20, 2),
-    'coteau': (0.75, 0.50, 2), 'jeu': (1.0, 1.0, 1), 'avant': (1.0, 1.0, 1),
+    "ciel": (.035, .01, 1), "loin": (.12, .07, 1), "chaine": (.29, .16, 1),
+    "vestiges": (.56, .33, 1), "coteau": (.81, .62, 1),
+    "jeu": (1, 1, 1), "avant": (1, 1, 1),
 }
 
 

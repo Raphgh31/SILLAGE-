@@ -3,20 +3,20 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V5, branche `prototype-vallee`)
+## Où en est le prototype (V6, branche `prototype-vallee`)
 
-Première sous-zone jouable de Sillage, entrée par `index.html?vallee` (le jeu sans `?vallee` est
-inchangé au pixel près). Le niveau suit trois images de Raph (`references/vallee/` : Arche, Lagon, Pont),
-puis une zone inventée d'après une référence en blizzard : le col.
+La V6 reprend le parcours de la V5 et redessine toute la vallée d'après l'ambiance du GIF
+`IMG_8376.gif` de Raph. Aucun fichier externe n'est nécessaire pour reconstruire les plans.
+La palette va de l'ardoise à la neige blanche. Les bornes rouges jalonnent les sauts.
 
-- **Sol** : les falaises tordues des images et la main-pont sont recopiées au pixel près et passent au
-  premier plan, sans collision. On marche sur des corniches plates juste derrière elles (`lieu.CORNICHES`),
-  calculées au-dessus de tout relief peint devant (les pieds restent visibles ; contrôlé).
-- **Grain** : tout le décor est au pixel de l'héroïne (Scale2x + affinage pour les recopies, `fin.py`).
-- **Caméra posée** : fenêtre centrale, regard vers l'avant lent, hauteur par paliers (`lieu.RAIL`).
-- **Parallaxe** : le lac défile par rangées (perspective) ; la main du Lagon est un plan rigide.
-- **Col du blizzard** (x 2080 à 3740) : roche sombre striée de neige, brouillard, géants, neige qui tombe,
-  une main de pierre dont la paume porte une corniche. Mains générées par `mains.py`.
+- L'Arche porte des pendeloques au-dessus du vallon.
+- Au Lagon, les reflets du carillon et des montagnes bougent avec la caméra.
+- Le Pont passe devant le visage endormi. On marche sur le dos de la main.
+- Au col, le viaduc, la main tendue et le seuil blanc conduisent à la sortie.
+
+Les anciennes découpes de `elements/` servent encore au calcul des collisions de la V5.
+Le dessin de la V6 en est indépendant. Pour la liste des plans effectivement embarqués,
+voir `plans/plans.json`. Les anciens PNG non référencés ne sont pas chargés.
 
 ## Lancer, reconstruire, contrôler
 
@@ -36,25 +36,15 @@ E facteur entier ; R recommence. Manette : croix haut et bas, pavé tactile, Cre
 
 ## Fichiers
 
-- `work/vallee/lieu.py` : géométrie (pièces, corniches, vides, rail, plans). Source unique du jeu et du peintre.
-- `work/vallee/peindre.py` : peinture de tous les plans (ciel, lointains, chaîne, lac, brume, aiguilles,
-  jeu, premier plan).
-- `work/vallee/fin.py` : Scale2x et affinage des traits. `work/vallee/mains.py` : générateur de mains.
-- `work/vallee/extraire.py`, `grille.py` : références remises sur leur grille, éléments découpés.
-- `work/vallee.js` : cadrages, caméra, défilement par rangées, brouillard, neige, rendu, commandes.
-- `work/checkvallee.py` : traversée dans les deux sens par un petit robot, chute, sortie, caméra, cadrages,
-  gel, manette, parallaxe, fenêtres, pieds visibles au-dessus du premier plan.
+- `work/vallee/lieu.py` conserve le parcours, les corniches, les vides, le rail et les vitesses de parallaxe.
+- `work/vallee/peindre.py` dessine les sept plans, y compris les deux mains de pierre.
+- `work/vallee.js` anime les reflets, la brume, la neige, les corneilles et les fanions.
+- `work/checkvallee.py` contrôle la traversée, les appuis peints, le gel du décor et les cadrages.
 
-## Ce qui reste à faire (là où une aide est la bienvenue)
+## À valider avec Raph
 
-1. **Mains générées** (`mains.py`) : encore en dessous des mains des images. Poses plus vivantes, doigts
-   qui se chevauchent et se replient, paume en volume, neige plus généreuse. Comparer avec la planche
-   (référence à gauche, générée à droite) avant de les mettre en jeu.
-2. **Roche du col** : formes encore en blocs ; viser les grands volumes arrondis et les longues traînées
-   de neige de la référence en blizzard.
-3. **Passage du ciel rose au brouillard** : un moment où les deux se mêlent mal.
-4. **Grand soleil du Lagon** et petit soleil du Pont, pas encore repris.
-5. Écrire ensuite un skill qui apprend à dessiner ce type de paysage (méthodes dans `CONCEPTION.md`).
+Examiner la traversée à vitesse réelle avant publication, en particulier la lisibilité des sauts
+sur les plaques et sur la paume. Le skill de dessin envisagé en V5 reste à écrire.
 
 ## Règles
 

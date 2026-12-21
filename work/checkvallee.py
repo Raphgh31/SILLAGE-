@@ -71,17 +71,9 @@ with sync_playwright() as pw:
     from vallee import lieu
     av = json.loads(open('vallee/plans/plans.json').read())['avant']
     alpha = np.array(Image.open('vallee/plans/avant.png'))[..., 3] > 0
-    # Les arbres recopiés sont au premier plan aussi : on passe derrière leur tronc, c'est voulu.
-    arbres = []
-    for nom, (fx_, fy_) in lieu.DECORS:
-        gx, gy = lieu.origine(nom)
-        w = lieu.element(nom).shape[1]
-        arbres.append((fx_ + 2 * gx, fx_ + 2 * (gx + w)))
     for c in lieu.plateformes():
         # (aux deux bouts, la lèvre de neige d'une marche plus haute peut déborder : on n'y tient pas debout)
         for x in range(c['l'] + 3, c['r'] - 3):
-            if any(a <= x < b for a, b in arbres):
-                continue
             col = alpha[:, x - av['u']]
             ys = np.nonzero(col)[0]
             # Rien du premier plan au-dessus du bord où l'on marche (la neige peut en être le bord).
@@ -90,6 +82,28 @@ with sync_playwright() as pw:
         hauts = {b['t'] for b in p.evaluate('VDATA.lieu.blocs') if c['l'] <= b['l'] < c['r']}
         assert hauts == {c['t']}, (c, hauts)
     print('corniches plates, pieds visibles :', len(lieu.plateformes()))
+    # Les appuis physiques sont tous peints, jusqu'aux deux bords des plaques.
+    jeu = json.loads(open('vallee/plans/plans.json').read())['jeu']
+    solide = np.array(Image.open('vallee/plans/jeu.png'))[..., 3]
+    for b in lieu.blocs():
+        l, r = max(b['l'], lieu.CAMERA[0]), min(b['r'], lieu.CAMERA[1])
+        if r > l:
+            assert (solide[b['t']-jeu['v'], l-jeu['u']:r-jeu['u']] == 255).all(), b
+    # Même image si le temps est arrêté. Les reflets reprennent après un pas.
+    p.evaluate('''()=>{
+      vallee.geler(true)
+      vallee.placer(908,-128,1)
+      for(const v of ['A','C','B']){
+        vallee.vue(v)
+        const image=()=>{valleeRender();return W.toDataURL()}
+        const a=image()
+        if(vLagon.width!==wide||vLagon.height!==VIEW)throw Error('reflet mal cadré '+v)
+        if(a!==image())throw Error('décor instable au gel '+v)
+        for(let i=0;i<24;i++)tick(1/240)
+        if(a===image())throw Error('décor immobile '+v)
+      }
+    }''')
+    print('appuis peints et décor animé dans les trois cadrages')
     # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
     r = p.evaluate('''()=>{
      vallee.placer(VDATA.lieu.sortie-40,-334,1);axis=1

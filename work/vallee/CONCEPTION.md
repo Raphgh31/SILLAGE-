@@ -1,9 +1,27 @@
-# Vallée des Dormeurs · prototype `?vallee` (V5)
+# Vallée des Dormeurs · prototype `?vallee` (V6)
 
 Première sous-zone jouable de Sillage, d'après les trois images de Raph (`references/vallee/` :
 Arche, Lagon, Pont), avec trois cadrages comparables à tout moment (A 640 × 360, B 720 × 405,
 C 960 × 540). Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`,
 `&volumes`). La V1 (colonnade) et la V2 (mains posées sur l'ancien parcours) restent dans l'historique Git.
+
+## V6 · Les carillons du col
+
+La référence de cette passe est le GIF de blizzard fourni par Raph. Les quatre lieux partagent
+le même ciel froid. Les couronnes blanches se retrouvent dans la brèche de l'Arche, derrière
+le carillon noyé, autour du Dormeur et au-dessus de la sortie. Les fanions donnent le sens du vent.
+
+La géométrie et les hauteurs de la V5 restent fixes. Le peintre travaille à un pixel par pixel
+de l'héroïne. Les versants lointains se séparent par la densité de brume et le défilement.
+La pente locale règle la lumière et le givre des dalles. Sur les mains, le rayon varie le long
+de chaque doigt et les articulations passent les unes devant les autres.
+
+Le Lagon reflète le décor déjà composé avant de dessiner le sol et l'héroïne. Sa surface est
+plus éloignée que les plaques, dont la ligne physique reste à y = −120. Les animations dépendent
+du temps de simulation pour conserver les commandes de gel, de ralenti et de pas à pas.
+
+Pour régénérer les sept plans, lancer `python work/vallee/peindre.py`, puis `python reconstruire.py`
+et `python verifier.py` à la racine. Le reste de ce document retrace les versions antérieures.
 
 ## Ce que la V5 change (retours de Raph du 21 décembre, après la vidéo)
 
