@@ -1,88 +1,58 @@
-# Vallée des Dormeurs · prototype `?vallee`
+# Vallée des Dormeurs · prototype `?vallee` (V3)
 
-Première sous-zone jouable de Sillage, avec trois cadrages comparables à tout moment.
-Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`, `&volumes`).
+Première sous-zone jouable de Sillage, d'après les trois images de Raph (`references/vallee/` :
+Arche, Lagon, Pont), avec trois cadrages comparables à tout moment (A 640 × 360, B 720 × 405,
+C 960 × 540). Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`,
+`&volumes`). La V1 (colonnade) et la V2 (mains posées sur l'ancien parcours) restent dans l'historique Git.
 
-## Deux compositions comparées
+## Ce que la V3 change (retour de Raph : « le parcours doit changer lui aussi »)
 
-| | La paume | La colonnade (retenue) |
-| --- | --- | --- |
-| Idée | La main est dans le plan de jeu : on court dans sa paume. | La main est au loin, dans le lac ; ses doigts prolongent une colonnade. |
-| Silhouette de l'héroïne | Mauve sur mauve, peu lisible. | Toujours sur le ciel, le lac ou la pierre claire. |
-| Plaisir du mouvement | Paume plate, peu de relief. | Strates, fûts, tablier d'arche, gué : relief varié. |
-| Révélation | Immédiate, le secret est éventé. | Progressive, par la parallaxe : la digue glisse et dévoile la paume. |
-| Trois cadrages | Main trop petite face à l'héroïne. | Main fixe dans le monde, environ un tiers de la vue B au belvédère. |
+- **Le sol est celui des images.** Chaque falaise, rive, plaque de glace et la main-pont est découpée au
+  pixel près dans son image (`extraire.py`, fonction `piece`) et posée à sa place, agrandie ×2 au plus
+  proche. Les trois tableaux se suivent : l'Arche, puis le Lagon, puis le Pont. Les fûts de la V2 sont
+  retirés du parcours : ils n'existent pas dans les références.
+- **Collision = dessin.** Le dessus de chaque pièce est la collision, colonne de 2 px par colonne. Les
+  herbes, stalactites et tiges (couleur chaude, ou trait de moins de 3 pixels) ne comptent pas comme sol
+  (`lieu.masque_sol`). Seuls les creux d'une ou deux colonnes et les jours sous la neige sont bouchés
+  (`lieu.adoucir`) ; les vraies marches de l'image restent et se sautent.
+- **L'héroïne retirée des images.** Là où elle était assise (Lagon) ou debout (Arche, Pont), la neige est
+  recomposée à partir des colonnes voisines.
+- **Le monde commence et finit avec les images** : la caméra ne montre rien à gauche du bord gauche de
+  l'Arche, ni à droite du bord droit du Pont (`lieu.CAMERA`). À gauche, la paroi lavande aux trois pins
+  est recopiée de l'Arche (`FONDS`) ; à droite, on sort par le haut de l'avant-bras (fondu, retour au départ).
+- **Plafond moteur** : dans la vallée, seul un vrai dessous de rocher arrête un saut (`overhead` ne voit
+  plus la neige qui monte à côté des pieds) ; on peut sauter au pied d'une marche.
+- **Lac** : plus proche (parallaxe 0,8) pour que la main du Lagon ait quitté le cadre au Pont ; lac gelé
+  sous l'Arche, eau libre dès le Lagon ; reflets des plaques adoucis.
+- **Gardé de la V2** : grain des références (1 pixel dessiné = 2 pixels de l'héroïne), montagnes,
+  caméra sur rail (hauteur selon x seulement), pas sur la neige (8 px), ciel du matin (fondu entre la
+  caméra à 1150 et 1650).
 
-## Intention
+## Trajet (pixels de l'héroïne, y vers le bas)
 
-Une grève froide au matin, un lac immobile, des ruines dont on ne sait plus qui les a bâties.
-À distance, quatre colonnes enneigées sur une digue. En grimpant sur les fûts brisés du parvis, on voit
-la digue glisser plus vite que le fond et découvrir une paume, un pouce : une main. Au belvédère, après
-l'arche, le soleil se couche derrière l'index. Le lieu pousse vers l'est (pin plié par le vent, poudreuse,
-volée d'oiseaux, empreintes) et s'ouvre sur un col.
-
-- **Motif architectural** : le rythme des phalanges. Colonnade de la digue au pas des doigts (31 px), fûts
-  du parvis en quatre hauteurs comme quatre doigts (petit, moyen, grand, moyen), intrados de l'arche qui
-  reprend le creux d'une paume, même bandeau de neige sur la pierre taillée et sur la peau minérale.
-- **Moment le plus fort** : le belvédère (x = 2950). L'arche à gauche, le pin, la main entière à droite,
-  le soleil crème mangé par l'index.
-- **Secret** : une arête calme de la chaîne (plan `chaine`, u = 560 à 900) peut se lire comme un profil
-  couché ; rien ne la désigne.
-
-## Palette
-
-Ciel en six bandes, du rose froid `#ee98b0` à l'abricot `#fbd3c3` ; soleil `#fdeaa8`. Lointains lavande
-(`#ecd0e3`, `#d3c9ec`). Lac rose `#e2a9c3` à `#b085b6`. Main `#b994c1` (ombre `#9d7db4`, liseré `#d4b3d3`).
-Plan de jeu : schiste cobalt `#2a3584` à `#1a215a`, pierre taillée violette `#574f94`, neige `#f5f2fb`
-et `#bdb5e2`. Turquoise réservé à la lèvre de glace des berges et aux glaçons sous la clef de l'arche.
-Les cheveux crème de l'héroïne restent la valeur la plus claire après le soleil ; la neige est froide.
-
-## Trajet et coupe (pixels de l'héroïne, y vers le bas, voir `plans/coupe.png`)
-
-| x | Élément | Dessus | Rôle |
+| x | Tableau | Dessus | Rôle |
 | --- | --- | --- | --- |
-| < 40 | Falaise en gradins (200 à 330 px) | −200 | Limite gauche, hors de portée |
-| 40 à 700 | Grève, roseaux | 0 | Départ à 150, élan : 660 px |
-| 700 à 1060 | Strate | −56 | Voltige en course |
-| 1060 à 1200 | Anse | eau | Saut de 140 px, reprise sur la rive |
-| 1200 à 1640 | Strates | −56, −112 | Voltige |
-| 1640 à 2380 | Parvis dallé, 4 fûts de 84 px | −112 ; −168, −212, −232, −200 | Sauts de fût en fût, sol sûr dessous |
-| 2380 à 2760 | Culées et tablier de l'arche | −224 | Course au-dessus du chenal |
-| 2760 à 3120 | Belvédère, pin plié | −224 | Arrêt, la main |
-| 3120 à 3360 | Marches rongées | −168, −112, −56 | Descente ; voltiges au retour |
-| 3360 à 4160 | Rive et gué (pierres de 120 et 140 px) | 0, −16, −40 | Sauts de 120 px sur l'eau |
-| 4160 à 4540 | Grève de sortie, empreintes, entrée du col | 0, −56 | Voltige |
-| > 4660 | Le col | −112 | Sortie : fondu bref, retour au départ |
-
-Toutes les marches font exactement 56 px : le moteur déclenche alors la voltige en course, à l'aller comme
-au retour. Les vides sont franchissables par un saut bref (180 px) comme par un saut complet (249 px) pris
-au bord. Aucun saut à l'aveugle : la réception suivante est dans la vue A, même au sommet d'un saut.
-
-## Plans
-
-| Plan | Parallaxe x / y | Contenu |
-| --- | --- | --- |
-| `ciel` | 0,03 / 0,02 | Bandes, soleil, traînées |
-| `loin` | 0,08 / 0,05 | Lointains en aplat |
-| `chaine` | 0,16 / 0,10 | Chaîne lavande, l'arête couchée |
-| `lac` | 0,40 / 0,30 | Lac, reflets, la main, fragments d'autres dormeurs |
-| `digue` | 0,72 / 0,34 | Môle ajouré, colonnade, tambour couché, col |
-| `jeu` | 1 / 1 | Terrain (bord visible = collision), arche, eau, pin, roseaux |
-
-La parallaxe verticale des plans lointains est plus faible : la digue garde la paume cachée quand on grimpe.
-Animé par le jeu : tirets brisés sous le soleil, poudreuse sur deux crêtes, volée qui quitte les doigts quand
-on atteint l'arche (le dernier oisillon bat plus vite), reflet interrompu de l'héroïne dans l'eau du plan de jeu.
+| −20 | Bord gauche de l'Arche | — | Mur invisible au bord de l'image, paroi aux pins derrière |
+| −20 à 166 | Arche · falaise du départ | −202 | Départ (110, −202) |
+| 166 à 416 | Pente puis fond du vallon | −130 à −110 | On saute du rebord, on traverse le vallon |
+| 416 à 490 | Marche aux stalactites (20 px) | −148 à −156 | À sauter |
+| 490 à 736 | Lagon · la rive, corniche puis replat | −156 à −94 | Corniche à −150, saut vers le replat |
+| 736 à 1340 | Lagon · eau et trois plaques de glace | −128 | Sauts ; chute = reprise sur le dernier appui |
+| 1340 à 1566 | Pont · falaise à l'arbre tordu | −210 à −176 | Bosse de neige à sauter |
+| 1566 à 1608 | Gouffre | — | Saut |
+| 1608 à 2080 | Pont · les doigts puis le dos de la main | −240 à −328 | On monte l'avant-bras en marchant |
+| 2040 | Haut de l'avant-bras | −324 | Sortie (fondu, retour au départ) |
 
 ## Fichiers
 
-- `work/vallee/lieu.py` : géométrie, eaux, points de reprise, plans (source unique).
-- `work/vallee/peindre.py` : peinture des plans par code (`python vallee/peindre.py [plan…]`).
-- `work/vallee/paquet.py` : rassemble lieu, plans et images pour `build.py`.
-- `work/vallee.js` : prototype (cadrages, caméra, rendu, eau, oiseaux, commandes de comparaison).
-- `work/paint.js` : `drawHeroine`, `renderHud`, `renderHints` extraits de `render` (rendu de la salle grise inchangé, vérifié au pixel).
-- `work/checkvallee.py` (dans `verifier.py`), `work/vallee/captures.py`.
+- `work/vallee/grille.py`, `extraire.py` : références sur grille, éléments découpés.
+- `work/vallee/lieu.py` : géométrie, vides, rail de la caméra, plans (source unique).
+- `work/vallee/peindre.py` : peinture des plans (`python vallee/peindre.py [plan…]`).
+- `work/vallee/paquet.py` : rassemble le tout pour `build.py`.
+- `work/vallee.js` : cadrages, rail, pas sur la neige, reprise, rendu, oiseaux, commandes de comparaison.
+- `work/paint.js` : `drawHeroine`, `renderHud`, `renderHints` extraits de `render` (salle grise inchangée).
+- `work/checkvallee.py` (dans `verifier.py`), `work/vallee/captures.py` (séries A, B, C et comparaisons).
 
-Reconstruire : depuis `work`, `python vallee/lieu.py && python vallee/peindre.py`, puis `python reconstruire.py`
-à la racine. Retirer le prototype : supprimer `vallee.js`, `vallee/`, `checkvallee.py`, la ligne
-`/*@vallee.js@*/` et son remplacement dans `assemble.py`, le bloc « vallée » de `build.py` et la ligne de
-`verifier.py`.
+Reconstruire : depuis `work`, `python vallee/grille.py && python vallee/extraire.py && python vallee/peindre.py`, puis `python reconstruire.py` à la racine. Retirer le prototype : supprimer
+`vallee.js`, `vallee/`, `checkvallee.py`, la ligne `/*@vallee.js@*/` et son remplacement dans
+`assemble.py`, le bloc « vallée » de `build.py` et la ligne de `verifier.py`.

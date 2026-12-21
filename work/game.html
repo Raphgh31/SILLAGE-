@@ -3729,47 +3729,76 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)hits.inputs.length=0
 })
 
-// ---- Vallée des Dormeurs · prototype ?vallee ---------------------------------
-// Première sous-zone jouable, avec trois cadrages comparables à tout moment.
-// Tout ce fichier est inerte sans ?vallee. Pour le retirer : supprimer vallee.js,
-// sa ligne dans assemble.py et le bloc « vallée » de build.py.
-// Géométrie : work/vallee/lieu.py · décor : work/vallee/peindre.py.
+// ---- Vallée des Dormeurs · prototype ?vallee (V2) -----------------------------
+// Trois tableaux d'après les images de Raph : l'Arche, le Lagon, le Pont. Trois
+// cadrages comparables à tout moment. Tout ce fichier est inerte sans ?vallee.
+// Pour le retirer : supprimer vallee.js, sa ligne dans assemble.py et le bloc
+// « vallée » de build.py. Géométrie : work/vallee/lieu.py · décor : work/vallee/peindre.py.
 const VQ=new URLSearchParams(location.search)
 const VALLEE=VQ.has('vallee')
 const VDATA=@vallee@
 // Monde visible en pixels de l'héroïne. La grille interne garde 2 points par pixel.
 const VUES={A:[640,360],B:[720,405],C:[960,540]}
-// Ancrage commun : centre horizontal, sol à 70 % de la hauteur. Les marges du
-// suivi sont celles de la salle grise, ramenées à la vue B (720 × 405).
-const V_ANCRE=.7,V_LOOK=66/720,V_HAUT=50/405,V_BAS=164/405
+// Ancrage : centre horizontal et rail de hauteur à 70 % de l'écran. Le suivi
+// horizontal reprend les marges de la salle grise, ramenées à la vue B.
+const V_ANCRE=.7,V_LOOK=66/720
+// Montée et descente automatiques au sol : le dessus des neiges n'est pas plat.
+const V_PAS=8
 let vue='B',vEntier=VQ.has('entier'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
-let vSortie=0,vEclabousse=null,vOiseaux=null,vTemps=0,vFacteur=1,vImages={},vSols=[],vEaux=[]
+let vSortie=0,vEclabousse=null,vOiseaux=[],vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
+let vSur=null
 const V_PAD=[]
 function valleeGeometry(){
- blocks.length=0
- for(const b of VDATA.lieu.blocs)blocks.push({l:b.l,r:b.r,t:b.t,b:b.b,m:b.m})
- // Sols fusionnés pour l'ombre portée (le tablier est fait de colonnes de 2 px).
+ vTous=VDATA.lieu.blocs.map(b=>({l:b.l,r:b.r,t:b.t,b:b.b,m:b.m})).sort((a,b)=>a.l-b.l)
+ // Sols fusionnés pour l'ombre portée : les colonnes voisines de même hauteur se rejoignent.
  vSols=[]
- for(const b of [...blocks].sort((a,b)=>a.l-b.l||a.t-b.t)){
-  const s=vSols.find(s=>s.t===b.t&&b.l<=s.r&&b.r>=s.l)
-  if(s){s.l=Math.min(s.l,b.l);s.r=Math.max(s.r,b.r)}else vSols.push({l:b.l,r:b.r,t:b.t,b:b.b})
+ for(const b of vTous){
+  const s=vSols[vSols.length-1]
+  if(s&&Math.abs(s.t-b.t)<=V_PAS&&b.l<=s.r)s.r=Math.max(s.r,b.r);else vSols.push({l:b.l,r:b.r,t:b.t})
  }
- vEaux=VDATA.lieu.eaux.map(e=>({...e,t:VDATA.lieu.eau,b:VDATA.lieu.blocs[0].b}))
+ vVides=VDATA.lieu.vides
+ valleeCull(px)
+}
+// Le moteur parcourt tous les blocs à chaque pas : on ne lui donne que ceux du voisinage.
+function valleeCull(x){
+ blocks.length=0
+ for(const b of vTous)if(b.r>x-620&&b.l<x+620)blocks.push(b)
 }
 function valleePlace(x,y,face,garder=true){
+ vSortie=0
  const fury=furyLeft,rest=recharge
  // Les touches tenues restent tenues : on repart sans relâcher la direction.
  const held=[...keys],touch=[...pointers],stick=axis
  greyReset()
  if(garder){for(const key of held)keys.add(key);for(const [i,a] of touch)pointers.set(i,a);axis=stick}
  valleeGeometry()
+ // Les pieds se posent sur la neige réelle, au plus près de la hauteur demandée.
+ let top=Infinity
+ for(const b of vTous)if(x+FOOT>b.l&&x-FOOT<b.r&&Math.abs(b.t-y)<=40&&b.b>b.t+1)top=Math.min(top,b.t)
+ px=x;py=groundLevel=top===Infinity?y:top;dir=face
+ valleeCull(px)
  scarabs=[]
- px=x;py=base=groundLevel=y;dir=face;cam=px;look=0
+ cam=px;look=0;base=valleeRail(px)
  if(garder){furyLeft=fury;recharge=rest}
- vOiseaux=null
+ vSur={x,y,dir:face}
 }
 let greyReset=null
-function valleeReset(){valleePlace(VDATA.lieu.depart,0,1,false);vSortie=0}
+function valleeReset(){
+ valleePlace(VDATA.lieu.depart[0],VDATA.lieu.depart[1],1,false);vSortie=0
+ vOiseaux=(VDATA.plans.ciel?.oiseaux||[]).map(o=>({...o,t:0,vol:false,x:o.u,y:o.v}))
+}
+// Rail de la caméra : hauteur placée à 70 % de l'écran, fonction de x seulement.
+function valleeRail(x){
+ const R=VDATA.lieu.rail
+ if(x<=R[0][0])return R[0][1]
+ for(let i=1;i<R.length;i++){
+  if(x<=R[i][0]){
+   const [a,ya]=R[i-1],[b,yb]=R[i],t=(x-a)/(b-a)
+   return ya+(yb-ya)*t*t*(3-2*t)
+  }
+ }
+ return R[R.length-1][1]
+}
 // Cadrage : la vue logique fixe le monde visible, le canvas garde 2 points par
 // pixel, l'écran agrandit au plus proche voisin, avec bandes si besoin.
 function valleeResize(){
@@ -3789,10 +3818,10 @@ function valleeVue(v){
  if(!VUES[v])return
  const r=VUES[v][0]/wide
  vue=v
- // Garder la même place relative de l'héroïne : aucun rattrapage après le changement.
- cam=px+(cam-px)*r;look*=r;base=py+(base-py)*r
+ // Même place relative de l'héroïne en largeur ; la hauteur suit le rail, identique.
+ cam=px+(cam-px)*r;look*=r
  valleeResize()
- cam=clamp(cam,VDATA.lieu.decor[0]+wide/2,VDATA.lieu.decor[1]-wide/2)
+ cam=clamp(cam,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
  valleeLabel()
 }
 function valleeLabel(){
@@ -3809,27 +3838,55 @@ function valleeCamera(dt){
  look+=(aim*wide*V_LOOK-look)*(1-Math.exp(-dt*5.2))
  cam+=(px+look-cam)*(1-Math.exp(-dt*10.5))
  cam=clamp(cam,px-wide*.22,px+wide*.22)
- // Contrainte de bord : le décor peint ne s'arrête jamais à l'écran.
- cam=clamp(cam,VDATA.lieu.decor[0]+wide/2,VDATA.lieu.decor[1]-wide/2)
- base+=(groundLevel-base)*(1-Math.exp(-dt*7))
- base=clamp(base,py-VIEW*V_HAUT,py+VIEW*V_BAS)
+ cam=clamp(cam,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
+ // Hauteur : le rail seul. Ni saut ni chute ne la font bouger.
+ base=valleeRail(px)
 }
+// Montée et descente douces au sol : les colonnes à moins de V_PAS px au-dessus des
+// pieds ne font pas mur, et les pieds se reposent sur la neige sous eux.
+let vBaseMoveX=null
+function valleeMoveX(dx,h){
+ if(!dx||!ground||vault||corner)return vBaseMoveX(dx,h)
+ const reach=HALF+Math.abs(dx)+2,soft=[]
+ for(let i=blocks.length-1;i>=0;i--){
+  const b=blocks[i]
+  // Pente : on accepte une montée de V_PAS px plus 1 px par px d'éloignement (45° au plus).
+  const dist=Math.max(0,b.l-px,px-b.r)
+  if(b.t<py&&py-b.t<=V_PAS+dist&&b.l<px+reach&&b.r>px-reach){soft.push(b);blocks.splice(i,1)}
+ }
+ const hit=vBaseMoveX(dx,h)
+ for(const b of soft)blocks.push(b)
+ let top=Infinity
+ for(const b of blocks)if(px+FOOT>b.l&&px-FOOT<b.r&&b.t>=py-V_PAS&&b.t<=py+V_PAS&&b.b>b.t+1)top=Math.min(top,b.t)
+ // Plafond seulement : un dessous de bloc entre la tête et les pieds (pas la pente devant soi).
+ if(top!==Infinity&&top!==py&&!blocks.some(b=>px+HALF>b.l&&px-HALF<b.r&&b.b>top-BODY&&b.b<=top-V_PAS)){py=top;groundLevel=py}
+ return hit
+}
+function valleeVide(){return vVides.find(v=>px>v.l-HALF&&px<v.r+HALF&&py>v.limite)}
 function valleeTick(dt,baseTick){
- const c=cam,b=base,l=look
+ valleeCull(px)
+ const c=cam,l=look
  baseTick(dt)
- cam=c;base=b;look=l
+ cam=c;look=l
  valleeCamera(dt)
  vTemps+=dt
  invuln=Math.max(0,invuln-dt)
  if(vEclabousse&&(vEclabousse.t+=dt)>.5)vEclabousse=null
- // Chute dans l'eau : reprise immédiate sur la rive quittée.
- // Dès que les hanches touchent l'eau : pas de prise murale à moitié immergée.
- if(py>VDATA.lieu.eau+28){
-  const near=e=>Math.abs((e.l+e.r)/2-px)
-  const e=vEaux.find(e=>px>e.l-HALF&&px<e.r+HALF)||vEaux.reduce((a,e)=>near(e)<near(a)?e:a)
-  const [x,y]=dir>0?e.gauche:e.droite
-  vEclabousse={x:clamp(px,e.l+4,e.r-4),t:0}
-  valleePlace(x,y,dir)
+ // Dernier appui sûr : un sol tenu, loin du bord.
+ if(ground&&mode!=='dash'){
+  const sous=blocks.filter(b=>Math.abs(b.t-py)<1&&b.b>py+10&&px>b.l-2&&px<b.r+2)
+  const l=Math.min(...sous.map(b=>b.l)),r=Math.max(...sous.map(b=>b.r))
+  let ok=sous.length>0
+  for(const x of [px-22,px+22])if(!blocks.some(b=>x>=b.l&&x<b.r&&Math.abs(b.t-py)<=V_PAS))ok=false
+  if(ok&&isFinite(l)&&isFinite(r))vSur={x:px,y:py,dir}
+ }
+ // Chute dans l'eau ou le gouffre : reprise immédiate sur le dernier appui sûr.
+ // Filet de sécurité : jamais de chute sans fin.
+ const v=valleeVide()||(py>VDATA.lieu.eau+200?{type:'gouffre',gauche:[px,py],droite:[px,py]}:null)
+ if(v){
+  if(v.type==='eau')vEclabousse={x:clamp(px,v.l+4,v.r-4),t:0}
+  const s=vSur||{x:dir>0?v.gauche[0]:v.droite[0],y:dir>0?v.gauche[1]:v.droite[1],dir}
+  valleePlace(s.x,s.y,s.dir)
   invuln=.45
   fx('land',.5)
  }
@@ -3844,41 +3901,68 @@ function valleeTick(dt,baseTick){
 // ---- Rendu -----------------------------------------------------------------
 function plane(name){return VDATA.plans[name]}
 function planeOrigin(p){
- return [Math.round(wide/2-cam*p.fx),Math.round(Math.round(VIEW*V_ANCRE)-base*p.fy)]
+ // Les plans au grain 2 se posent sur la grille de 2 px : leurs pixels ne se coupent jamais.
+ const gr=p.grain||1
+ return [gr*Math.round((wide/2-cam*p.fx)/gr),gr*Math.round((Math.round(VIEW*V_ANCRE)-base*p.fy)/gr)]
 }
 function drawPlane(name){
  const p=plane(name),im=vImages[name]
  if(!p||!im)return
+ const gr=p.grain||1
  const [cx,cy]=planeOrigin(p)
  const x=cx+p.u,y=cy+p.v
- if(name==='ciel'){
-  g.fillStyle=p.haut;g.fillRect(0,0,W.width,Math.max(0,y*2))
-  g.fillStyle=p.bas;g.fillRect(0,(y+p.h)*2,W.width,W.height)
- }
- const sx=Math.max(0,-x),sy=Math.max(0,-y)
- const w=Math.min(p.w-sx,wide-x-sx),h=Math.min(p.h-sy,VIEW-y-sy)
- if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,(x+sx)*2,(y+sy)*2,w*2,h*2)
- if(p.dessous&&y+p.h<VIEW){g.fillStyle=p.dessous;g.fillRect(0,(y+p.h)*2,W.width,W.height)}
+ if(p.haut){g.fillStyle=p.haut;g.fillRect(0,0,W.width,Math.max(0,y*2))}
+ // Morceau visible, en pixels de l'image (un pixel = gr pixels de l'héroïne).
+ const sx=Math.max(0,Math.floor(-x/gr)),sy=Math.max(0,Math.floor(-y/gr))
+ const w=Math.min(im.width-sx,Math.ceil((wide-x)/gr)-sx),h=Math.min(im.height-sy,Math.ceil((VIEW-y)/gr)-sy)
+ if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,(x+sx*gr)*2,(y+sy*gr)*2,w*gr*2,h*gr*2)
+ if(p.bas&&y+p.h<VIEW){g.fillStyle=p.bas;g.fillRect(0,(y+p.h)*2,W.width,W.height)}
 }
 function valleeRect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x*2,y*2,w*2,h*2)}
-// Reflets brisés sous le soleil : quelques tirets qui se séparent puis se recollent.
+// Reflets brisés sous le soleil levant : des tirets qui se séparent puis se recollent.
+// Les tirets ne se posent que sur l'eau libre du lac (ni sur la glace, ni sur la main).
+let vEauLibre=null
+function valleeEauLibre(){
+ const im=vImages.lac
+ if(vEauLibre||!im)return vEauLibre
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height
+ const cx=cv.getContext('2d');cx.drawImage(im,0,0)
+ const d=cx.getImageData(0,0,im.width,im.height).data
+ vEauLibre={w:im.width,h:im.height,m:new Uint8Array(im.width*im.height)}
+ for(let i=0;i<vEauLibre.m.length;i++){
+  const r=d[i*4],gg=d[i*4+1],b=d[i*4+2]
+  vEauLibre.m[i]=b>200&&r<160&&gg<190?1:0
+ }
+ return vEauLibre
+}
 function valleeGlints(){
- const s=plane('ciel').soleil,[cx]=planeOrigin(plane('ciel')),[,ly]=planeOrigin(plane('lac'))
- const x0=cx+s[0],top=ly+plane('lac').eau
- for(const [dy,w,off,ph] of VDATA.plans.lac.reflets){
-  const y=top+dy
-  if(y<0||y>=VIEW)continue
+ const lo=plane('loin'),lac=plane('lac')
+ if(!lo?.soleil||!lac?.reflets)return
+ const libre=valleeEauLibre()
+ const [cx]=planeOrigin(lo),[,ly]=planeOrigin(lac)
+ const x0=cx+lo.soleil[0]
+ for(const [u0,u1,dy,w,off,ph] of lac.reflets){
+  // Seulement là où le lac est en eau libre (pas sur la glace) : bornes en u du plan du lac.
+  const [lx]=planeOrigin(lac),xa=lx+u0,xb=lx+u1
+  const y=ly+lac.eau+dy,x=x0+off
+  if(y<0||y>=VIEW||x<xa||x>xb)continue
+  if(libre){
+   const iu=Math.floor((x-lx-lac.u)/2),iv=Math.floor((y-ly-lac.v)/2)
+   if(iu<0||iv<0||iu>=libre.w||iv>=libre.h||!libre.m[iv*libre.w+iu])continue
+  }
   const u=(vTemps*.8+ph)%1
-  const gap=u<.18?Math.round(1+Math.sin(u/.18*Math.PI)*2):0
-  const half=Math.floor(w/2)
-  const c=dy<8?'#fff4d4':'#fbdcc0'
-  if(gap){valleeRect(x0+off-half-gap,y,half,1,c);valleeRect(x0+off+gap,y,w-half,1,c)}
-  else valleeRect(x0+off-half,y,w,1,c)
+  const gap=u<.18?2*Math.round(.5+Math.sin(u/.18*Math.PI)):0
+  const half=2*Math.floor(w/4)
+  const c=dy<10?'#fff0b4':'#fee399'
+  if(gap){valleeRect(x-half-gap,y,half,2,c);valleeRect(x+gap,y,w-half,2,c)}
+  else valleeRect(x-half,y,w,2,c)
  }
 }
 // Poudreuse arrachée aux crêtes par les rafales : rare, deux ou trois crêtes.
 function valleePowder(name){
- const p=plane(name),[cx,cy]=planeOrigin(p)
+ const p=plane(name)
+ if(!p)return
+ const [cx,cy]=planeOrigin(p)
  for(const [u,v,seed] of p.cretes||[]){
   const period=6.5+seed%3,start=(seed*1.37)%period
   const t=(vTemps-start)%period
@@ -3886,62 +3970,60 @@ function valleePowder(name){
   for(let i=0;i<9;i++){
    const k=t-i*.07
    if(k<0||k>1.1)continue
-   const x=cx+u+Math.round(k*(34+i*5)+i%3),y=cy+v-Math.round(4*Math.sin(k*2.2)-k*k*9)-(i%2)
-   valleeRect(x,y,i%3===0&&k<.5?2:1,1,k<.75?'#f6f3ff':'#d9d3f0')
+   const x=cx+u+2*Math.round((k*(34+i*5)+i%3)/2),y=cy+v-2*Math.round((4*Math.sin(k*2.2)-k*k*9)/2)-2*(i%2)
+   valleeRect(x,y,2,2,k<.75?'#fefefe':'#cdcef9')
   }
  }
 }
-// Volée en migration : elle quitte les doigts quand on atteint l'arche.
+// Oiseaux crème des images : ils partent vers l'est quand on approche, et reviennent
+// à leur place au redémarrage. Le dernier, l'oisillon, bat plus vite.
 function valleeBirds(dt){
- const lac=plane('lac')
- if(!lac)return
- if(!vOiseaux){
-  vOiseaux={vol:false,t:0,list:lac.oiseaux.map(([u,v],i)=>({u,v,i,vu:0,vv:0}))}
- }
- if(!vOiseaux.vol&&px>2380&&py<-150)vOiseaux.vol=true
- if(!vOiseaux.vol)return
- vOiseaux.t+=dt
- for(const b of vOiseaux.list){
-  const d=b.i*.11+(b.i===lac.oiseaux.length-1?.5:0)
-  if(vOiseaux.t<d)continue
-  const k=vOiseaux.t-d,late=b.i===lac.oiseaux.length-1
-  b.vu+=((late?150:138)-b.vu)*(1-Math.exp(-dt*2))
-  b.vv+=((k<1.2?-46:-10+Math.sin(k*1.3+b.i)*6)-b.vv)*(1-Math.exp(-dt*3))
-  b.u+=b.vu*dt;b.v+=b.vv*dt
+ for(const o of vOiseaux){
+  if(!o.vol&&px>o.depart)o.vol=true
+  if(!o.vol)continue
+  o.t+=dt
+  const k=o.t-(o.retard||0)
+  if(k<0)continue
+  o.x+=(o.vite||70)*dt
+  o.y+=(k<1.4?-26:-4+Math.sin(k*1.3+o.u)*5)*dt
  }
 }
 function valleeDrawBirds(){
- if(!vOiseaux)return
- const [cx,cy]=planeOrigin(plane('lac'))
- for(const b of vOiseaux.list){
-  const x=cx+Math.round(b.u),y=cy+Math.round(b.v)
-  if(x<-4||x>wide+4||y<-4||y>VIEW)continue
-  const c='#4a3f7e'
-  if(!vOiseaux.vol){valleeRect(x,y,2,1,c);continue}
-  const late=b.i===vOiseaux.list.length-1
-  const up=Math.floor(vTemps*(late?14:9)+b.i*1.7)%2
-  valleeRect(x,y,1,1,c)
-  if(up){valleeRect(x-2,y-1,2,1,c);valleeRect(x+1,y-1,2,1,c)}
-  else{valleeRect(x-2,y,2,1,c);valleeRect(x+1,y,2,1,c);valleeRect(x-3,y+1,1,1,c);valleeRect(x+3,y+1,1,1,c)}
+ for(const o of vOiseaux){
+  const p=plane(o.plan)
+  if(!p)continue
+  const [cx,cy]=planeOrigin(p)
+  const x=cx+2*Math.round(o.x/2),y=cy+2*Math.round(o.y/2)
+  if(x<-8||x>wide+8||y<-8||y>VIEW+8)continue
+  const C='#fee399',D='#e9b660'
+  const up=!o.vol||Math.floor(vTemps*(o.oisillon?13:8)+o.u)%2
+  if(!o.vol){
+   // posé : corps, tête, bec
+   valleeRect(x-2,y-2,6,2,C);valleeRect(x+2,y-4,2,2,C);valleeRect(x+4,y-4,2,2,D);valleeRect(x-4,y-4,2,2,C)
+   continue
+  }
+  valleeRect(x,y,4,2,C);valleeRect(x+4,y-2,2,2,D)
+  if(up){valleeRect(x-4,y-4,4,2,C);valleeRect(x-2,y-2,2,2,C)}
+  else{valleeRect(x-4,y+2,4,2,C);valleeRect(x-2,y,2,2,C)}
  }
 }
-// Reflet de l'héroïne dans l'eau du plan de jeu : silhouette d'un ton, lignes sautées.
+// Reflet de l'héroïne dans le lagon : silhouette d'un ton, lignes sautées.
 const vMirror=document.createElement('canvas');vMirror.width=160;vMirror.height=112
 const vMirrorCtx=vMirror.getContext('2d')
+function valleeEaux(){return vVides.filter(v=>v.type==='eau')}
 function valleeReflection(ox,oy){
- const water=vEaux.filter(e=>px+40>e.l&&px-40<e.r)
+ const water=valleeEaux().filter(e=>px+40>e.l&&px-40<e.r)
  if(!water.length||py>VDATA.lieu.eau)return
  const m=vMirrorCtx
  m.globalCompositeOperation='source-over';m.clearRect(0,0,160,112)
  m.drawImage(tintedCell(pose,!!furyLeft),0,0)
- m.globalCompositeOperation='source-in';m.fillStyle=plane('jeu')?.miroir||'#1d2766';m.fillRect(0,0,160,112)
+ m.globalCompositeOperation='source-in';m.fillStyle=plane('jeu')?.miroir||'#4f58ad';m.fillRect(0,0,160,112)
  const side=dir,surface=VDATA.lieu.eau,feet=2*surface-py
  g.save()
  g.beginPath()
- for(const e of water)g.rect((ox+e.l)*2,(oy+surface+1)*2,(e.r-e.l)*2,VIEW*2)
+ for(const e of water)g.rect((ox+e.l)*2,(oy+surface+2)*2,(e.r-e.l)*2,VIEW*2)
  g.clip()
  for(let j=0;j<112;j++){
-  // Rangée j du dessin, retournée autour de la surface.
   const row=94-j
   const y=oy+feet+row-1
   if((row+Math.floor(vTemps*3))%3===0)continue
@@ -3959,26 +4041,33 @@ function valleeSplash(ox,oy){
  const k=e.t/.5
  for(let i=0;i<6;i++){
   const a=(i-2.5)*.5,r=Math.round(4+k*18)
-  valleeRect(ox+e.x+Math.round(Math.sin(a)*r),oy+VDATA.lieu.eau-Math.round(Math.cos(a)*r*(1-k)*.9),1,1,'#f4f1fb')
+  valleeRect(ox+e.x+2*Math.round(Math.sin(a)*r/2),oy+VDATA.lieu.eau-2*Math.round(Math.cos(a)*r*(1-k)*.45),2,2,'#f1f4fe')
  }
- valleeRect(ox+e.x-Math.round(4+k*10),oy+VDATA.lieu.eau,Math.round(8+k*20),1,'#f4f1fb')
+ valleeRect(ox+e.x-2*Math.round(2+k*5),oy+VDATA.lieu.eau,2*Math.round(4+k*10),2,'#f1f4fe')
 }
 function valleeFlat(ox,oy){
  // Volumes simples, avant le décor : ciel, eau et blocs en aplats.
- g.fillStyle='#f6b1bd';g.fillRect(0,0,W.width,W.height)
- valleeRect(0,oy+VDATA.lieu.eau,wide,VIEW,'#3b4b94')
- for(const b of blocks)if(b.r+ox>0&&b.l+ox<wide)valleeRect(b.l+ox,b.t+oy,b.r-b.l,b.b-b.t,b.m==='arche'||b.m==='fut'||b.m==='dalle'||b.m==='culee'||b.m==='marche'?'#5a5294':'#283381')
+ g.fillStyle='#8875c2';g.fillRect(0,0,W.width,W.height)
+ for(const v of vVides)if(v.type==='eau')valleeRect(v.l+ox,oy+VDATA.lieu.eau,v.r-v.l,VIEW,'#7a8ee5')
+ for(const b of blocks)if(b.r+ox>0&&b.l+ox<wide)valleeRect(b.l+ox,b.t+oy,b.r-b.l,b.b-b.t,b.m==='fut'?'#574f94':b.m==='main'?'#b08db3':b.m==='glace'?'#f1f4fe':'#213478')
 }
 function valleeRender(){
  renderHud()
  const ox=Math.round(wide/2-cam),oy=Math.round(Math.round(VIEW*V_ANCRE)-base)
  if(VQ.has('volumes')||!vImages.jeu)valleeFlat(ox,oy)
  else{
-  for(const n of ['ciel','loin','chaine','lac'])drawPlane(n)
+  drawPlane('ciel')
+  // Le matin gagne en allant vers le Pont : le ciel violet étoilé laisse place au rose.
+  const m=plane('matin')
+  if(m&&vImages.matin){
+   const [a,b]=m.fondu,t=clamp((cam-a)/(b-a),0,1),k=t*t*(3-2*t)
+   if(k>0){g.globalAlpha=k;drawPlane('matin');g.globalAlpha=1}
+  }
+  for(const n of ['loin','chaine','lac'])drawPlane(n)
   valleeGlints()
-  valleePowder('lac')
+  valleePowder('chaine')
   valleeDrawBirds()
-  drawPlane('digue')
+  drawPlane('coteau')
   drawPlane('jeu')
   valleePowder('jeu')
  }
@@ -3986,12 +4075,12 @@ function valleeRender(){
  const active=blocks.filter(b=>b.r+ox>-40&&b.l+ox<wide+40&&b.t+oy<VIEW+40&&b.b+oy>-40)
  const sols=vSols.filter(b=>b.r+ox>-40&&b.l+ox<wide+40)
  // L'eau masque le corps qui s'enfonce : elle compte comme un mur pour le dessin.
- drawHeroine(ox,oy,[...active,...vEaux.filter(e=>e.r+ox>-40&&e.l+ox<wide+40)],sols,plane('jeu')?.ombre||'#1b2160')
+ const eaux=valleeEaux().map(v=>({l:v.l,r:v.r,t:VDATA.lieu.eau,b:VDATA.lieu.eau+400}))
+ drawHeroine(ox,oy,[...active,...eaux],sols,plane('jeu')?.ombre||'#4f58ad')
  valleeSplash(ox,oy)
- if(vImages.devant&&!VQ.has('volumes'))drawPlane('devant')
  if(vSortie){
   g.globalAlpha=clamp(1-Math.abs(vSortie-.32)/.32,0,1)
-  g.fillStyle=plane('ciel')?.haut||'#f6b1bd';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
+  g.fillStyle=plane('ciel')?.haut||'#8875c2';g.fillRect(0,0,W.width,W.height);g.globalAlpha=1
  }
  renderHints()
 }
@@ -4045,11 +4134,16 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
  if(VUES[(VQ.get('vue')||'').toUpperCase()])vue=VQ.get('vue').toUpperCase()
  valleeResize()
  valleeCapture(vCapture)
- // La simulation reste celle du moteur ; seuls le lieu, la caméra et le rendu changent.
+ // La simulation reste celle du moteur ; le lieu, la caméra, le rendu et le pas
+ // sur la neige non plate sont propres à la vallée.
  greyReset=resetRoom
  resetRoom=valleeReset
  $('reset').onclick=()=>{valleeReset();$('reset').blur()}
  bossTick=scarabTick=faucheTick=bastionTick=()=>{}
+ vBaseMoveX=moveX
+ moveX=valleeMoveX
+ // Plafond : seulement un dessous de rocher au-dessus des pieds (pas la neige qui monte à côté).
+ overhead=(x=px,margin=0)=>blocks.some(b=>x+HALF+margin>b.l&&x-HALF-margin<b.r&&py>b.t&&py-BODY<b.b&&b.b<=py-V_PAS)
  const baseTick=tick
  tick=dt=>valleeTick(dt,baseTick)
  const baseFrame=impactFrame
@@ -4071,7 +4165,7 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
  }
  valleeLabel()
  // Accès pour les essais et les captures.
- window.vallee={placer:(x,y,face=1)=>{valleePlace(x,y,face,false);for(let i=0;i<240*3;i++)tick(1/240)},vue:v=>valleeVue(v),geler:on=>{vGel=on},etat:()=>({vue,px,py,cam,base,look,wide,VIEW,facteur:vFacteur,mode,pose}),pret:()=>Object.keys(vImages).length===Object.keys(VDATA.images).length}
+ window.vallee={placer:(x,y,face=1)=>{valleePlace(x,y,face,false);for(let i=0;i<240*3;i++)tick(1/240)},vue:v=>valleeVue(v),geler:on=>{vGel=on},etat:()=>({vue,px,py,cam,base,look,wide,VIEW,facteur:vFacteur,mode,pose,ground}),pret:()=>Object.keys(vImages).length===Object.keys(VDATA.images).length}
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
 const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true}),tiles=$('tiles'),seek=$('seek'),tabs=[...$('tabs').children].filter(b=>b.id!=='solo')

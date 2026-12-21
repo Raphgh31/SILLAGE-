@@ -3,7 +3,8 @@
 Servir output sur le port 3000 (python -m http.server 3000 -d output), puis, depuis work :
     python vallee/captures.py
 Écrit vallee/captures/<serie>-<vue>.png (fenêtre 1920 × 1080, même taille d'affichage),
-<serie>-<vue>-grille.png (canvas interne : 2 points par pixel de l'héroïne) et <serie>.png (planche).
+<serie>-<vue>-grille.png (canvas interne : 2 points par pixel de l'héroïne), <serie>.png (planche A, B, C)
+et, pour les trois tableaux, <serie>-comparaison.png (l'image de référence au-dessus de la vue B).
 """
 import os
 from pathlib import Path
@@ -13,15 +14,20 @@ from playwright.sync_api import sync_playwright
 ICI = Path(__file__).resolve().parent / 'captures'
 URL = os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?vallee&capture'
 SERIES = {
-    # En plein saut entre deux fûts, la réception suivante en vue.
-    'deplacement': '''()=>{vallee.placer(1890,-212,1);axis=1
-      for(let i=0;i<14;i++)tick(1/240)
+    # Les trois tableaux, d'après les images de Raph : l'héroïne à sa place dans l'image, la caméra
+    # centrée sur l'image (vue B = l'image entière), même instant figé dans A, B et C.
+    'arche': '''()=>{vallee.placer(126,-204,1);vallee.geler(true);cam=340}''',
+    'lagon': '''()=>{vallee.placer(622,-152,1);vallee.geler(true);cam=850}''',
+    'pont': '''()=>{vallee.placer(1800,-278,1);vallee.geler(true);cam=1720}''',
+    # En plein saut d'une plaque de glace à l'autre : la réception suivante reste en vue.
+    'deplacement': '''()=>{vallee.placer(900,-128,1);axis=1
+      for(let i=0;i<20;i++)tick(1/240)
       keys.add('Space');jumpPress()
       for(let i=0;i<70;i++)tick(1/240)
       keys.clear();axis=0;vallee.geler(true)}''',
-    # Le belvédère : la main entière, le soleil derrière l'index.
-    'main': '''()=>{vallee.placer(2950,-224,1);vallee.geler(true)}''',
 }
+# Image de référence comparée à la vue B (même taille d'affichage).
+REFERENCES = {'arche': 'Arche', 'lagon': 'Lagon', 'pont': 'Pont'}
 VUES = {'A': (640, 360), 'B': (720, 405), 'C': (960, 540)}
 
 ICI.mkdir(exist_ok=True)
@@ -32,6 +38,7 @@ with sync_playwright() as pw:
     p.wait_for_function('window.vallee&&vallee.pret()')
     for serie, prep in SERIES.items():
         p.evaluate('vallee.geler(false)')
+        p.evaluate('resetRoom()')
         p.evaluate(prep)
         etat = None
         for v in VUES:
@@ -60,4 +67,15 @@ with sync_playwright() as pw:
             planche.paste(im, (0, y + bande))
             y += im.height + bande
         planche.save(ICI / f'{serie}.png')
+        if serie in REFERENCES:
+            ref = Image.open(ICI.parents[2] / 'references' / 'vallee' / f'{REFERENCES[serie]}.png').convert('RGB')
+            ref = ref.resize((w, round(ref.height * w / ref.width)), Image.NEAREST)
+            jeu = Image.open(ICI / f'{serie}-B.png').convert('RGB')
+            comp = Image.new('RGB', (w, ref.height + jeu.height + bande * 2), (20, 22, 38))
+            d = ImageDraw.Draw(comp)
+            d.text((14, 6), f'Référence · {REFERENCES[serie]}.png', fill=(240, 236, 250), font=police)
+            comp.paste(ref, (0, bande))
+            d.text((14, ref.height + bande + 6), 'Jeu · vue B (720 × 405), même taille d\'affichage', fill=(240, 236, 250), font=police)
+            comp.paste(jeu, (0, ref.height + bande * 2))
+            comp.save(ICI / f'{serie}-comparaison.png')
     b.close()

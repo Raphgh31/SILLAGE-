@@ -11,24 +11,29 @@ TRAVERSEE = r'''(sens)=>{
  vallee.geler(true)
  // Un joueur simple : course tenue, saut maintenu aux bords, direction réglée en vol.
  const plan=sens>0
-  ?[[1036,1300],[1786,1918],[1946,2078],[2106,2238],[2266,2470],[3528,3740],[3790,3990],[4050,4260]]
-  :[[4172,3990],[3930,3740],[3690,3460],[2390,2238],[2206,2078],[2046,1918],[1886,1758],[1210,1000]]
- if(sens>0)vallee.placer(150,0,1)
- else vallee.placer(4520,-56,-1)
+  ?[[398,470],[650,700],[726,910],[952,1060],[1110,1205],[1222,1380],[1556,1650]]
+  :[[1628,1540],[1352,1208],[1184,1070],[1024,910],[864,680],[206,110]]
+ if(sens>0)vallee.placer(110,-210,1)
+ else vallee.placer(2000,-310,-1)
  let t=0,i=0,cible=null,chutes=0
  axis=sens
  while(t<60*240){
   if(ground&&cible!==null&&mode!=='air'){cible=null;keys.delete('Space')}
   if(ground&&i<plan.length&&(sens>0?px>=plan[i][0]:px<=plan[i][0])){
    cible=plan[i++][1];keys.add('Space');jumpPress()
+  }else if(ground&&cible===null&&blocks.some(b=>{
+    const x=sens>0?b.l-px:px-b.r
+    return x>=HALF-2&&x<HALF+10&&b.t<py-V_PAS&&b.t>py-70})){
+   // Une marche de neige trop haute pour la monter en marchant : on la saute.
+   cible=px+sens*48;keys.add('Space');jumpPress()
   }
   if(cible!==null&&!ground)axis=Math.abs(cible-px)>10?Math.sign(cible-px):0
   else axis=sens
   const x0=px
   tick(1/240);t++
   if((px-x0)*sens<-40)chutes++
-  if(sens>0&&px>4600)break
-  if(sens<0&&px<200)break
+  if(sens>0&&px>2045)break
+  if(sens<0&&px<150)break
  }
  axis=0;keys.clear()
  return {px,py,t:t/240,mode,chutes}
@@ -44,31 +49,54 @@ with sync_playwright() as pw:
     p.wait_for_function('window.vallee&&vallee.pret()')
     # 1. Traversée complète dans les deux sens, sur la physique du moteur.
     aller = p.evaluate(TRAVERSEE, 1)
-    assert aller['px'] > 4600 and aller['t'] < 30 and not aller['chutes'], aller
+    assert aller['px'] > 2045 and aller['t'] < 30 and not aller['chutes'], aller
     print('aller', aller)
     retour = p.evaluate(TRAVERSEE, -1)
-    assert retour['px'] < 200 and retour['t'] < 30 and not retour['chutes'], retour
+    assert retour['px'] < 150 and retour['t'] < 30 and not retour['chutes'], retour
     print('retour', retour)
-    # 2. Chute dans l'anse : reprise immédiate sur la rive quittée, dans le même sens.
+    # 2. Chute dans le lagon : reprise immédiate sur le dernier appui sûr (la plaque de glace).
     r = p.evaluate('''()=>{
-     vallee.placer(1040,-56,1);axis=1
+     vallee.placer(910,-128,1);axis=1
      let tomb=false,prev=px
      for(let i=0;i<240*3;i++){tick(1/240);if(px<prev-5){tomb=true;axis=0};prev=px}
      return {px,py,ground,mode,tomb}
     }''')
-    assert r['tomb'] and 900 < r['px'] < 1060 and r['py'] == -56 and r['ground'], r
+    assert r['tomb'] and 860 < r['px'] < 966 and r['py'] < -118 and r['ground'], r
     print('chute et reprise', r)
+    # 2 bis. Sol non plat : on monte le dos de la main-pont en marchant, et on le redescend.
+    r = p.evaluate('''()=>{
+     vallee.placer(1660,-186,1);axis=1
+     let air=0
+     for(let i=0;i<240*2.2&&px<2000;i++){tick(1/240);if(!ground)air++}
+     const haut={px,py,air}
+     axis=-1;air=0
+     for(let i=0;i<240*2.2&&px>1700;i++){tick(1/240);if(!ground)air++}
+     axis=0
+     return {haut,bas:{px,py,air}}
+    }''')
+    assert r['haut']['px'] >= 2000 and r['haut']['py'] <= -308 and r['haut']['air'] < 30, r
+    assert r['bas']['px'] <= 1700 and r['bas']['air'] < 30, r
+    print('main-pont praticable', r)
+    # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
+    r = p.evaluate('''()=>{
+     vallee.placer(2000,-310,1);axis=1
+     for(let i=0;i<240*1.5;i++)tick(1/240)
+     axis=0
+     return {px,py}
+    }''')
+    assert abs(r['px'] - 110) < 30, r
+    print('sortie', r)
     # 3. Cadrages : même monde, même état, ancrage relatif conservé, en plein saut.
     r = p.evaluate('''()=>{
-     vallee.placer(2075,-232,1);axis=1
+     vallee.placer(1420,-200,1);axis=1
      for(let i=0;i<60;i++)tick(1/240)
      keys.add('Space');jumpPress()
      for(let i=0;i<50;i++)tick(1/240)
      const out=[]
      for(const v of ['A','C','B','A','B']){
-      const before={px,py,vx,vy,pose,age,mode,rel:(cam-px)/wide,relY:(base-py)/VIEW}
+      const before={px,py,vx,vy,pose,age,mode,rel:(cam-px)/wide,relY:base}
       vallee.vue(v)
-      const after={px,py,vx,vy,pose,age,mode,rel:(cam-px)/wide,relY:(base-py)/VIEW}
+      const after={px,py,vx,vy,pose,age,mode,rel:(cam-px)/wide,relY:base}
       for(const k of ['px','py','vx','vy','pose','age','mode'])if(before[k]!==after[k])throw Error(v+' '+k)
       if(Math.abs(before.rel-after.rel)>1e-9||Math.abs(before.relY-after.relY)>1e-9)throw Error('ancrage '+v)
       if(W.width!==wide*2||W.height!==VIEW*2)throw Error('grille '+v)
@@ -81,7 +109,7 @@ with sync_playwright() as pw:
     print('cadrages', r)
     # 4. Gel : la simulation s'arrête, la pose reste strictement identique entre les vues.
     r = p.evaluate('''async()=>{
-     vallee.geler(false);vallee.placer(1300,-56,1);axis=0
+     vallee.geler(false);vallee.placer(600,-156,1);axis=0
      vallee.geler(true)
      const a=JSON.stringify(vallee.etat())
      await new Promise(r=>setTimeout(r,300))
@@ -92,7 +120,7 @@ with sync_playwright() as pw:
     print('gel stable')
     # 4 bis. Redémarrage (R) : retour au départ, cadrage gardé.
     r = p.evaluate('''()=>{vallee.geler(false);vallee.vue('C');resetRoom();return vallee.etat()}''')
-    assert r['vue'] == 'C' and r['px'] == 150 and r['wide'] == 960, r
+    assert r['vue'] == 'C' and r['px'] == 110 and r['wide'] == 960, r
     # 4 ter. Manette : croix haut et bas changent de vue, sans toucher au mouvement.
     r = p.evaluate('''()=>{
      const seq=[]
@@ -108,10 +136,10 @@ with sync_playwright() as pw:
     print('manette', r['seq'])
     # 4 quater. Parallaxe en course : chaque plan avance dans un seul sens, sans aller-retour.
     r = p.evaluate('''()=>{
-     vallee.geler(true);vallee.vue('B');vallee.placer(160,0,1);axis=1
+     vallee.geler(true);vallee.vue('B');vallee.placer(-100,-200,1);axis=1
      const names=Object.keys(VDATA.plans),last={},dir={},bad=[]
-     // De la grève au bord de l'anse (voltige comprise), sans chute.
-     for(let f=0;f<150;f++){
+     // De la première falaise au pied de la marche aux stalactites (chute, fond du vallon, pente).
+     for(let f=0;f<92;f++){
       for(let i=0;i<4;i++)tick(1/240)
       for(const n of names){
        const [x]=planeOrigin(VDATA.plans[n])

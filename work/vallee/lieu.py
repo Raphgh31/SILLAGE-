@@ -1,106 +1,254 @@
-"""Vallée des Dormeurs · géométrie du prototype (source unique du jeu et du peintre).
+"""Vallée des Dormeurs · géométrie du prototype, V3 (source unique du jeu et du peintre).
 
-Coordonnées en pixels de l'héroïne. x vers la droite, y vers le bas ; y = 0 est
-le niveau de la grève, les hauteurs sont négatives. Un bloc est un rectangle
-plein : son bord visible est exactement sa collision.
+Le sol jouable est recopié des trois images de Raph (references/vallee) : chaque falaise, rive, plaque
+de glace et la main-pont sont des pièces découpées au pixel près (vallee/extraire.py), posées comme dans
+leur image (un pixel dessiné = 2 pixels de l'héroïne). Le dessus de chaque pièce est sa collision, colonne
+par colonne : le bord visible est exactement le bord où l'on marche, corniches de neige comprises.
 
-Écrit `vallee.json`, lu par `peindre.py` et intégré au jeu par `build.py`.
+Coordonnées en pixels de l'héroïne, y vers le bas. Les trois tableaux se suivent : Arche, Lagon, Pont.
 """
 import json
-import math
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 ICI = Path(__file__).resolve().parent
-EAU = 20            # surface de l'eau du plan de jeu
-FOND = 640          # bas des masses rocheuses
-ARCHE = (2440, 2700)  # ouverture de l'arche au-dessus du chenal
-PONT = -224         # dessus du tablier, du belvédère et des culées
+ELEM = ICI / 'elements'
+FOND = 640
 
-# (gauche, droite, dessus, matière). Matières : schiste, dalle, fut, culee, marche, galet.
-TERRAIN = [
-    (-1000, -260, -330, 'schiste'),  # falaise de départ en gradins, limite gauche :
-    (-260, -120, -264, 'schiste'),   # 200 px au plus bas, hors de portée du saut
-    (-120, 40, -200, 'schiste'),     # et de la prise de corniche
-    (40, 700, 0, 'galet'),           # la grève
-    (700, 1060, -56, 'schiste'),     # première strate (voltige en course)
-    (1200, 1460, -56, 'schiste'),    # après la première anse
-    (1460, 1640, -112, 'schiste'),   # seconde strate
-    (1640, 2380, -112, 'dalle'),     # parvis dallé de la colonnade
-    (2380, ARCHE[0], PONT, 'culee'),  # culée gauche
-    (ARCHE[1], 2760, PONT, 'culee'),  # culée droite
-    (2760, 3120, PONT, 'schiste'),   # belvédère, le pin plié
-    (3120, 3200, -168, 'marche'),    # marches rongées : 56 px, voltige au retour
-    (3200, 3280, -112, 'marche'),
-    (3280, 3360, -56, 'marche'),
-    (3360, 3540, 0, 'galet'),        # rive, lèvre de glace
-    (3680, 3800, -16, 'galet'),      # pierres de gué : larges, un saut bref ou complet
-    (3920, 4060, -40, 'galet'),      # depuis le bord y retombe sans viser au pixel
-    (4160, 4420, 0, 'galet'),        # grève de sortie, empreintes
-    (4420, 4540, -56, 'schiste'),    # entrée du col
-    (4540, 5600, -112, 'schiste'),   # le col, au-delà de la sortie
+# Place de chaque image dans le monde : x et y du pixel (0, 0) de l'image sur grille (360 × 203).
+ARCHE = (-20, -496)
+ARCHE_DROITE = (-230, -496)     # la falaise de droite de l'Arche, rapprochée de 210 px (vallon continu)
+LAGON = (490, -490)
+PONT = (1360, -542)
+EAU = LAGON[1] + 2 * 185        # surface du lagon (y du monde)
+
+# Pièces du sol : (élément, (x, y) du monde où tombe le pixel (0, 0) de son image, options).
+PIECES = [
+    ('sol-arche-gauche', ARCHE, {}),
+    ('sol-arche-droite', ARCHE_DROITE, {'prolonge': 13}),   # le fond du vallon rejoint la pente de gauche
+    ('sol-lagon-rive', LAGON, {}),
+    # Plaques de glace : posées sur l'eau, entre la rive et la falaise du Pont.
+    ('plaque-moyenne', (860, EAU - 8), {'flotte': True}),
+    ('plaque-grande', (1020, EAU - 8), {'flotte': True}),
+    ('plaque-petite', (1180, EAU - 6), {'flotte': True}),
+    ('sol-pont-gauche', PONT, {'bord_gauche': True}),
+    ('sol-pont-milieu', PONT, {}),
+    ('sol-pont-droite', PONT, {}),
+    ('main-pont', PONT, {'main': True}),
 ]
-# Fûts brisés posés sur le parvis : petit, moyen, grand, moyen, comme quatre doigts.
-FUTS = [(1716, 1800, -168), (1876, 1960, -212), (2036, 2120, -232), (2196, 2280, -200)]
-# Chenaux et anses : l'eau du plan de jeu. Une chute y ramène sur la rive quittée.
-EAUX = [(1060, 1200), (ARCHE[0], ARCHE[1]), (3540, 3680), (3800, 3920), (4060, 4160)]
-DEPART = 150
-SORTIE = 4660       # passé ce point, la traversée recommence (fondu bref)
-DECOR = (-1000, 5700)   # étendue peinte du plan de jeu
+# Décors recopiés à leur place dans leur image (au-dessus du sol, sans collision).
+DECORS = [('buisson', LAGON), ('arbre-pont', PONT)]
+# Fonds recopiés tels quels, derrière le sol : la paroi aux trois pins, bord gauche du monde.
+FONDS = [('paroi-arche', ARCHE)]
+
+# Masses peintes par code, dans le style des images : la paroi lavande à gauche (limite du monde) et la
+# falaise où plonge l'avant-bras du géant, qui mène à la sortie.
+FIN_MAIN = PONT[0] + 720
+MASSES = [
+    (-700, ARCHE[0], -440, 'paroi'),      # mur invisible : le bord gauche de l'image est le bord du monde
+    (FIN_MAIN, 3200, None, 'falaise'),     # dessus : la hauteur du poignet
+]
+DEPART = (110, -202)
+SORTIE = FIN_MAIN - 40          # on quitte la vallée par le haut de l'avant-bras, au bord de l'image
+DECOR = (-700, 3200)
+# Bords du monde visibles : du bord gauche de l'Arche au bord droit du Pont, rien au-delà.
+CAMERA = (ARCHE[0], FIN_MAIN)
+
+# Rail de la caméra : hauteur placée à 70 % de l'écran, selon x seulement (aucun mouvement vertical
+# pendant un saut). Réglé pour retrouver le cadrage de chaque image en vue B.
+RAIL = [(-700, -214), (380, -214), (700, -206), (1300, -206), (1520, -252), (1900, -268), (2150, -292),
+        (3200, -292)]
 
 
-def intrados(x):
-    """Dessous de l'arche (y) au-dessus du chenal : demi-ellipse posée sur l'eau."""
-    a = (ARCHE[1] - ARCHE[0]) / 2
-    c = ARCHE[0] + a
-    u = min(1, abs(x - c) / a)
-    clef = PONT + 34
-    return EAU - (EAU - clef) * math.sqrt(1 - u * u)
+def couleurs_decor(rgb):
+    """Herbes dorées et stalactites turquoise : du décor, pas du sol."""
+    r, g, b = (rgb[..., k].astype(int) for k in range(3))
+    herbe = (r > 200) & (g > 150) & (b < 175)
+    glacon = (g > 160) & (b > 160) & (r < 120)
+    return herbe | glacon
+
+
+def masque_sol(rgba):
+    """Pixels où l'on marche : ni herbe, ni stalactite, ni tige (couleur chaude, ou trait de moins de
+    trois pixels de large qui dépasse de la neige)."""
+    rgb = rgba[..., :3].astype(int)
+    chaud = rgb[..., 0] > rgb[..., 2] + 10
+    m = (rgba[..., 3] > 0) & ~couleurs_decor(rgba[..., :3]) & ~chaud
+    g = np.pad(m, ((0, 0), (2, 2)))
+    trio = g[:, :-4] & g[:, 1:-3] & g[:, 2:-2]          # m[x-2..x]
+    centre = g[:, 1:-3] & g[:, 2:-2] & g[:, 3:-1]       # m[x-1..x+1]
+    droite = g[:, 2:-2] & g[:, 3:-1] & g[:, 4:]         # m[x..x+2]
+    return m & (trio | centre | droite)
+
+
+def element(nom):
+    return np.array(Image.open(ELEM / f'{nom}.png').convert('RGBA'))
+
+
+def origine(nom):
+    return json.loads((ELEM / 'elements.json').read_text())[nom]['origine']
+
+
+def arrondi_gauche(rgba, n=10):
+    """Bord gauche d'une pièce coupée par le cadre de l'image : la neige s'arrondit, la roche suit."""
+    h, w, _ = rgba.shape
+    out = np.zeros((h, w + n, 4), np.uint8)
+    out[:, n:] = rgba
+    col0 = rgba[:, 0]
+    t0 = np.nonzero(col0[:, 3])[0].min()
+    for k in range(n):
+        x = n - 1 - k                      # de l'intérieur vers l'extérieur
+        chute = (k + 1) ** 2 // 6
+        out[t0 + chute:, x] = col0[t0:h - chute]
+    return out
+
+
+def adoucir(rgba, creux=2, profond=6, trou=3):
+    """Sol propre à la marche, sans trahir l'image : un creux d'une ou deux colonnes dans la neige
+    (moins de `profond` pixels) est comblé à la hauteur du plus bas de ses deux bords, en recopiant la
+    colonne voisine ; les petits jours entre la neige et la roche sont bouchés. Les vraies marches
+    restent : on les saute, comme dans l'image."""
+    img = rgba.copy()
+    h, w, _ = img.shape
+    sol = masque_sol(img)
+    t = np.array([np.nonzero(sol[:, i])[0].min() if sol[:, i].any() else h for i in range(w)])
+    for i in range(1, w - 1):
+        for n in range(1, creux + 1):
+            if i + n >= w:
+                break
+            g, d = t[i - 1], t[i + n]
+            bord = max(g, d)                                  # le plus bas des deux bords
+            fond = t[i:i + n].min()
+            if fond > bord and fond - bord <= profond and g < h and d < h:
+                src = i - 1 if g == bord else i + n
+                for k in range(i, i + n):
+                    for r in range(bord, t[k]):
+                        if img[r, k, 3] == 0:
+                            img[r, k] = img[r, src]
+                    t[k] = bord
+                break
+    # Jours sous la neige : un vide court entre deux pixels pleins d'une même colonne.
+    for i in range(w):
+        plein = np.nonzero(img[:, i, 3])[0]
+        for r0, r1 in zip(plein, plein[1:]):
+            if 1 < r1 - r0 <= trou + 1:
+                img[r0 + 1:r1, i] = img[r1, i]
+    return img
+
+
+def placements():
+    """(nom, image RGBA, x, y du coin haut gauche dans le monde, options)."""
+    out = []
+    for nom, (fx, fy), opt in PIECES:
+        img = element(nom)
+        gx, gy = origine(nom)
+        if opt.get('flotte'):
+            out.append((nom, img, fx, fy, opt))
+            continue
+        if not opt.get('main'):
+            img = adoucir(img)
+        if opt.get('prolonge'):
+            # La falaise continue vers la gauche, sous le versant aux pins (sa première colonne, répétée).
+            n = opt['prolonge']
+            img = np.concatenate([np.repeat(img[:, :1], n, 1), img], 1)
+            gx -= n
+        if opt.get('bord_gauche'):
+            img = arrondi_gauche(img)
+            gx -= 10
+        out.append((nom, img, fx + 2 * gx, fy + 2 * gy, opt))
+    return out
+
+
+def colonnes():
+    """x → (dessus, dessous, matière), par colonnes de 2 px."""
+    cols = {}
+
+    def poser(x, t, b, m):
+        if x in cols:
+            t0, b0, m0 = cols[x]
+            if t0 <= t:
+                cols[x] = (t0, max(b0, b), m0)
+                return
+            b = max(b, b0)
+        cols[x] = (t, b, m)
+
+    for nom, img, x0, y0, opt in placements():
+        sol = masque_sol(img)
+        h, w = sol.shape
+        for i in range(w):
+            ys = np.nonzero(sol[:, i])[0]
+            if not len(ys):
+                continue
+            top = ys.min()
+            fin = top
+            while fin + 1 < h and sol[fin + 1, i]:
+                fin += 1
+            if opt.get('flotte'):
+                b = y0 + 2 * (fin + 1)
+            elif opt.get('main'):
+                b = y0 + 2 * (ys.max() + 1)
+            elif ys.max() + 1 >= h:
+                b = FOND
+            else:
+                b = y0 + 2 * (fin + 1)       # corniche : seule la neige déborde
+            m = 'main' if opt.get('main') else 'glace' if opt.get('flotte') else 'falaise'
+            poser(int(x0 + 2 * i), int(y0 + 2 * top), int(b), m)
+    poignet = cols[FIN_MAIN - 2][0]
+    for l, r, top, m in MASSES:
+        t = poignet if top is None else top
+        for x in range(l, r, 2):
+            poser(x, t, FOND, m)
+    return cols
 
 
 def blocs():
-    out = []
-    for l, r, t, m in TERRAIN:
-        out.append({'l': l, 'r': r, 't': t, 'b': FOND, 'm': m})
-    for l, r, t in FUTS:
-        out.append({'l': l, 'r': r, 't': t, 'b': -112, 'm': 'fut'})
-    # Tablier en colonnes de 2 px : la marche d'escalier du dessous est celle qu'on voit.
-    for x in range(ARCHE[0], ARCHE[1], 2):
-        bas = math.floor(max(intrados(x), intrados(x + 2)))
-        bas = min(bas, EAU)
-        out.append({'l': x, 'r': x + 2, 't': PONT, 'b': bas, 'm': 'arche'})
+    out, cur = [], None
+    cols = colonnes()
+    for x in sorted(cols):
+        t, b, m = cols[x]
+        if cur and cur['r'] == x and cur['t'] == t and cur['b'] == b and cur['m'] == m:
+            cur['r'] = x + 2
+        else:
+            cur = {'l': x, 'r': x + 2, 't': t, 'b': b, 'm': m}
+            out.append(cur)
     return out
 
 
-def rives():
-    """Pour chaque eau : point de reprise à gauche et à droite (x, dessus)."""
-    terrain = [(l, r, t) for l, r, t, _ in TERRAIN]
-    out = []
-    for l, r in EAUX:
-        g = max((b for b in terrain if b[1] <= l + 1), key=lambda b: b[1])
-        d = min((b for b in terrain if b[0] >= r - 1), key=lambda b: b[0])
-        out.append({'l': l, 'r': r, 'gauche': [g[1] - 30, g[2]], 'droite': [d[0] + 30, d[2]]})
+def vides():
+    """L'eau du lagon et le gouffre du Pont : une chute y ramène sur le dernier appui sûr."""
+    cols = colonnes()
+    plein = sorted(x for x, (t, b, m) in cols.items() if b >= FOND - 1)
+    rive = max(x for x in plein if x < 1000) + 2
+    pont_g = min(x for x in plein if x > 1000)
+    gouffre_g = max(x for x in plein if pont_g <= x < PONT[0] + 230) + 2
+    gouffre_d = min(x for x in plein if x > gouffre_g)
+
+    def sol(x):
+        return min(cols[c][0] for c in range(x - 18, x + 18, 2) if c in cols)
+    out = [{'l': rive, 'r': pont_g, 'type': 'eau', 'limite': EAU + 28},
+           {'l': gouffre_g, 'r': gouffre_d, 'type': 'gouffre', 'limite': PONT[1] + 2 * 203 - 40}]
+    for v in out:
+        v['gauche'] = [v['l'] - 24, sol(v['l'] - 24)]
+        v['droite'] = [v['r'] + 24, sol(v['r'] + 24)]
     return out
 
 
-# Plans du décor : (fx, fy), facteurs de parallaxe (1 = plan de jeu). À l'écran,
-# x = centre + u - cam·fx et y = ancre + v - base·fy. La parallaxe verticale des
-# plans lointains est plus faible : la digue garde ainsi la paume cachée quand on
-# grimpe sur les fûts, et le fond bouge peu pendant les sauts.
+# Plans du décor : (fx, fy, grain). Les plans du fond sont au grain des références.
 PLANS = {
-    'ciel': (0.03, 0.02), 'loin': (0.08, 0.05), 'chaine': (0.16, 0.10), 'lac': (0.40, 0.30),
-    'digue': (0.72, 0.34), 'jeu': (1.0, 1.0), 'devant': (1.28, 1.15),
+    'ciel': (0.02, 0.01, 2), 'loin': (0.05, 0.04, 2), 'chaine': (0.10, 0.08, 2), 'lac': (0.60, 0.20, 2),
+    'coteau': (0.75, 0.50, 2), 'jeu': (1.0, 1.0, 1),
 }
-CAMERA = (-300, 4950)     # étendue du centre de la caméra, toutes vues confondues
 
 
 def donnees():
-    return {
-        'blocs': blocs(), 'eaux': rives(), 'eau': EAU, 'depart': DEPART, 'sortie': SORTIE,
-        'decor': DECOR, 'plans': PLANS, 'camera': CAMERA,
-    }
+    return {'blocs': blocs(), 'vides': vides(), 'eau': EAU, 'depart': list(DEPART), 'sortie': SORTIE,
+            'decor': list(DECOR), 'camera': list(CAMERA), 'rail': RAIL,
+            'plans': {k: {'fx': v[0], 'fy': v[1], 'grain': v[2]} for k, v in PLANS.items()}}
 
 
 if __name__ == '__main__':
     d = donnees()
     (ICI / 'vallee.json').write_text(json.dumps(d, separators=(',', ':')))
-    print(len(d['blocs']), 'blocs,', len(d['eaux']), 'eaux')
+    print(len(d['blocs']), 'blocs ;', [(v['type'], v['l'], v['r'], v['gauche'], v['droite']) for v in d['vides']])

@@ -1,0 +1,182 @@
+{
+ "main-lagon": {
+  "origine": [
+   163,
+   86
+  ],
+  "taille": [
+   177,
+   77
+  ]
+ },
+ "main-pont": {
+  "origine": [
+   162,
+   107
+  ],
+  "taille": [
+   198,
+   76
+  ]
+ },
+ "pin-1": {
+  "origine": [
+   2,
+   36
+  ],
+  "taille": [
+   32,
+   34
+  ]
+ },
+ "pin-2": {
+  "origine": [
+   26,
+   72
+  ],
+  "taille": [
+   22,
+   26
+  ]
+ },
+ "pin-3": {
+  "origine": [
+   4,
+   96
+  ],
+  "taille": [
+   18,
+   22
+  ]
+ },
+ "buisson": {
+  "origine": [
+   14,
+   112
+  ],
+  "taille": [
+   28,
+   32
+  ]
+ },
+ "arbre-pont": {
+  "origine": [
+   10,
+   122
+  ],
+  "taille": [
+   56,
+   49
+  ]
+ },
+ "arche-loin": {
+  "origine": [
+   231,
+   120
+  ],
+  "taille": [
+   16,
+   12
+  ]
+ },
+ "sol-arche-gauche": {
+  "origine": [
+   0,
+   143
+  ],
+  "taille": [
+   123,
+   60
+  ]
+ },
+ "sol-arche-droite": {
+  "origine": [
+   241,
+   166
+  ],
+  "taille": [
+   119,
+   37
+  ]
+ },
+ "paroi-arche": {
+  "origine": [
+   0,
+   41
+  ],
+  "taille": [
+   48,
+   106
+  ]
+ },
+ "sol-lagon-rive": {
+  "origine": [
+   0,
+   162
+  ],
+  "taille": [
+   123,
+   41
+  ]
+ },
+ "sol-pont-gauche": {
+  "origine": [
+   0,
+   163
+  ],
+  "taille": [
+   103,
+   40
+  ]
+ },
+ "sol-pont-milieu": {
+  "origine": [
+   124,
+   151
+  ],
+  "taille": [
+   169,
+   52
+  ]
+ },
+ "sol-pont-droite": {
+  "origine": [
+   286,
+   155
+  ],
+  "taille": [
+   74,
+   48
+  ]
+ },
+ "plaque-grande": {
+  "origine": [
+   311,
+   181
+  ],
+  "taille": [
+   49,
+   13
+  ]
+ },
+ "plaque-moyenne": {
+  "origine": [
+   185,
+   186
+  ],
+  "taille": [
+   45,
+   9
+  ]
+ },
+ "plaque-petite": {
+  "origine": [
+   145,
+   178
+  ],
+  "taille": [
+   23,
+   4
+  ]
+ }
+}
