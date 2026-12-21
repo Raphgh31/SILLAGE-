@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · V6. Peinture hors ligne à la résolution de jeu.
+"""Vallée des Dormeurs · V7. Peinture hors ligne à la résolution de jeu.
 
 Les coordonnées de chaque plan sont celles de la caméra multipliées par sa
 parallaxe. Les tracés restent entiers, même sur les volumes éclairés en 3D.
@@ -72,8 +72,8 @@ class Plan:
 
 
 def ciel():
-    p = Plan('ciel', -520, -430, 680, 190)
-    y, x = np.mgrid[-430:190, -520:680]
+    p = Plan('ciel', -560, -430, 680, 270)
+    y, x = np.mgrid[-430:270, -560:680]
     n = bruit(x/120, y/72, 1) + .36*bruit(x/40, y/26, 2)
     nuages = bruit((x+.4*y)/128, y/16, 3) + .4*bruit(x/36, y/6, 4)
     lumiere = np.exp(-((x-130)/211)**2-((y+154)/190)**2)
@@ -86,8 +86,8 @@ def ciel():
 def chaine(nom, sommets, base, distance, seed):
     """Crête et versants. Chaque rangée descend la pente, les ravines divergent.
     L'orientation des facettes décide où le givre tient."""
-    p = Plan(nom, -520, -450, sommets[-1][0], 200)
-    y, x = np.mgrid[p.t:200, p.l:sommets[-1][0]]
+    p = Plan(nom, -520, -450, sommets[-1][0], 275)
+    y, x = np.mgrid[p.t:275, p.l:sommets[-1][0]]
     u = x + .24*y + 19*bruit(x/86, y/130, seed)
     relief = np.zeros_like(u)
     for i, pas in enumerate((74, 32, 15, 7, 3)):
@@ -261,6 +261,13 @@ def vestiges():
     cable(p,'#587491',(113,-191),(203,-266),51)
     cable(p,'#7990a9',(113,-189),(203,-266),62)
     cable(p,'#69829d',(393,-190),(574,-308),63)
+    # Haubans de la clef suspendue et anneaux d'ancrage.
+    for a,b in [((197,-266),(232,-279)),((239,-281),(281,-277))]:
+        for j in (0,5):
+            cable(p,'#556e8f',(a[0],a[1]+j),(b[0],b[1]+j),6)
+        for u,v in (a,b):
+            p.boite('#415b79',u-2,v-2,5,10)
+            p.boite('#d7e5f4',u-1,v-1,2,3)
     # Pendeloques sous les segments brisés.
     for a,h in [(211,34),(224,15),(239,49),(290,23),(301,43),(327,16)]:
         u,v = x+127*math.cos(math.radians(a)),y+127*math.sin(math.radians(a))
@@ -322,10 +329,15 @@ def mineral(p, l, r, t, h, graine, brume=0, neige=True, avant=False):
     grain = bruit(x/3,y/4,graine+2)
     bord = dev*.48 + faille
     retrait = np.minimum(y*.6, 8+z*13)
+    # En pied de falaise, garder de la place pour les deux arêtes au lieu
+    # de couper une paroi exactement à la limite du rectangle du plan.
+    bord = bord*.44 if neige else 7*np.sin(z*7+graine)+faille
+    retrait = np.minimum(w*.26,retrait)
     zone = (x>=retrait+bord) & (x<w-retrait+bord)
     if neige:
-        zone |= y<11
-        if l in (168,412,2520,3050):
+        zone |= y<3
+        zone |= ((x>=y*y/28)&(x<w-y*y/28)) & (y<14)
+        if l in (168,412,2080,2520,3050):
             zone |= x<w*.3
         if r in (168,412,2520,3050):
             zone |= x>w*.7
@@ -335,6 +347,8 @@ def mineral(p, l, r, t, h, graine, brume=0, neige=True, avant=False):
         # Les sommets non jouables s'effondrent latéralement en talus.
         pente = (x/w if graine%2 else 1-x/w)
         zone &= y>10+(.23 if avant else .52)*w*pente**2+faille
+        if not avant:
+            zone &= y>8+38*(1-pente)**5+faille
     lumiere = np.full((h,w), .13)
     givre = np.zeros_like(lumiere)
     # Chaque dalle a une lèvre courbe puis un long pan dans l'ombre.
@@ -367,9 +381,14 @@ def mineral(p, l, r, t, h, graine, brume=0, neige=True, avant=False):
     a = melange(rgb(sombre),rgb('#677c9a'),np.round(lumiere*11)/11)
     a = melange(a, rgb('#fcfdff'), np.round(givre*8)/8)
     if brume:
-        a = melange(a,rgb('#d7e5f4'),brume+(1-brume)*z**1.5)
+        a = melange(a,rgb('#dce9f5'),brume+(1-brume)*np.minimum(1,z*1.35)**1.5)
+    elif not avant:
+        # Le fond des ravins se fond dans l'air du col.
+        a = melange(a,rgb('#c6d6e5'),np.maximum(0,(y-144)/205)**1.6*.59)
     im = Image.fromarray(a.astype('uint8'))
     im.putalpha(Image.fromarray(zone.astype('uint8')*255))
+    if brume:
+        im.putalpha(Image.fromarray((zone*255*np.clip((.97-z)*3,0,1)).astype('uint8')))
     p.coller(im,l,t)
     if not neige:
         return
@@ -385,9 +404,9 @@ def mineral(p, l, r, t, h, graine, brume=0, neige=True, avant=False):
 def coteau():
     p = Plan('coteau',-520,-620,3520,190)
     for i,(l,r,t) in enumerate([(-145,48,-351),(33,158,-142),(327,492,-136),
-            (407,499,-145),(1075,1226,-199),(1160,1343,-164),(1545,1780,-205),
-            (1704,1899,-290),(1871,1985,-247),(2010,2200,-168),(2240,2470,-216),
-            (2310,2450,-295),(2547,2680,-196),(2693,2800,-237),(2970,3200,-372)]):
+            (399,469,-113),(1075,1226,-199),(1160,1343,-164),(1579,1742,-165),
+            (1704,1899,-290),(1856,1979,-202),(2010,2200,-168),(2240,2470,-216),
+            (2320,2480,-249),(2547,2680,-196),(2693,2800,-237),(2970,3200,-372)]):
         mineral(p,l,r,t,75-t,70+i,.34+.06*(i%3),False)
     p.sauver()
 
@@ -429,12 +448,13 @@ BALISES = []
 
 def jeu():
     p = Plan('jeu', -80,-760,3900,100)
-    for i,c in enumerate(lieu.plateformes()):
-        if c['style'] in ('roc','gris'):
-            mineral(p,c['l'],c['r'],c['t'],270,311+i)
-    for c in lieu.plateformes():
-        if c['style'] in ('roc','gris'):
-            corniche(p,c['l'],c['r'],c['t'])
+    roches = [b for b in lieu.plateformes() if b['style'] in ('roc','gris')]
+    for i,c in enumerate(roches):
+        # Un éperon sous les doigts prolonge la rive jusqu'au contact.
+        r = 1686 if c['r']==1660 else c['r']
+        mineral(p,c['l'],r,c['t'],361,311+i)
+    for c in roches:
+        corniche(p,c['l'],c['r'],c['t'])
     for b in lieu.blocs():
         if b['m']=='glace':
             x,y,w = b['l'],b['t'],b['r']-b['l']
@@ -445,11 +465,11 @@ def jeu():
                 p.boite('#b4dde9',u,y+4,1,R.randint(1,6))
     mains(p)
     R.seed(86)
-    for x,y,h,d in [(22,-212,119,-1),(368,-142,58,1),(1410,-216,96,1),(2888,-302,52,-1)]:
+    for x,y,h,d in [(43,-212,103,-1),(338,-142,54,1),(1410,-216,96,1),(2888,-302,52,-1)]:
         arbre(p,x,y,h,d)
     for x,y,h,g in [(151,-212,44,0),(444,-166,48,1),(704,-166,35,0),
                      (1378,-216,34,0),(1542,-216,54,1),(2266,-334,42,0),
-                     (2424,-302,46,1),(3135,-346,36,0),(3637,-334,85,1)]:
+                     (2424,-302,46,1),(3135,-346,36,0),(3575,-334,48,1)]:
         balise(p,x,y,h,g)
     # Rive oblique en retrait de la surface jouable du lagon.
     p.forme('#8598b1',[(630,-166),(650,-174),(677,-179),(685,-186),
@@ -474,82 +494,130 @@ def avant():
                                 (1391,1547,-151),(2066,2282,-248),(2824,3100,-236),
                                 (3058,3188,-274),(3470,3800,-261)]):
         mineral(p,l,r,t,220,425+i,0,False,True)
+        masque = p.im.getchannel('A')
         aretes(p,l,t+32,r-l,87,560+i)
+        p.im.putalpha(masque)
+    # Les dernières rangées entrent dans la brume au lieu d'une coupe droite.
+    a = np.array(p.im)
+    y = np.arange(p.t,100)[:,None]
+    voile = np.clip((y+166)/114,0,1)
+    a[:,:,3] = a[:,:,3]*(1-voile**2)
+    p.im.paste(Image.fromarray(a))
     p.sauver()
 
 
 def sculpture(p, axe, seed, ombre=0):
-    """Section variable le long d'un axe articulé (x, y, rayon). L'incidence
-    de la lumière suit le volume, y compris au pli de chaque phalange."""
+    """Modelé d'un doigt ou d'un bras. La section se resserre entre les
+    jointures. Les plans de lumière suivent la courbe de chaque phalange."""
     l = min(x-r for x,y,r in axe)-3
     t = min(y-r for x,y,r in axe)-3
     y,x = np.mgrid[t:max(y+r for x,y,r in axe)+4,l:max(x+r for x,y,r in axe)+4]
     d = np.full(x.shape, 4.)
     nx,ny = np.zeros_like(d),np.zeros_like(d)
-    f = bruit(x/9,y/12,seed) + .36*bruit(x/3,y/4,seed+7)
+    f = bruit(x/12,y/17,seed)*.69 + .26*bruit(x/4,y/5,seed+7)
     for (a,b,r),(u,v,s) in zip(axe,axe[1:]):
-        k = np.clip(((x-a)*(u-a)+(y-b)*(v-b))/((u-a)**2+(v-b)**2),0,1)
+        # Point de tangence sur une section conique à rayon variable.
+        dx,dy,dr = u-a,v-b,s-r
+        dot = (x-a)*dx+(y-b)*dy
+        div = r*(dx*dx+dy*dy)+dr*dot
+        k = np.clip((r*dot+dr*((x-a)**2+(y-b)**2))/np.maximum(div,1),0,1)
         for q in (k,0,1):
-            dx = (x-a-q*(u-a))/(r+(s-r)*q)
-            dy = (y-b-q*(v-b))/(r+(s-r)*q)
-            m = dx**2+dy**2
+            rx = (x-a-q*dx)/(r+dr*q)
+            ry = (y-b-q*dy)/(r+dr*q)
+            m = rx**2+ry**2
             hit = m<d
-            nx[hit], ny[hit], d[hit] = dx[hit], dy[hit], m[hit]
+            nx[hit], ny[hit], d[hit] = rx[hit], ry[hit], m[hit]
     nz = np.sqrt(np.maximum(0,1-d))
-    light = .23+.31*nz-.26*nx-.5*ny+f*.115-ombre
-    a = melange(rgb('#182437'),rgb('#7385a0'),np.round(light*8)/8)
-    neige = np.clip((-ny-.58)*3.2+f*.51,0,1)
-    a = melange(a,rgb('#f9fcff'),np.round(neige*4)/4)
+    light = .12+.43*nz-.28*nx-.5*ny+f*.08-ombre
+    a = melange(rgb('#182437'),rgb('#8499b4'),np.round(light*9)/9)
+    neige = np.clip((-ny-.75)*5.2+f*.53,0,1) if seed not in (62,65,87,88) else np.zeros_like(d)
+    a = melange(a,rgb('#f9fcff'),np.round(neige*5)/5)
     im = Image.fromarray(a.astype('uint8'))
-    im.putalpha(Image.fromarray((d<1+.044*f).astype('uint8')*255))
+    im.putalpha(Image.fromarray((d<1+.025*f).astype('uint8')*255))
     p.coller(im,l,t)
 
 
+def manteau(p,style):
+    """Une seule congère par main, sans découpe verticale entre les appuis."""
+    debut,fin = lieu.PROFILS[style][0][0],lieu.PROFILS[style][-1][0]
+    for x in range(debut,fin):
+        y = lieu.neige(style,x-x%2)
+        ep = 8+2.6*math.sin(x/16)+1.4*math.cos(x/6)+.6*math.sin(x*.77)
+        bord = min(x-debut,fin-1-x)
+        if style=='main':
+            bord=x-debut
+        h = max(1,min(round(ep),2+bord))
+        joint=0
+        while joint<42 and not p.im.getpixel((x-p.l,y+joint-p.t))[3]:
+            joint+=1
+        assert joint<42,(x,y)
+        p.boite('#7187a6',x,y,1,max(h+1,joint+1))
+        p.boite('#b7c9df',x,y,1,h)
+        p.boite('#e0ecf7',x,y,1,round(.65*h))
+        p.boite('#f9fdff',x,y,1,max(1,round(.38*h)))
+
+
 def mains(p):
-    # Dos de la main : les phalanges s'accrochent au promontoire.
+    # Dos de la main. Le petit doigt s'enroule sous les autres. Le pouce
+    # opposé s'écarte au premier plan, sous la masse du métacarpe.
+    rive = p.im.crop((2080-p.l,-335-p.t,2170-p.l,-205-p.t))
+    axes = [
+        [(1751,-168,7),(1763,-172,9),(1770,-193,10),(1792,-216,12),(1820,-229,14),(1848,-244,20)],
+        [(1661,-210,7),(1677,-210,9),(1704,-222,11),(1716,-226,11),(1751,-236,14),(1816,-251,17),(1857,-254,18)],
+        [(2109,-273,57),(2064,-267,52),(2014,-258,47),(1980,-257,43),(1950,-255,44),
+         (1900,-250,48),(1860,-247,47),(1829,-246,40),(1804,-245,28)],
+        [(1675,-201,8),(1690,-202,10),(1718,-223,12),(1758,-244,13),(1768,-245,15),
+         (1801,-255,15),(1839,-259,19),(1864,-257,17)],
+        [(1705,-183,8),(1719,-188,10),(1736,-213,12),(1773,-233,14),(1784,-240,16),
+         (1829,-250,15),(1867,-251,17)],
+        [(1927,-241,28),(1910,-227,26),(1886,-217,20),(1861,-197,15),
+         (1850,-192,14),(1828,-188,11),(1812,-177,9)]
+    ]
+    for i,axe in enumerate(axes):
+        sculpture(p,axe,60+i,.21 if i<2 else 0)
+    # Tendons qui s'évasent depuis le poignet, plis et ongles.
+    for u,v in [(1790,-266),(1794,-253),(1790,-236)]:
+        p.forme('#657b97',[(u,v),(u+29,v-9),(1934,-275),(u+41,v-4)])
+        p.forme('#849bb5',[(u,v),(u+29,v-9),(u+57,v-10),(u+25,v-6)])
+    for x,y in [(1672,-204),(1701,-185),(1810,-179)]:
+        p.forme('#899bb1',[(x-2,y+2),(x+3,y-3),(x+11,y-4),(x+10,y),(x+3,y+3)])
+    for x,y in [(1715,-219),(1736,-210),(1774,-231),(1851,-188)]:
+        p.trait('#344660',[(x-4,y-5),(x+2,y-2),(x+4,y+2)])
+    # Le bracelet épouse le poignet, sa courbe s'interrompt sous la neige.
+    for x,w,c in [(1973,15,'#1c2b43'),(1972,8,'#445670'),(1968,2,'#93a9bf'),(1975,2,'#bc604a'),(1987,3,'#334961')]:
+        p.trait(c,[(x,-298),(x+9,-284),(x+15,-265),(x+17,-245),(x+14,-224),(x+9,-215)],w)
+    manteau(p,'main')
+    # Le bras disparaît sous les strates de la rive droite. Leur découpe
+    # existante évite une ligne verticale au raccord.
+    y,x = np.mgrid[:rive.height,:rive.width]
+    seuil = 32-19*np.sin(y/36)+bruit(x/7,y/11,19)*3
+    cache = np.asarray(rive)[:,:,3].copy()
+    cache[x<seuil] = 0
+    p.im.paste(rive,(2080-p.l,-335-p.t),Image.fromarray(cache))
+    p.forme('#c1d0e3',[(2067,-329),(2080,-334),(2136,-334),(2110,-327),(2097,-321)])
+    p.trait('#f6fcff',[(2069,-332),(2077,-334),(2136,-334)],2)
+
+    # Paume du col vue de trois quarts. Les doigts convergent à la base,
+    # les deux plus éloignés se replient vers le creux de la main.
     for i,axe in enumerate([
-        [(1666,-219,10),(1697,-246,14),(1754,-262,19),(1800,-249,26)],
-        [(1855,-255,37),(1811,-245,34),(1755,-225,19),(1727,-185,15),(1711,-179,11)],
-        [(2090,-276,52),(2020,-258,56),(1955,-251,50),(1895,-240,61),(1847,-243,52),(1809,-245,33)],
-        [(1680,-209,11),(1715,-247,14),(1753,-253,18),(1810,-263,21),(1854,-250,26)],
-        [(1704,-199,10),(1726,-236,14),(1776,-254,18),(1811,-260,20),(1855,-256,24)],
-        [(1736,-190,10),(1749,-227,14),(1798,-248,17),(1851,-254,20)],
-        [(1940,-232,32),(1890,-210,26),(1869,-184,18),(1839,-173,14),(1823,-161,11)]
+        [(2681,-307,17),(2657,-330,13),(2635,-348,10),(2623,-366,9),(2624,-380,7),(2631,-389,5)],
+        [(2692,-311,18),(2669,-354,13),(2659,-389,11),(2663,-406,10),(2672,-420,8),(2685,-426,6)],
+        [(2698,-317,17),(2687,-359,14),(2690,-396,12),(2701,-419,11),(2717,-437,9),(2733,-442,7)],
+        [(2725,-309,18),(2731,-355,14),(2748,-383,12),(2766,-398,10),(2784,-400,8),(2793,-395,6)],
+        [(2642,16,67),(2665,-87,56),(2685,-168,43),(2697,-214,36),(2701,-244,32),
+         (2703,-262,35),(2700,-285,45),(2692,-306,40),(2719,-307,36)],
+        [(2702,-272,19),(2725,-285,24),(2751,-296,17),(2766,-314,13),(2775,-335,11),(2788,-344,8)]
     ]):
-        sculpture(p,axe,60+i,.2 if i<2 else 0)
-    # Bracelet fracturé, rainure d'émail
-    for x,w,c in [(1975,13,'#212f44'),(1975,5,'#8196b0'),(1972,1,'#e1eff8'),(1987,3,'#334961')]:
-        p.trait(c,[(x,-303),(x+18,-277),(x+23,-239),(x+17,-208)],w)
-    # La main du col : auriculaire replié derrière l'annulaire, pouce vers l'est.
-    for i,axe in enumerate([
-        [(2724,-305,21),(2747,-345,15),(2759,-376,12),(2776,-388,10),(2784,-385,7)],
-        [(2711,-303,23),(2713,-365,15),(2722,-410,13),(2740,-429,10),(2753,-431,8)],
-        [(2688,-311,19),(2678,-371,16),(2685,-414,14),(2699,-436,10),(2711,-442,8)],
-        [(2683,-307,17),(2653,-343,14),(2643,-377,12),(2649,-399,9),(2658,-407,7)],
-        [(2695,-89,46),(2701,-212,39),(2707,-266,36),(2708,-291,48),(2692,-311,31),(2731,-305,29)],
-        [(2725,-280,29),(2755,-293,18),(2774,-317,15),(2791,-325,10)]
-    ]):
-        sculpture(p,axe,83+i,.18 if i<2 else 0)
-    for y,c,w in [(-245,'#1c2a43',15),(-250,'#8fa5c0',3),(-244,'#b55b48',2),(-235,'#19263d',3)]:
-        p.trait(c,[(2665,y),(2690,y+7),(2722,y+7),(2741,y+3)],w)
-    # La lèvre étroite de la paume repose dans le creux des doigts.
-    p.forme('#768aa5',[(2665,-332),(2759,-332),(2744,-314),(2676,-311)])
-    # Les dépôts suivent au pixel près les terrasses de collision.
-    for b in lieu.plateformes():
-        if b['style'] not in ('neige','paume'):
-            continue
-        x,y,w = b['l'],b['t'],b['r']-b['l']
-        for i in range(w):
-            h = int(9+4*math.sin((x+i)/13)+R.uniform(-1,1))
-            # La face de la congère descend seulement jusqu'à la pierre.
-            joint = 0
-            while joint<39 and not p.im.getpixel((x+i-p.l,y+joint-p.t))[3]:
-                joint += 1
-            if joint:
-                p.boite('#9badc6',x+i,y,1,joint+1)
-            p.boite('#788ba7',x+i,y,1,h+R.randint(1,5))
-            p.boite('#adbed6',x+i,y,1,h)
-            p.boite('#f5faff',x+i,y,1,3+h//4)
+        sculpture(p,axe,83+i,[.16,.11,.04,0,0,.01][i])
+    # Saillie du pouce et plis du creux de la paume.
+    p.forme('#33465f',[(2663,-306),(2681,-294),(2709,-293),(2690,-290),(2676,-293)])
+    p.forme('#6c829b',[(2660,-311),(2679,-301),(2700,-300),(2680,-298)])
+    p.trait('#364b62',[(2734,-309),(2711,-297),(2701,-284),(2697,-269)],2)
+    for x,y in [(2661,-391),(2691,-397),(2747,-382),(2769,-324)]:
+        p.trait('#374b63',[(x-5,y),(x,y+3),(x+7,y+3)])
+    for y,c,w in [(-233,'#1b2b42',16),(-237,'#7289a3',4),(-234,'#ad5442',2),(-221,'#21314b',3)]:
+        p.trait(c,[(2668,y-2),(2680,y+3),(2699,y+6),(2715,y+5),(2729,y)],w)
+    manteau(p,'paume')
 
 
 def construire():
@@ -558,11 +626,11 @@ def construire():
     ciel()
     chaine('loin',[(-520,-124),(-150,-196),(-72,-253),(20,-148),(106,-202),
                    (161,-110),(265,-242),(319,-150),(426,-205),(510,-125),
-                   (560,-258),(710,-123),(995,-185)],200,.65,71)
+                   (560,-258),(710,-123),(995,-185)],275,.65,71)
     chaine('chaine',[(-520,-150),(-154,-197),(-44,-95),(45,-160),(134,-76),
                      (235,-161),(302,-108),(377,-132),(445,-118),(594,-243),
                      (742,-112),(799,-188),(872,-125),(976,-144),(1105,-119),
-                     (1192,-191),(1318,-122),(1540,-211)],200,.50,26)
+                     (1192,-191),(1318,-122),(1540,-211)],275,.50,26)
     vestiges()
     coteau()
     jeu()

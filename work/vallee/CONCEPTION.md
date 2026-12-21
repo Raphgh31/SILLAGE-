@@ -1,9 +1,25 @@
-# Vallée des Dormeurs · prototype `?vallee` (V6)
+# Vallée des Dormeurs · prototype `?vallee` (V7)
 
-Première sous-zone jouable de Sillage, d'après les trois images de Raph (`references/vallee/` :
-Arche, Lagon, Pont), avec trois cadrages comparables à tout moment (A 640 × 360, B 720 × 405,
-C 960 × 540). Point d'entrée : `index.html?vallee` (options : `&vue=A|B|C`, `&capture`, `&entier`,
-`&volumes`). La V1 (colonnade) et la V2 (mains posées sur l'ancien parcours) restent dans l'historique Git.
+## V7 · La traversée des mains
+
+Ouvrir `index.html?vallee`. Les touches 1, 2 et 3 affichent 896 × 504, 960 × 540 ou 1088 × 612
+pixels du monde. Le cadrage B est celui de départ. Le canvas a la même grille que les sprites et les
+sept plans. Le navigateur agrandit la scène par un facteur entier en pixels physiques, centré avec
+des bandes si nécessaire. Sur un écran trop petit pour du 1:1, la scène est réduite pour rester entière.
+La touche E permet de comparer avec le remplissage de la fenêtre.
+
+La caméra ne dépend plus de la vitesse ou de la direction. Le centre suit x sauf aux deux limites
+du niveau. Une seule hauteur permet de voir le lagon et le sommet du saut au col. Les cadrages ont
+été élargis pour couvrir cette amplitude sans correction verticale.
+
+Les points de `lieu.PROFILS` définissent le dos de la main et la paume. Une interpolation cubique
+produit les altitudes communes à la peinture et aux collisions. La neige moulée rejoint la roche
+à −220 et −334. Les vrais vides entre les rochers restent à sauter. `checkvallee.py` vérifie les
+deux sens de marche sans quitter le sol sur chacune des mains.
+
+Le dash (I) conserve ses phases d'accélération et de freinage. Depuis le repos et à direction neutre,
+il parcourt 287,6 pixels au sol et environ 210 en l'air. Sous Fury, ces portées passent à 327,6 et 246,1.
+Les changements sont activés exclusivement dans `valleeInit`.
 
 ## V6 · Les carillons du col
 

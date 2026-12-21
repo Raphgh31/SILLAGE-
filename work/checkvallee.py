@@ -23,7 +23,9 @@ TRAVERSEE = r'''(sens)=>{
    cible=plan[i++][1];keys.add('Space');jumpPress()
   }else if(ground&&cible===null&&blocks.some(b=>{
     const x=sens>0?b.l-px:px-b.r
-    return x>=HALF-2&&x<HALF+10&&b.t<py-V_PAS&&b.t>py-70})){
+    if(x<HALF-2||x>=HALF+10||b.t>=py-V_PAS||b.t<=py-70)return false
+    // Sur une pente, mesurer la marche par rapport au tronçon adjacent.
+    return !blocks.some(a=>(sens>0?a.r===b.l:a.l===b.r)&&Math.abs(b.t-a.t)<=V_PAS)})){
    // Une marche de neige trop haute pour la monter en marchant : on la saute.
    cible=px+sens*48;keys.add('Space');jumpPress()
   }
@@ -71,17 +73,17 @@ with sync_playwright() as pw:
     from vallee import lieu
     av = json.loads(open('vallee/plans/plans.json').read())['avant']
     alpha = np.array(Image.open('vallee/plans/avant.png'))[..., 3] > 0
+    monde = p.evaluate('VDATA.lieu.blocs')
     for c in lieu.plateformes():
-        # (aux deux bouts, la lèvre de neige d'une marche plus haute peut déborder : on n'y tient pas debout)
-        for x in range(c['l'] + 3, c['r'] - 3):
+        for x in range(c['l'], c['r']):
             col = alpha[:, x - av['u']]
             ys = np.nonzero(col)[0]
             # Rien du premier plan au-dessus du bord où l'on marche (la neige peut en être le bord).
             haut = ys[ys + av['v'] >= c['t'] - 40]
             assert not len(haut) or haut[0] + av['v'] >= c['t'], (c, x, haut[0] + av['v'])
-        hauts = {b['t'] for b in p.evaluate('VDATA.lieu.blocs') if c['l'] <= b['l'] < c['r']}
+        hauts = {b['t'] for b in monde if b['r'] > c['l'] and b['l'] < c['r']}
         assert hauts == {c['t']}, (c, hauts)
-    print('corniches plates, pieds visibles :', len(lieu.plateformes()))
+    print('tronçons vérifiés, pieds visibles :', len(lieu.plateformes()))
     # Les appuis physiques sont tous peints, jusqu'aux deux bords des plaques.
     jeu = json.loads(open('vallee/plans/plans.json').read())['jeu']
     solide = np.array(Image.open('vallee/plans/jeu.png'))[..., 3]
@@ -104,6 +106,49 @@ with sync_playwright() as pw:
       }
     }''')
     print('appuis peints et décor animé dans les trois cadrages')
+    # Les deux mains se parcourent en continu, sans saut dans un sens ou
+    # dans l'autre. Le cadre suit x sans dériver en hauteur ni après l'arrêt.
+    passage = p.evaluate('''()=>{
+      const out=[]
+      for(const [x,y,fin] of [[1623,-220,2120],[2120,-334,1623],[2671,-330,2751],[2751,-332,2671]]){
+        const sens=Math.sign(fin-x)
+        vallee.placer(x,y,sens)
+        axis=sens
+        const hauteur=base
+        let n=0,pas=0
+        while((fin-px)*sens>0&&n++<600){
+          const avant=py
+          tick(1/240)
+          pas=Math.max(pas,Math.abs(py-avant))
+          if(!ground||cam!==px||base!==hauteur||look!==0)throw Error('rupture à '+px)
+        }
+        axis=0
+        if(n>=600||pas>2)throw Error('pente '+x+' à '+px+' pas '+pas)
+        out.push([x,fin,pas])
+      }
+      return out
+    }''')
+    print('mains sans saut, caméra fixe en hauteur',passage)
+    # Départ immobile, stick neutre. Le freinage et la glisse font partie
+    # de la portée. Mesure sur la pente pour contrôler aussi les contacts.
+    portees = p.evaluate('''()=>{
+      const out=[]
+      for(const air of [false,true])for(const fury of [0,5]){
+        vallee.placer(2160,-334,-1)
+        if(air){keys.add('Space');jumpPress();for(let i=0;i<80;i++)tick(1/240)}
+        const x=px
+        furyLeft=fury
+        pressAir()
+        for(let i=0;i<72;i++)tick(1/240)
+        keys.clear()
+        if(ground===air)throw Error('appui après dash')
+        out.push(x-px)
+      }
+      furyLeft=0
+      return out
+    }''')
+    assert all(abs(d-cible)<.01 for d,cible in zip(portees,[287.6,327.6,209.875,246.1])), portees
+    print('dash sol et air, normal et Fury', [round(d,2) for d in portees])
     # 2 ter. Sortie : en haut de l'avant-bras, au bord du Pont, fondu puis retour au départ.
     r = p.evaluate('''()=>{
      vallee.placer(VDATA.lieu.sortie-40,-334,1);axis=1
@@ -144,7 +189,7 @@ with sync_playwright() as pw:
       const after={px,py,vx,vy,pose,age,mode,rel:(cam-px)/wide,relY:base}
       for(const k of ['px','py','vx','vy','pose','age','mode'])if(before[k]!==after[k])throw Error(v+' '+k)
       if(Math.abs(before.rel-after.rel)>1e-9||Math.abs(before.relY-after.relY)>1e-9)throw Error('ancrage '+v)
-      if(W.width!==wide*2||W.height!==VIEW*2)throw Error('grille '+v)
+      if(W.width!==wide||W.height!==VIEW)throw Error('grille '+v)
       out.push([v,wide,VIEW,W.width,W.height])
       for(let i=0;i<12;i++)tick(1/240)
      }
@@ -165,7 +210,7 @@ with sync_playwright() as pw:
     print('gel stable')
     # 4 bis. Redémarrage (R) : retour au départ, cadrage gardé.
     r = p.evaluate('''()=>{vallee.geler(false);vallee.vue('C');resetRoom();return vallee.etat()}''')
-    assert r['vue'] == 'C' and r['px'] == 110 and r['wide'] == 960, r
+    assert r['vue'] == 'C' and r['px'] == 110 and r['wide'] == 1088, r
     # 4 ter. Manette : croix haut et bas changent de vue, sans toucher au mouvement.
     r = p.evaluate('''()=>{
      const seq=[]
@@ -205,14 +250,30 @@ with sync_playwright() as pw:
     for (w, h) in [(1280, 720), (1920, 1080), (1366, 768), (1000, 1000), (390, 844)]:
         p.set_viewport_size({'width': w, 'height': h})
         p.wait_for_timeout(80)
-        for v, (vw, vh) in {'A': (640, 360), 'B': (720, 405), 'C': (960, 540)}.items():
+        for v, (vw, vh) in {'A': (896, 504), 'B': (960, 540), 'C': (1088, 612)}.items():
             e = p.evaluate(f'vallee.vue("{v}"),vallee.etat()')
             assert (e['wide'], e['VIEW']) == (vw, vh), e
             box = p.locator('#world').bounding_box()
+            if w>=vw and h>=vh:
+                assert e['facteur']==int(e['facteur']) and e['facteur']>=1,e
+                assert box['width']==vw*e['facteur'] and box['height']==vh*e['facteur'],box
             ratio = box['width'] / box['height']
             assert abs(ratio - 16 / 9) < .01, (w, h, v, box)
             assert box['width'] <= w + .5 and box['height'] <= h + .5, (w, h, v, box)
-        print('fenêtre', w, h, 'facteur B', round(p.evaluate('vallee.etat().facteur'), 3))
+        print('fenêtre', w, h, 'facteur C', round(p.evaluate('vallee.etat().facteur'), 3))
+    # Cas où la largeur CSS est fractionnaire, mais chaque pixel du jeu
+    # doit quand même occuper exactement deux lignes et deux colonnes.
+    import io
+    dpr = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1.5)
+    dpr.goto(URL + '&capture&vue=A')
+    dpr.wait_for_function('window.vallee&&vallee.pret()')
+    dpr.evaluate("vallee.geler(true);vallee.placer(1770,-274,1);valleeRender()")
+    capture = np.asarray(Image.open(io.BytesIO(dpr.screenshot())))
+    pixels = capture[36:1044,64:1856]
+    assert pixels.shape[:2] == (1008,1792)
+    assert np.array_equal(pixels,pixels[::2,::2].repeat(2,0).repeat(2,1))
+    print("Grille à 150 % : chaque pixel occupe 2 × 2 points physiques.")
+    dpr.close()
     assert not errors, errors
     browser.close()
 print('Vallée : tous les contrôles ont réussi.')

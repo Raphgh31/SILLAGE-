@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · parcours de la V5 conservé pour le décor de la V6.
+"""Vallée des Dormeurs · V7, relief et plans du décor.
 
 Les pièces extraites des images de Raph servent de gabarits pour les collisions.
 Le peintre dessine les corniches et les plaques à ces hauteurs, en pixels de
@@ -55,8 +55,8 @@ CORNICHES = [
     (168, 412, 'roc'),            # le fond du vallon
     (412, 736, 'roc'),            # la marche aux stalactites et la corniche du Lagon, jusqu'à l'eau
     (1346, 1566, 'roc'),          # Pont : la falaise à l'arbre tordu
-    (1608, 1698, 'roc'),          # au pied des doigts
-    (1698, FIN_MAIN, 'main'),        # le dos de la main : terrasses de neige plates, découpées seules
+    (1608, 1660, 'gris', -220),          # au pied des doigts
+    (1660, FIN_MAIN, 'main'),        # le dos de la main : pente de neige continue
     # Le col du blizzard (seconde sous-zone, d'après la référence en blizzard) : de la roche, plus d'eau.
     # Dessus donnés à la main : rien n'est peint devant ces corniches au-dessus de leur bord.
     (FIN_MAIN, 2300, 'gris', -334),   # l'épaule de roche où plonge l'avant-bras
@@ -69,9 +69,31 @@ CORNICHES = [
     (3452, None, 'gris', -334),       # jusqu'au bout du monde : la sortie
 ]
 FIN_MONDE = FIN_MAIN + 1660
-# La main tendue : coin haut gauche de son image dans le monde ; sa paume enneigée est une corniche.
-MAIN_TENDUE = (2600, -480)
-PENTE_TERRASSE = 14     # une terrasse couvre au plus 14 px de montée de la main : sa neige reste peu épaisse
+# Les mêmes profils servent à la peinture et aux collisions. Une colonne
+# mesure deux pixels. Les extrémités rejoignent exactement les deux rives.
+PROFILS = {
+    'main': [(1660,-220),(1672,-222),(1706,-241),(1748,-263),(1788,-277),
+             (1832,-296),(1860,-302),(1904,-305),(1956,-310),(1990,-311),
+             (2044,-327),(2074,-334),(2080,-334)],
+    'paume': [(2664,-326),(2674,-330),(2694,-333),(2716,-332),
+              (2736,-334),(2750,-332),(2760,-329)],
+}
+
+
+def neige(style, x):
+    """Interpolation cubique, tangente commune aux points de raccord."""
+    pts = PROFILS[style]
+    for i, ((a,b),(c,d)) in enumerate(zip(pts,pts[1:])):
+        if x <= c:
+            u,v = pts[max(0,i-1)]
+            w,h = pts[min(len(pts)-1,i+2)]
+            t = (x-a)/(c-a)
+            m = (d-v)/(c-u) if i else 0
+            n = (h-b)/(w-a) if i+2<len(pts) else 0
+            return round(b+(d-b)*t*t*(3-2*t)+(c-a)*t*(1-t)*(m*(1-t)-n*t))
+    return pts[-1][1]
+
+
 MARGE = 4
 MASSES = [
     (-700, ARCHE[0], -440, 'paroi'),      # mur invisible : le bord gauche de l'image est le bord du monde
@@ -83,9 +105,8 @@ DECOR = (-700, FIN_MONDE + 600)
 # Bords du monde visibles : du bord gauche de l'Arche au bord droit du Pont, rien au-delà.
 CAMERA = (ARCHE[0], FIN_MONDE)
 
-# Rail de la caméra : hauteur placée à 70 % de l'écran, par paliers (un par grand tableau), rejoints en
-# douceur au-dessus de l'eau. Aucun mouvement vertical pendant un saut ni d'une corniche à l'autre.
-RAIL = [(-700, -212), (1240, -212), (1460, -258), (2060, -258), (2280, -306), (FIN_MONDE + 600, -306)]
+# Hauteur fixe de la caméra, commune aux trois cadrages.
+HAUTEUR = -296
 
 
 def couleurs_decor(rgb):
@@ -225,7 +246,7 @@ def profil():
 
 
 def plateformes():
-    """Les corniches jouables : dessus plat, au-dessus du relief dessiné (falaise devant, ou main dessous)."""
+    """Corniches et rampes décomposées en tronçons horizontaux."""
     prof = profil()
     out = []
 
@@ -238,29 +259,16 @@ def plateformes():
         if style == 'gris':
             out.append({'l': l, 'r': r, 't': fixe[0], 'style': style})
             continue
-        if style == 'paume':
-            import mains
-            hx, hy = MAIN_TENDUE
-            out.append({'l': l, 'r': r, 't': hy + mains.PLATEAU_TENDUE[2], 'style': style})
+        if style in PROFILS:
+            for x in range(l, r, 2):
+                t = neige(style, x)
+                if out and out[-1]['style']==style and out[-1]['t']==t:
+                    out[-1]['r'] = x+2
+                else:
+                    out.append(dict(l=x, r=x+2, t=t, style=style))
             continue
-        if style != 'main':
-            top = min(dessus(l, r)) - MARGE
-            out.append({'l': l, 'r': r, 't': int(top - top % 2), 'style': style})
-            continue
-        # Le dos de la main monte : on le couvre de terrasses de neige plates, chacune assez courte pour
-        # que la neige reste mince ; d'une terrasse à l'autre, une marche de 8 px au plus (on la monte en
-        # marchant).
-        x = l
-        while x < r:
-            w = 24
-            while x + w < r and dessus(x, x + w + 2) and \
-                    max(dessus(x, x + w + 2)) - min(dessus(x, x + w + 2)) <= PENTE_TERRASSE:
-                w += 2
-            seg = dessus(x, min(r, x + w)) or [out[-1]['t'] + MARGE]
-            top = min(seg) - MARGE
-            fin = r if not dessus(x + w, r) else x + w
-            out.append({'l': x, 'r': fin, 't': int(top - top % 2), 'style': 'neige'})
-            x = fin
+        top = min(dessus(l, r)) - MARGE
+        out.append(dict(l=l, r=r, t=int(top-top%2), style=style))
     return out
 
 
@@ -325,7 +333,7 @@ PLANS = {
 
 def donnees():
     return {'blocs': blocs(), 'vides': vides(), 'filet': filet(), 'eau': EAU, 'depart': list(DEPART), 'sortie': SORTIE,
-            'decor': list(DECOR), 'camera': list(CAMERA), 'rail': RAIL,
+            'decor': list(DECOR), 'camera': list(CAMERA), 'hauteur': HAUTEUR,
             'plans': {k: {'fx': v[0], 'fy': v[1], 'grain': v[2]} for k, v in PLANS.items()}}
 
 
