@@ -33,12 +33,12 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Fond du menu, étude hors du jeu** (`work/vallee/immensite.py`, `work/vallee/voyageuse.py`, images dans `work/vallee/etudes320/`).
-  Raph préfère **l'aube avec le soleil voilé**, aime aussi l'anneau brisé, juge les bâtiments « très bien ». Dormeur refusé dans ce fond.
-  À faire juger : antennes d'écoute à la place du Dormeur, voyageuse de dos avec cape au vent (pose B ou C), lumière refaite,
-  cinq anneaux brisés (couronne, auréole, fracture, couchant, double). Ensuite : intégrer, animer, replacer le titre.
-  Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
-  détails sur les contours seulement, même objet répété à plusieurs tailles, composition penchée, sol absent.
+- **Menu, étude hors du jeu** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py`, images dans `work/vallee/etudes320/`).
+  Validé : aube, soleil « auréole » (« parfait »), bâtiments, voyageuse de dos. Refusé dans ce fond : Dormeur, Ligne électrique.
+  À faire juger : titre à la place de la Ligne, dont le E passe derrière l'immeuble penché (4 formes en pixels, 4 nettes, 5 couleurs),
+  voyageuse retouchée (cape large, cheveux au vent, 1 px de moins). Antennes d'écoute : pas de remarque de Raph.
+  Ensuite : intégrer, animer, placer les boutons. Principes tirés de ses références : vide très clair et premier plan noir,
+  repère minuscule, masses coupées par le cadre, détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;

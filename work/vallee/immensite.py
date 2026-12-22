@@ -8,6 +8,8 @@ Ce que les références ont en commun, et que cette étude applique :
 
     python vallee/immensite.py dossier        (depuis work/)
 """
+import copy
+import functools
 import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -16,6 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+import titre
 import voyageuse
 from trame import Toile, VIDE, bruit
 
@@ -155,7 +158,7 @@ def epave(t):
     ang = .40
     c, s = math.cos(ang), math.sin(ang)
     y, x = np.mgrid[t.t:t.t+t.h, t.l:t.l+t.w]
-    u, v = (x-262)*c+(y-180)*s, -(x-262)*s+(y-180)*c
+    u, v = (x-267)*c+(y-180)*s, -(x-267)*s+(y-180)*c
     bord = np.repeat(r.integers(-2, 3, 90), 4)[np.clip(v.astype(int)+260, 0, 359)]
     dalle = v.astype(int) % 11 == 0
     m = (u > bord-3*dalle) & (v > -168+5*np.abs(bruit(u/6, 0*u, 4)))
@@ -166,8 +169,8 @@ def epave(t):
     trous = (np.floor(u/9)*7+np.floor(v/11)*13) % 5 == 1
     t.a[m & trous & (u > 6) & (u % 9 > 3) & (v % 11 > 4) & (v % 11 < 9)] = 1
     # Fers à béton : chacun part vraiment d'un plancher.
-    for v0, l, p in ((-154, 9, 2), (-132, 6, -1), (-110, 13, 3), (-77, 7, 0), (-55, 10, 2), (-33, 6, -2)):
-        x0, y0 = 262-v0*s, 180+v0*c
+    for v0, l, p in ((-154, 9, 2), (-132, 6, -1), (-110, 13, 3), (-77, 7, 0)):
+        x0, y0 = 267-v0*s, 180+v0*c
         t.trait(3, [(x0+4, y0+2), (x0-l*c, y0-l*s+p)])
         if l > 8:
             t.boite(3, x0-l*c, y0-l*s+p, 1, l)
@@ -207,45 +210,8 @@ def cadre(t):
     t.boite(3, 84, 137, 11, 1)
 
 
-def ligne(s):
-    """La Ligne : le même pylône et le même feu, de plus en plus petits. C'est elle qui mesure la distance.
-    Les fils pendent, les pieds se perdent dans l'air, le tablier a des manques."""
-    r = np.random.default_rng(4)
-    pts = [(176, 142, 27, .32, 1), (202, 136.5, 18.5, .47, -1), (219, 134, 12.8, .58, .5), (231, 131.2, 9, .66, -.5), (239.5, 130.2, 6.4, .73, 0), (245.5, 128.9, 4.5, .78, 0), (249.5, 128.3, 3.2, .82, 0)]
-    tete = lambda p: (p[0]+p[4]*p[2]*.05, p[1]-p[2]*.62)
-    for i in range(len(pts)-1, -1, -1):
-        x, y, h, k, p = pts[i]
-        t = plan()
-        u, v = tete(pts[i])
-        for d in (-1, 1):
-            t.trait(3, [(x+d*h*.24, y+h*2.2), (x+d*h*.13, y+h*.4), (u+d*h*.04, v+h*.1)], 2 if h > 18 else 1)
-        if h > 8:
-            t.trait(3, [(x-h*.15, y+h*.55), (x+h*.12, y+h*.12)]); t.trait(3, [(x+h*.13, y+h*.55), (x-h*.12, y+h*.12)])
-            t.boite(3, u-h*.2, v+h*.12, h*.4+1, 1)                       # traverse : les fils partent de ses bouts
-            t.boite(3, u-h*.2, v+h*.12, 1, max(1, h*.1)); t.boite(3, u+h*.2, v+h*.12, 1, max(1, h*.1))
-        t.boite(3, u, v-h*.12, 1, h*.3)
-        if i:
-            q0 = pts[i-1]; a, b = tete(q0)
-            for d in (-1, 1) if h > 8 else (0,):
-                t.cable(3, (u+d*h*.2, v+h*.2), (a+d*q0[2]*.2, b+q0[2]*.2), h*.16+(d > 0)*h*.07)
-            for q in np.linspace(0, 1, 120):                            # tablier : il fléchit et il lui manque des bouts
-                e = max(1, round((h+(q0[2]-h)*q)*.08))
-                if h > 7 and bruit(q*9+i*5, 0, 6) > .42:
-                    continue
-                t.boite(3, x+(q0[0]-x)*q, y+(q0[1]-y)*q+h*.34*q*(1-q)*1.6, 1, e)
-        else:
-            for q in range(27):                                          # la travée rompue s'affaisse vers le vide
-                if q < 12 or bruit(q/2.2, 0, 8) > -.25+.0*q:
-                    t.boite(3, x-q, y+(q/9)**2*.9, 1, max(1, 3-q//9))
-            for d, l, c in ((-1, 30, 9), (1, 19, 6)):                    # fils coupés : ils retombent
-                w = [(u+d*h*.2-c*(1-math.exp(-n/7)), v+h*.2+n) for n in range(l)]
-                t.trait(3, w)
-        s.poser(t, k, fondu=(y+h*.35, y+h*1.75))
-        s.feux.append((round(u), round(v-h*.14), max(1.8, h*.24), 1-.5*(k-.3)))
-
-
 def ecoute(t, x, y, R, angle, casse=0):
-    """Une station d'écoute : une parabole tournée vers le ciel. C'est là que mène la Ligne."""
+    """Une station d'écoute : une parabole tournée vers le ciel. """
     k = math.radians(angle)
     ax, ay = math.cos(k), -math.sin(k)                                  # où elle regarde
     gx, gy = t.grille()
@@ -358,15 +324,17 @@ def soleil(s, sorte):
             teindre(np.abs(gx-cx-z*math.cos(w))+np.abs(gy-cy-z*math.sin(w))*1.5 < l, .8, pierre)
 
 
-def composer(nom, sorte='voile', pose='B'):
+@functools.lru_cache(2)
+def lointain(nom, sorte):
+    """Tout ce qui est derrière le titre."""
     s = Scene(nom)
     soleil(s, sorte)
     astre = SOLEILS[sorte]
     # 1. Presque rien : les stations d'écoute et une cité, à peine un souffle plus sombres que l'air.
-    t = plan(); ecoute(t, 246, 114, 7, 118); ecoute(t, 189, 113, 9, 62)
-    s.poser(t, .76, 14, (114, 134))
-    t = plan(); ecoute(t, 222, 108, 19, 122, 3)
-    s.poser(t, .62, 15, (112, 142), astre)
+    t = plan(); ecoute(t, 246, 108, 7, 118); ecoute(t, 187, 107, 9, 62)
+    s.poser(t, .76, 14, (108, 126))
+    t = plan(); ecoute(t, 222, 103, 19, 122, 3)
+    s.poser(t, .62, 15, (106, 130), astre)
     s.brume(114, 160, .5, 3)
     t = plan()
     for a in ((134, 4, 70, 170, 41, .0, 1), (143, 2, 92, 170, 42, .03, 1), (262, 4, 66, 170, 43, -.02, 1), (271, 3, 84, 170, 44, 0, 1), (253, 2, 104, 170, 45, .16, 1)):
@@ -384,8 +352,15 @@ def composer(nom, sorte='voile', pose='B'):
     s.lumiere(*astre, 120, .20, s.a['halo'])                             # la lumière déborde sur les masses
     s.brume(84, 142, .9, 15)
     s.feux.append((78, 64, 2.2, .8))
-    ligne(s)
     s.brume(122, 180, .62, 21)
+    return s
+
+
+def composer(nom, sorte='aureole', pose='H', nom_titre=None):
+    s = copy.deepcopy(lointain(nom, sorte))
+    astre = SOLEILS[sorte]
+    if nom_titre:                                                        # il flotte dans l'air, derrière l'immeuble penché
+        titre.poser(s, *nom_titre)
     t = plan(); epave(t)
     s.poser(t, .17, 12, astre=astre)
     s.brume(136, 196, .5, 25)
@@ -406,7 +381,8 @@ def composer(nom, sorte='voile', pose='B'):
 
 if __name__ == '__main__':
     d = Path(sys.argv[1]); d.mkdir(exist_ok=True, parents=True)
-    essais = [('aube', q, 'B') for q in SOLEILS]+[('aube', 'voile', 'C')]
+    essais = [(None, None)]+titre.ESSAIS
     with ProcessPoolExecutor(4) as f:
-        for (nom, q, p), im in zip(essais, f.map(composer, *zip(*essais))):
-            im.save(d/f'{nom}-{q}-{p}.png')
+        faits = f.map(composer, ['aube']*len(essais), ['aureole']*len(essais), ['H']*len(essais), [e if e[0] else None for e in essais])
+        for (p, c), im in zip(essais, faits):
+            im.save(d/(f'titre-{p}-{c}.png' if p else 'fond.png'))
