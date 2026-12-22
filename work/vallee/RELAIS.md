@@ -36,6 +36,15 @@ s'ouvre par défaut ; A, B et C (touches 1, 2, 3) gardent la V15 pour comparer. 
 - Reste à reprendre : le visage du Dormeur, encore peu lisible ; les plis des falaises, un peu réguliers ;
   le menu, toujours peint en 960 × 540.
 
+### Retour de Raph sur la V16 et suite
+
+- Bâtiments très appréciés, surtout la tour-relais et la Veilleuse ou le premier relais ; certains restent un peu incohérents.
+- **À reprendre ensuite : la roche.** Les plis ressemblent à des motifs nets, coupés à chaque changement de niveau ;
+  on ne voit pas les pixels. La matière doit rappeler les références et passer d'un niveau à l'autre.
+- **À reprendre ensuite : les piliers.** Trop d'aplats de même couleur, et ils sortent bizarrement de l'eau.
+- **En cours : l'héroïne plus petite.** `heroine_petite.py` redessine la pose de base en 46 et 37 px (69 aujourd'hui),
+  mêmes couleurs. Rien n'est branché dans le jeu avant le choix de Raph.
+
 ## V15 · Le dernier signal
 
 Les relais du menu prennent les tons de la nuit. Le givre souligne les consoles et les iris reprennent le losange de la couronne. Seul celui de gauche émet encore un signal pâle, toutes les neuf secondes environ. Son mouvement dépend de la même horloge que la brume. La clef et les bornes du chemin gardent leur éclat ambré.
