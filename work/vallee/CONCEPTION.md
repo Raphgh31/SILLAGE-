@@ -1,4 +1,8 @@
-# Vallée des Dormeurs · prototype `?vallee` (V14)
+# Vallée des Dormeurs · prototype `?vallee` (V15)
+
+## V15 · Le dernier signal
+
+Les relais du menu prennent les tons de la nuit. Le givre souligne les consoles et les iris reprennent le losange de la couronne. Seul celui de gauche émet encore un signal pâle, toutes les neuf secondes environ. Son mouvement dépend de la même horloge que la brume. La clef et les bornes du chemin gardent leur éclat ambré.
 
 ## V14 · Les relais de la Ligne muette
 

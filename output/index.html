@@ -4839,8 +4839,8 @@ function lagonHiver(m,c,plan,voile,astre){
   bloc('#56778e',x+r,y,1,h)
   if(vitre){
    bloc('#753f36',x-2,y,5,h-3)
-   bloc('#ed9958',x-1,y+1,3,h-6)
-   bloc('#ffe0a2',x,y+3,1,h-11)
+   bloc('#284562',x-1,y+1,3,h-6)
+   bloc('#8bb7cd',x,y+3,1,h-11)
    bloc('#142438',x-3,y+h*.63,7,2)
   }
  }
@@ -4868,7 +4868,7 @@ function lagonHiver(m,c,plan,voile,astre){
   pan('#324961',[a,y],[x,y-2*w],[b,y])
   pan('#5a758c',[x,y-2*w],[b,y],[x+5,y])
   bloc('#b8d2df',x,y-2*w-17,1,19)
-  bloc('#e39561',x-1,y-2*w-19,3,3)
+  bloc('#94c7d8',x-1,y-2*w-19,3,3)
   baie(x,y+21,Math.floor(w*.4),47,true)
   for(const u of [a-2,b-4]){
    bloc('#101f32',u,y,6,478-y)
@@ -4878,9 +4878,9 @@ function lagonHiver(m,c,plan,voile,astre){
   corniche(a-4,y+68,2*w+8,7)
  }
  // Les câbles de la ligne arrivent sur les trois isolateurs de tête.
- // Les gaines de cuivre suivent les pans coupés du bâti.
+ // Les gaines de métal suivent les pans coupés du bâti.
  function gaine(...trajet){
-  for(const [largeur,ton,decalage] of [[6,'#08162a',1],[4,'#644b42',0],[2,'#92664e',-1],[1,'#b98d62',-2]]){
+  for(const [largeur,ton,decalage] of [[4,'#09162a',1],[2,'#253b56',0],[1,'#67849b',-1]]){
    m.beginPath()
    for(const [x,y] of trajet)m.lineTo(x+decalage,y+decalage)
    m.lineWidth=largeur;m.strokeStyle=ton;m.stroke()
@@ -4890,8 +4890,8 @@ function lagonHiver(m,c,plan,voile,astre){
  function isolateur(x,y,actif){
   bloc('#091525',x-6,y,13,70)
   bloc('#31465b',x-4,y,9,66)
-  bloc('#94674e',x-2,y,5,64)
-  bloc('#e9bc85',x,y,1,63)
+  bloc('#192c42',x-2,y,5,64)
+  bloc('#58758a',x,y,1,63)
   for(let i=0;i<5;i++){
    const v=y+4+i*5
    bloc('#0f1f30',x-7,v,15,4)
@@ -4899,8 +4899,8 @@ function lagonHiver(m,c,plan,voile,astre){
    bloc('#91a4aa',x-4,v,8,1)
   }
   bloc('#101b2c',x-4,y+33,9,22)
-  bloc(actif?'#c98654':'#425975',x-1,y+36,3,14)
-  if(actif)bloc('#ffdf9a',x,y+37,1,10)
+  bloc(actif?'#315978':'#425975',x-1,y+36,3,14)
+  if(actif)bloc('#9ddde9',x,y+37,1,10)
   for(const v of [y+31,y+54,y+64])bloc('#718797',x-5,v,11,2)
  }
  function relais(cote){
@@ -4913,10 +4913,20 @@ function lagonHiver(m,c,plan,voile,astre){
    bloc('#24364f',x-5,108,10,5)
    bloc('#6c8597',x-4,112,8,1)
   }
-  bloc('#091525',98,132,46,36)
-  bloc('#536c7e',99,133,44,2)
-  bloc('#26394e',101,136,40,30)
-  for(const x of [99,140])for(const y of [136,162])bloc('#a19478',x,y,2,2)
+  pan('#071329',[99,129],[143,129],[138,156],[121,178],[104,156])
+  pan('#456581',[101,130],[141,130],[136,155],[121,174],[106,155])
+  pan('#142a43',[102,131],[140,131],[135,155],[121,172],[107,155])
+  bloc('#70899c',101,129,40,1)
+  for(const x of [111,121,131]){
+   const h=x===121?29:19
+   bloc('#071729',x-2,133,5,h+2)
+   bloc('#32516c',x+2,134,1,h)
+   if(!panne||x===121){
+    bloc('#457899',x-1,135,3,h-2)
+    bloc('#bceafa',x,136,1,h-6)
+   }
+  }
+  astre(m,121,146,panne?19:31,panne?'#7fdaff32':'#7fdaff48')
   for(const x of [111,121,131])gaine([x,179],[x,185],[x-9,194],[x-9,208])
   bloc('#12223b',96,197,31,5)
   bloc('#658194',97,197,29,1)
@@ -4929,14 +4939,14 @@ function lagonHiver(m,c,plan,voile,astre){
   bloc('#071427',24,164,34,132)
   bloc('#304a64',27,169,28,119)
   bloc('#101d2d',31,170,20,118)
-  bloc('#7a5745',37,171,8,117)
+  bloc('#2b455b',37,171,8,117)
   for(let i=0;i<16;i++){
    const y=188+i*5
    if(panne&&i>8&&i<14)continue
-   bloc('#362832',29,y,24,4)
-   bloc('#956044',30,y,22,2)
-   bloc('#c39262',38,y,11,1)
-   bloc('#5f403a',31,y,5,3)
+   bloc('#122539',29,y,24,4)
+   bloc('#304761',30,y,22,2)
+   bloc('#597486',38,y,11,1)
+   bloc('#21384e',31,y,5,3)
   }
   for(const y of [166,273]){
    bloc('#0b192c',19,y,44,14)
@@ -4958,36 +4968,40 @@ function lagonHiver(m,c,plan,voile,astre){
   }else{
    bloc('#16283f',35,180,11,93)
    bloc('#506a7b',43,180,2,93)
-   bloc('#b27449',39,203,2,42)
-   bloc('#ffc27a',39,215,1,24)
+   bloc('#264762',39,203,2,42)
+   bloc('#7597ae',39,215,1,24)
   }
  }
  function cadran(x,y,cote){
-  for(const [r,color] of [[40,'#0c182b'],[38,'#4c657e'],[36,'#21324a'],[32,'#09182a'],[28,'#866357'],[27,'#12233b'],[19,'#374f69'],[17,'#112138'],[8,'#0b172a'],[6,'#a47353'],[3,'#ffd289']]){
+  // Un oculus profond, sous deux anneaux fendus. Les lamelles
+  // ne prennent la lumière que sur leur tranche.
+  for(const [r,color] of [[40,'#071424'],[38,'#415b72'],[37,'#182a42'],[33,'#0a1a31'],[29,'#324967'],[28,'#081528']]){
    m.fillStyle=color;m.beginPath();m.arc(x,y,r,0,2*PI);m.fill()
   }
-  for(let i=0;i<36;i++){
-   const a=i*PI/18
-   for(let r=23;r<(i%3?25:29);r++)
-    bloc(i%3?'#46617b':'#bf8863',x+r*cos(a),y+r*sin(a),1,1)
-   if(i%3===0)bloc('#8096aa',x+34*cos(a)-1,y+34*sin(a)-1,2,2)
+  function arc(r,a,b,ton){
+   for(let t=a;t<b;t+=.65/r)bloc(ton,x+r*cos(t),y+r*sin(t),1,1)
   }
-  // Iris de la ligne, arrêté dans deux positions différentes.
-  for(let i=0;i<9;i++){
-   const a=i*2*PI/9+cote*.23
+  for(let i=0;i<8;i++){
+   const a=i*PI/4+cote*.19
    const pt=(r,d)=>[x+r*cos(a+d),y+r*sin(a+d)]
-   pan(i%3?'#3e5b70':'#5f7785',pt(9,0),pt(17,.42),pt(17,.99),pt(12,.53))
-   pan('#a58160',pt(9,0),pt(17,.42),pt(17,.55))
-   if(cote<0||i%3===0){
-    for(let k=0;k<11;k++){
-     const [u,v]=pt(30,k*.041)
-     bloc(i%3?'#8f634e':'#f2b074',u,v,1,1)
-    }
+   pan(i%2?'#152942':'#102239',pt(10,0),pt(25,.32),pt(25,.98),pt(14,.64))
+   pan('#36526d',pt(10,0),pt(25,.32),pt(25,.37))
+   arc(24,a+.1,a+.64,'#3e5e79')
+   arc(35,a+.04,a+.46,i%3?'#293f59':'#618198')
+   for(let j=0;j<5;j++){
+    const [u,v]=pt(31,j*.157)
+    bloc(j?'#33506b':'#88a4b7',u,v,1,1)
    }
   }
-  pan('#142033',[x-9,y-42],[x+9,y-42],[x+4,y-24],[x-4,y-24])
-  bloc('#efa35d',x-1,y-40,2,11)
-  for(let i=-26;i<27;i++)bloc('#b7cfd9',x+i,y-Math.sqrt(1600-i*i),1,1+(i%7===0))
+  const eveil=cote<0
+  arc(14,-2.8,-.4,'#5f859e')
+  arc(14,.34,2.77,'#355572')
+  bloc('#52768e',x,y-34,1,65)
+  astre(m,x,y,32,eveil?'#63cfff68':'#508fc642')
+  pan(eveil?'#a1e6f4':'#557792',[x,y-14],[x+3,y],[x,y+13],[x-3,y])
+  pan('#102438',[x,y-9],[x+2,y],[x,y+8],[x-2,y])
+  bloc(eveil?'#e7fcff':'#8cb3c6',x,y-4,1,8)
+  for(let i=-26;i<27;i++)bloc('#95b4c9',x+i,y-Math.sqrt(1600-i*i),1,1+(i%7===0))
  }
  function bastion(cote){
   m.save()
@@ -5053,8 +5067,8 @@ function lagonHiver(m,c,plan,voile,astre){
   // Les deux retours descendent dans les puits derrière la passerelle.
   for(const x of [95,127]){
    bloc('#0c1a2c',x-5,332,10,68)
-   bloc('#69544b',x-3,332,6,68)
-   bloc('#9d8064',x+1,333,1,65)
+   bloc('#263c52',x-3,332,6,68)
+   bloc('#58758b',x+1,333,1,65)
    for(let v=344;v<397;v+=17)bloc('#314860',x-5,v,10,4)
   }
   for(const x of [95,127]){
@@ -5082,30 +5096,20 @@ function lagonHiver(m,c,plan,voile,astre){
   m.restore()
  }
  for(const s of [-1,1])bastion(s)
+ ciel([[0,'#010a1b62'],[.56,'#03132a30'],[1,'#18375400']])
  ciel([[0,'#12224000'],[.56,'#24345b00'],[.9,'#6896b58d'],[1,'#a9baccbd']])
  // Les hautes tours encadrent une nef d'air sombre.
  for(const s of [-1,1]){
-  const x=s<0?121:839
-  for(let i=-1;i<=1;i++){
-   bloc('#16283f',x+i*10-3,138,7,26)
-   if(s>0&&i!==0){
-    bloc('#556178',x+i*10-1,141,3,20)
-    continue
-   }
-   bloc('#c07854',x+i*10-1,141,3,20)
-   bloc('#ffe9b2',x+i*10,143,1,15)
-  }
-  lueur(x,150,s<0?50:32)
   m.save()
   if(s>0){m.translate(960,0);m.scale(-1,1)}
   fil('#0b1528',[0,31],[186,86],36)
   fil('#122136',[0,21],[186,86],23)
   bloc('#091528',182,81,8,11)
   bloc('#91a4ba',183,81,6,2)
-  bloc('#b87854',185,85,2,3)
+  bloc('#7196b4',185,85,2,3)
   for(const [u,v,h] of [[43,69,32],[85,91,12],[146,98,27]]){
    bloc('#152b45',u,v,1,h);bloc('#0e1e32',u-2,v+h,5,12)
-   bloc('#de9366',u,v+h+2,1,7)
+   bloc('#a5cde4',u,v+h+2,1,7)
   }
   // Givre sur les consoles des tours.
   for(const [x,y,l] of [[69,99,70],[80,170,63],[93,300,100],[248,265,14]]){
@@ -5120,10 +5124,17 @@ function lagonHiver(m,c,plan,voile,astre){
   const y=197
   bloc('#15243b',150,y,40,4);bloc('#b7d1dc',151,y-1,37,1)
 
-  pan('#563947',[153,y+4],[179,y+4],[178,y+83],[169,y+105],[169,y+91],[161,y+98],[153,y+65])
-  pan('#854844',[156,y+4],[172,y+4],[168,y+85],[164,y+92],[156,y+65])
-  bloc('#d69967',166,y+12,1,49)
-  pan('#efb677',[166,y+20],[170,y+31],[166,y+40],[162,y+31])
+  pan('#101e37',[155,y+4],[177,y+4],[173,y+89],[168,y+102],[168,y+80],[161,y+93])
+  pan('#274055',[157,y+4],[171,y+4],[167,y+76],[162,y+87])
+  pan('#385769',[157,y+4],[161,y+4],[162,y+86])
+  bloc('#678fa4',165,y+9,1,60)
+  pan('#95bacc',[165,y+20],[169,y+33],[165,y+46],[161,y+33])
+  pan('#1f3954',[165,y+24],[168,y+33],[165,y+42],[163,y+33])
+  // Quelques aiguilles de givre le long des arêtes à l'abri du vent.
+  for(const [u,v,h] of [[54,105,22],[60,105,10],[156,176,15],[180,176,22],[77,306,18],[82,306,8],[148,306,13]]){
+   pan('#98cce075',[u,v],[u+3,v],[u+1,v+h+(s>0?4:0)])
+   bloc('#c2edff68',u,v,1,h*.45)
+  }
   m.restore()
  }
  astre(m,480,232,351,'#031026f8')
@@ -5225,6 +5236,12 @@ function lagonHiver(m,c,plan,voile,astre){
  }
  return t=>{
   brume(t)
+  // Seul le relais ouest répond encore, par intermittence.
+  c.globalAlpha=.12+.58*((1+cos(t*.68))*.5)**4
+  astre(c,112,245,21,'#73dbff88')
+  c.fillStyle='#ddfaff'
+  c.fillRect(112,236,1,18)
+  c.globalAlpha=1
   for(const [x,y,r] of feux){
    c.globalAlpha=.6+.2*sin(t*1.7+x)
    astre(c,x,y,r*.54,'#ffbd687e')

@@ -5,7 +5,7 @@ Python 3.11 ou plus récent. Depuis la racine, utiliser un nom de sortie neuf.
 ```
 python reconstruire.py
 python verifier.py
-python bureau/assembler.py win32 Sillage-V14-Windows-x64
+python bureau/assembler.py win32 Sillage-V15-Windows-x64
 ```
 
 Le dernier script télécharge Electron 45.8.2 x64 depuis sa publication officielle et vérifie son SHA-256 avant extraction. Pour réutiliser une copie locale, ajouter `--archive chemin/vers/electron.zip`. Conserver les licences du moteur et les crédits audio. Le script produit un dossier autonome, un ZIP contrôlé et son empreinte. Décompresser le ZIP intégralement avant d’exécuter Sillage.exe. Le programme utilise un profil utilisateur local et ne dépend ni de Node ni de Python sur le PC du joueur.

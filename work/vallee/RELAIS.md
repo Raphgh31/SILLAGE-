@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V14, branche `prototype-vallee`)
+## Où en est le prototype (V15, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,10 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V15 · Le dernier signal
+
+Les relais du menu prennent les tons de la nuit. Le givre souligne les consoles et les iris reprennent le losange de la couronne. Seul celui de gauche émet encore un signal pâle, toutes les neuf secondes environ. Son mouvement dépend de la même horloge que la brume. La clef et les bornes du chemin gardent leur éclat ambré.
 
 ## V14 · Les relais de la Ligne muette
 
