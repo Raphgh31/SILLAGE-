@@ -111,18 +111,17 @@ Voir [les priorités](../../docs/archives/PRIORITES-V15.md) et [la construction 
 
 ## Lien de jeu fixe
 
-`lien.py`, à la racine, tire de `output/index.html` une page `site/vallee/index.html` qui ouvre la Vallée sans `?vallee`.
-Le jeu est le même. Contrôle : `work/checklien.py`. **Publier seulement à la demande de Raph**, depuis la racine :
+`https://raphgh31.github.io/SILLAGE-/` est l'adresse unique pour essayer le jeu, quelle que soit la zone. `lien.py`, à la racine,
+tire de `output/index.html` la page `site/index.html`, qui ouvre le menu sans `?vallee`. `?salle` y ouvre la salle grise.
+L'ancienne page V73 reste à `v73.html`. Contrôle : `work/checklien.py`. **Publier seulement à la demande de Raph**, depuis la racine :
 
 ```
 python reconstruire.py && python lien.py
 git fetch origin gh-pages && git worktree add --detach ../pages origin/gh-pages
-mkdir -p ../pages/vallee && cp site/vallee/index.html ../pages/vallee/
-git -C ../pages add vallee && git -C ../pages commit -m "Vallée : lien de jeu fixe"
+cp site/index.html ../pages/index.html
+git -C ../pages add index.html && git -C ../pages commit -m "Jeu : mise à jour du lien fixe"
 git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
 ```
-
-Seul `vallee/` change : la V73 reste à la racine du site.
 
 ## Lancer, reconstruire, contrôler
 

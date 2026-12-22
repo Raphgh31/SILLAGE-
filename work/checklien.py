@@ -1,4 +1,4 @@
-"""Contrôle du lien fixe : /vallee/ ouvre seul la Vallée, sans autre fichier, et se joue."""
+"""Contrôle du lien fixe : l'adresse du site ouvre le jeu, sans autre fichier, et se joue."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -21,13 +21,13 @@ class Muet(SimpleHTTPRequestHandler):
 
 PRET = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width===960'
 with TemporaryDirectory() as d:
-    # Même dossier que sur le site : /SILLAGE-/vallee/
-    f = Path(d)/'SILLAGE-'/'vallee'/'index.html'
+    # Même dossier que sur le site : /SILLAGE-/
+    f = Path(d)/'SILLAGE-'/'index.html'
     f.parent.mkdir(parents=True)
     f.write_text(page((racine/'output/index.html').read_text(encoding='utf-8')), encoding='utf-8')
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Muet, directory=d)) as serveur, sync_playwright() as pw:
         Thread(target=serveur.serve_forever, daemon=True).start()
-        base = f'http://127.0.0.1:{serveur.server_port}/SILLAGE-/vallee/'
+        base = f'http://127.0.0.1:{serveur.server_port}/SILLAGE-/'
         nav = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'))
         captures = os.environ.get('CAPTURES')
         for nom, taille, tactile in (('ordinateur', (1280, 720), False), ('telephone', (844, 390), True), ('portrait', (390, 844), True)):
@@ -57,6 +57,9 @@ with TemporaryDirectory() as d:
         p.goto(base+'?jeu')
         p.wait_for_function('window.vallee && vallee.pret()')
         assert not p.locator('#titreJeu').is_visible()
+        p.goto(base+'?salle')
+        p.wait_for_function('!VALLEE&&blocks.length>0')
+        assert not p.locator('#titreJeu').is_visible()
         nav.close()
         serveur.shutdown()
-print('lien fixe : Vallée ouverte et jouable seule, ordinateur et téléphone, une seule requête')
+print('lien fixe : jeu ouvert et jouable, ordinateur et téléphone, une seule requête, salle grise par ?salle')
