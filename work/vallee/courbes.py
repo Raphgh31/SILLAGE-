@@ -104,13 +104,40 @@ def arche(t=10):
     return [S, I, L_, L_, A, G, E]
 
 
+def onde(t=7, trait_=None):
+    """Le Fil choisi par Raph, plus large et plus épais, sans aucun trou. `trait_` : la deuxième lettre qui sort du rang."""
+    m = t/2
+    r, w = (100-t)/4, 70
+    S = [(d((w-2, m), (m+r, m))+arc(m+r, m+r, r, 270, 90)+d((m+r, 50), (w-m-r, 50))+arc(w-m-r, 100-m-r, r, -90, 90)+d((w-m-r, 100-m), (0, 100-m)), t)]
+    I = [(d((m, 0), (m, 100)), t)]
+    L_ = [(d((m, 0), (m, 100)), t), (d((0, 100-m), (50, 100-m)), t)]
+    A = [(d((m-1.6, 104), (45.6, -1)), t), (d((46.4, -1), (93.6-m, 104)), t)]
+    G = [(arc(52, 50, 52-m, -42, -360, 50-m)+d((104-m, 50), (62, 50)), t)]
+    E_ = [(d((m, 0), (m, 100)), t), (d((0, m), (60, m)), t), (d((0, 50), (51, 50)), t), (d((0, 100-m), (60, 100-m)), t)]
+    ls = [(w, S, [], None), (t, I, [], None), (50, L_, [], None), (50, L_, [], None), (92, A, [], (46, 73, 8)), (104, G, [], None), (60, E_, [], None)]
+    if trait_ == 'S':                                                   # le pied du S file derrière lui : un sillage
+        ls[0] = (w, [(S[0][0][:-2]+d((w-m-r-2, 100-m), (8, 100-m)), t), (bez((9, 100-t), (-12, 100-t), (-30, 98.6), (-48, 98.4))+[(-48, 100), (9, 100)], None),
+                     (bez((2, 82), (-10, 82), (-20, 84.6), (-32, 84.8))+[(-32, 86), (2, 86)], None)], [], None)
+    elif trait_ == 'I':                                                 # le I est un mât, sa lampe est allumée
+        ls[1] = (t, [(d((m, 25), (m, 100)), t)], [], (m, 8, 6.5))
+    elif trait_ == 'L':                                                 # les deux L s'emboîtent, comme des gradins
+        ls[2] = (50, [(d((m, 0), (m, 100)), t), (d((0, 100-m), (92, 100-m)), t)], [], None)
+        ls[3] = (50, [(d((m, 0), (m, 82)), t), (d((0, 82-m), (46, 82-m)), t)], [], None)
+    elif trait_ == 'G':                                                 # un éclat d'anneau tourne autour du G
+        ls[5] = (104, G+[(arc(52, 50, 52-m-t*1.75, 194, 258, 50-m-t*1.75), t*.5), (arc(52, 50, 52-m-t*1.75, 267, 292, 50-m-t*1.75), t*.5)], [], None)
+    return ls
+
+
 # dessin, gauche, haut, bas, droite, correction des blancs, entaille d'horizon
+B = (0, 3, 0, -5, -5, 1)
 LISSES = {
-    'halo': (halo, 151, 132, 159, 282, (0, 3, 0, -3, -4, 1), 0),
-    'fil': (fil, 150, 128, 156, 281, (0, 3, 0, -5, -4, 0), 0),
-    'lame': (lame, 151, 129, 155, 281, (0, 2, 0, -5, -8, 2), 0),
-    'eclipse': (eclipse, 151, 132, 157, 282, (0, 2, 0, -3, -5, 1), 1),
-    'arche': (arche, 150, 132, 158, 282, (0, 3, 0, -3, -3, 1), 0),
+    'sillage': (lambda: onde(7, 'S'), 154, 131, 157, 283, B, 0),
+    'balise': (lambda: onde(7, 'I'), 150, 131, 157, 283, (2, 4, 0, -5, -5, 1), 0),
+    'gradins': (lambda: onde(7, 'L'), 150, 131, 157, 283, (0, 3, 0, 0, -5, 1), 0),
+    'orbite': (lambda: onde(7, 'G'), 150, 131, 157, 283, B, 0),
+    'fin': (lambda: onde(5.5), 150, 131, 157, 283, B, 0),
+    'moyen': (lambda: onde(7), 150, 131, 157, 283, B, 0),
+    'fort': (lambda: onde(9), 150, 131, 157, 283, B, 0),
 }
 
 
@@ -136,11 +163,11 @@ def masques(nom, L, H, E):
             (u0, v0), (u1, v1) = q[max(0, i-1)], q[min(len(q)-1, i+1)]
             n = math.hypot(u1-u0, v1-v0)
             tx, ty = (u1-u0)/n, (v1-v0)/n
-            e = (ep(tx, ty) if callable(ep) else ep)/2
+            e = (ep(tx, ty) if callable(ep) else ep[0]+(ep[1]-ep[0])*i/(len(q)-1) if isinstance(ep, tuple) else ep)/2
             g.append((a-ty*e, b+tx*e)); h.append((a+ty*e, b-tx*e))
         for i in range(len(q)-1):
             D.polygon([X(p) for p in (g[i], g[i+1], h[i+1], h[i])], v)
-        if not callable(ep):                                            # joints des lignes brisées
+        if not callable(ep) and not isinstance(ep, tuple):                                            # joints des lignes brisées
             for a, b in q:
                 if min(math.hypot(a-q[0][0], b-q[0][1]), math.hypot(a-q[-1][0], b-q[-1][1])) <= ep/2:
                     continue

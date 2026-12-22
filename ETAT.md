@@ -35,9 +35,9 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 - **Menu, étude hors du jeu** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py`, images dans `work/vallee/etudes320/`).
   Validé : aube, soleil « auréole » (« parfait »), bâtiments, voyageuse de dos. Refusé dans ce fond : Dormeur, Ligne électrique.
-  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché. Raph aime le style moderne et **le A avec un point** ;
-  il demande des lettres lisses et ne veut pas réserver de place aux sous-menus (ils iront ailleurs, façon originale).
-  **Il choisira parmi cinq** (`courbes.py`) : Halo, Fil, Lame, Éclipse, Arche, en turquoise ou nuit. Essais en pixels : `lettrage.py`.
+  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché, en lettres lisses. **Police « Fil » validée
+  (« parfaite »)**, avec un soleil dans le A ; élargie, épaissie et sans trous à sa demande (`onde` dans `courbes.py`).
+  À choisir : une deuxième lettre originale (S en sillage, I en balise, L en gradins, G à l'éclat d'anneau) et l'épaisseur.
   Ensuite : intégrer, animer, trouver la place des sous-menus. Principes tirés de ses références : vide très clair et premier plan noir,
   repère minuscule, masses coupées par le cadre, détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.

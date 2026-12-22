@@ -21,7 +21,7 @@ REFLETS = {'nuit': '#7f86b0', 'sarcelle': '#6fc4c4', 'braise': '#f5a56c', 'prune
 NETTES = {'marcellus': ('marcellus-400', 0), 'federo': ('federo-400', 0), 'syncopate': ('syncopate-700', 0), 'unica': ('unica-one-400', 0)}
 FORMES = [('relique', 'nuit'), ('bloc', 'prune'), ('traine', 'sarcelle'), ('stele', 'braise'),
           ('marcellus', 'nuit'), ('federo', 'sarcelle'), ('syncopate', 'ivoire'), ('unica', 'braise')]
-ESSAIS = [(p, c) for p in courbes.LISSES for c in ('sarcelle', 'nuit')]
+ESSAIS = [(p, 'sarcelle') for p in courbes.LISSES]
 
 
 def lettres(v, h, larg, H_):
