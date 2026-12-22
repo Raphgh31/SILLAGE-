@@ -33,9 +33,11 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Fond du menu : Raph juge le menu V18 « pas mal » mais sans profondeur ni immensité.** Étude en attente de son avis
-  (`work/vallee/immensite.py`, images dans `work/vallee/etudes320/`), en nuit claire et en aube, hors du jeu.
-  Principes tirés de ses références : vide très clair et premier plan noir, voyageuse minuscule, masses coupées par le cadre,
+- **Fond du menu : nouvelle étude jugée « vraiment mieux », bâtiments « très bien »**, hors du jeu (`work/vallee/immensite.py`,
+  images dans `work/vallee/etudes320/`). Demandé puis corrigé, à faire juger : Ligne moins droite et moins nette, Dormeur plus petit,
+  voyageuse plus grande et lisible (22 px), grande tour qui ne semble plus posée sur la plateforme noire.
+  **Soleil à choisir** : disque, éclipse, couronne, voile, signal. Ensuite : intégrer, animer, replacer le titre.
+  Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, même objet répété à plusieurs tailles, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
