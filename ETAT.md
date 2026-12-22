@@ -33,11 +33,12 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
   s'il le souhaite, un petit essai sans connecteur après ses deux pages.
-- **Lien de jeu fixe** pour la Vallée : proposé, pas encore fait. Montrer avant de publier.
+- **Lien de jeu fixe** pour la Vallée : page prête (`python lien.py`), montrée à Raph, **pas publiée**. Elle ira à l'adresse
+  `raphgh31.github.io/SILLAGE-/vallee/`, à côté de la V73 qui ne change pas. Attendre son accord.
 
 ## Suite proposée
 
-1. Lien de jeu fixe.
+1. Publier le lien de jeu fixe, si Raph est d'accord.
 2. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
 3. Deux pages de Raph, puis éditeur de niveaux.
 
