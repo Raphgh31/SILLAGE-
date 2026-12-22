@@ -43,7 +43,8 @@ s'ouvre par défaut ; A, B et C (touches 1, 2, 3) gardent la V15 pour comparer. 
   on ne voit pas les pixels. La matière doit rappeler les références et passer d'un niveau à l'autre.
 - **À reprendre ensuite : les piliers.** Trop d'aplats de même couleur, et ils sortent bizarrement de l'eau.
 - **En cours : l'héroïne plus petite.** `heroine_petite.py` redessine la pose de base en 46 et 37 px (69 aujourd'hui),
-  mêmes couleurs. Rien n'est branché dans le jeu avant le choix de Raph.
+  mêmes couleurs. Bras simplifiés à la demande de Raph (coude franc, gant uni, main de 2 px, arme courte) :
+  la lisibilité passe avant la fidélité à l'original. Rien n'est branché dans le jeu avant le choix de Raph.
 
 ## V15 · Le dernier signal
 
