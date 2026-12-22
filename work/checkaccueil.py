@@ -1,0 +1,81 @@
+"""Parcours clavier, tactile et manette simulée du titre et de la pause."""
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?vallee'
+with sync_playwright() as pw:
+    navigateur = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'))
+    p = navigateur.new_page(viewport={'width':1280,'height':720},has_touch=True)
+    erreurs = []
+    p.on('pageerror', lambda e: erreurs.append(str(e)))
+    p.goto(url)
+    pret = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width===960'
+    p.wait_for_function(pret)
+    titre = p.locator('#titreJeu')
+    touche = p.keyboard.press
+    assert titre.is_visible()
+    for i in [2,0,1]:
+        assert titre.get_attribute('data-scene') == str(i)
+        touche('ArrowRight')
+    for k in ['g','t','h','r','1','i']:
+        touche(k)
+    assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='B'&&px===110")
+    touche('ArrowDown')
+    touche('Enter')
+    touche('ArrowLeft')
+    touche('ArrowDown')
+    touche('ArrowRight')
+    touche('ArrowDown')
+    touche('ArrowRight')
+    assert p.evaluate("vue==='C'&&volume.value==='60'")
+    touche('Escape')
+    p.reload()
+    p.wait_for_function(pret)
+    assert p.evaluate("vue==='C'&&volume.value==='60'")
+    p.set_viewport_size({'width':390,'height':844})
+    def bouton(nom):
+        return p.get_by_role('button',name=nom,exact=True)
+    bouton('Crédits').tap()
+    bouton('Retour').tap()
+    bouton('Jouer').tap()
+    titre.wait_for(state='hidden')
+    p.keyboard.down('ArrowRight')
+    p.wait_for_function('px>165')
+    touche('Escape')
+    p.keyboard.up('ArrowRight')
+    avant = p.evaluate('vallee.etat()')
+    p.wait_for_timeout(200)
+    assert p.evaluate('vallee.etat()') == avant
+    bouton('Retour au titre').tap()
+    bouton('Annuler').tap()
+    assert p.evaluate('vallee.etat()') == avant
+    p.evaluate("""()=>{
+     window.touchePad=-1
+     Object.defineProperty(navigator,'getGamepads',{value:()=>[{
+      connected:true,axes:[0,0],mapping:'standard',id:'Test',
+      buttons:Array.from({length:18},(_,i)=>({pressed:i===touchePad,value:i===touchePad?1:0}))
+     }]})
+    }""")
+    def pad(i):
+        p.evaluate('i=>window.touchePad=i',i)
+        p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
+    pad(0)
+    titre.wait_for(state='hidden')
+    pad(-1)
+    assert p.evaluate("mode!=='slide'&&px>165")
+    pad(9)
+    pad(-1)
+    assert bouton('Reprendre').is_visible()
+    pad(12)
+    pad(-1)
+    pad(0)
+    pad(-1)
+    bouton('Confirmer').tap()
+    assert bouton('Jouer').is_visible()
+    assert p.evaluate('px===110')
+    touche('Space')
+    titre.wait_for(state='hidden')
+    assert p.evaluate('ground&&px===110')
+    assert not erreurs, erreurs
+    navigateur.close()
+    print('Accueil, trois paysages, réglages mémorisés, pause et reprise validés.')

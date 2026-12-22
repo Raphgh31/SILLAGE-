@@ -36,15 +36,13 @@ else {
       if (touche.key === 'F11' || (touche.alt && touche.key === 'Enter')) {
         e.preventDefault()
         fenetre.setFullScreen(!fenetre.isFullScreen())
-      } else if (touche.key === 'Escape' && fenetre.isFullScreen()) {
-        fenetre.setFullScreen(false)
       }
     })
     fenetre.on('close', () => {
       try { fs.writeFileSync(profil, JSON.stringify({plein:fenetre.isFullScreen()})) }
       catch (err) { console.warn(err.message) }
     })
-    await fenetre.loadFile(path.join(__dirname,'index.html'),{query:{vallee:'',vue:'B'}})
+    await fenetre.loadFile(path.join(__dirname,'index.html'),{query:{vallee:''}})
     fenetre.show()
   }).catch(err => {console.error(err); app.exit(1)})
 }

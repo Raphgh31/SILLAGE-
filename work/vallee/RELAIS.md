@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V10, branche `prototype-vallee`)
+## Où en est le prototype (V11, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,12 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V11 · Accueil et pause
+
+`?vallee` ouvre le menu. `?vallee&jeu`, `&capture` et `&volumes` permettent de lancer directement les essais. L’accueil dans `work/accueil.js` utilise ses propres horloge et canvas. Le moteur de jeu s’arrête pendant les menus. Le test `work/checkaccueil.py` couvre les trois paysages, le clavier, le tactile, une manette simulée et la reprise.
+
+Échap ou Start ouvre la pause. Pour sortir du gel de diagnostic, appuyer sur G. Les flèches horizontales font défiler les tableaux ou modifient un réglage. Le son, le paysage, le cadrage choisi dans les réglages et l’animation sont mémorisés localement. Aucune sauvegarde de progression sur disque.
 
 ## V10 · Version de bureau
 

@@ -1,5 +1,5 @@
 
-// ---- Vallée des Dormeurs · prototype ?vallee (V10) -----------------------------
+// ---- Vallée des Dormeurs · prototype ?vallee (V11) -----------------------------
 // Trois tableaux d'après les images de Raph : l'Arche, le Lagon, le Pont. Trois
 // cadrages comparables à tout moment. Tout ce fichier est inerte sans ?vallee.
 // Pour le retirer : supprimer vallee.js, sa ligne dans assemble.py et le bloc
@@ -502,6 +502,7 @@ function valleeRender(){
 }
 // ---- Commandes de comparaison ------------------------------------------------
 function valleeKeys(e){
+ if(document.body.classList.contains("titreOuvert"))return
  if(gallery.open||e.ctrlKey||e.altKey||e.metaKey)return
  const k=e.code,map={Digit1:'A',Digit2:'B',Digit3:'C',Numpad1:'A',Numpad2:'B',Numpad3:'C'}
  if(map[k]){e.preventDefault();if(!e.repeat)valleeVue(map[k]);return}

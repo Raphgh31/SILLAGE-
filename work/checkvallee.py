@@ -5,7 +5,7 @@ Servir output (python verifier.py le fait) ou définir SILLAGE_URL.
 import os
 from playwright.sync_api import sync_playwright
 
-URL = os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?vallee'
+URL = os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000') + '/?vallee&jeu'
 
 TRAVERSEE = r'''(sens)=>{
  vallee.geler(true)

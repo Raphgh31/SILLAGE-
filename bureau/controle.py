@@ -8,7 +8,9 @@ trajet = (racine/'work/checkvallee.py').read_text(encoding='utf-8').split("TRAVE
 with sync_playwright() as pw:
     app = pw.chromium.connect_over_cdp('http://127.0.0.1:9337')
     p = app.contexts[0].pages[0]
-    p.wait_for_function('window.vallee && vallee.pret()')
+    p.wait_for_function('window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width===960')
+    p.get_by_role('button',name='Jouer',exact=True).click()
+    p.wait_for_selector('#titreJeu',state='hidden')
     assert p.evaluate("typeof require==='undefined' && typeof process==='undefined'")
     p.evaluate('valleeReset();vallee.geler(false)')
     print(p.evaluate('[innerWidth,innerHeight,vallee.etat()]'))
@@ -34,7 +36,8 @@ with sync_playwright() as pw:
           vallee.placer(x,y,1);valleeRender();return W.toDataURL()
         }"""
         a,b = [page.evaluate(script,[x,y]) for page in [p,q]]
-        Path(nom+'-V10.png').write_bytes(base64.b64decode(a.split(',')[1]))
+        Path(nom+'-V11.png').write_bytes(base64.b64decode(a.split(',')[1]))
         print(nom,'identique',a==b)
         assert a==b, nom
+    p.evaluate('valleeReset();vallee.geler(false)')
     web.close()

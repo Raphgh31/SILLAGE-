@@ -203,4 +203,6 @@ assert s.count("Promise.all(Object.entries(assets).map")==1
 s=s.replace("Promise.all(Object.entries(assets).map","valleeInit()\nPromise.all(Object.entries(assets).map")
 # Inséré en dernier : les remplacements ci-dessus ne touchent pas le code du prototype.
 s=s.replace('/*@vallee.js@*/',Path('vallee.js').read_text())
+s=s.replace(' gamepad();impactFrame(dt);render()', ' if(!vAccueil?.(dt)){gamepad();impactFrame(dt);render()}')
+s=s.replace('valleeInit()\nPromise.all', Path('accueil.js').read_text()+'\nvalleeInit()\nvAccueil=accueilInit()\nPromise.all')
 Path('game.html').write_text(s)

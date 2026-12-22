@@ -18,7 +18,7 @@
 
 ## 3. Construire la première boucle de jeu persistante
 
-Ajouter un menu pause, les réglages de commandes puis un deuxième lieu relié par la station. Le choix du premier point de reprise durable dépend de cette transition. Distinguer une chute, une mort, une reprise de partie et un redémarrage volontaire. Versionner le format de sauvegarde et tester une interruption pendant l’écriture, un fichier corrompu et une migration. Aujourd’hui seuls les réglages sont conservés à la fermeture.
+La V11 ajoute l’accueil et la pause. Prévoir ensuite la personnalisation des commandes puis un deuxième lieu relié par la station. Le choix du premier point de reprise durable dépend de cette transition. Distinguer une chute, une mort, une reprise de partie et un redémarrage volontaire. Versionner le format de sauvegarde et tester une interruption pendant l’écriture, un fichier corrompu et une migration. La fermeture conserve les réglages et le paysage de l’accueil.
 
 ## 4. Préparer la production des niveaux
 

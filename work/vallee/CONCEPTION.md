@@ -1,4 +1,10 @@
-# Vallée des Dormeurs · prototype `?vallee` (V10)
+# Vallée des Dormeurs · prototype `?vallee` (V11)
+
+## V11 · Trois entrées dans la vallée
+
+Le lettrage de Sillage reprend la clef cuivrée au sommet du A. L’Arche ouvre le jeu sur le couchant. Le Dormeur inverse la composition et déplace le foyer lumineux vers la tempe. Le Lagon cadre le titre de face entre deux tours et réfléchit la scène dans l’eau. Les trois versions partagent les mêmes commandes et changent la composition sur écran vertical. L’héroïne utilise ses poses de repos. Les cloches de la ligne ponctuent la navigation.
+
+La pause conserve la traversée en mémoire. Revenir au titre demande confirmation. Le bouton Quitter est réservé à Electron. Les contrôles de développement restent accessibles dans le jeu.
 
 ## V10 · Du navigateur au bureau
 

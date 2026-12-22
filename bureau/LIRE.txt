@@ -1,9 +1,12 @@
-SILLAGE   /   LA LIGNE MUETTE   /   PROTOTYPE 0.10
+SILLAGE   /   LA LIGNE MUETTE   /   PROTOTYPE 0.11
 Vallée des Dormeurs
 
 Extraire le dossier entier avant de lancer Sillage.
 Conserver les bibliothèques et le dossier resources à côté du programme.
 
+Échap ou Start              Pause et reprise
+Entrée ou bouton bas        Valider dans le menu
+Flèches gauche et droite    Changer le paysage du menu
 Flèches gauche et droite    Courir
 Espace                      Sauter
 I                           Dash
