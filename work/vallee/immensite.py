@@ -16,15 +16,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-import heroine_petite
+import voyageuse
 from trame import Toile, VIDE, bruit
 
 L, H, E = 320, 180, 4
-SOLEILS = ('disque', 'eclipse', 'couronne', 'voile', 'signal')
 # air : couleur du vide de haut en bas. proche : couleur du premier plan. astre : lumière.
 AMBIANCES = {
-    'nuit-claire': dict(air=[(0, '#4f7694'), (.32, '#86acc0'), (.62, '#b9d3db'), (1, '#8fb2c4')], proche='#070d1a', astre='#e9f5f4', halo='#d3e8ea', brume='#c3dae0'),
-    'aube': dict(air=[(0, '#6d7f9b'), (.30, '#a9a9b5'), (.60, '#ecc9a8'), (1, '#b9a6ab')], proche='#0d1020', astre='#fff3d8', halo='#ffdcae', brume='#e6cdbb'),
+    'nuit-claire': dict(air=[(0, '#4f7694'), (.32, '#86acc0'), (.62, '#b9d3db'), (1, '#8fb2c4')], proche='#070d1a', astre='#e9f5f4', halo='#d3e8ea', bord='#cfeaf0', brume='#c3dae0'),
+    'aube': dict(air=[(0, '#6d7f9b'), (.30, '#a9a9b5'), (.60, '#ecc9a8'), (1, '#b9a6ab')], proche='#0d1020', astre='#fff3d8', halo='#ffd39b', bord='#ffb877', brume='#e6cdbb'),
 }
 
 
@@ -47,12 +46,21 @@ class Scene:
         k = (force*np.exp(-d*d*2.2))[..., None]
         self.im += (rvb(couleur)-self.im)*k
 
-    def poser(self, t, k, delta=15, fondu=None):
+    def poser(self, t, k, delta=15, fondu=None, astre=None):
         """Un plan : k = part d'air entre lui et nous. L'air mange sa couleur et ses détails.
         fondu : hauteurs entre lesquelles son pied se dissout, pour ne jamais se poser sur le plan de devant."""
         a = np.kron(t.a[-t.t:H-t.t, -t.l:L-t.l], np.ones((E, E), int))
         c = rvb(self.a['proche'])*(1-k)+self.air*k+((a-3)*delta*(1-k*.72))[..., None]
         m = a != VIDE
+        if astre:                                                       # liseré : les bords tournés vers le soleil
+            M = t.a != VIDE
+            g, ha = np.roll(M, 1, 1), np.roll(M, 1, 0)
+            yy, xx = np.mgrid[t.t:t.t+M.shape[0], t.l:t.l+M.shape[1]]
+            gros = np.roll(M, 1, 1) & np.roll(M, 2, 1) | np.roll(M, -1, 1) & np.roll(M, -2, 1)       # les fils restent sombres
+            bord = M & gros & (np.where(xx < astre[0], ~np.roll(M, -1, 1), ~g) | (~ha & (yy > astre[1])))
+            f = bord*np.exp(-np.hypot(xx-astre[0], yy-astre[1])/95)*1.05
+            f = np.kron(f[-t.t:H-t.t, -t.l:L-t.l], np.ones((E, E)))
+            c = c+(rvb(self.a['bord'])-c)*np.clip(f, 0, .75)[..., None]
         o = m*1.
         if fondu:
             q = np.clip((fondu[1]-self.y+5*bruit(self.x/19, self.y/6, 71))/(fondu[1]-fondu[0]), 0, 1)
@@ -177,15 +185,15 @@ def cadre(t):
             if r.random() < .13:
                 t.boite(3, x, int(n), 1, int(r.integers(3, 16)))
         # Corniche où se tient la voyageuse, puis plus rien.
-        if x < 124:
+        if x < 133:
             t.boite(3, x, int(142+(x < 22)*-5*(1-x/22)+1.6*bruit(x/9, 0, 9)*(x < 50)), 1, 60)
-        if 124 <= x < 138:
-            t.boite(3, x, 143+int(r.integers(0, 2)), 1, int(max(2, (138-x)*.5)))
+        if 133 <= x < 143:
+            t.boite(3, x, 143+int(r.integers(0, 2)), 1, int(max(1, (143-x)*.4)))
         q = max(0, (x-196)/124)
         t.boite(3, x, int(181-34*q**1.8-6*abs(bruit(x/8, 0, 13))*min(1, q*4)), 1, 60)
     # Sous la corniche : le vide a mangé la roche.
-    for x in range(58, 134):
-        d = 146+int((134-x)*.55+5*bruit(x/6, 0, 15)+3*bruit(x/2.3, 0, 16))
+    for x in range(58, 143):
+        d = 146+int((143-x)*.52+5*bruit(x/6, 0, 15)+3*bruit(x/2.3, 0, 16))
         t.boite(VIDE, x, max(146, d), 1, 80)
         if r.random() < .16:
             t.boite(3, x, max(147, d), 1, int(r.integers(2, 11)))
@@ -193,46 +201,10 @@ def cadre(t):
         y = 139 if x < 60 else 170
         t.trait(3, [(x, y+4), (x+p, y-h)])
     t.cable(3, (40, 20), (101, -6), 13); t.cable(3, (28, 30), (74, 6), 15); t.cable(3, (70, 4), (150, -8), 9); t.cable(3, (252, -8), (326, 26), 8)
-    t.boite(3, 80, 141, 52, 1)
+    t.boite(3, 80, 141, 53, 1)
     for x in (84, 92, 100):
         t.boite(3, x, 137, 1, 5)
     t.boite(3, 84, 137, 11, 1)
-
-
-# Vingt pixels : la même héroïne qu'en jeu (mêmes onze couleurs), debout, face au vide.
-VOYAGEUSE = """
-....AA..........
-...A...AAA......
-...AA.AAAAAA....
-...AAAAAAAAAA...
-..HAAAAAAAAAAA..
-..HAAAHAAAAIAA..
-..HHAAAAAAIIFA..
-...HHAAHAAFFF...
-D...HHHHEIFF....
-DD.....EEEEAA...
-.DDEEEEEEDDDA...
-..DDEEEEFFDDD...
-...DDEEEFFEDDC..
-.....DDEEFFDCC..
-.......GGGFJ....
-.......JJCCC....
-.......BBFCC....
-.......BB.CC....
-......BBB.CC....
-......BB..BC....
-......BB..BB....
-......BBB.BBB...
-"""
-
-
-def voyageuse(im, x, y):
-    t = VOYAGEUSE.split()
-    d = ImageDraw.Draw(im)
-    for j, ligne_ in enumerate(t):
-        for i, q in enumerate(ligne_):
-            if q != '.':
-                d.rectangle([(x+i)*E, (y-len(t)+j)*E, (x+i+1)*E-1, (y-len(t)+1+j)*E-1], heroine_petite.COULEURS[q])
 
 
 def ligne(s):
@@ -272,85 +244,129 @@ def ligne(s):
         s.feux.append((round(u), round(v-h*.14), max(1.8, h*.24), 1-.5*(k-.3)))
 
 
-# Hauteur de la silhouette, colonne par colonne : crâne, front, paupière, nez, lèvres, menton, cou, poitrine.
-GISANTE = [3, 7, 10, 12, 14, 15, 16, 17, 18, 18, 19, 19, 20, 20, 20, 20, 20, 19, 18, 18, 18, 19, 20, 21, 22, 23, 24, 24, 23, 21, 19, 19, 20, 21, 21, 19, 20, 21,
-           20, 18, 18, 19, 20, 20, 19, 17, 15, 13, 12, 11, 11, 11, 11, 11, 12, 12, 13, 14, 15, 16, 16, 17, 17, 17, 17, 16, 16, 15, 15, 14, 13, 12, 11, 10, 8, 6, 4, 2]
+def ecoute(t, x, y, R, angle, casse=0):
+    """Une station d'écoute : une parabole tournée vers le ciel. C'est là que mène la Ligne."""
+    k = math.radians(angle)
+    ax, ay = math.cos(k), -math.sin(k)                                  # où elle regarde
+    gx, gy = t.grille()
+    u, v = (gx+.5-x)*ax+(gy+.5-y)*ay, -(gx+.5-x)*ay+(gy+.5-y)*ax
+    P = R*.42                                                           # profondeur du plat
+    P2 = lambda a, b: (x+a*ax-b*ay, y+a*ay+b*ax)
+    for d in (-.5, .5):                                                 # pied en treillis
+        t.trait(3, [(x, y), (x+d*R*.9, y+R*2.6)], 2 if R > 15 else 1)
+    if R > 9:
+        for q in np.arange(.35, 1.6, .33):
+            w = R*.35*q
+            t.trait(3, [(x-w, y+R*q), (x+w, y+R*q)]); t.trait(3, [(x-w, y+R*q), (x+w*1.3, y+R*(q+.33))])
+    t.boite(3, x-R*.16, y-R*.05, max(2, R*.32), max(2, R*.3))
+    bol = (u >= (v/R)**2*P) & (u <= P)
+    bouche = ((u-P)/(R*.27))**2+(v/R)**2 <= 1
+    ang = np.degrees(np.arctan2(v/R, (u-P)/(R*.27)))
+    ray = np.sqrt(((u-P)/(R*.27))**2+(v/R)**2)
+    trou = np.zeros_like(bol)
+    if casse:                                                           # panneaux tombés : il reste les nervures
+        trou = (v > R*(.40+.10*bruit(u/3, v/3, casse))) & (np.floor(ang/11) % 2 == 0) & (ray < .93)
+    t.a[bol] = 3
+    t.a[bouche & ~trou] = 5
+    t.a[bouche & ~trou & (v < R*.25*bruit(u/9, v/9, 4)-R*.15)] = 4
+    if casse:
+        t.a[bouche & trou] = VIDE
+    if R > 15:
+        t.a[bouche & ~trou & ((np.abs(ray-.62) < .035) | (np.abs((ang+360) % 30-15) < 1.4) & (ray > .3))] = 4
+    f = P+R*.72                                                         # le cornet, au foyer
+    for b in (-.8, .1, .85):
+        t.trait(2, [P2(P+(R*.05 if b == .1 else 0), b*R), P2(f, 0)])
+    c, d = P2(f, 0)
+    t.boite(2, c-R*.06, d-R*.06, max(1, R*.14), max(1, R*.14))
 
 
-def dormeuse(t, x, y):
-    """Son profil validé, redessiné pour cette taille : une personne couchée, au loin, presque de la couleur de l'air."""
-    for i, h in enumerate(GISANTE):
-        t.boite(3, x+i, y-h, 1, h+40)
-        if i < 46:                                                      # chevelure et dessous de la mâchoire, dans l'ombre
-            b = 20-i*.95 if i < 14 else 6.5-(i-14)*.12
-            t.boite(2, x+i, y-min(h, b) if i > 5 else y-h, 1, 60)
-    t.boite(1, x+17, y-15, 5, 1); t.boite(1, x+22, y-16, 1, 1)           # paupière close
-    t.boite(1, x+34, y-18, 1, 1); t.boite(2, x+33, y-17, 1, 1)           # commissure des lèvres
-    t.boite(2, x+28, y-20, 1, 2)                                         # aile du nez
+# Où se tient chaque soleil : la lumière des bords et les rayons en partent.
+SOLEILS = dict(voile=(212, 84), couronne=(206, 66), aureole=(208, 68), fracture=(208, 72), couchant=(208, 92), double=(208, 66))
 
 
 def soleil(s, sorte):
-    """Cinq lumières possibles. Toutes gardent le vide clair."""
-    A = rvb(s.a['astre'])
+    """La lumière vient en couches : un cœur presque blanc, une chair dorée, une grande nappe, puis des rayons.
+    Le ciel se referme un peu loin d'elle : c'est cet écart qui la fait briller."""
+    A, D = rvb(s.a['astre']), rvb(s.a['halo'])
+    B = np.array([255., 253, 246])
+    cx, cy = SOLEILS[sorte]
     gx, gy = np.floor(s.x), np.floor(s.y)
-
-    def d(x, y):
-        return np.hypot(gx-x, gy-y)
+    q = np.hypot(gx-cx, gy-cy)
+    n = np.degrees(np.arctan2(gy-cy, gx-cx)) % 360
+    fin = np.hypot(s.x-cx, s.y-cy)
+    pierre = s.air*.50+rvb('#40304f')*.50
 
     def teindre(m, k=1., c=A):
-        s.im[m] += (c-s.im[m])*k
-    if sorte == 'disque':
-        s.lumiere(206, 74, 150, .75, s.a['halo'])
-        teindre(np.abs(d(206, 58)-47) < .5)
-        teindre(d(206, 58) < 26, .85)
-        s.lumiere(206, 58, 60, .35, s.a['astre'])
-    elif sorte == 'eclipse':
-        s.lumiere(210, 70, 150, .75, s.a['halo'])
-        s.lumiere(210, 58, 52, .8, s.a['astre'])
-        teindre(d(210, 58) < 25, 1.)
-        teindre(d(211, 59.5) < 23.6, .42, rvb(s.a['air'][0][1]))
-        n = np.arctan2(gy-58, gx-210)
-        teindre((d(210, 58) > 26) & (d(210, 58) < 30+9*np.abs(bruit(n*7, 0*n, 5))) & (np.floor(n*40) % 3 == 0), .35)
-    elif sorte == 'couronne':
-        s.lumiere(206, 70, 150, .8, s.a['halo'])
-        c = s.air*.70+rvb(s.a['proche'])*.30
-        n = np.degrees(np.arctan2(gy-66, gx-206)) % 360
-        q = d(206, 66)
-        ouvert = (n > 292) & (n < 318) | (n > 196) & (n < 205) | (n > 30) & (n < 150)
-        m = (q > 52) & (q < 57) & ~ouvert
-        s.im[m] += (np.broadcast_to(c, s.im.shape)[m]-s.im[m])*.55
-        teindre((np.abs(q-52) < .6) & ~ouvert, .9)
-        m = (q > 57) & (q < 58.5) & (np.floor(n) % 24 < 11) & ~ouvert
-        s.im[m] += (np.broadcast_to(c, s.im.shape)[m]-s.im[m])*.5
-        for a, b, l in ((305, 63, 7), (300, 70, 4), (313, 68, 3)):       # morceaux détachés, encore suspendus
-            u, v = 206+b*math.cos(math.radians(a)), 66+b*math.sin(math.radians(a))
-            m = (np.abs(gx-u)+np.abs(gy-v)*1.6 < l*.7)
-            s.im[m] += (np.broadcast_to(c, s.im.shape)[m]-s.im[m])*.5
-        teindre(d(206, 66) < 9.5, .95)
-        s.lumiere(206, 66, 34, .6, s.a['astre'])
-    elif sorte == 'voile':
-        s.lumiere(212, 92, 160, .85, s.a['halo'])
-        bande = bruit(gx/42, gy/2.0, 21) > .16+.5*np.clip((96-gy)/70, 0, 1)
-        teindre((d(212, 84) < 42) & ~bande, .8)
-        teindre((d(212, 84) < 42) & bande, .35)
-        s.lumiere(212, 84, 80, .3, s.a['astre'])
-    elif sorte == 'signal':
-        s.lumiere(206, 80, 150, .7, s.a['halo'])
-        teindre(np.abs(d(206, 54)-30) < .5, .9)
-        teindre((np.abs(d(206, 54)-35) < .5) & (np.floor(np.degrees(np.arctan2(gy-54, gx-206))) % 30 < 20), .5)
-        teindre((gx == 206) & (gy < 128), .8)
-        teindre((np.abs(gx-206) == 1) & (gy < 118) & (gy > 20), .25)
-        teindre(np.abs(gx-206)*3+np.abs(gy-54) < 15, 1.)
-        teindre(np.abs(gx-206)*3+np.abs(gy-54) < 7, .9, rvb('#ffb161'))
-        s.lumiere(206, 54, 44, .5, s.a['astre'])
+        k = np.broadcast_to(k, m.shape)[m][:, None]
+        s.im[m] += (np.broadcast_to(c, s.im.shape)[m]-s.im[m])*k
+    loin = np.clip((np.hypot((s.x-cx)*.8, s.y-cy)-70)/150, 0, 1)
+    s.im *= (1-.26*loin)[..., None]
+    s.lumiere(cx, cy+6, 165, .8, s.a['halo'])
+    s.lumiere(cx, cy, 88, .55, s.a['astre'])
+    if sorte == 'voile':
+        bande = bruit(gx/42, gy/2.0, 21) > .16+.5*np.clip((cy+12-gy)/70, 0, 1)
+        teindre((q < 42) & ~bande, .92, B)
+        teindre((q < 42) & bande, .55)
+        return
+    if sorte == 'couronne':
+        arcs, R0, R1, coeur = [(146, 212), (219, 296), (309, 398)], 46, 51, 15
+    elif sorte == 'aureole':                                             # le soleil remplit presque l'anneau, l'anneau se resserre
+        arcs, R0, R1, coeur = [(146, 229), (233, 301), (307, 398)], 41, 46, 33
+    elif sorte == 'fracture':                                            # soleil plein derrière l'anneau : la lumière sort par les cassures
+        arcs, R0, R1, coeur = [(100, 171), (176, 243), (247, 262), (270, 338), (342, 440)], 34, 41, 34
+    elif sorte == 'couchant':                                            # même anneau, bas, à demi noyé
+        arcs, R0, R1, coeur = [(140, 214), (219, 288), (296, 402)], 50, 56, 42
+    else:                                                                # deux anneaux qui ne tournent plus ensemble
+        arcs, R0, R1, coeur = [(120, 252), (258, 330), (338, 410)], 32, 35.5, 23
+    arc = np.zeros(q.shape, bool)
+    for a, b in arcs:
+        arc |= ((n-a) % 360) < (b-a)
+    # Rayons : ils passent par les cassures, larges et doux.
+    vu = np.zeros(720)
+    for i in range(720):
+        vu[i] = not any(((i/2-a) % 360) < b-a for a, b in arcs)
+    g = np.exp(-(np.arange(-30, 31)/(2*3.2))**2)
+    vu = np.convolve(np.r_[vu[-30:], vu, vu[:30]], g/g.sum(), 'valid')
+    lame = np.interp((np.degrees(np.arctan2(s.y-cy, s.x-cx)) % 360)*2, np.arange(721), np.r_[vu, vu[0]])
+    k = lame*np.clip((fin-R0+3)/8, 0, 1)*np.exp(-np.maximum(0, fin-R1)/62)*.62
+    s.im += (A-s.im)*k[..., None]
+    # Le soleil : cœur blanc, bord doré, quelques nuages fins en bas.
+    m = q < coeur
+    nuage = (bruit(gx/34, gy/1.9, 21) > .25) & (gy > cy)
+    teindre(m, .97, B); teindre(m & (q > coeur-1.5), .5, A); teindre(m & nuage & (coeur > 12), .55, D)
+    s.lumiere(cx, cy, coeur+16, .5, '#fffaf0')
+    if sorte == 'couronne':
+        s.lumiere(cx, cy, 40, .8, '#fffaf0')
+        teindre(m, 1., np.array([255., 255, 255]))
+    # L'anneau, en contre-jour : sombre dehors, brûlé de lumière dedans.
+    bord = R1+1.2*(np.floor(n/2.5) % 7 < 3)
+    m = (q >= R0) & (q < bord) & arc
+    s.im[m] = pierre[m] if pierre.shape == s.im.shape else np.broadcast_to(pierre, s.im.shape)[m]
+    teindre(m & (np.floor(n) % 23 < 1), .35, rvb(s.a['proche']))
+    teindre(m & (q < R0+1.2), 1., B)
+    teindre(m & (q >= R0+1.2) & (q < R0+2.4), .55, A)
+    for a, b in arcs:                                                    # la tranche des cassures prend le jour
+        for e in (a, b):
+            teindre(m & (np.abs((n-e+180) % 360-180) < 1.6), .8, A)
+    if sorte == 'double':
+        m2 = (q >= 45) & (q < 48+(np.floor(n/3) % 9 < 4)) & ~((n > 196) & (n < 214) | (n > 312) & (n < 322))
+        teindre(m2, .75, pierre); teindre(m2 & (q < 46.1), .9, B)
+    r = np.random.default_rng(8)
+    for a, b in zip(arcs, arcs[1:]):                                     # éclats restés dans la cassure
+        for _ in range(2 if b[0]-a[1] < 12 else 4):
+            w, z, l = math.radians(r.uniform(a[1], b[0])), r.uniform(R1+1, R1+8), r.uniform(1, 2.6)
+            teindre(np.abs(gx-cx-z*math.cos(w))+np.abs(gy-cy-z*math.sin(w))*1.5 < l, .8, pierre)
 
 
-def composer(nom, sorte='disque'):
+def composer(nom, sorte='voile', pose='B'):
     s = Scene(nom)
     soleil(s, sorte)
-    # 1. Presque rien : son profil et une cité, à peine un souffle plus sombres que l'air.
-    t = plan(); dormeuse(t, 180, 124)
-    s.poser(t, .70, 15, (110, 134))
+    astre = SOLEILS[sorte]
+    # 1. Presque rien : les stations d'écoute et une cité, à peine un souffle plus sombres que l'air.
+    t = plan(); ecoute(t, 246, 114, 7, 118); ecoute(t, 189, 113, 9, 62)
+    s.poser(t, .76, 14, (114, 134))
+    t = plan(); ecoute(t, 222, 108, 19, 122, 3)
+    s.poser(t, .62, 15, (112, 142), astre)
     s.brume(114, 160, .5, 3)
     t = plan()
     for a in ((134, 4, 70, 170, 41, .0, 1), (143, 2, 92, 170, 42, .03, 1), (262, 4, 66, 170, 43, -.02, 1), (271, 3, 84, 170, 44, 0, 1), (253, 2, 104, 170, 45, .16, 1)):
@@ -360,37 +376,37 @@ def composer(nom, sorte='disque'):
     # 2. La même tour, deux fois plus grande.
     t = plan()
     tour(t, 24, 10, 44, 180, 51); tour(t, 282, 9, 34, 180, 52, -.02); tour(t, 296, 5, 70, 180, 53, -.24)
-    s.poser(t, .66, fondu=(96, 138))
+    s.poser(t, .66, fondu=(96, 138), astre=astre)
     s.brume(94, 160, .55, 11)
     # 3. Celle que le cadre ne contient pas.
     t = plan(); colosse(t)
-    s.poser(t, .52, 12, (92, 131))
-    s.rayon(262, 16, .55, .13); s.rayon(214, 7, .55, .10); s.rayon(178, 11, .55, .08)
+    s.poser(t, .52, 12, (92, 131), astre)
+    s.lumiere(*astre, 120, .20, s.a['halo'])                             # la lumière déborde sur les masses
     s.brume(84, 142, .9, 15)
     s.feux.append((78, 64, 2.2, .8))
     ligne(s)
     s.brume(122, 180, .62, 21)
     t = plan(); epave(t)
-    s.poser(t, .17, 12)
+    s.poser(t, .17, 12, astre=astre)
     s.brume(136, 196, .5, 25)
     t = plan(); cadre(t)
-    s.poser(t, .0, 0)
+    s.poser(t, .0, 0, astre=astre)
     # Neige : fine et pâle au loin, plus grosse devant.
     r = np.random.default_rng(3)
     im = s.im
     for i in range(150):
         x, y, f = int(r.integers(0, L)), int(r.integers(0, H)), [.35, .6, .9][i % 3]
         im[y*E:y*E+E, x*E:x*E+E] += (255-im[y*E:y*E+E, x*E:x*E+E])*f
-    s.feux.append((101, 127, 8, 1))
-    im[128*E:143*E, 101*E:102*E] = rvb('#0b1322')
+    s.feux.append((72, 127, 8, 1))
+    im[128*E:143*E, 72*E:73*E] = rvb('#0b1322')
     out = s.image()
-    voyageuse(out, 122, 143)
+    voyageuse.poser(out, pose, 126, 141, E)
     return out
 
 
 if __name__ == '__main__':
     d = Path(sys.argv[1]); d.mkdir(exist_ok=True, parents=True)
-    essais = [('nuit-claire', q) for q in SOLEILS]+[('aube', 'voile'), ('aube', 'couronne')]
+    essais = [('aube', q, 'B') for q in SOLEILS]+[('aube', 'voile', 'C')]
     with ProcessPoolExecutor(4) as f:
-        for (nom, q), im in zip(essais, f.map(composer, *zip(*essais))):
-            im.save(d/f'{nom}-{q}.png')
+        for (nom, q, p), im in zip(essais, f.map(composer, *zip(*essais))):
+            im.save(d/f'{nom}-{q}-{p}.png')

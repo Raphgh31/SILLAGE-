@@ -33,10 +33,10 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Fond du menu : nouvelle étude jugée « vraiment mieux », bâtiments « très bien »**, hors du jeu (`work/vallee/immensite.py`,
-  images dans `work/vallee/etudes320/`). Demandé puis corrigé, à faire juger : Ligne moins droite et moins nette, Dormeur plus petit,
-  voyageuse plus grande et lisible (22 px), grande tour qui ne semble plus posée sur la plateforme noire.
-  **Soleil à choisir** : disque, éclipse, couronne, voile, signal. Ensuite : intégrer, animer, replacer le titre.
+- **Fond du menu, étude hors du jeu** (`work/vallee/immensite.py`, `work/vallee/voyageuse.py`, images dans `work/vallee/etudes320/`).
+  Raph préfère **l'aube avec le soleil voilé**, aime aussi l'anneau brisé, juge les bâtiments « très bien ». Dormeur refusé dans ce fond.
+  À faire juger : antennes d'écoute à la place du Dormeur, voyageuse de dos avec cape au vent (pose B ou C), lumière refaite,
+  cinq anneaux brisés (couronne, auréole, fracture, couchant, double). Ensuite : intégrer, animer, replacer le titre.
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, même objet répété à plusieurs tailles, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
