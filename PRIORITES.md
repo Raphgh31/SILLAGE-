@@ -1,5 +1,7 @@
 # Sillage · Priorités après la première version PC
 
+**Point V15.** Le menu du Lagon enneigé, les réglages et la pause sont intégrés. La validation sur un vrai PC Windows reste le prochain jalon. Voir [le relais](RELAIS-SILLAGE-V15.md) pour le détail des essais réalisés et les limites de chaque version.
+
 ## 1. Garder un prototype jouable à chaque modification
 
 **Réalisé en V10.** Le navigateur et Electron utilisent le même fichier assemblé. La version PC s’ouvre sur la Vallée, conserve l’affichage et le volume, et fonctionne sans serveur de jeu. Le niveau du Lagon a baissé et une pile soutient le pivot gauche du pont. La salle de test reste disponible dans la version web sans paramètre.

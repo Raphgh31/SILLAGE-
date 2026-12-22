@@ -1,10 +1,12 @@
 # Sillage · relais entre Claude Code et Codex
 
-Répondre en français. Lire MESSAGE.txt et REPRISE.md, en donnant priorité aux notes les plus récentes. Vérifier git status et récupérer origin/main avant de travailler. Si une autre session a avancé, intégrer ses changements sans écraser ses commits, ses tags ou le travail local.
+## Branche prototype-vallee · Vallée des Dormeurs V15
 
-## Prototype · Vallée des Dormeurs (`?vallee`, non publié)
+Répondre en français. Lire [le relais de la V15](RELAIS-SILLAGE-V15.md), [les priorités](PRIORITES.md) et [les règles techniques](work/vallee/RELAIS.md). Vérifier l’état du travail local et les changements sur origin/prototype-vallee. Conserver les commits et modifications des autres sessions. Ne pas basculer automatiquement sur main.
 
-Première sous-zone jouable, bâtie sur les trois images de Raph (Arche, Lagon, Pont) : leurs falaises tordues, les mains, la paroi aux pins et les arbres en sont recopiés au pixel près ; les falaises et la main-pont passent au premier plan, et l'on marche sur des corniches plates juste derrière elles. Tout est peint au grain de l'héroïne ; caméra posée ; suite inventée : le col du blizzard, avec des mains générées. Trois cadrages comparables (A 640 × 360, B 720 × 405, C 960 × 540), touches 1, 2, 3 ou croix haut et bas. Il s'ouvre en B. G fige, N avance d'une image, T ralentit, H masque l'interface, E impose un facteur entier, R recommence en gardant le cadrage. Pour reprendre (Codex ou Claude Code) : [work/vallee/RELAIS.md](work/vallee/RELAIS.md). Conception, coupe, palette et fichiers : [work/vallee/CONCEPTION.md](work/vallee/CONCEPTION.md). Contrôle : `work/checkvallee.py`, inclus dans `verifier.py`. Tout le prototype est inerte sans `?vallee` ; le rendu de la salle grise est inchangé au pixel près.
+Le menu du Lagon enneigé s’ouvre avec `?vallee`. Pour entrer directement en jeu, utiliser `?vallee&jeu`. La vallée jouable conserve l’eau, les piles de pierre et les vestiges de la Ligne muette. Les mains sont retirées. Garder la salle grise inchangée. Le prochain jalon est la validation sur un PC Windows réel.
+
+Les sections suivantes concernent l’historique de la salle grise et ses anciennes procédures de publication. Pour la Vallée, suivre les documents ci-dessus. Toute publication sur main ou gh-pages requiert une demande explicite de Raph.
 
 ## V73 · Freinage plus visible
 

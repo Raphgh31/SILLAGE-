@@ -1,4 +1,12 @@
-# Sillage
+# Sillage · Vallée des Dormeurs V15
+
+**Branche de travail `prototype-vallee`** · [Relais pour Claude et Codex](RELAIS-SILLAGE-V15.md) · [Priorités](PRIORITES.md) · [Guide technique](work/vallee/RELAIS.md) · [Version PC](bureau/README.md)
+
+Depuis la racine, lancer `python -m http.server 3001 --directory output`, puis ouvrir [le menu du Lagon](http://127.0.0.1:3001/?vallee) ou [la Vallée directement](http://127.0.0.1:3001/?vallee&jeu).
+
+![Le Lagon enneigé en V15](docs/vallee/Lagon-Accueil-V15.png)
+
+## Historique de la salle grise
 
 Jeu de plateforme 2D en pixel art. La salle grise de la **V73** sert à régler le personnage, les animations et les déplacements à la DualSense.
 [Guide de reprise pour Claude Code et Codex](CLAUDE.md) · [Historique des versions](REPRISE.md) · [Bestiaire](BESTIAIRE.md)

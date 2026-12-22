@@ -1,3 +1,7 @@
+Sur prototype-vallee, commencer par RELAIS-SILLAGE-V15.md, PRIORITES.md et work/vallee/RELAIS.md. Rester sur prototype-vallee pour la Vallée des Dormeurs. Le message ci-dessous est une archive de la V62 et ne décrit plus la tâche en cours.
+
+--- Archive V62 ---
+
 Pour Claude Code ou Codex, lire également CLAUDE.md pour le lancement, les tests et la publication.
 
 On reprend Sillage, mon jeu de plateforme 2D en pixel art, pour continuer le développement des monstres. Ouvre https://github.com/Raphgh31/SILLAGE- sur main, lis REPRISE.md (les notes V62 priment), puis BESTIAIRE.md, et lance la V62 : https://raphgh31.github.io/SILLAGE-/?v=62.
