@@ -116,8 +116,8 @@ def onde(t=7, trait_=None):
     E_ = [(d((m, 0), (m, 100)), t), (d((0, m), (60, m)), t), (d((0, 50), (51, 50)), t), (d((0, 100-m), (60, 100-m)), t)]
     ls = [(w, S, [], None), (t, I, [], None), (50, L_, [], None), (50, L_, [], None), (92, A, [], (46, 73, 8)), (104, G, [], None), (60, E_, [], None)]
     if trait_ == 'S':                                                   # le pied du S file derrière lui : un sillage
-        ls[0] = (w, [(S[0][0][:-2]+d((w-m-r-2, 100-m), (8, 100-m)), t), (bez((9, 100-t), (-12, 100-t), (-30, 98.6), (-48, 98.4))+[(-48, 100), (9, 100)], None),
-                     (bez((2, 82), (-10, 82), (-20, 84.6), (-32, 84.8))+[(-32, 86), (2, 86)], None)], [], None)
+        ls[0] = (w, [(S[0][0][:-2]+d((w-m-r-2, 100-m), (8, 100-m)), t), (bez((9, 100-t), (-6, 100-t), (-18, 98.6), (-31, 98.4))+[(-31, 100), (9, 100)], None),
+                     (bez((2, 82), (-6, 82), (-12, 84.6), (-19, 84.8))+[(-19, 86), (2, 86)], None)], [], None)
     elif trait_ == 'I':                                                 # le I est un mât, sa lampe est allumée
         ls[1] = (t, [(d((m, 25), (m, 100)), t)], [], (m, 8, 6.5))
     elif trait_ == 'L':                                                 # les deux L s'emboîtent, comme des gradins
@@ -131,7 +131,7 @@ def onde(t=7, trait_=None):
 # dessin, gauche, haut, bas, droite, correction des blancs, entaille d'horizon
 B = (0, 3, 0, -5, -5, 1)
 LISSES = {
-    'sillage': (lambda: onde(7, 'S'), 154, 131, 157, 283, B, 0),
+    'sillage': (lambda: onde(7, 'S'), 155, 131, 157, 283, B, 0),
     'balise': (lambda: onde(7, 'I'), 150, 131, 157, 283, (2, 4, 0, -5, -5, 1), 0),
     'gradins': (lambda: onde(7, 'L'), 150, 131, 157, 283, (0, 3, 0, 0, -5, 1), 0),
     'orbite': (lambda: onde(7, 'G'), 150, 131, 157, 283, B, 0),
