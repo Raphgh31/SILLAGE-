@@ -236,7 +236,7 @@ with sync_playwright() as pw:
      cur=null
      return {seq,mode,px}
     }''')
-    assert r['seq'] == ['D', 'D', 'A', 'A', 'D', 'D'] and r['mode'] == 'idle', r
+    assert r['seq'] == ['D', 'D', 'E', 'E', 'D', 'D'] and r['mode'] == 'idle', r
     print('manette', r['seq'])
     # 4 quater. Parallaxe en course : chaque plan avance dans un seul sens, sans aller-retour.
     r = p.evaluate('''()=>{
@@ -264,9 +264,9 @@ with sync_playwright() as pw:
     for (w, h) in [(1280, 720), (1920, 1080), (1366, 768), (1000, 1000), (390, 844)]:
         p.set_viewport_size({'width': w, 'height': h})
         p.wait_for_timeout(80)
-        for v, (vw, vh) in {'A': (896, 504), 'B': (960, 540), 'C': (1088, 612), 'D': (640, 360)}.items():
+        for v, (vw, vh) in {'A': (896, 504), 'B': (960, 540), 'C': (1088, 612), 'D': (640, 360), 'E': (320, 180)}.items():
             e = p.evaluate(f'vallee.vue("{v}"),vallee.etat()')
-            assert (e['wide'], e['VIEW']) == (vw, vh), e
+            assert (e['wide'], e['VIEW']) == ((2*vw, 2*vh) if v == 'E' else (vw, vh)), e
             box = p.locator('#world').bounding_box()
             if w>=vw and h>=vh:
                 assert e['facteur']==int(e['facteur']) and e['facteur']>=1,e

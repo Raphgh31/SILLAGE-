@@ -135,18 +135,21 @@ function rect(x,y,w,h,fill){
  g.fillStyle=fill
  g.fillRect(left,top,Math.max(1,Math.round((x+w)*scale)-left),Math.max(1,Math.round((y+h)*scale)-top))
 }
+// L'image dessinée : la planche d'origine, ou sa version à demi-grain dans la vue
+// 320 × 180 de la vallée (work/brut.js). Partout ailleurs, rien ne change.
+function figure(i,hot){return VALLEE&&vue==='E'?brutFigure(i,hot):tintedCell(i,hot)}
 // World-space effects, clipped by the same level geometry as the player.
 const echoCache=new Map()
 function ghost(e){
- const key=dashStyle+":"+e.pose+":"+e.hot
+ const image=figure(e.pose,e.hot),key=dashStyle+":"+e.pose+":"+e.hot+":"+image.width
  if(!echoCache.has(key)){
   const c=document.createElement('canvas')
-  c.width=160;c.height=112
+  c.width=image.width;c.height=image.height
   const ctx=c.getContext('2d')
-  ctx.drawImage(tintedCell(e.pose,e.hot),0,0)
+  ctx.drawImage(image,0,0)
   ctx.globalCompositeOperation='source-in'
   ctx.fillStyle=e.hot?flare[4]:'#19667d'
-  ctx.fillRect(0,0,160,112)
+  ctx.fillRect(0,0,c.width,c.height)
   echoCache.set(key,c)
  }
  return echoCache.get(key)
@@ -338,7 +341,8 @@ function drawHeroine(ox,oy,activeBlocks,floors=activeBlocks,shade='#18191a'){
  const flash=clamp(Math.min((phase-3)/6,(43-phase)/9),0,1)
  g.globalAlpha=playerAlpha()*(dashEffects?1-.22*flash:1)
  if(dashMono)g.filter='brightness(0)'
- g.drawImage(tintedCell(pose,!!furyLeft),0,0,160,112,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
+ const image=figure(pose,!!furyLeft)
+ g.drawImage(image,0,0,image.width,image.height,Math.round(-66*scale),Math.round(-94*scale),Math.round(160*scale),Math.round(112*scale))
  g.restore()
 }
 function renderHints(){

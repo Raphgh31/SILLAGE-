@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         touche('ArrowRight')
     for k in ['g','t','h','r','1','i']:
         touche(k)
-    assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='D'&&px===110")
+    assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='E'&&px===110")
     touche('ArrowDown')
     touche('Enter')
     touche('ArrowLeft')

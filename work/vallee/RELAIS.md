@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V15, essai V16 en 640 × 360, branche `prototype-vallee`)
+## Où en est le prototype (V17 en 320 × 180, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,22 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V17 · 320 × 180, au pixel (vue E, par défaut, à valider par Raph)
+
+- **Format** : 320 × 180 tombe juste partout (×4 en 720p, ×6 en 1080p, ×8 en 1440p, ×12 en 4K). 384 × 216 et 480 × 270, non.
+- **Un pixel vaut deux unités du moteur** (`scale = ½`, `wide = 640`, `VIEW = 360`). Le parcours, le saut, les vitesses et
+  les collisions ne changent pas. Un seul grain partout : décor, héroïne, effets.
+- **Décor** : `work/vallee/peindre320.py` repeint les huit plans (palette de 22 teintes) dans `plans320/`. `apercu320.py` assemble
+  des images sans reconstruire le jeu. La roche est une seule masse taillée en éclats, qui suit le contour et traverse les
+  marches. Les piles ont une maçonnerie à quatre tons, une ligne de glace et un socle noyé.
+- **Rendu** : `work/brut.js` (lumières en disques pleins, lagon, neige, fanions).
+- **Héroïne** : 35 px. Repos dessiné à la main (`heroine_petite.py`, quatre temps). **Toutes les autres poses sont réduites par vote**
+  (`brutVote`) : provisoire, à reprendre à la main, la course d'abord.
+- **Contrôle** : `work/checkvallee320.py` (palette, appuis, matière lisible, zoom entier, grain, traversée).
+- Touches 1 à 5 : A, B, C (V15), D (V16), E (V17). Le réglage du menu repart sur E.
+- **Limites connues** : l'héroïne occupe encore environ un cinquième de la hauteur de l'image ; le menu reste en 960 × 540 ;
+  le visage du Dormeur se devine plus qu'il ne se lit.
 
 ## V16 · Essai en 640 × 360 (vue D, à valider par Raph)
 

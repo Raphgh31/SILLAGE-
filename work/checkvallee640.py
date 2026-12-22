@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     p = navigateur.new_page(viewport={'width': 1280, 'height': 720})
     erreurs = []
     p.on('pageerror', lambda e: erreurs.append(str(e)))
-    p.goto(os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000')+'/?vallee&jeu')
+    p.goto(os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000')+'/?vallee&jeu&vue=D')
     p.wait_for_function('window.vallee&&vallee.pret()')
     assert p.evaluate('[vue,W.width,W.height,vFacteur]') == ['D', 640, 360, 2]
     # 4. Traversée dans les deux sens : corps entier dans le cadre, caméra sans à-coup.

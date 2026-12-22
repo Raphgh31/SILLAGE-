@@ -11,11 +11,13 @@ const VDATA=@vallee@
 // au col. Un texel de décor ou de personnage occupe un pixel du canvas.
 // La vue D est l'image de jeu retenue avec Raph : 640 × 360, plans repeints en
 // palette fixe, caméra qui suit le relief. A, B et C restent la V15.
-const VUES={A:[896,504],B:[960,540],C:[1088,612],D:[640,360]}
+// La vue E, par défaut, est la même quantité de monde à demi-grain : 320 × 180
+// pixels de deux unités. Son décor et son rendu sont dans brut.js.
+const VUES={A:[896,504],B:[960,540],C:[1088,612],D:[640,360],E:[320,180]}
 const V_ANCRE=.56,V_PORTEE=2
 // Montée et descente automatiques au sol : le dessus des neiges n'est pas plat.
 const V_PAS=8
-let vue='D',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
+let vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
 const V_PAD=[]
@@ -62,9 +64,9 @@ function valleeReset(){
 function valleeCamera(){
  cam=clamp(px,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
  look=0
- base=vue==='D'?valleeRail():VDATA.lieu.hauteur
+ base=vue==='D'||vue==='E'?valleeRail():VDATA.lieu.hauteur
 }
-// Vue D : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
+// Vues D et E : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
 // si l'héroïne va sortir du cadre.
 function valleeRail(){
  const r=VDATA.petit.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
@@ -76,7 +78,7 @@ function valleeRail(){
 function valleeResize(){
  const [vw,vh]=VUES[vue]
  W.width=vw;W.height=vh
- scale=1;wide=vw;VIEW=vh;g.imageSmoothingEnabled=false
+ scale=vue==='E'?.5:1;wide=vw/scale;VIEW=vh/scale;g.imageSmoothingEnabled=false
  const ratio=devicePixelRatio||1,dw=innerWidth*ratio,dh=innerHeight*ratio
  let k=Math.min(dw/vw,dh/vh)
  const n=Math.floor(k+1e-6)
@@ -527,6 +529,7 @@ function valleeFlat(ox,oy){
  for(const b of blocks)if(b.r+ox>0&&b.l+ox<wide)valleeRect(b.l+ox,b.t+oy,b.r-b.l,b.b-b.t,b.m==='pierre'?'#34445c':'#213478')
 }
 function valleeRender(){
+ if(vue==='E')return brutRender()
  renderHud()
  const ox=Math.round(wide/2-cam),oy=Math.round(Math.round(VIEW*V_ANCRE)-base)
  if(VQ.has('volumes')||!vallee.pret())valleeFlat(ox,oy)
@@ -577,7 +580,7 @@ function valleeRender(){
 function valleeKeys(e){
  if(document.body.classList.contains("titreOuvert"))return
  if(gallery.open||e.ctrlKey||e.altKey||e.metaKey)return
- const k=e.code,map={Digit1:'A',Digit2:'B',Digit3:'C',Digit4:'D',Numpad4:'D',Numpad1:'A',Numpad2:'B',Numpad3:'C'}
+ const k=e.code,map={Digit1:'A',Digit2:'B',Digit3:'C',Digit4:'D',Digit5:'E',Numpad4:'D',Numpad5:'E',Numpad1:'A',Numpad2:'B',Numpad3:'C'}
  if(map[k]){e.preventDefault();if(!e.repeat)valleeVue(map[k]);return}
  if(k==='KeyG'){if(!e.repeat){vGel=!vGel;clear();valleeLabel()};return}
  if(k==='KeyN'){if(vGel)vPas++;return}
@@ -596,9 +599,9 @@ function valleePadExtras(gp){
  // Create : mode capture. Aucune commande de mouvement n'est utilisée.
  const b=i=>gp.buttons[i]?.pressed||false
  const now=[b(12),b(13),b(17),b(8)],[up,down,pad,share]=now
- const order=['A','B','C','D'],i=order.indexOf(vue)
- if(up&&!V_PAD[0])valleeVue(order[(i+1)%4])
- if(down&&!V_PAD[1])valleeVue(order[(i+3)%4])
+ const order=['A','B','C','D','E'],i=order.indexOf(vue)
+ if(up&&!V_PAD[0])valleeVue(order[(i+1)%5])
+ if(down&&!V_PAD[1])valleeVue(order[(i+4)%5])
  if(pad&&!V_PAD[2]){vGel=!vGel;valleeLabel()}
  if(share&&!V_PAD[3])valleeCapture(!vCapture)
  V_PAD.splice(0,4,...now)
@@ -619,7 +622,7 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
  const label=document.createElement('div');label.id='vueLabel';document.body.append(label)
  // Rappel discret dans la barre des commandes, retiré en mode capture.
  const hint=document.createElement('div');hint.className='hint';hint.id='vueHint'
- hint.innerHTML='<div class="pair"><kbd>1 2 3 4</kbd><b class="pad">↑↓</b></div>Cadrage'
+ hint.innerHTML='<div class="pair"><kbd>1 à 5</kbd><b class="pad">↑↓</b></div>Cadrage'
  document.querySelector('footer')?.append(hint)
  if(VUES[(VQ.get('vue')||'').toUpperCase()])vue=VQ.get('vue').toUpperCase()
  valleeResize()
