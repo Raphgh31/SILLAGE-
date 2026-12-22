@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import courbes
 import lettrage
 
-L, H, E = 320, 180, 4
+L, H, E = 320, 180, 6
 X0, X1, Y0, Y1 = 143, 289, 118, 142                                     # place du mot, en pixels du jeu
 POLICES = Path(__file__).resolve().parent.parent/'polices'/'titre'
 COULEURS = {                                                            # haut, bas
@@ -20,7 +21,7 @@ REFLETS = {'nuit': '#7f86b0', 'sarcelle': '#6fc4c4', 'braise': '#f5a56c', 'prune
 NETTES = {'marcellus': ('marcellus-400', 0), 'federo': ('federo-400', 0), 'syncopate': ('syncopate-700', 0), 'unica': ('unica-one-400', 0)}
 FORMES = [('relique', 'nuit'), ('bloc', 'prune'), ('traine', 'sarcelle'), ('stele', 'braise'),
           ('marcellus', 'nuit'), ('federo', 'sarcelle'), ('syncopate', 'ivoire'), ('unica', 'braise')]
-ESSAIS = [(p, c) for p in lettrage.DESSINS for c in ('sarcelle', 'nuit')]
+ESSAIS = [(p, c) for p in courbes.LISSES for c in ('sarcelle', 'nuit')]
 
 
 def lettres(v, h, larg, H_):
@@ -146,16 +147,21 @@ def poser(s, style, couleur):
         f, g, d, haut_ = lettrage.DESSINS[style]
         ls = f()
         bas_ = haut_+ls[0].shape[0]
-    m = np.kron(aligner(ls, g, d, haut_, (0, 2, 0, -2, -1, 1))[0] if style in lettrage.DESSINS else pixels(style), np.ones((E, E))) if pix else net(NETTES[style][0])
+    point = None
+    if style in courbes.LISSES:
+        pix = False
+        m, point, haut_, bas_ = courbes.masques(style, L, H, E)
+    else:
+        m = np.kron(aligner(ls, g, d, haut_, (0, 2, 0, -2, -1, 1))[0] if style in lettrage.DESSINS else pixels(style), np.ones((E, E))) if pix else net(NETTES[style][0])
     y = np.floor(s.y) if pix else s.y
     q = np.clip((y-haut_)/(bas_-haut_), 0, 1)[..., None]
     a, b = map(rvb, COULEURS[couleur])
     c = a+(b-a)*q
     if couleur == 'ivoire':                                             # clair sur clair : il lui faut une ombre douce
-        o = np.clip(flou(m, 9)*1.5, 0, 1)*.62
+        o = np.clip(flou(m, 2.2*E)*1.5, 0, 1)*.62
         s.im += (rvb('#8a4c43')-s.im)*o[..., None]
     else:                                                               # l'air s'allume un peu derrière le mot
-        o = np.clip(flou(m, 16)*1.3, 0, 1)*.40
+        o = np.clip(flou(m, 4*E)*1.3, 0, 1)*.40
         s.im += (rvb('#fff3dc')-s.im)*o[..., None]
     if pix:                                                             # le soleil accroche le haut des lettres
         g = m > .9
@@ -169,3 +175,6 @@ def poser(s, style, couleur):
             c = np.where((g & vide & plein & ~haut2)[..., None], c+(rvb(REFLETS[couleur])-c)*.38, c)
     pied = 1-.30*np.clip((s.y-(bas_-9))/9, 0, 1)                          # la brume mange le pied
     s.im += (c-s.im)*(m*pied)[..., None]
+    if point is not None:                                               # le point du A : un petit soleil
+        s.im += (rvb('#ffb161')-s.im)*np.clip(flou(point, 2.2*E)*1.5, 0, .75)[..., None]
+        s.im += (rvb('#fff3d6' if style == 'eclipse' else '#f08a3c')-s.im)*point[..., None]

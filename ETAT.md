@@ -35,10 +35,10 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 - **Menu, étude hors du jeu** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py`, images dans `work/vallee/etudes320/`).
   Validé : aube, soleil « auréole » (« parfait »), bâtiments, voyageuse de dos. Refusé dans ce fond : Dormeur, Ligne électrique.
-  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché. Raph veut la finesse de « Relique » et la tenue
-  de « Stèle », en plus futuriste (surtout le A), et le S moins collé à la plateforme. **Il choisira parmi trois** (`lettrage.py`) :
-  Obélisque (à hauteur de la voyageuse), Anneau (plus bas, dans la brume), Monolithe (plus haut). Couleur : turquoise ou nuit.
-  Ensuite : intégrer, animer, placer les boutons. Principes tirés de ses références : vide très clair et premier plan noir,
+  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché. Raph aime le style moderne et **le A avec un point** ;
+  il demande des lettres lisses et ne veut pas réserver de place aux sous-menus (ils iront ailleurs, façon originale).
+  **Il choisira parmi cinq** (`courbes.py`) : Halo, Fil, Lame, Éclipse, Arche, en turquoise ou nuit. Essais en pixels : `lettrage.py`.
+  Ensuite : intégrer, animer, trouver la place des sous-menus. Principes tirés de ses références : vide très clair et premier plan noir,
   repère minuscule, masses coupées par le cadre, détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.

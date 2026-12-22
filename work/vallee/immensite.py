@@ -22,7 +22,7 @@ import titre
 import voyageuse
 from trame import Toile, VIDE, bruit
 
-L, H, E = 320, 180, 4
+L, H, E = 320, 180, 6
 # air : couleur du vide de haut en bas. proche : couleur du premier plan. astre : lumière.
 AMBIANCES = {
     'nuit-claire': dict(air=[(0, '#4f7694'), (.32, '#86acc0'), (.62, '#b9d3db'), (1, '#8fb2c4')], proche='#070d1a', astre='#e9f5f4', halo='#d3e8ea', bord='#cfeaf0', brume='#c3dae0'),
