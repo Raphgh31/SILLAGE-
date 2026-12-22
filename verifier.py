@@ -35,6 +35,7 @@ checks = [
     ["checkimpacts.py"],
     ["checksound.py"],
     ["checkvallee.py"],
+    ["checkvallee640.py"],
     ["checkaccueil.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]

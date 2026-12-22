@@ -15,4 +15,9 @@ def paquet():
         for nom in data['plans']:
             png = ICI / 'plans' / f'{nom}.png'
             data['images'][nom] = 'data:image/png;base64,' + base64.b64encode(png.read_bytes()).decode()
+    # Vue D : mêmes appuis, plans repeints pour l'image 640 × 360.
+    d = ICI / 'plans640'
+    data['petit'] = json.loads((d / 'plans.json').read_text())
+    for nom in data['petit']['plans']:
+        data['images']['d:' + nom] = 'data:image/png;base64,' + base64.b64encode((d / f'{nom}.png').read_bytes()).decode()
     return data

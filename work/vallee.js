@@ -9,11 +9,13 @@ const VALLEE=VQ.has('vallee')
 const VDATA=@vallee@
 // Le plus petit cadrage contient à la fois le lagon et le sommet du saut
 // au col. Un texel de décor ou de personnage occupe un pixel du canvas.
-const VUES={A:[896,504],B:[960,540],C:[1088,612]}
+// La vue D est l'image de jeu retenue avec Raph : 640 × 360, plans repeints en
+// palette fixe, caméra qui suit le relief. A, B et C restent la V15.
+const VUES={A:[896,504],B:[960,540],C:[1088,612],D:[640,360]}
 const V_ANCRE=.56,V_PORTEE=2
 // Montée et descente automatiques au sol : le dessus des neiges n'est pas plat.
 const V_PAS=8
-let vue='B',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
+let vue='D',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
 const V_PAD=[]
@@ -60,7 +62,14 @@ function valleeReset(){
 function valleeCamera(){
  cam=clamp(px,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
  look=0
- base=VDATA.lieu.hauteur
+ base=vue==='D'?valleeRail():VDATA.lieu.hauteur
+}
+// Vue D : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
+// si l'héroïne va sortir du cadre.
+function valleeRail(){
+ const r=VDATA.petit.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
+ const y=r[i]+(r[i+1]-r[i])*(k-i)
+ return Math.max(Math.min(y,py+92),py-124)
 }
 // Le facteur entier évite d'alterner des pixels de largeurs différentes.
 // Sur un petit écran, conserver le cadre entier si le 1:1 ne rentre pas.
@@ -181,8 +190,30 @@ function valleeCharge(x,retard=0){
 // Les dégradés sont calculés une seule fois. Leurs centres suivent le plan
 // qu'ils éclairent, sur des coordonnées entières du canvas de jeu.
 const vHalos=new Map()
+const vPaliers=new Map()
+function valleePalier(x,y,rx,ry,c,force){
+ // Trois ellipses pleines, au pixel : la lumière garde le grain du dessin.
+ const cle=c+rx+','+ry
+ if(!vPaliers.has(cle)){
+  const a=document.createElement('canvas');a.width=2*rx+1;a.height=2*ry+1
+  const m=a.getContext('2d');m.fillStyle=c
+  for(const [k,alpha] of [[1,.2],[.66,.28],[.36,.42]]){
+   m.globalAlpha=alpha
+   const h=Math.round(ry*k)
+   for(let j=-h;j<=h;j++){
+    const w=Math.round(rx*k*Math.sqrt(Math.max(0,1-(j/(h+.5))**2)))
+    m.fillRect(rx-w,ry+j,2*w+1,1)
+   }
+  }
+  vPaliers.set(cle,a)
+ }
+ g.globalAlpha=clamp(Math.ceil(force*5)/5,0,1)
+ g.drawImage(vPaliers.get(cle),Math.round(x)-rx,Math.round(y)-ry)
+ g.globalAlpha=1
+}
 function valleeHalo(x,y,rx,ry,c,force){
  if(force<=0||x+rx<0||x-rx>wide||y+ry<0||y-ry>VIEW)return
+ if(vue==='D')return valleePalier(x,y,Math.round(rx*.62),Math.round(ry*.62),c,force)
  const cle=c+','+rx+','+ry
  if(!vHalos.has(cle)){
   const a=document.createElement('canvas')
@@ -199,6 +230,8 @@ function valleeHalo(x,y,rx,ry,c,force){
  g.globalAlpha=1
 }
 function valleeLumiere(){
+ // En vue D, l'air et le couchant sont déjà peints dans les plans.
+ if(vue==='D')return
  const [x,y]=planeOrigin(plane('vestiges'))
  const froid=clamp(1-Math.abs(cam-2600)/750,0,1)
  g.globalAlpha=.12+.36*froid
@@ -212,6 +245,12 @@ function valleeLumiere(){
 function valleeFoyers(){
  const [x,y]=planeOrigin(plane('vestiges'))
  const arche=valleeCharge(259)
+ if(vue==='D'){
+  valleeClef(x+258,y-171,15,arche)
+  const tempe=valleeCharge(1975,.32)
+  valleeClef(x+712,y-164,15,tempe)
+  return
+ }
  valleeHalo(x+259,y-274,47,62,'#ffc079',.55*arche)
  g.globalAlpha=arche
  valleeRect(x+257,y-289,5,21,'#fff5ce')
@@ -219,6 +258,16 @@ function valleeFoyers(){
  const tempe=valleeCharge(1975,.32)
  valleeHalo(x+865,y-190,70,70,'#f8af67',tempe*.52)
  valleeHalo(x+865,y-190,22,22,'#fff1c9',tempe*.95)
+}
+function valleeClef(x,y,h,k){
+ if(!k)return
+ valleeHalo(x,y,42,54,'#ffc46b',k*.8)
+ const n=Math.round(h*k)
+ for(let j=-n;j<=n;j++){
+  const w=Math.round(4*(1-Math.abs(j)/h))
+  valleeRect(x-w,y+j,2*w+1,1,'#ffc46b')
+  if(w>1)valleeRect(x-w+2,y+j,2*w-3,1,'#fff0b8')
+ }
 }
 function valleeMachines(ox,oy){
  for(const [u,v,r] of [[1782,-244,3],[1975,-254,8],[2712,-251,3]]){
@@ -244,6 +293,7 @@ function valleeMachines(ox,oy){
   valleeHalo(ox+2712,oy-278,105,82,'#ffb050',valleeCharge(2712,.12)*.18)
  }
  const seuil=valleeCharge(3656)
+ if(vue==='D'){valleeHalo(ox+3656,oy-398,79,125,'#fff0b8',seuil*.6);return}
  valleeHalo(ox+3656,oy-390,180,180,'#ffbd68',.28+seuil*.38)
  valleeHalo(ox+3656,oy-398,79,125,'#fff7dd',.2+seuil*.75)
 }
@@ -263,14 +313,14 @@ function valleeFeux(ox,oy){
  }
 }
 // ---- Rendu -----------------------------------------------------------------
-function plane(name){return VDATA.plans[name]}
+function plane(name){return (vue==='D'?VDATA.petit.plans:VDATA.plans)[name]}
 function planeOrigin(p){
  // Les plans au grain 2 se posent sur la grille de 2 px : leurs pixels ne se coupent jamais.
  const gr=p.grain||1
  return [gr*Math.round((wide/2-cam*p.fx)/gr),gr*Math.round((Math.round(VIEW*V_ANCRE)-base*p.fy)/gr)]
 }
 function drawPlane(name){
- const p=plane(name),im=vImages[name]
+ const p=plane(name),im=vImages[vue==='D'?'d:'+name:name]
  if(!p||!im)return
  const gr=p.grain||1
  const [cx,cy]=planeOrigin(p)
@@ -289,7 +339,7 @@ function valleeNeige(){
  const col=clamp((cam-1720)/1050,0,1)
  const largeur=wide+60,hauteur=VIEW+50
  const rafale=Math.sin(vTemps*.85)*14+Math.sin(vTemps*1.72)*3
- const n=Math.ceil(wide*VIEW/920)
+ const petit=vue==='D',n=Math.ceil(wide*VIEW/(petit?2100:920))
  for(let i=1;i<=n;i++){
   const h1=(Math.imul(i,2654435761)>>>0)/4294967296
   const h2=(Math.imul(i*i,1597334677)>>>0)/4294967296
@@ -298,15 +348,15 @@ function valleeNeige(){
   const x=((h1*largeur-cam*par+vent)%largeur+largeur)%largeur-30
   const y=(h2*hauteur+vTemps*vit-base*par)%hauteur-25
   const taille=prof>=3?2:1
-  g.globalAlpha=(.46+.13*prof)*clamp(.65+col*.6+.34*Math.sin(i*42+vTemps*.9),0,1)
-  valleeRect(Math.round(x),Math.round(y),taille,taille,'#ffffff')
+  g.globalAlpha=petit?1:(.46+.13*prof)*clamp(.65+col*.6+.34*Math.sin(i*42+vTemps*.9),0,1)
+  valleeRect(Math.round(x),Math.round(y),taille,taille,petit&&prof<3?'#d8e4eb':'#ffffff')
  }
  g.globalAlpha=1
 }
 // Deux bancs de brume à bords effilés et des corneilles à contre-jour.
 function valleeAir(){
  const [x,y]=planeOrigin(plane('vestiges'))
- for(let i=0;i<14;i++){
+ for(let i=0;i<14&&vue!=='D';i++){
   const u=Math.round(((x+i*379+vTemps*(6+i%4))%1750+1750)%1750)-460
   const v=y-110-i*31%73
   valleeHalo(u+180,v,310,25+i%3*12,'#f6fbff',.18)
@@ -314,7 +364,7 @@ function valleeAir(){
  g.globalAlpha=1
  const t=vTemps%48
  for(let i=0;i<6;i++){
-  const u=Math.round(x-320+t*68-i*17),v=Math.round(y-245+i%3*8+9*Math.sin(i+t*.8))
+  const u=Math.round(x-320+t*68-i*17),v=Math.round(y-(vue==='D'?176:245)+i%3*8+9*Math.sin(i+t*.8))
   if(u<0||u>wide)continue
   const battement=Math.round(2*Math.sin(t*7+i))
   valleeRect(u-1,v,4,1,'#3f546c')
@@ -385,6 +435,7 @@ function valleeLagon(ox,oy){
  m.drawImage(W,0,0,wide,VIEW)
  g.save()
  g.beginPath();g.rect(l,y,r-l,VIEW-y);g.clip()
+ if(vue==='D'){valleeEau(l,y,r,ox);g.restore();return}
  valleeRect(l,y,r-l,VIEW,'#587a9b')
  for(let j=0;j<VIEW-y;j++){
   const v=Math.max(0,y-1-Math.floor(j*1.54))
@@ -408,6 +459,28 @@ function valleeLagon(ox,oy){
   valleeRect(x,y+j*2,Math.round(4+3*k),1,'#f1fcff')
  }
  g.restore()
+}
+// Vue D : reflet en bandes de deux lignes, un seul voile par profondeur, rides pleines.
+function valleeEau(l,y,r,ox){
+ for(let j=0;j<VIEW-y;j+=2){
+  const v=Math.max(0,y-2-Math.floor(j*1.5)),q=j>>1
+  const dx=Math.round((Math.sin(q*2.3+vTemps*1.6)+Math.sin(q*5.1+vTemps*2.3))*(.6+j*.02))
+  g.drawImage(vLagon,0,v,wide,1,dx,y+j,wide,2)
+  if(dx)g.drawImage(vLagon,dx>0?0:wide-1,v,1,1,dx>0?0:wide+dx,y+j,Math.abs(dx),2)
+ }
+ for(const [a,b,k] of [[0,22,.3],[22,56,.46],[56,VIEW,.62]]){
+  g.globalAlpha=k;valleeRect(l,y+a,r-l,Math.max(0,Math.min(b,VIEW-y)-a),'#3f5069')
+ }
+ g.globalAlpha=1
+ for(let j=5;j<VIEW-y;j+=7){
+  const pas=173,s=((Math.imul(j+7,15731)%pas)-Math.round(cam*(.56+.44*Math.min(1,j/58))))%pas
+  const w=Math.round(8+j*.16+5*Math.sin(j+vTemps*1.7))
+  for(let x=s;x<wide;x+=pas){
+   valleeRect(x,y+j,w,1,'#a8bccd')
+   if(j%2)valleeRect(x+w+5,y+j+1,w>>1,1,'#7088a2')
+  }
+ }
+ valleeRect(l,y,r-l,1,'#eaf2f5')
 }
 // Reflet de l'héroïne dans le lagon : silhouette d'un ton, lignes sautées.
 const vMirror=document.createElement('canvas');vMirror.width=160;vMirror.height=112
@@ -504,7 +577,7 @@ function valleeRender(){
 function valleeKeys(e){
  if(document.body.classList.contains("titreOuvert"))return
  if(gallery.open||e.ctrlKey||e.altKey||e.metaKey)return
- const k=e.code,map={Digit1:'A',Digit2:'B',Digit3:'C',Numpad1:'A',Numpad2:'B',Numpad3:'C'}
+ const k=e.code,map={Digit1:'A',Digit2:'B',Digit3:'C',Digit4:'D',Numpad4:'D',Numpad1:'A',Numpad2:'B',Numpad3:'C'}
  if(map[k]){e.preventDefault();if(!e.repeat)valleeVue(map[k]);return}
  if(k==='KeyG'){if(!e.repeat){vGel=!vGel;clear();valleeLabel()};return}
  if(k==='KeyN'){if(vGel)vPas++;return}
@@ -523,9 +596,9 @@ function valleePadExtras(gp){
  // Create : mode capture. Aucune commande de mouvement n'est utilisée.
  const b=i=>gp.buttons[i]?.pressed||false
  const now=[b(12),b(13),b(17),b(8)],[up,down,pad,share]=now
- const order=['A','B','C'],i=order.indexOf(vue)
- if(up&&!V_PAD[0])valleeVue(order[(i+1)%3])
- if(down&&!V_PAD[1])valleeVue(order[(i+2)%3])
+ const order=['A','B','C','D'],i=order.indexOf(vue)
+ if(up&&!V_PAD[0])valleeVue(order[(i+1)%4])
+ if(down&&!V_PAD[1])valleeVue(order[(i+3)%4])
  if(pad&&!V_PAD[2]){vGel=!vGel;valleeLabel()}
  if(share&&!V_PAD[3])valleeCapture(!vCapture)
  V_PAD.splice(0,4,...now)
@@ -546,7 +619,7 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
  const label=document.createElement('div');label.id='vueLabel';document.body.append(label)
  // Rappel discret dans la barre des commandes, retiré en mode capture.
  const hint=document.createElement('div');hint.className='hint';hint.id='vueHint'
- hint.innerHTML='<div class="pair"><kbd>1 2 3</kbd><b class="pad">↑↓</b></div>Cadrage'
+ hint.innerHTML='<div class="pair"><kbd>1 2 3 4</kbd><b class="pad">↑↓</b></div>Cadrage'
  document.querySelector('footer')?.append(hint)
  if(VUES[(VQ.get('vue')||'').toUpperCase()])vue=VQ.get('vue').toUpperCase()
  valleeResize()

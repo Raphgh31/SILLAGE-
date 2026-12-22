@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         touche('ArrowRight')
     for k in ['g','t','h','r','1','i']:
         touche(k)
-    assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='B'&&px===110")
+    assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='D'&&px===110")
     touche('ArrowDown')
     touche('Enter')
     touche('ArrowLeft')
@@ -40,11 +40,11 @@ with sync_playwright() as pw:
     touche('ArrowRight')
     touche('ArrowDown')
     touche('ArrowRight')
-    assert p.evaluate("vue==='C'&&volume.value==='60'")
+    assert p.evaluate("vue==='A'&&volume.value==='60'")
     touche('Escape')
     p.reload()
     p.wait_for_function(pret)
-    assert p.evaluate("vue==='C'&&volume.value==='60'")
+    assert p.evaluate("vue==='A'&&volume.value==='60'")
     assert titre.get_attribute('data-scene') == '1'
     image = p.evaluate('document.querySelector("#titreJeu canvas").toDataURL()')
     p.wait_for_timeout(180)

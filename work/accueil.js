@@ -14,7 +14,7 @@ function paysageTitre(canvas,scene){
   voile(ctx,ctx.createRadialGradient(x,y,0,x,y,r),[[0,color],[1,color.slice(0,7)+'00']])
  }
  function plan(n,x,y,k=1,opacity=1){
-  const p=plane(n)
+  const p=VDATA.plans[n]
   m.globalAlpha=opacity
   m.drawImage(vImages[n],Math.round(x+p.u*k),Math.round(y+p.v*k),Math.round(p.w*k),Math.round(p.h*k))
   m.globalAlpha=1
@@ -211,7 +211,7 @@ function accueilInit(){
  let courant='titre',index=0,actions=[],pause=false,attente=false,precedent='',liberer=false
  const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches
  let mouvement=memoire('animation',reduit?'0':'1')==='1'
- const cadrage=memoire('cadre','B')
+ const cadrage=memoire('cadre640','D')
  if(!VQ.has('vue')&&Object.hasOwn(VUES,cadrage))valleeVue(cadrage)
  function variante(d){
   scene=(scene+d+3)%3;garder('paysageHiver',scene);dessin=null
@@ -264,7 +264,7 @@ function accueilInit(){
      volume.value=clamp((muted?0:volume.valueAsNumber)+d*5,0,100)
      muted=!volume.valueAsNumber;updateSound()
     }),
-    changer('Cadrage',vue,d=>{valleeVue('ABC'[('ABC'.indexOf(vue)+d+3)%3]);garder('cadre',vue)}),
+    changer('Cadrage',vue,d=>{valleeVue('ABCD'[('ABCD'.indexOf(vue)+d+4)%4]);garder('cadre640',vue)}),
     changer('Animation du menu',mouvement?'Oui':'Non',()=>{mouvement=!mouvement;garder('animation',+mouvement)}),
     ['Retour',retour]]
   }else if(page==='abandon')actions=[['Annuler',retour],['Confirmer',()=>{pause=false;valleeReset();afficher('titre')}]]

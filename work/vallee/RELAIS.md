@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V15, branche `prototype-vallee`)
+## Où en est le prototype (V15, essai V16 en 640 × 360, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,23 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V16 · Essai en 640 × 360 (vue D, à valider par Raph)
+
+Raph a retenu l'image de jeu 640 × 360 et trouvait le rendu V15 trop net pour du pixel art. La vue D
+s'ouvre par défaut ; A, B et C (touches 1, 2, 3) gardent la V15 pour comparer. Touche 4 : vue D.
+
+- `trame.py` : une toile de numéros de couleur, palette fixe de 22 teintes. Brume, neige et distance
+  déplacent les numéros sur la rampe froide : aucun dégradé, aucune demi-transparence dans les plans.
+- `peindre640.py` : les huit plans, écrits dans `plans640/`. Appuis et collisions viennent de `lieu.py`,
+  inchangés. Le pont, la cabine, les piles et la station V15 sont ramenés à la palette.
+- La caméra suit le relief lissé (`rail` dans `plans640/plans.json`), jamais le saut.
+- `batir.py` : l'atelier des bâtiments. Les tours-relais, l'usine, l'Arche, le viaduc et les ruines du fond en viennent.
+- `etudes640.py` : études séparées du jeu (`etudes640/`). La gare, le premier relais, la cité couchée et la
+  Veilleuse n'entrent pas dans le jeu avant l'accord de Raph.
+- Contrôle : `checkvallee640.py`. Reconstruire : `python vallee/peindre640.py` depuis `work/`, puis `python reconstruire.py`.
+- Reste à reprendre : le visage du Dormeur, encore peu lisible ; les plis des falaises, un peu réguliers ;
+  le menu, toujours peint en 960 × 540.
 
 ## V15 · Le dernier signal
 
