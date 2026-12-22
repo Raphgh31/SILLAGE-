@@ -1,9 +1,8 @@
 # Relais · Vallée des Dormeurs (`?vallee`)
 
-À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
-commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
+Notes techniques de la Vallée. Les règles générales sont dans `CLAUDE.md`, les avis de Raph dans `ETAT.md`. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V17 en 320 × 180, branche `prototype-vallee`)
+## Où en est le prototype (V17 en 320 × 180)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -19,7 +18,7 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
 
-## V17 · 320 × 180, au pixel (vue E, par défaut, à valider par Raph)
+## V17 · 320 × 180, au pixel (vue E, par défaut)
 
 - **Format** : 320 × 180 tombe juste partout (×4 en 720p, ×6 en 1080p, ×8 en 1440p, ×12 en 4K). 384 × 216 et 480 × 270, non.
 - **Un pixel vaut deux unités du moteur** (`scale = ½`, `wide = 640`, `VIEW = 360`). Le parcours, le saut, les vitesses et
@@ -29,7 +28,7 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
   marches. Les piles ont une maçonnerie à quatre tons, une ligne de glace et un socle noyé.
 - **Rendu** : `work/brut.js` (lumières en disques pleins, lagon, neige, fanions).
 - **Héroïne** : 35 px. Repos dessiné à la main (`heroine_petite.py`, quatre temps). **Toutes les autres poses sont réduites par vote**
-  (`brutVote`) : provisoire, à reprendre à la main, la course d'abord.
+  (`brutVote`) : Raph les trouve lisibles, ne les reprendre que sur un défaut constaté.
 - **Stabilité (à ne plus casser)** : le canvas a la finesse de l'écran, les plans sont dessinés en gros pixels dans un repère
   posé au point d'écran près (`brutCadre`). Ne jamais arrondir un plan au gros pixel, ne jamais calculer une position
   à partir d'un autre plan que celui qui porte le dessin. La caméra a deux hauteurs fixes (`AVAL`, `AMONT` dans
@@ -39,7 +38,7 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
 - **Limites connues** : l'héroïne occupe encore environ un cinquième de la hauteur de l'image ; le menu reste en 960 × 540 ;
   le visage du Dormeur se devine plus qu'il ne se lit.
 
-## V16 · Essai en 640 × 360 (vue D, à valider par Raph)
+## V16 · Essai en 640 × 360 (vue D, remplacée par la V17)
 
 Raph a retenu l'image de jeu 640 × 360 et trouvait le rendu V15 trop net pour du pixel art. La vue D
 s'ouvre par défaut ; A, B et C (touches 1, 2, 3) gardent la V15 pour comparer. Touche 4 : vue D.
@@ -56,7 +55,7 @@ s'ouvre par défaut ; A, B et C (touches 1, 2, 3) gardent la V15 pour comparer. 
 - Reste à reprendre : le visage du Dormeur, encore peu lisible ; les plis des falaises, un peu réguliers ;
   le menu, toujours peint en 960 × 540.
 
-### Retour de Raph sur la V16 et suite
+### Retour de Raph sur la V16 (traité en V17)
 
 - Bâtiments très appréciés, surtout la tour-relais et la Veilleuse ou le premier relais ; certains restent un peu incohérents.
 - **À reprendre ensuite : la roche.** Les plis ressemblent à des motifs nets, coupés à chaque changement de niveau ;
@@ -90,7 +89,7 @@ Le Lagon est désormais le premier tableau. `work/lagon.js` peint le sol enneig�
 
 ## V10 · Version de bureau
 
-Voir [les priorités](../../PRIORITES.md) et [la construction du paquet](../../bureau/README.md). Le pivot gauche repose sur une pile. Le plan de contact de l’eau descend de 6 pixels et son horizon de 10 pixels.
+Voir [les priorités](../../docs/archives/PRIORITES-V15.md) et [la construction du paquet](../../bureau/README.md). Le pivot gauche repose sur une pile. Le plan de contact de l’eau descend de 6 pixels et son horizon de 10 pixels.
 
 ## Réglages V9
 

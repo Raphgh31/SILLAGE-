@@ -1,3 +1,5 @@
+> Archive. Peut être périmé : l’état du projet est dans `ETAT.md`, à la racine.
+
 Sur prototype-vallee, commencer par RELAIS-SILLAGE-V15.md, PRIORITES.md et work/vallee/RELAIS.md. Rester sur prototype-vallee pour la Vallée des Dormeurs. Le message ci-dessous est une archive de la V62 et ne décrit plus la tâche en cours.
 
 --- Archive V62 ---

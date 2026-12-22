@@ -1,4 +1,4 @@
-"""Contrôles du choix de saut. Serveur local requis, voir REPRISE.md."""
+"""Contrôles du choix de saut. Serveur local requis, voir CLAUDE.md."""
 import os
 from playwright.sync_api import sync_playwright
 from pathlib import Path

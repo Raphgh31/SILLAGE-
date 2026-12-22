@@ -12,7 +12,7 @@ En jeu normal, les paramètres d’URL `secousse`, `flash`, `particules` et `vib
 
 ## Films du moteur
 
-[V66 / V67](output/comparatif-impacts-v67.mp4) · [Ralenti ×¼](output/ralenti-impacts-v67.mp4) · [Sabre](output/sabre-impacts-v67.mp4) · [Blessures](output/blessures-impacts-v67.mp4) · [Bastion](output/bastion-impacts-v67.mp4) · [Fauche-Astre](output/fauche-impacts-v67.mp4) · [Coups fatals](output/fatals-impacts-v67.mp4)
+[V66 / V67](../output/comparatif-impacts-v67.mp4) · [Ralenti ×¼](../output/ralenti-impacts-v67.mp4) · [Sabre](../output/sabre-impacts-v67.mp4) · [Blessures](../output/blessures-impacts-v67.mp4) · [Bastion](../output/bastion-impacts-v67.mp4) · [Fauche-Astre](../output/fauche-impacts-v67.mp4) · [Coups fatals](../output/fatals-impacts-v67.mp4)
 
 Chaque plan utilise le canevas de jeu à 960 × 640, les commandes d’attaque et les pas du moteur. Les scènes préparent les distances, le compteur de garde, la posture ou les derniers PV. Les films de mort montrent le contact fatal et le début de la chute. Les deux comparatifs recadrent les mêmes séquences, V66 à gauche et V67 à droite. Le comparatif à vitesse réelle utilise la piste V67. Le ralenti est muet. Les films individuels utilisent le mixage hors ligne du moteur. Aucun effet de combat n’est ajouté au montage.
 

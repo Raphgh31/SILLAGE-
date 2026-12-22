@@ -32,7 +32,7 @@ L'atelier compare les deux dessins à vitesse identique. Le film compare les vit
 
 ## Archive V69
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/v69.html) · [Comparer dans le moteur](https://raphgh31.github.io/SILLAGE-/v69.html?dash) · [Archive autonome V68](versions/v68/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v69.html) · [Comparer dans le moteur](https://raphgh31.github.io/SILLAGE-/v69.html?dash) · [Archive autonome V68](../versions/v68/index.html)
 
 Commencer par **Temps réel**, puis sélectionner **V69 · Finale** et **Course**. Couper les effets pour examiner le geste. Le curseur et les boutons ±1 avancent par pas de 1/240 s. La grille mesure 16 pixels du monde. Le bassin laisse une trace rouge, les chevilles une trace bleue et une verte. Le jaune indique les intervalles d'appui prévus sur terrain plat. La vitesse horizontale est signée.
 
@@ -48,13 +48,13 @@ Deux rémanences bleues, ou teintées sous Fury, conservent les positions réell
 
 ## Planches
 
-[V68](output/dash69-v68.png) · [Sol](output/dash69-sol.png) · [Air](output/dash69-air.png) · [A, B et C](output/dash69-abc.png) · [Silhouettes](output/dash69-silhouettes.png)
+[V68](../output/dash69-v68.png) · [Sol](../output/dash69-sol.png) · [Air](../output/dash69-air.png) · [A, B et C](../output/dash69-abc.png) · [Silhouettes](../output/dash69-silhouettes.png)
 
 ## Films du moteur à 60 images par seconde
 
-[Avant et après](output/dash69-comparaison.mp4) · [Ralenti au quart](output/dash69-ralenti.mp4) · [Trois propositions](output/dash69-abc.mp4) · [Sans effets](output/dash69-sans.mp4) · [Avec effets et Fury](output/dash69-avec.mp4)
+[Avant et après](../output/dash69-comparaison.mp4) · [Ralenti au quart](../output/dash69-ralenti.mp4) · [Trois propositions](../output/dash69-abc.mp4) · [Sans effets](../output/dash69-sans.mp4) · [Avec effets et Fury](../output/dash69-avec.mp4)
 
-[Marche et reprise de course](output/dash69-course.mp4) · [Freinage et retournements](output/dash69-freinage.mp4) · [Montée et chute](output/dash69-air.mp4) · [Cheveux et manteau](output/dash69-cheveux.mp4) · [Fauche-Astre et Bastion](output/dash69-combat.mp4)
+[Marche et reprise de course](../output/dash69-course.mp4) · [Freinage et retournements](../output/dash69-freinage.mp4) · [Montée et chute](../output/dash69-air.mp4) · [Cheveux et manteau](../output/dash69-cheveux.mp4) · [Fauche-Astre et Bastion](../output/dash69-combat.mp4)
 
 Les films sont muets. Les sons sont dans le jeu. La comparaison emploie les dessins de la V68 avec la simulation commune de l'atelier. Pour retrouver aussi la chronologie exacte de ses effets, utiliser l'archive V68.
 

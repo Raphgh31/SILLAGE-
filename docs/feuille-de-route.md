@@ -1,6 +1,6 @@
 # Sillage · Feuille de route vers Steam
 
-Proposition du 22 décembre 2026, **à valider par Raph**. Rien de ce qui suit n'est commencé.
+Proposition du 22 décembre 2026. Raph a retenu : une seule référence (`main`), des documents courts, le moteur actuel pour l'instant.
 
 ## État réel
 
@@ -14,28 +14,21 @@ une première zone jouable, un essai de version PC.
 - Mouvements, combat, décor et menus partagent un même fichier d'environ 6 000 lignes, sans frontières.
 - Un niveau est un script Python. Raph ne peut pas en déplacer une corniche lui-même.
 - Le dépôt garde environ 540 Mo d'anciennes versions et de fichiers produits (`versions/`, `output/`).
-- Les règles sont réparties entre une dizaine de documents, parfois périmés.
 - Il n'y a ni sauvegarde de partie, ni passage d'une zone à l'autre, ni document qui dise ce qu'est le jeu entier.
 
-## Décision 1 · Le moteur (à prendre avant toute nouvelle zone)
+## Décision 1 · Le moteur
 
-| | Garder le moteur actuel | Passer à Godot 4 |
-|---|---|---|
-| Mouvements | déjà bons | à réécrire puis à comparer |
-| Éditeur de niveaux | à brancher (LDtk) | inclus |
-| Manette, sauvegarde, écrans, sons | à écrire et à entretenir | en grande partie fournis |
-| Steam et Steam Deck | par Electron, ponts plus fragiles | par GodotSteam, voie courante |
-| Dessins, palette, générateurs Python, sons | gardés | gardés |
+**On garde le moteur actuel pour l'instant.** Les essais de Raph avec Godot et ses connecteurs ont donné des résultats en dessous
+de ce que les assistants font en écrivant directement les fichiers. À prévoir en échange : ranger le code, brancher un éditeur
+de niveaux, et un travail Steam un peu plus long (Electron).
 
-**Recommandation : Godot, après un essai court qui peut échouer.** Une seule zone existe : changer coûte le moins cher maintenant.
-L'essai porte seulement la course, le saut, le dash et la Vallée actuelle. Le jeu actuel sert de référence : mêmes touches,
-mêmes trajectoires, comparées par des mesures, puis manette en main par Raph. Si la sensation n'est pas retrouvée,
-on garde le moteur actuel et on le range (étape 2 bis).
+La question reste ouverte. Si Raph veut trancher : la même Vallée dans Godot, **sans connecteur**, comparée manette en main,
+après sa description du jeu. Si ce n'est pas au moins aussi bon, on n'y revient plus.
 
 ## Décision 2 · Le constructeur de niveaux
 
 **Oui à l'idée, non à la fabrication d'un éditeur complet.** Un éditeur maison demanderait des mois et son propre entretien.
-Prendre un éditeur existant (celui de Godot, ou LDtk) et n'ajouter que ce qui est propre à Sillage :
+Prendre un éditeur existant (LDtk avec le moteur actuel) et n'ajouter que ce qui est propre à Sillage :
 
 1. une petite boîte de pièces : corniche, pile, gouffre, relais, ennemi, porte, point de reprise ;
 2. un bouton « habiller » : nos générateurs lisent les blocs posés et peignent roche, neige et brume autour ;
@@ -47,12 +40,12 @@ Raph pose des blocs gris et joue tout de suite. Le décor ne vient qu'une fois l
 
 Chaque étape se termine par quelque chose que Raph peut essayer.
 
-1. **Cadrer le jeu (deux pages).** Genre, durée visée, nombre de zones, capacités, ennemis, début et fin. Ce qu'on ne fera pas.
-2. **Essai Godot**, puis décision 1. *2 bis, si l'on reste : séparer le code en modules et supprimer les remplacements de texte.*
-3. **Ranger.** Un dossier par rôle (code, niveaux, images, sons, outils, documents). Anciennes versions archivées hors du
-   dépôt de travail, sans rien perdre. Un seul document d'entrée. `main` toujours jouable, une branche par sujet.
+1. **Décrire le jeu en deux pages.** Écrites par Raph, rangées dans `docs/jeu.md`.
+2. **Un lien de jeu fixe**, toujours à jour, pour juger sans télécharger de fichier.
+3. **Ranger le code** : des modules séparés à la place des remplacements de texte, jeu identique.
+   Puis sortir les anciennes versions du dépôt de travail, sans rien perdre.
 4. **Règles d'image écrites.** 320 × 180, palette, taille de l'héroïne et des ennemis, stabilité du défilement.
-5. **Héroïne définitive.** Course, saut, dash, attaques redessinés à 35 px, un mouvement à la fois.
+5. **Héroïne et ennemis au nouveau format.** Corriger les défauts constatés en jeu, un par un.
 6. **Éditeur et boîte de pièces** (décision 2), éprouvés en refaisant la Vallée avec.
 7. **Tranche verticale : 10 à 15 minutes au niveau final.** Deux zones reliées, un ennemi, un boss, sauvegarde, menu, sons.
    C'est l'étape qui dit si le jeu vaut la peine d'être terminé, et combien de temps prendra le reste.
@@ -62,7 +55,7 @@ Chaque étape se termine par quelque chose que Raph peut essayer.
 
 ## Règles valables dès maintenant
 
-- Pas de deuxième zone avant la décision 1.
+- Pas de deuxième zone avant la description du jeu et l'éditeur.
 - Un défaut corrigé reçoit un contrôle automatique qui l'empêche de revenir.
 - Blocs gris d'abord, décor ensuite. Planche d'abord, intégration ensuite.
 - Tenir un registre des droits : chaque son, police, image de référence, et ce qui a été produit avec une IA.

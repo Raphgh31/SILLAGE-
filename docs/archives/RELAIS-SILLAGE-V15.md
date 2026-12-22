@@ -1,3 +1,5 @@
+> Archive. Peut être périmé : l’état du projet est dans `ETAT.md`, à la racine.
+
 # SILLAGE · Relais pour la prochaine conversation
 
 État de la Vallée des Dormeurs au 22 décembre 2026. Raph développe un jeu de plateforme 2D original en pixel art avec une sortie PC sur Steam en ligne de mire. Répondre en français.
@@ -6,9 +8,9 @@
 
 Le développement de la Vallée se poursuit sur [prototype-vallee](https://github.com/Raphgh31/SILLAGE-/tree/prototype-vallee). Le code de la V15 correspond au commit `e3d5b27`. Vérifier `git status -sb` et les dernières modifications de cette branche. Préserver les travaux plus récents. Le dépôt contient les sources, les plans, les tests et le jeu assemblé. Aucun complément Git nécessaire.
 
-Lire [les priorités](PRIORITES.md) et [le relais technique](work/vallee/RELAIS.md). Pour les intentions et les détails, voir [la direction artistique](work/vallee/DIRECTION.md), [la conception](work/vallee/CONCEPTION.md) et [le guide Electron](bureau/README.md). La V73 de la salle grise et la V15 de la Vallée suivent deux numérotations distinctes.
+Lire [les priorités](PRIORITES-V15.md) et [le relais technique](../../work/vallee/RELAIS.md). Pour les intentions et les détails, voir [la direction artistique](../../work/vallee/DIRECTION.md), [la conception](../../work/vallee/CONCEPTION.md) et [le guide Electron](../../bureau/README.md). La V73 de la salle grise et la V15 de la Vallée suivent deux numérotations distinctes.
 
-[Dernier menu proposé](docs/vallee/Lagon-Accueil-V15.png) · [Comparaison V14 et V15](docs/vallee/Comparaison-Lagon-V15.png). Raph a choisi le Lagon. Son avis sur les derniers ajustements de la V15 reste à recueillir.
+[Dernier menu proposé](../vallee/Lagon-Accueil-V15.png) · [Comparaison V14 et V15](../vallee/Comparaison-Lagon-V15.png). Raph a choisi le Lagon. Son avis sur les derniers ajustements de la V15 reste à recueillir.
 
 ## 2. Les cinq priorités établies, dans l’ordre
 

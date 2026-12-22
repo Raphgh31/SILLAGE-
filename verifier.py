@@ -18,6 +18,7 @@ class LocalGame(SimpleHTTPRequestHandler):
         pass
 
 checks = [
+    ["checkdocs.py"],
     ["roomtest.py"],
     ["checksroom.py"],
     ["checkv4.py"],

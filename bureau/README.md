@@ -21,4 +21,4 @@ python bureau/assembler.py linux /tmp/sillage-test
 
 Sur un poste avec bac à sable Chromium fonctionnel et session graphique, lancer ensuite `python bureau/controle.py` dans un second terminal avec Playwright et Chromium installés. Utiliser uniquement une instance de test dédiée. Le contrôle fait parcourir la vallée dans les deux sens, écrit trois captures dans le répertoire courant et les compare à Chromium. Fermer l’instance de test à la fin. Les options de débogage ne font pas partie de la distribution.
 
-Voir [le suivi des priorités](../PRIORITES.md) pour les limites de validation et la recette Windows.
+Voir [le suivi des priorités](../docs/archives/PRIORITES-V15.md) pour les limites de validation et la recette Windows.

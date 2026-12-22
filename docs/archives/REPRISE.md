@@ -1,14 +1,16 @@
+> Archive. Peut être périmé : l’état du projet est dans `ETAT.md`, à la racine.
+
 # Sillage | Reprise du projet
 
 **Salle grise · V73 du 20 décembre 2026**
-Voir [CLAUDE.md](CLAUDE.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
+Voir [CLAUDE.md](CLAUDE-V73.md) pour le relais entre sessions et la publication de la version autonome sur la branche dédiée `gh-pages`.
 
 
 Lire `MESSAGE.txt`, repartir de `main` (repère `v73`), servir `output` sur le port 3000 et ouvrir `/`. Les notes V73 priment sur les versions antérieures. Attendre le choix du joueur pour la suite. Confirmer le ressenti sur DualSense physique avec lui. À chaque évolution, archiver la précédente dans `versions`, reconstruire, lancer `python verifier.py`, contrôler les poses, livrer un lien jouable et vérifier la branche et le tag après publication.
 
 ## Prototype · Vallée des Dormeurs (`?vallee`, non publié)
 
-Première sous-zone jouable, bâtie sur les trois images de Raph (Arche, Lagon, Pont) : leurs falaises tordues, les mains, la paroi aux pins et les arbres en sont recopiés au pixel près ; les falaises et la main-pont passent au premier plan, et l'on marche sur des corniches plates juste derrière elles. Tout est peint au grain de l'héroïne ; caméra posée ; suite inventée : le col du blizzard, avec des mains générées. Trois cadrages comparables (A 640 × 360, B 720 × 405, C 960 × 540), touches 1, 2, 3 ou croix haut et bas. Il s'ouvre en B. G fige, N avance d'une image, T ralentit, H masque l'interface, E impose un facteur entier, R recommence en gardant le cadrage. Pour reprendre (Codex ou Claude Code) : [work/vallee/RELAIS.md](work/vallee/RELAIS.md). Conception, coupe, palette et fichiers : [work/vallee/CONCEPTION.md](work/vallee/CONCEPTION.md). Contrôle : `work/checkvallee.py`, inclus dans `verifier.py`. Tout le prototype est inerte sans `?vallee` ; le rendu de la salle grise est inchangé au pixel près.
+Première sous-zone jouable, bâtie sur les trois images de Raph (Arche, Lagon, Pont) : leurs falaises tordues, les mains, la paroi aux pins et les arbres en sont recopiés au pixel près ; les falaises et la main-pont passent au premier plan, et l'on marche sur des corniches plates juste derrière elles. Tout est peint au grain de l'héroïne ; caméra posée ; suite inventée : le col du blizzard, avec des mains générées. Trois cadrages comparables (A 640 × 360, B 720 × 405, C 960 × 540), touches 1, 2, 3 ou croix haut et bas. Il s'ouvre en B. G fige, N avance d'une image, T ralentit, H masque l'interface, E impose un facteur entier, R recommence en gardant le cadrage. Pour reprendre (Codex ou Claude Code) : [work/vallee/RELAIS.md](../../work/vallee/RELAIS.md). Conception, coupe, palette et fichiers : [work/vallee/CONCEPTION.md](../../work/vallee/CONCEPTION.md). Contrôle : `work/checkvallee.py`, inclus dans `verifier.py`. Tout le prototype est inerte sans `?vallee` ; le rendu de la salle grise est inchangé au pixel près.
 
 ## V73 · Freinage plus visible
 
@@ -42,13 +44,13 @@ L'atelier compare les deux dessins à vitesse identique. Le film compare les vit
 
 ## V69 · Dash au sol et en vol
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/v69.html) · [Atelier](https://raphgh31.github.io/SILLAGE-/v69.html?dash) · [Planches, films et mesures](DASH.md)
+[Jouer](https://raphgh31.github.io/SILLAGE-/v69.html) · [Atelier](https://raphgh31.github.io/SILLAGE-/v69.html?dash) · [Planches, films et mesures](../dash.md)
 
 Le jeu utilise la finale. Le mode `?dash` compare la V68, trois propositions et la finale. Les poses sont dans `work/impulse.py`, le lecteur dans `work/dash.js`. Cette comparaison reste disponible dans l’archive V69.
 
 ## V68 · Bretteur retiré, Bastion en crabe
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=68) · [Passage du Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=68) · [Gestes du Bastion, vitesse réelle puis ralenti](output/bastion-gestes-v68.mp4) · [Rencontre, vitesse réelle puis ralenti](output/bastion-v68.mp4) · V67 non archivée (elle contient le Bretteur ; voir le commit 96db5ca)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=68) · [Passage du Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=68) · [Gestes du Bastion, vitesse réelle puis ralenti](../../output/bastion-gestes-v68.mp4) · [Rencontre, vitesse réelle puis ralenti](../../output/bastion-v68.mp4) · V67 non archivée (elle contient le Bretteur ; voir le commit 96db5ca)
 
 Demandes du joueur :
 - le Bastion doit trotter comme un crabe très rapide, aux pattes qui s'alternent vite et se voient bien ;
@@ -81,7 +83,7 @@ Demandes du joueur :
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=67) · [Atelier](https://raphgh31.github.io/SILLAGE-/?impacts&v=67) · [Diagnostic](https://raphgh31.github.io/SILLAGE-/?impacts=debug&v=67) · [Scarabraise](https://raphgh31.github.io/SILLAGE-/?scarabees&v=67) · [Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=67) · [Fauche-Astre](https://raphgh31.github.io/SILLAGE-/?fauche&v=67) · [Bastion](https://raphgh31.github.io/SILLAGE-/?bastion&v=67)
 
-[Réglages, mesures et vidéos](IMPACTS.md) · [Archive autonome V66](versions/v66/index.html)
+[Réglages, mesures et vidéos](../impacts.md) · [Archive autonome V66](../../versions/v66/index.html)
 
 Les deux arcs du sabre conservent leurs portées. Un arc ne peut toucher une même cible qu’une fois, même si elle change de pose. La garde du Bastion absorbe trois quarts du dégât. Le cinquième blocage la brise si le Bastion survit. Le noyau pulse pendant la fenêtre de double dégât.
 
@@ -99,7 +101,7 @@ Le dépôt ne contient pas la liste complète des anciennes propositions restée
 
 ## V66 · Le Bastion, créature blindée du monde du feu
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=66) · [Directement dans son passage](https://raphgh31.github.io/SILLAGE-/?bastion&v=66) · [Rencontre, vitesse réelle puis ralenti](output/bastion-v66.mp4) · [Gestes en jeu, vitesse réelle puis ralenti](output/bastion-gestes-v66.mp4) · [Planche contre relecture](output/bastion-relecture.mp4) · [Tailles](output/echelles-bastion.png) · [Bestiaire](BESTIAIRE.md) · [Archive V65](versions/v65/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=66) · [Directement dans son passage](https://raphgh31.github.io/SILLAGE-/?bastion&v=66) · [Rencontre, vitesse réelle puis ralenti](../../output/bastion-v66.mp4) · [Gestes en jeu, vitesse réelle puis ralenti](../../output/bastion-gestes-v66.mp4) · [Planche contre relecture](../../output/bastion-relecture.mp4) · [Tailles](../../output/echelles-bastion.png) · [Bestiaire](../bestiaire.md) · [Archive V65](../../versions/v65/index.html)
 
 Demande du joueur (cahier des charges complet) : le Bastion, ennemi lourd et défensif, d'environ 56 × 76 pixels, à partir de trois planches de 12 animations. Pince-bouclier qui réduit les dégâts de face, quatre attaques (pilon, poussée, charge, balayage) avec de petits halos blancs, garde et bris de garde, comportement selon la distance, mort qui ne disparaît pas brutalement.
 
@@ -143,7 +145,7 @@ Demande du joueur (cahier des charges complet) : le Bastion, ennemi lourd et dé
 
 ## V65 · Saut de survie du Fauche-Astre
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie, vitesse réelle puis ralenti](output/faucheastre-saut-v65.mp4) · [Gestes en jeu](output/faucheastre-gestes-v65.mp4) · [Rencontre](output/faucheastre-v65.mp4) · [Archive V64](versions/v64/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=65) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=65) · [Saut de survie, vitesse réelle puis ralenti](../../output/faucheastre-saut-v65.mp4) · [Gestes en jeu](../../output/faucheastre-gestes-v65.mp4) · [Rencontre](../../output/faucheastre-v65.mp4) · [Archive V64](../../versions/v64/index.html)
 
 Demande du joueur : on pouvait enchaîner presque sans fin les coups (chaque coup reçu en garde le faisait flancher, puis il se remettait en garde, et ainsi de suite). Au bout d'un certain nombre de coups, un peu moins de la moitié de sa vie, il doit s'arracher de l'enchaînement par un saut arrière cohérent, fluide et naturel.
 
@@ -162,7 +164,7 @@ Demande du joueur : on pouvait enchaîner presque sans fin les coups (chaque cou
 
 ## V64 · Fauche-Astre plus dynamique
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v64.mp4) · [Gestes et enchaînements en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v64.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V63](versions/v63/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=64) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=64) · [Rencontre, vitesse réelle puis ralenti](../../output/faucheastre-v64.mp4) · [Gestes et enchaînements en jeu, vitesse réelle puis ralenti](../../output/faucheastre-gestes-v64.mp4) · [Bestiaire](../bestiaire.md) · [Archive V63](../../versions/v63/index.html)
 
 Demande du joueur : un Fauche-Astre beaucoup plus dynamique, avec plus de charges, des coups plus rapides et plus grands, des zones de lame blanches comme celles de l'héroïne et des enchaînements plus vivants. Puis une charge plus rapide et plus « scindante ».
 
@@ -192,7 +194,7 @@ Demande du joueur : un Fauche-Astre beaucoup plus dynamique, avec plus de charge
 
 ## V63 · Fauche-Astre, duelliste du monde du feu
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=63) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=63) · [Rencontre, vitesse réelle puis ralenti](output/faucheastre-v63.mp4) · [Ses gestes en jeu, vitesse réelle puis ralenti](output/faucheastre-gestes-v63.mp4) · [Planche contre relecture nette](output/faucheastre-relecture.mp4) · [Échelles](output/echelles-faucheastre.png) · [Bestiaire](BESTIAIRE.md) · [Archive V62](versions/v62/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=63) · [Directement sur sa terrasse](https://raphgh31.github.io/SILLAGE-/?fauche&v=63) · [Rencontre, vitesse réelle puis ralenti](../../output/faucheastre-v63.mp4) · [Ses gestes en jeu, vitesse réelle puis ralenti](../../output/faucheastre-gestes-v63.mp4) · [Planche contre relecture nette](../../output/faucheastre-relecture.mp4) · [Échelles](../../output/echelles-faucheastre.png) · [Bestiaire](../bestiaire.md) · [Archive V62](../../versions/v62/index.html)
 
 Choix du joueur : affichage à ×1 (dessin intact, 98 px), élite de rang III, images intermédiaires. Il a demandé aussi plus d'uniformité et de netteté (aplats, contours sans pixels noirs qui traînent sur l'orange), puis la mise en ligne.
 
@@ -230,7 +232,7 @@ Choix du joueur : affichage à ×1 (dessin intact, 98 px), élite de rang III, i
 
 ## V62 · Scarabraise plus petit et sans clignotement
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v62.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V61](versions/v61/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=62) · [Avant et après, vitesse réelle puis ralenti](../../output/comparatif-scarabraise-v62.mp4) · [Les sept animations, planche et jeu](../../output/scarabraise-animations-v62.mp4) · [Rencontre, vitesse réelle puis ralenti](../../output/scarabraise-v62.mp4) · [Bestiaire](../bestiaire.md) · [Archive V61](../../versions/v61/index.html)
 
 Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clignotent plus pendant les animations.
 
@@ -248,7 +250,7 @@ Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clign
 
 ## V61 · Scarabraise, ennemi de base du monde du feu
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](output/scarabraise-animations-v61.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V60](versions/v60/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=61) · [Rencontre, vitesse réelle puis ralenti](../../output/scarabraise-v61.mp4) · [Les sept animations, planche et jeu côte à côte](../../output/scarabraise-animations-v61.mp4) · [Bestiaire](../bestiaire.md) · [Archive V60](../../versions/v60/index.html)
 
 - **Remise sur grille.** La planche du joueur (`references/scarabraise.png`, 7 rangées de 6 images) n'est pas en pixel art exact : bords adoucis, pixels d'environ 3,5 points. `work/scarabraise.py` détoure chaque cellule et la replace sur une grille de 3,5 points, ancrée au centre de la cellule et à la ligne des pieds de sa rangée, pour que l'animation ne tremble pas. Chaque pixel prend la couleur qui domine son bloc, dans une palette commune relevée par familles : trois turquoise, quatre orange, deux crème pour la poussière et huit gris. Les points isolés sont effacés. Résultat : 35 × 23 pixels, affichés à ×1,5 (53 × 35 px), à mi-hauteur de l'héroïne.
 - **Animations.**
@@ -278,7 +280,7 @@ Demande du joueur : un Scarabraise un peu plus petit, et des pixels qui ne clign
 
 ## V60 · Adversaires à ×1,5
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Gardien, vitesse réelle puis ralenti](output/boss-v60.mp4) · [Tailles du Scarabraise](output/echelles-scarabraise.png) · [Archive V59](versions/v59/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=60) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=60) · [Gardien, vitesse réelle puis ralenti](../../output/boss-v60.mp4) · [Tailles du Scarabraise](../../output/echelles-scarabraise.png) · [Archive V59](../../versions/v59/index.html)
 
 Choix du joueur : chaque personnage peut avoir sa propre taille de pixel, et le décor ne sera pas en pixel art. Le Gardien et le Bretteur passent à ×1,5 (options B et E de la planche d'échelles d'alors, retirée en V68).
 
@@ -308,7 +310,7 @@ Il faudra le remettre proprement sur une grille (nettoyage pixel par pixel) plut
 
 ## V59 · Grille unique et Bretteur
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Gardien à ×1, vitesse réelle puis ralenti](output/boss-v59.mp4) · [GIF et jeu : Gardien](output/comparatif-gardien-v59.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V58](versions/v58/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=59) · [Combat du Gardien](https://raphgh31.github.io/SILLAGE-/?boss&v=59) · [Gardien à ×1, vitesse réelle puis ralenti](../../output/boss-v59.mp4) · [GIF et jeu : Gardien](../../output/comparatif-gardien-v59.mp4) · [Bestiaire](../bestiaire.md) · [Archive V58](../../versions/v58/index.html)
 
 **Grille unique.** Demande du joueur : un jeu construit entièrement en pixels égaux. Le canvas a désormais la résolution du jeu (un pixel = un pixel de jeu). L'écran l'agrandit d'un facteur entier, au plus proche voisin (×2 en 720p, ×3 en 1080p, ×4 sur iPad). La hauteur de vue varie ainsi de 360 à 480 pixels selon l'écran, au lieu de 464 fixes. Dégradés, effets, rotations et traits du quadrillage tombent tous sur la même grille, et la caméra se cale sur des pixels entiers. Réglage : `resize` dans `work/assemble.py`, `VIEW` devient variable.
 
@@ -339,7 +341,7 @@ Contrôles : `work/checkduel.py` et `work/checkboss.py` dans `python verifier.py
 
 ## V58 · Attaque réactive et bestiaire
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=58) · [Combat du boss](https://raphgh31.github.io/SILLAGE-/?boss&v=58) · [Attaque V57 et V58 côte à côte, vitesse réelle puis ralenti, deux sens](output/comparatif-attaque-v58.mp4) · [Bestiaire](BESTIAIRE.md) · [Archive V57](versions/v57/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=58) · [Combat du boss](https://raphgh31.github.io/SILLAGE-/?boss&v=58) · [Attaque V57 et V58 côte à côte, vitesse réelle puis ralenti, deux sens](../../output/comparatif-attaque-v58.mp4) · [Bestiaire](../bestiaire.md) · [Archive V57](../../versions/v57/index.html)
 
 Retour du joueur : l'attaque partait avec une latence et un petit pas vers l'avant, ce qui la rendait difficile à placer en plein combat. Les 26 dessins d'origine sont conservés, seuls leur minutage et le déplacement changent (`work/room.js`, tables CUT1, GUARD, CUT2 et RETURN) :
 
@@ -354,7 +356,7 @@ Le premier arc atteint désormais le boss depuis le bord de la corniche haute de
 
 ## V57 · Boss de la salle grise
 
-[Jouer le combat](https://raphgh31.github.io/SILLAGE-/?boss&v=57) · [Salle complète](https://raphgh31.github.io/SILLAGE-/?v=57) · [Combat à vitesse réelle puis au ralenti](output/boss-v57.mp4) · [GIF et jeu côte à côte](output/comparatif-boss-v57.mp4) · [Archive V56](versions/v56/index.html)
+[Jouer le combat](https://raphgh31.github.io/SILLAGE-/?boss&v=57) · [Salle complète](https://raphgh31.github.io/SILLAGE-/?v=57) · [Combat à vitesse réelle puis au ralenti](../../output/boss-v57.mp4) · [GIF et jeu côte à côte](../../output/comparatif-boss-v57.mp4) · [Archive V56](../../versions/v56/index.html)
 
 La salle grise s'ouvre à droite sur l'arène du boss : le mur passe de x = 2280 à x = 3400 et cinq corniches plus claires sont ajoutées. `/?boss` place le personnage à l'entrée de l'arène.
 
@@ -392,7 +394,7 @@ Le personnage, ses poses et ses commandes ne changent pas. À confirmer avec le 
 
 ## V56 · Pirouette au sabre suspendue
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](versions/v55/index.html?sabre) · [Comparatif V54 et V55](output/comparatif-v55.mp4)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=56) · [Rejouer la pirouette V55](../../versions/v55/index.html?sabre) · [Comparatif V54 et V55](../../output/comparatif-v55.mp4)
 
 À la demande du joueur, la pirouette au sabre (V52 à V55) est retirée du jeu pour l'instant : elle ne montait toujours pas assez haut à son goût et restait difficile à lire. R3, L, le bouton tactile ↻ et l'attaque en vol (Carré, Rond, J ou O) ne déclenchent plus rien, comme avant la V52. L'indication « L / R3 Pirouette » et le bouton ↻ sont masqués. Les attaques au sol sont inchangées.
 
@@ -402,7 +404,7 @@ Pistes notées si la pirouette revient : un vrai bond plus haut (plus de 100 px)
 
 ## V55 · Pirouette plus haute, plus couchée, plus aérienne
 
-[Essayer](versions/v55/index.html?sabre) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](output/comparatif-v55.mp4) · [En jeu avec le son](output/sabre-v55.mp4) · [Archive V54](versions/v54/index.html)
+[Essayer](../../versions/v55/index.html?sabre) · [Comparer V54 et V55, caméra fixe, vitesse réelle et ralenti, deux sens](../../output/comparatif-v55.mp4) · [En jeu avec le son](../../output/sabre-v55.mp4) · [Archive V54](../../versions/v54/index.html)
 
 Retour du joueur sur la V54 : pas assez ample, pas assez haut, trop vertical. Désormais :
 
@@ -415,7 +417,7 @@ Réglages dans `work/pirouette.py` (poses et arcs) et `work/room.js` (SPIN_HOLD,
 
 ## V54 · Pirouette au sabre redessinée sur la référence
 
-[Essayer](versions/v54/index.html?sabre) · [Comparer V53 et V54, vitesse réelle et ralenti, deux sens](output/comparatif-v54.mp4) · [En jeu avec le son](output/sabre-v54.mp4) · [Archive V53](versions/v53/index.html)
+[Essayer](../../versions/v54/index.html?sabre) · [Comparer V53 et V54, vitesse réelle et ralenti, deux sens](../../output/comparatif-v54.mp4) · [En jeu avec le son](../../output/sabre-v54.mp4) · [Archive V53](../../versions/v53/index.html)
 
 Les six dessins suivent les quatre temps de la première ligne de la planche, retournés pour attaquer vers l'avant (la V53 tranchait vers l'arrière) :
 
@@ -429,7 +431,7 @@ Le corps passe par l'outil de dessin du salto arrière (`salto.draw`), avec les 
 
 ## V53 · Pirouette plongeante
 
-[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=53) · [Comparer V52 et V53](output/comparatif-v53.mp4) · [En jeu avec le son](output/sabre-v53.mp4) · [Les deux sens et les sauts](output/pirouette-v53.mp4) · [Archive V52](versions/v52/index.html)
+[Essayer](https://raphgh31.github.io/SILLAGE-/?sabre&v=53) · [Comparer V52 et V53](../../output/comparatif-v53.mp4) · [En jeu avec le son](../../output/sabre-v53.mp4) · [Les deux sens et les sauts](../../output/pirouette-v53.mp4) · [Archive V52](../../versions/v52/index.html)
 
 Au départ, la pointe de la botte repliée rejoint le genou de la jambe tendue. Pendant le premier arc blanc, le bassin remonte, le regard plonge et les épaules passent sous les hanches. Le dessin suivant amorce le redressement. Les six poses durent toujours 364 ms. R3 ou L pour le petit bond, Carré, Rond, J ou O en vol.
 
@@ -437,7 +439,7 @@ Retouches limitées aux trois premiers dessins de work/spiral.py. Les durées pa
 
 ## V52 · Pirouette au sabre
 
-[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](output/pirouette-v52.mp4) · [Archive V51](versions/v51/index.html)
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?sabre&v=52) · [Extrait avec le son du jeu](../../output/sabre-v52.mp4) · [Comparatif à vitesse réelle et au quart](../../output/pirouette-v52.mp4) · [Archive V51](../../versions/v51/index.html)
 
 R3 (clic du stick droit), L ou ↻ lance la pirouette avec un petit bond. Dans un saut, Carré, Rond, J ou O déclenche aussi le geste sans déplacer le sommet du saut. Au sol ces commandes gardent les deux attaques d’origine. Planches → Pirouette donne accès aux six dessins. Valider d’abord le tour à distance et à vitesse réelle avec le joueur. La DualSense physique reste à confirmer.
 
@@ -447,7 +449,7 @@ La première ligne de la référence du joueur comporte quatre silhouettes princ
 
 ## V51 · Réveil de Fury
 
-[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?reveil&v=51) · [Film à vitesse réelle et au quart](output/reveil-v51.mp4) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=51) · [Archive V50](versions/v50/index.html)
+[Essayer sur terrain plat](https://raphgh31.github.io/SILLAGE-/?reveil&v=51) · [Film à vitesse réelle et au quart](../../output/reveil-v51.mp4) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=51) · [Archive V50](../../versions/v50/index.html)
 
 R2 ou U au repos, en pleine course ou en vol. Options ou R pour réinitialiser entre deux essais. La couleur, le son et la vitesse répondent immédiatement. Le cercle lumineux accompagne le déploiement des bras. Les 10 s d’activité et 30 s de recharge restent inchangées.
 
@@ -457,19 +459,19 @@ work/awakening.py conserve les jambes de la pose source et dessine le haut du co
 
 ## V50 · Genou au sol et bottes redessinées
 
-[Tester](https://raphgh31.github.io/SILLAGE-/?feline&v=50) · [Comparer V49 et V50](output/comparatif-v50.mp4) · [Film avec Fury](output/feline-v50.mp4) · [Archive V49](versions/v49/index.html)
+[Tester](https://raphgh31.github.io/SILLAGE-/?feline&v=50) · [Comparer V49 et V50](../../output/comparatif-v50.mp4) · [Film avec Fury](../../output/feline-v50.mp4) · [Archive V49](../../versions/v49/index.html)
 
 Options ou R répète la chute. Au neutre, le genou arrière vient au sol, la cheville revient de deux pixels. Le dessin des cuisses, des mollets et des bottes est propre à la réception et à la relance (landing_leg dans work/feline.py). Le test work/checkfeline.py contrôle les quatre contacts pendant la pose basse. Les autres animations, le rythme et les commandes restent inchangés. Faire valider la silhouette à taille réelle. Le dash reste à reprendre plus tard.
 
 ## V49 · Réception féline plus ramassée
 
-[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](output/feline-v49.mp4) · [Comparer V48 et V49](output/comparatif-v49.mp4) · [Archive V48](versions/v48/index.html)
+[Essayer](https://raphgh31.github.io/SILLAGE-/?feline&v=49) · [Film](../../output/feline-v49.mp4) · [Comparer V48 et V49](../../output/comparatif-v49.mp4) · [Archive V48](../../versions/v48/index.html)
 
 Options ou R répète la chute. Vérifier surtout la silhouette à distance. Dans work/feline.py, la cheville arrière revient de cinq pixels au point bas, le genou se plie davantage et les jambes gardent plus de volume à l’appui. Les premières poses de chute sont conservées. Même durée, mêmes commandes, dash à retravailler plus tard.
 
 ## V48 · Réception féline
 
-[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](output/feline-v48.mp4) · [Archive V47](versions/v47/index.html)
+[Essayer la chute](https://raphgh31.github.io/SILLAGE-/?feline&v=48) · [Salle grise](https://raphgh31.github.io/SILLAGE-/?v=48) · [Film à vitesse réelle et au quart](../../output/feline-v48.mp4) · [Archive V47](../../versions/v47/index.html)
 
 Options ou R répète la chute de 425 px dans la salle d’essai. Laisser le stick au neutre pour le retour en lévitation ou maintenir une direction pour repartir en sprint. R2 ou U pendant la chute active Fury. Première proposition à faire valider par le joueur. Le dash reste inchangé et sera retravaillé plus tard.
 
@@ -477,33 +479,33 @@ La vitesse verticale à l’impact doit atteindre 720 px/s. Les sauts ordinaires
 
 ## V47 · Réceptions de saut et course sur béton
 
-[Jouer](https://raphgh31.github.io/SILLAGE-/?v=47) · [Comparer deux sauts et huit pas, V46 puis V47 à 5 s](output/appuis-v47.wav) · [Rejouer la V46](versions/v46/index.html)
+[Jouer](https://raphgh31.github.io/SILLAGE-/?v=47) · [Comparer deux sauts et huit pas, V46 puis V47 à 5 s](../../output/appuis-v47.wav) · [Rejouer la V46](../../versions/v46/index.html)
 
 Les deux réceptions passent de 290 à 166 ms. Un premier contact de semelle sur béton est suivi d’un appui plus discret après 23 ou 26 ms. Le grave conserve le poids de la chute. La vitesse verticale module toujours l’intensité du contact. Le même son accompagne la fin du franchissement à volume réduit.
 
-Les quatre prises de course conservent leur durée et leur niveau de référence, avec un peu moins de cuir. Les 15 autres sons sont inchangés. Voir [les prises et les crédits](work/audio/credits.md) et le script de mixage `work/audio/mix.py`.
+Les quatre prises de course conservent leur durée et leur niveau de référence, avec un peu moins de cuir. Les 15 autres sons sont inchangés. Voir [les prises et les crédits](../../work/audio/credits.md) et le script de mixage `work/audio/mix.py`.
 
 ## V46 · Pas sur sol dur
 
-[Jouer](versions/v46/index.html) · [Comparer les pas de la V45 puis de la V46](output/pas-v46.wav) · [Rejouer la V45](versions/v45/index.html)
+[Jouer](../../versions/v46/index.html) · [Comparer les pas de la V45 puis de la V46](../../output/pas-v46.wav) · [Rejouer la V45](../../versions/v45/index.html)
 
 Seuls les quatre pas au sol changent. La semelle sur béton remplace le froissement de tissu. Une couche de cuir adoucit le contact. Chaque prise dure 132 ms au lieu de 214 ms. Le niveau moyen de la course reste proche de celui de la V45. Les 17 autres sons de la banque PCM, le réglage de volume et les déclenchements sont conservés.
 
-Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](work/audio/credits.md).
+Le comparatif utilise le moteur Web Audio de chaque version avec la même cadence et le volume par défaut. La V46 commence à 4 secondes. Voir les [crédits des enregistrements et les adaptations](../../work/audio/credits.md).
 
 ## V45 · Bruitages de mouvement
 
-[Jouer](versions/v45/index.html) · [Voir et entendre le parcours](output/son-v45.mp4) · [Écouter le mix seul](output/bruitages-v45.wav) · [Rejouer la V44](versions/v44/index.html)
+[Jouer](../../versions/v45/index.html) · [Voir et entendre le parcours](../../output/son-v45.mp4) · [Écouter le mix seul](../../output/bruitages-v45.wav) · [Rejouer la V44](../../versions/v44/index.html)
 
 Survoler le haut-parleur pour régler le volume des bruitages (65 % par défaut). Le clic coupe ou rétablit le son. Le navigateur mémorise le volume et la sourdine si le stockage local est disponible. Si le navigateur bloque le son à la manette, cliquer une fois dans la salle ou utiliser le clavier.
 
 Quatre appuis de tissu et de cuir alternent au sol. Le mur a quatre prises distinctes. La réception dépend de la vitesse verticale juste avant le contact. Un intervalle de 140 ms évite de doubler un appui rapproché avec un son de course. Le saut, les mains, le freinage, le dash, la glissade, les attaques et le déclenchement de Fury ont été traités sans boucle continue. Aucun réglage de mouvement de la V44 ne change.
 
-Les [prises CC0 et les instructions de mixage](work/audio/credits.md) accompagnent la banque PCM dans `work/audio/`. `work/sound.js` joue les échantillons par Web Audio. `work/room.js` déclenche les contacts. `python verifier.py` contrôle également le rendu audio dans Chromium, le volume, la coupure du son et les principaux événements. Définir EXPORT_AUDIO avec un chemin WAV absolu pour exporter les douze secondes du test.
+Les [prises CC0 et les instructions de mixage](../../work/audio/credits.md) accompagnent la banque PCM dans `work/audio/`. `work/sound.js` joue les échantillons par Web Audio. `work/room.js` déclenche les contacts. `python verifier.py` contrôle également le rendu audio dans Chromium, le volume, la coupure du son et les principaux événements. Définir EXPORT_AUDIO avec un chemin WAV absolu pour exporter les douze secondes du test.
 
 ## V44 · Un dash plus simple, naturel et reconnaissable
 
-[Jouer](versions/v44/index.html) · [Comparer V43 et V44 à vitesse réelle et au ralenti, dans les deux sens, au sol, en vol et sous Fury](output/dash-v44.mp4) · [Rejouer la V43](versions/v43/index.html)
+[Jouer](../../versions/v44/index.html) · [Comparer V43 et V44 à vitesse réelle et au ralenti, dans les deux sens, au sol, en vol et sous Fury](../../output/dash-v44.mp4) · [Rejouer la V43](../../versions/v43/index.html)
 
 Le dash devient une foulée explosive, sur le modèle de la course dessinée à la main. La V43 couchait le buste à l'horizontale, bras tendu vers l'avant, jambes écartées, et empilait quatre effets. Désormais :
 
@@ -517,7 +519,7 @@ La durée (317 ms), la trajectoire, la distance (144 px, 164 px sous Fury), les 
 
 ## V43 · Dash au sol et en vol
 
-[Jouer](versions/v43/index.html) · [Voir le dash à vitesse réelle et au ralenti](output/dash-v43.mp4) · [Rejouer la V42](versions/v42/index.html)
+[Jouer](../../versions/v43/index.html) · [Voir le dash à vitesse réelle et au ralenti](../../output/dash-v43.mp4) · [Rejouer la V42](../../versions/v42/index.html)
 
 L2, I ou le bouton tactile » déclenche un dash dans la direction du stick ou celle du regard au neutre. Maintenir une direction pour repartir en course. Le saut interrompt le dash au sol. En franchissant un bord pendant le dash, le personnage poursuit le mouvement en vol et récupère sa charge à l’atterrissage. Une pression maintenue ne relance pas le dash. Le dash ne confère pas d’invulnérabilité.
 
@@ -527,7 +529,7 @@ Le lecteur P sépare Dash au sol et Dash en vol, 76 poses chacun. Les angles et 
 
 ## V42 · Nacre, trois Fury et impulsion aérienne
 
-[Jouer](versions/v42/index.html) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](output/impulsion-v42.mp4) · [Rejouer la V41](versions/v41/index.html?mur)
+[Jouer](../../versions/v42/index.html) · [Comparer les Fury](https://raphgh31.github.io/SILLAGE-/?furies) · [Voir le geste](../../output/impulsion-v42.mp4) · [Rejouer la V41](../../versions/v41/index.html?mur)
 
 Nacre et Pétrole est la tenue choisie. La cape conserve ses teintes sous Fury avec un reflet d’un pixel au bord. Marée (turquoise) est la proposition active par défaut. Solstice (or) et Boréale (lilas) restent jouables via `?fury=2` et `?fury=3`. Les effets suivent la pose et la direction. Le nuancier antérieur reste disponible dans `?nuancier`. R2 ou U active Fury pendant 10 s avec 30 s de recharge.
 
@@ -537,7 +539,7 @@ Les 11 clés de `work/impulse.py` donnent 76 poses dans Planches → Impulsion. 
 
 ## V41 · Raccord naturel avec la course murale
 
-[Essayer face au mur](versions/v41/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](output/appui-v41.mp4) · [Rejouer la V40](versions/v40/index.html?mur)
+[Essayer face au mur](../../versions/v41/index.html?mur) · [Comparer V40 et V41 à vitesse réelle et au ralenti, dans les deux sens](../../output/appui-v41.mp4) · [Rejouer la V40](../../versions/v40/index.html?mur)
 
 Seule la fin du saut sous Fury change, pour rejoindre sans à-coup la première foulée verticale (pose 327). Jusqu’ici, la dernière pose du saut et la première pose murale ne concordaient pas : les bras s’inversaient d’une image à l’autre, la cape large devenait d’un coup une bande étroite et le buste se redressait par saccade. Désormais :
 
@@ -550,7 +552,7 @@ Les poses clés 64 à 112 de `work/approach.py` ont été réajustées en compar
 
 ## V40 · Saut, réception sur la paume et sprint
 
-[Essayer face au mur](versions/v40/index.html?mur) · [Comparer six tenues](output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](output/appui-v40.mp4) · [Rejouer la V39](versions/v39/index.html?mur)
+[Essayer face au mur](../../versions/v40/index.html?mur) · [Comparer six tenues](../../output/index.html?nuancier) · [Voir le mouvement à vitesse réelle et au ralenti](../../output/appui-v40.mp4) · [Rejouer la V39](../../versions/v39/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir la direction du mur à fond avec au moins 86 px de piste. La dernière foulée se plie pendant 75 ms. Le saut de 175 ms atteint son sommet avant le contact. La paume se fixe, le coude plie sous le poids, puis la botte prend le relais et le buste se redresse. Le sprint vertical commence à 467 ms. Un saut demandé pendant le vol déclenche le rebond dès le contact. Les deux saltos restent suspendus. Fury dure 10 s et se recharge en 30 s.
 
@@ -560,7 +562,7 @@ La V39 reste la tenue par défaut en attendant le choix du joueur. Les liens `?m
 
 ## V39 · Or miel et corail
 
-[Essayer face au mur](versions/v39/index.html?mur) · [Comparer à la V38](versions/v38/index.html?mur)
+[Essayer face au mur](../../versions/v39/index.html?mur) · [Comparer à la V38](../../versions/v38/index.html?mur)
 
 La palette de base reprend les tons de Fury en plus sourd, sans particules. La cape passe au corail, les cheveux à l’or miel, les bottes au brun prune. Les 16 couleurs du sprite sont adaptées dans `work/paint.js`. Les dessins et la transparence des 331 poses de référence sont conservés. Le lecteur Source et les exports d’origine gardent leurs couleurs de référence. R2 ou U éclaircit les tons et déclenche les filaments et les braises. Durée de 10 s et recharge de 30 s. Les deux saltos restent suspendus.
 
@@ -570,7 +572,7 @@ La botte prend appui après 44 pas à 240 Hz (183 ms) puis reste fixe pendant le
 
 ## V38 · Fury et premier appui
 
-[Essayer face au mur](versions/v38/index.html?mur) · [Comparer à la V37](versions/v37/index.html?mur)
+[Essayer face au mur](../../versions/v38/index.html?mur) · [Comparer à la V37](../../versions/v37/index.html?mur)
 
 Appuyer sur R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Fury est prête au départ, dure 10 s puis se recharge en 30 s. La vitesse passe de 316 à 395 px/s. Les cheveux dorés, la cape corail, les deux filets lumineux et les braises disparaissent à la fin de Fury. Le rendu applique la palette à la volée dans `work/paint.js`. Les 331 cellules originales sont intactes.
 
@@ -580,7 +582,7 @@ Les saltos avant et arrière sont suspendus. Les planches restent disponibles av
 
 ## V37 · Du sol au mur sous Fury
 
-[Départ face au mur](versions/v37/index.html?mur) · [Comparer avec la V36](versions/v36/index.html?mur)
+[Départ face au mur](../../versions/v37/index.html?mur) · [Comparer avec la V36](../../versions/v36/index.html?mur)
 
 Activer Fury avec R2 ou U et maintenir à fond vers la droite. Options ou R pour recommencer. Le petit saut démarre à environ 40 px du point de contact et monte de 26 px en 150 ms. Il faut toujours 86 px de piste au total. Le corps pivote autour du bassin pendant la foulée, puis reprend le cycle mural à la même phase. Un saut demandé pendant le raccord déclenche un rebond au contact. Relâcher avant le contact interrompt la montée.
 
@@ -590,7 +592,7 @@ Appuyer une fois sur R2, U ou le bouton Fury. La jauge orange indique les 10 sec
 
 Seule Fury débloque la course verticale. Maintenir à fond vers un mur haut après 86 px d’élan au sol. Les poses 319 à 330 reprennent les poses 26 à 37 pivotées d’un quart de tour dans `work/wallrun.py`. Le cycle continue depuis la foulée au sol. Relâcher pour s’accrocher ou sauter pour rebondir. La montée se termine par un franchissement si le rebord est libre ou une prise murale sous un plafond ou à la fin de Fury. Les réglages sont dans `work/room.js`.
 
-[Essayer Fury face au mur](output/index.html?mur) · [V35](versions/v35/index.html)
+[Essayer Fury face au mur](../../output/index.html?mur) · [V35](../../versions/v35/index.html)
 
 ## V35 · Course murale
 
@@ -598,55 +600,55 @@ Maintenir la direction vers un grand mur après 86 px de course rapide au sol. D
 
 Relâcher le stick pour s’accrocher, pousser vers le vide pour lâcher ou sauter pour rebondir pendant la montée. Si le rebord est à portée, le personnage se hisse. Sur le terrain d’essai, maintenir à droite à fond dès le départ. Options ou R pour réessayer.
 
-[Terrain face au mur](output/index.html?mur) · [V34](versions/v34/index.html)
+[Terrain face au mur](../../output/index.html?mur) · [V34](../../versions/v34/index.html)
 
 ## V34 · Réception du salto arrière
 
 Les poses 54 à 56 préparent le bras. Les 12 dessins de réception (57 à 68) de LAND dans `work/backflip.py` abaissent le genou arrière et plantent la main devant la botte. Les doigts restent au point (83, 93) sur les poses 60 à 63. Deux éclats de poussière accompagnent le contact. La réception garde ses 210 ms, la course peut reprendre après 50 ms et la riposte dès le premier contact.
 
-[Terrain dégagé](output/index.html?salto) · [Comparer les réceptions](output/salto-v34.html) · [V33](versions/v33/index.html)
+[Terrain dégagé](../../output/index.html?salto) · [Comparer les réceptions](../../output/salto-v34.html) · [V33](../../versions/v33/index.html)
 
 ## V33 · Regard et jambes du salto arrière
 
 Les poses 11 à 61 évoluent. La tête pivote vers l’arrière avant les épaules, puis revient vers la réception. Les deux jambes s’affinent et se rapprochent en flexion au sommet et à la descente. Les courbes LOOK et LINES de `work/backflip.py` pilotent ces changements. Le rythme, la trajectoire et les commandes de la V32 sont conservés.
 
-[Terrain dégagé](output/index.html?salto) · [Comparateur en gros plan](output/salto-v33.html) · [V32](versions/v32/index.html)
+[Terrain dégagé](../../output/index.html?salto) · [Comparateur en gros plan](../../output/salto-v33.html) · [V32](../../versions/v32/index.html)
 
 ## V32 · Préparation et vol du salto arrière
 
 Les 68 dessins (251 à 318) de `work/backflip.py` comprennent 14 poses de préparation, 42 en vol et 12 à la réception. La flexion commence dès la pression de L2 ou I. Décollage à 240 ms, sommet à 650 ms, contact à 1 060 ms, fin à 1 270 ms. La hauteur de 120 px, le recul maximal de 208 px et la fenêtre d’esquive de 60 à 420 ms sont conservés. Une attaque anticipée de 100 ms repart au contact.
 
-[Terrain dégagé](output/index.html?salto) · [Comparateur avec boucle de décollage](output/salto-v32.html) · [V31](versions/v31/index.html)
+[Terrain dégagé](../../output/index.html?salto) · [Comparateur avec boucle de décollage](../../output/salto-v32.html) · [V31](../../versions/v31/index.html)
 
 ## V31 · Amplitude du salto arrière
 
 Les 40 dessins de la V30 sont conservés. Le salto monte de 120 px avec un recul maximal de 208 px, réduit à proximité des obstacles. Départ à 100 ms, sommet à 420 ms, contact à 740 ms et fin à 890 ms. La fenêtre d’esquive reste de 60 à 420 ms.
 
-[Essayer sur la ligne droite](output/index.html?salto) avec L2 ou I. Options ou R replace le personnage à 790 px dans ce mode. [Comparer à la V30](output/salto-v31.html) ou [rejouer la V30](versions/v30/index.html).
+[Essayer sur la ligne droite](../../output/index.html?salto) avec L2 ou I. Options ou R replace le personnage à 790 px dans ce mode. [Comparer à la V30](../../output/salto-v31.html) ou [rejouer la V30](../../versions/v30/index.html).
 
 ## V30 · Salto arrière plus aérien
 
 Les dessins de la V29 sont identiques. Les 40 poses durent 830 ms. Décollage à 100 ms, sommet à 390 ms et contact à 680 ms. La parabole monte de 64 px sur un recul maximal de 112 px. Les poses en vol durent de 18 à 27 ms avec le maximum au sommet. Dans `work/backflip.py`, TIMES pilote les dessins et PLAY pilote la lecture. La fenêtre d’esquive reste de 60 à 420 ms. La riposte se prépare dans les 100 ms avant le contact.
 
-[Comparer les deux rythmes](output/salto-v30.html) ou [rejouer la V29](versions/v29/index.html).
+[Comparer les deux rythmes](../../output/salto-v30.html) ou [rejouer la V29](../../versions/v29/index.html).
 
 ## V29 · Fin du salto arrière
 
 Les poses 1 à 14 de la V28 restent identiques. Les poses 15 à 40 (atlas 265 à 290) décalent les flexions des deux genoux, ouvrent les bras et amènent le pied arrière au sol avant le pied libre. Le bassin descend sur cet appui puis remonte vers la lévitation. Les 680 ms, la trajectoire, les commandes et la riposte de la V28 sont conservées.
 
-[Comparer les deux versions](output/salto-v29.html) avec « Dès la pose 13 » ou [rejouer la V28](versions/v28/index.html).
+[Comparer les deux versions](../../output/salto-v29.html) avec « Dès la pose 13 » ou [rejouer la V28](../../versions/v28/index.html).
 
 ## V28 · Salto arrière en trois temps
 
 Les 40 poses 251 à 290 forment une esquive de 680 ms. Les bras partent en arrière pendant la flexion, puis un genou se lève et la jambe d’appui finit la poussée. La rotation ralentit au sommet puis accélère avant la réception. La trajectoire reste parabolique sur 54 px de hauteur et 112 px de recul maximal. Décollage à 100 ms, sommet à 320 ms, contact à 540 ms. Fenêtre d’esquive de 60 à 420 ms. L2 ou I au sol.
 
-[Comparateur synchronisé](output/salto-v28.html) généré par `work/compare27.py` depuis les atlas. [V27 jouable](versions/v27/index.html).
+[Comparateur synchronisé](../../output/salto-v28.html) généré par `work/compare27.py` depuis les atlas. [V27 jouable](../../versions/v27/index.html).
 
 ## V27 · Ligne des jambes du salto arrière
 
 Les 34 poses 251 à 284 utilisent des jambes de 30,5 pixels entre la hanche et la cheville (28 en V26). Les genoux se plient en décalé, les pointes suivent les tibias, les bottes sont affinées et une mèche se détache. Les angles des jambes et les appuis sont réglés dans `work/backflip.py`, les contours dans `work/salto.py`. Les commandes, la durée de 680 ms, la trajectoire et la fenêtre d’esquive restent identiques.
 
-[Comparer les deux mouvements](output/salto-v27.html) ou [rejouer la V26](versions/v26/index.html). Pour recréer le comparateur avec l’atlas de la V27, lancer `python compare27.py` dans `work`.
+[Comparer les deux mouvements](../../output/salto-v27.html) ou [rejouer la V26](../../versions/v26/index.html). Pour recréer le comparateur avec l’atlas de la V27, lancer `python compare27.py` dans `work`.
 
 ## V26 · Esquive arrière
 
