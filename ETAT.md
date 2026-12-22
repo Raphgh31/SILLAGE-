@@ -33,8 +33,10 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Avis de Raph sur le nouveau menu** (V18) : tours simplifiées entre ses deux versions préférées, brume épaisse mais
-  transparente, lueurs des lanternes. Intégré sur la branche, pas encore fusionné ni en ligne.
+- **Fond du menu : Raph juge le menu V18 « pas mal » mais sans profondeur ni immensité.** Étude en attente de son avis
+  (`work/vallee/immensite.py`, images dans `work/vallee/etudes320/`), en nuit claire et en aube, hors du jeu.
+  Principes tirés de ses références : vide très clair et premier plan noir, voyageuse minuscule, masses coupées par le cadre,
+  détails sur les contours seulement, même objet répété à plusieurs tailles, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
