@@ -1,4 +1,8 @@
-# Vallée des Dormeurs · prototype `?vallee` (V11)
+# Vallée des Dormeurs · prototype `?vallee` (V12)
+
+## V12 · Le chemin dans la neige
+
+La ligne des anciennes piles se prolonge par deux rangées de bornes de plus en plus petites. Les empreintes obliquent vers la passe, sous la clef suspendue dans la couronne. Le traitement bleuté et les touches de cuivre rapprochent les tours de la palette de la traversée. Une seconde couche de cristaux se lève au ras de la neige. L’option d’animation fige aussi les feux et la poudreuse.
 
 ## V11 · Trois entrées dans la vallée
 

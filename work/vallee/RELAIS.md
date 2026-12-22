@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V11, branche `prototype-vallee`)
+## Où en est le prototype (V12, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,10 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V12 · Le Lagon enneigé
+
+Le Lagon est désormais le premier tableau. `work/lagon.js` peint le sol enneigé, les bornes, les étendards et la couronne pour le menu uniquement. Le parcours et les reflets du Lagon jouable restent inchangés. La nouvelle préférence locale `sillage.paysageHiver` remplace celle de la V11 au premier démarrage. Les trois paysages restent accessibles.
 
 ## V11 · Accueil et pause
 

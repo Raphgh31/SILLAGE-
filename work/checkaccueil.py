@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     titre = p.locator('#titreJeu')
     touche = p.keyboard.press
     assert titre.is_visible()
-    for i in [2,0,1]:
+    for i in [1,2,0]:
         assert titre.get_attribute('data-scene') == str(i)
         touche('ArrowRight')
     for k in ['g','t','h','r','1','i']:
@@ -32,6 +32,10 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_function(pret)
     assert p.evaluate("vue==='C'&&volume.value==='60'")
+    assert titre.get_attribute('data-scene') == '1'
+    image = p.evaluate('document.querySelector("#titreJeu canvas").toDataURL()')
+    p.wait_for_timeout(180)
+    assert image == p.evaluate('document.querySelector("#titreJeu canvas").toDataURL()')
     p.set_viewport_size({'width':390,'height':844})
     def bouton(nom):
         return p.get_by_role('button',name=nom,exact=True)
