@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V12, branche `prototype-vallee`)
+## Où en est le prototype (V13, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,10 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V13 · Les galeries du Lagon
+
+Le sol descend de 28 pixels sur les 540 du menu. Les galeries en retrait, les corniches et les contreforts prolongent les deux tours jusqu’à la neige. Six nappes de brume dérivent au pied des galeries à partir de trois textures mises en cache. Le réglage des animations les immobilise.
 
 ## V12 · Le Lagon enneigé
 

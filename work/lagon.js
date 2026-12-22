@@ -21,7 +21,7 @@ function lagonHiver(m,c,plan,voile,astre){
  }
  function lueur(x,y,r){
   astre(m,x,y,r,'#ff934467')
-  feux.push([x,y,r])
+  feux.push([x,y+m.getTransform().f,r])
  }
  function ciel(tons){voile(m,m.createLinearGradient(0,0,0,450),tons)}
  ciel([[0,'#030b1a'],[.46,'#11304c'],[.79,'#64709d'],[1,'#add8e0']])
@@ -60,7 +60,7 @@ function lagonHiver(m,c,plan,voile,astre){
   m.save()
   if(i){m.translate(960,0);m.scale(-1,1)}
   m.beginPath()
-  m.moveTo(0,0);m.lineTo(236,0);m.lineTo(232,296);m.lineTo(260,353);m.lineTo(330,450);m.lineTo(0,450);m.clip()
+  m.moveTo(0,0);m.lineTo(236,0);m.lineTo(232,296);m.lineTo(260,353);m.lineTo(330,478);m.lineTo(0,450);m.clip()
   plan('vestiges',-1800,542,1.4,.93)
   m.restore()
  }
@@ -68,6 +68,165 @@ function lagonHiver(m,c,plan,voile,astre){
  ciel([[0,'#475d84'],[.55,'#476887'],[.9,'#94b2cd'],[1,'#96bbd5']])
  m.globalCompositeOperation='source-over'
  ciel([[0,'#01132b18'],[.6,'#08172904'],[.92,'#93cbdf80'],[1,'#88c3d4']])
+ // Les galeries fuient vers la passe. Les retours de corniche matérialisent
+ // l'épaisseur des murs et les ombres sous les encorbellements.
+ function corniche(x,y,l,retour){
+  const u=x+l
+  for(const [dy,h,color] of [[4,7,'#091525'],[1,5,'#334d6b'],[0,1,'#93b7cd']]){
+   bloc(color,x,y+dy,l,h)
+   pan(color,[u,y+dy],[u+retour,y+dy+8],[u+retour,y+dy+8+h],[u,y+dy+h])
+  }
+  bloc('#b5d7e2',x+4,y-1,l*.62,1)
+  for(let i=7;i<l-4;i+=13){
+   pan('#132239',[x+i-4,y+9],[x+i+4,y+9],[x+i,y+18],[x+i-2,y+18])
+   bloc('#526c87',x+i-3,y+10,1,6)
+  }
+ }
+ function baie(x,y,r,h,vitre){
+  // Intrados, voussure et renfoncement du vitrage.
+  for(const [d,color] of [[3,'#405976'],[2,'#101d33'],[0,'#2d405b'],[-1,'#091729']]){
+   const a=r+d
+   for(let j=-a;j<=a;j++){
+    const v=round(Math.sqrt(a*a-j*j))
+    bloc(color,x+j,y-v,1,h+v)
+   }
+  }
+  bloc('#314864',x-r,y,2,h)
+  bloc('#56778e',x+r,y,1,h)
+  if(vitre){
+   bloc('#753f36',x-2,y,5,h-3)
+   bloc('#ed9958',x-1,y+1,3,h-6)
+   bloc('#ffe0a2',x,y+3,1,h-11)
+   bloc('#142438',x-3,y+h*.63,7,2)
+  }
+ }
+ function aile(x,y,l,n){
+  const w=Math.floor(l/n)
+  bloc('#192c46',x,y,l,478-y)
+  bloc('#334d68',x+l,y+8,15,478-y)
+  bloc('#516d85',x+l,y+9,2,478-y)
+  for(let i=0;i<n;i++){
+   const u=x+round((i+.5)*w)
+   baie(u,y+29,Math.floor(w*.31),52,i===1)
+   bloc('#405975',x+i*w,y+17,2,68)
+   bloc('#0f1f34',x+i*w+2,y+20,3,68)
+   bloc('#273a50',u-1,y+38,2,41)
+   bloc('#0a192d',u-1,y-13,2,15)
+  }
+  bloc('#455971',x,y-11,l,1)
+  corniche(x-3,y,l+6,15)
+  corniche(x-3,y+81,l+6,15)
+ }
+ function beffroi(x,y,w){
+  const a=x-w,b=x+w
+  bloc('#14263f',a,y,2*w,478-y)
+  bloc('#314762',x+4,y, w-4,478-y)
+  pan('#324961',[a,y],[x,y-2*w],[b,y])
+  pan('#5a758c',[x,y-2*w],[b,y],[x+5,y])
+  bloc('#b8d2df',x,y-2*w-17,1,19)
+  bloc('#e39561',x-1,y-2*w-19,3,3)
+  baie(x,y+21,Math.floor(w*.4),47,true)
+  for(const u of [a-2,b-4]){
+   bloc('#101f32',u,y,6,478-y)
+   bloc('#4b6986',u+4,y,2,478-y)
+  }
+  corniche(a-5,y,2*w+10,6)
+  corniche(a-4,y+68,2*w+8,7)
+ }
+ function cadran(x,y){
+  for(const [r,color] of [[40,'#0c182b'],[38,'#4c657e'],[36,'#21324a'],[32,'#09182a'],[28,'#866357'],[27,'#12233b'],[19,'#374f69'],[17,'#112138'],[8,'#0b172a'],[6,'#a47353'],[3,'#ffd289']]){
+   m.fillStyle=color;m.beginPath();m.arc(x,y,r,0,2*PI);m.fill()
+  }
+  for(let i=0;i<36;i++){
+   const a=i*PI/18
+   for(let r=23;r<(i%3?25:29);r++)
+    bloc(i%3?'#46617b':'#bf8863',x+r*cos(a),y+r*sin(a),1,1)
+   if(i%3===0)bloc('#8096aa',x+34*cos(a)-1,y+34*sin(a)-1,2,2)
+  }
+  for(const a of [-1.57,.52,2.62]){
+   for(let j=8;j<19;j++)bloc('#997351',x+j*cos(a),y+j*sin(a),2,2)
+  }
+  pan('#142033',[x-9,y-42],[x+9,y-42],[x+4,y-24],[x-4,y-24])
+  bloc('#efa35d',x-1,y-40,2,11)
+  for(let i=-26;i<27;i++)bloc('#b7cfd9',x+i,y-Math.sqrt(1600-i*i),1,1+(i%7===0))
+ }
+ function bastion(cote){
+  m.save()
+  if(cote>0){m.translate(960,0);m.scale(-1,1)}
+  // Une seconde enceinte, volontairement dissymétrique dans la profondeur.
+  m.globalAlpha=.48
+  aile(243,318,86,5)
+  beffroi(287,cote<0?270:295,10)
+  m.globalAlpha=.93
+  aile(167,265,90,4)
+  beffroi(213,169,16)
+  fil('#192b42',[177,109],[213,142],17)
+  fil('#293c53',[213,148],[287,cote<0?250:275],42)
+  m.globalAlpha=1
+  bloc('#1b2b44',0,313,196,169)
+  bloc('#314764',172,313,24,169)
+  bloc('#4b657d',196,315,2,162)
+  for(const x of [190,182,179]){
+   bloc('#18293f',x,320,2,149)
+  }
+  // Arêtes de la tour, arcs de décharge, conduits et parements.
+  for(const [x,w] of [[54,17],[175,16]]){
+   bloc('#12223b',x,0,w,364)
+   bloc('#324966',x+w*.48,0,w*.5,352)
+   bloc('#587391',x+w-2,0,2,347)
+   for(let y=21;y<332;y+=31){
+    bloc('#091525',x,y,w,2);bloc('#415979',x+3,y+2,w-3,1)
+   }
+  }
+  for(const x of [87,117,147]){
+   baie(x,17,10,80,false)
+   bloc('#425470',x+2,14,2,79)
+   bloc('#233752',x-4,14,3,79)
+  }
+  for(let j=0;j<3;j++){
+   const x=87+30*j
+   bloc('#405974',x-11,49,22,3)
+   bloc('#0c1b31',x-10,52,21,3)
+   bloc('#172b45',x-8,20,15,28)
+   bloc('#5a758a',x+6,21,1,27)
+  }
+  corniche(45,99,144,14)
+  bloc('#10213b',70,179,115,159)
+  bloc('#243951',84,183,86,150)
+  bloc('#344962',163,184,18,144)
+  for(let y=195;y<=320;y+=13){
+   bloc('#192c49',74,y,107,1)
+   for(let x=80+y%2*13;x<179;x+=26)bloc('#182941',x,y,1,13)
+  }
+  corniche(48,170,137,19)
+  cadran(112,245)
+  corniche(68,300,126,21)
+  for(const x of [95,127,159]){
+   baie(x,339,10,130,false)
+   bloc('#203451',x-4,333,4,125)
+   bloc('#5c7892',x,334,1,122)
+  }
+  for(const x of [20,47]){
+   bloc('#0e1e33',x,121,15,343)
+   bloc('#38516c',x+9,121,6,297)
+   bloc('#658098',x+14,121,1,290)
+   for(let j=151;j<400;j+=48)bloc('#14243a',x-2,j,19,6)
+  }
+  pan('#0d1d32',[0,371],[46,312],[68,312],[68,463],[0,463])
+  pan('#233b59',[0,380],[64,312],[70,312],[70,439],[0,451])
+  pan('#57708b',[0,366],[46,311],[68,311],[0,382])
+  pan('#121f36',[0,371],[48,320],[52,320],[0,384])
+  pan('#688399',[0,366],[46,311],[58,311],[48,315])
+  for(const x of [5,17,29,41]){
+   const y=362-x*1.12
+   bloc('#0b192c',x,y,4,374-y)
+   bloc('#304963',x+4,y,2,374-y)
+  }
+  corniche(-6,373,77,6)
+  m.restore()
+ }
+ for(const s of [-1,1])bastion(s)
+ ciel([[0,'#12224000'],[.56,'#24345b00'],[.9,'#6896b58d'],[1,'#a9baccbd']])
  // Les hautes tours encadrent une nef d'air sombre.
  for(const s of [-1,1]){
   const x=480+s*354
@@ -89,7 +248,7 @@ function lagonHiver(m,c,plan,voile,astre){
    bloc('#de9366',u,v+h+2,1,7)
   }
   // Givre sur les consoles des tours.
-  for(const [x,y,l] of [[36,145,73],[80,166,63],[93,302,100],[64,358,37]]){
+  for(const [x,y,l] of [[69,99,70],[80,170,63],[93,300,100],[248,265,14]]){
    bloc('#7094b0',x,y,l,1)
    for(let j=0;j<l;j+=4){
     const k=hasard()
@@ -99,7 +258,7 @@ function lagonHiver(m,c,plan,voile,astre){
   }
   // Étendards d'émail mat, ajourés à leur extrémité.
   const y=197
-  bloc('#15243b',141,y,49,4);bloc('#b7d1dc',147,y-1,37,1)
+  bloc('#15243b',150,y,40,4);bloc('#b7d1dc',151,y-1,37,1)
 
   pan('#563947',[153,y+4],[179,y+4],[178,y+83],[169,y+105],[169,y+91],[161,y+98],[153,y+65])
   pan('#854844',[156,y+4],[172,y+4],[168,y+85],[164,y+92],[156,y+65])
@@ -109,7 +268,7 @@ function lagonHiver(m,c,plan,voile,astre){
  }
  astre(m,480,232,351,'#031026f8')
  astre(m,480,299,217,'#041026e9')
- ciel([[0,'#2e668200'],[.76,'#5389a000'],[1,'#d4c6ce80']])
+ voile(m,m.createLinearGradient(0,325,0,476),[[0,'#3c5a8000'],[.55,'#8eafca4a'],[1,'#aac3d5ed']])
  astre(m,480,367,160,'#031026ad')
  astre(m,480,63,70,'#89cdff38')
  // Signe suspendu dans la couronne.
@@ -117,6 +276,7 @@ function lagonHiver(m,c,plan,voile,astre){
  pan('#ffe2a5',[480,33],[485,54],[480,76],[475,54])
  pan('#7f503b',[480,45],[482,54],[480,63],[478,54])
  astre(m,480,53,24,'#ffc47198')
+ m.save();m.translate(0,28)
  // Chaque congère a un dos éclairé et une lèvre bleue côté ombre.
  function dune(y0,pente,amplitude,phase,haut,bas,reflet){
   const degrade=m.createLinearGradient(0,y0-Math.abs(pente)*.45,0,y0+48)
@@ -129,8 +289,8 @@ function lagonHiver(m,c,plan,voile,astre){
    if(hasard()<.22)bloc(reflet,x,y+3+hasard()*9,1+hasard()*6,1)
   }
  }
- dune(435,56,4,0,'#7195b4','#395c82','#add2df96')
- dune(448,53,6,2,'#b0d5e6','#52739b','#e6fbff98')
+ dune(435,47,4,0,'#7195b4','#395c82','#add2df96')
+ dune(448,42,6,2,'#96b8d0','#52739b','#e6fbff98')
  // Bornes qui convergent vers le col. Les dernières sont presque noyées.
  for(const s of [-1,1]){
   for(const [d,y,h] of [[101,443,12],[159,445,23],[249,445,42],[394,455,96]]){
@@ -151,7 +311,7 @@ function lagonHiver(m,c,plan,voile,astre){
    lueur(x,t+h*.29,h*.52)
   }
  }
- dune(460,26,4,3,'#dfedfb','#6382aa','#f3fcffac')
+ dune(460,26,4,3,'#b4cde4','#6382aa','#f3fcffac')
  for(const x of [86,231,729,874]){
   const y=x===86||x===874?440:455
   pan('#7e99bb',[x-13,y-4],[x+8,y-3],[x+54,y+6],[x+11,y+2],[x-24,y-1])
@@ -165,16 +325,46 @@ function lagonHiver(m,c,plan,voile,astre){
   bloc(i%5?'#24375d33':'#f3ffff88',x,y,1+hasard()**4*13,1)
  }
  for(let i=0;i<14;i++){
-  const k=(i+1)/14,y=452+92*k*k,x=480-139*k*k+sin(k*5)*22*k+(i%2?7:-7)*k
+  const k=(i+1)/14,y=452+92*k*k,x=470-205*k*k+sin(k*5)*22*k+(i%2?7:-7)*k
   bloc('#d0eaf899',x,y+1,2+8*k,1+3*k)
   bloc('#152f518a',x,y,2+8*k,1+3*k)
  }
  m.save();m.beginPath();m.rect(0,449,960,91);m.clip()
- plan('lisiere',12,590)
+ plan('lisiere',12,578)
  m.restore()
- voile(m,m.createLinearGradient(0,447,0,540),[[0,'#06112900'],[1,'#040c1fa8']])
- astre(m,480,525,109,'#04132bdd')
+ m.restore()
+ voile(m,m.createLinearGradient(0,434,0,540),[[0,'#06112900'],[1,'#040c1fd7']])
+ astre(m,480,510,141,'#04132bdd')
+ // Des nappes irrégulières de densité variable. Le relief de chaque
+ // nappe est mis en cache et dérive indépendamment des autres plans.
+ function banc(){
+  const toile=document.createElement('canvas')
+  toile.width=520;toile.height=144
+  const pinceau=toile.getContext('2d')
+  for(let i=0;i<125;i++){
+   const u=hasard(),r=16+hasard()*51
+   const x=75+u*370,y=72+sin(7*u)*14+hasard()*29-14
+   pinceau.save()
+   pinceau.translate(x,y);pinceau.scale(1,.19+hasard()*.37)
+   const d=pinceau.createRadialGradient(0,0,0,0,0,r)
+   d.addColorStop(0,'#dcf2ff2b');d.addColorStop(1,'#b1dae800')
+   pinceau.fillStyle=d;pinceau.fillRect(-r,-r,r*2,r*2)
+   pinceau.restore()
+  }
+  return toile
+ }
+ const brumes=[banc(),banc(),banc()]
+ function brume(t){
+  for(const [i,x,y,a,v] of [[0,82,366,.23,.089],[1,824,381,.25,.069],
+      [2,236,421,.46,.115],[0,699,435,.45,.092],[1,13,402,.37,.11],[2,976,405,.43,.075]]){
+   const k=t*v+x
+   c.globalAlpha=a*(.68+.13*sin(2*k))
+   c.drawImage(brumes[i],round(x-260+52*sin(k)),round(y-72+6*cos(1.7*k)))
+  }
+  c.globalAlpha=1
+ }
  return t=>{
+  brume(t)
   for(const [x,y,r] of feux){
    c.globalAlpha=.6+.2*sin(t*1.7+x)
    astre(c,x,y,r*.54,'#ffbd687e')
@@ -184,7 +374,7 @@ function lagonHiver(m,c,plan,voile,astre){
   for(let i=0;i<108;i++){
    const k=(i*.618+t*(.15+i%3*.037))%1
    const x=(i*163)%1080-140+k*168
-   const y=449+i%18-43*((x-480)/480)**2-14*sin(k*PI)
+   const y=477+i%18-38*((x-480)/480)**2-14*sin(k*PI)
    c.globalAlpha=.53*sin(k*PI)
    c.fillStyle='#f0fbff'
    c.fillRect(round(x),round(y),1+i%3,1)

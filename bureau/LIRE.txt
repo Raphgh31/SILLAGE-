@@ -1,4 +1,4 @@
-SILLAGE   /   LA LIGNE MUETTE   /   PROTOTYPE 0.12
+SILLAGE   /   LA LIGNE MUETTE   /   PROTOTYPE 0.13
 Vallée des Dormeurs
 
 Extraire le dossier entier avant de lancer Sillage.

@@ -1,4 +1,8 @@
-# Vallée des Dormeurs · prototype `?vallee` (V12)
+# Vallée des Dormeurs · prototype `?vallee` (V13)
+
+## V13 · Les galeries du Lagon
+
+Le sol descend de 28 pixels sur les 540 du menu. Les galeries en retrait, les corniches et les contreforts prolongent les deux tours jusqu’à la neige. Six nappes de brume dérivent au pied des galeries à partir de trois textures mises en cache. Le réglage des animations les immobilise.
 
 ## V12 · Le chemin dans la neige
 
