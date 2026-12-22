@@ -264,6 +264,8 @@ function drawHeroine(ox,oy,activeBlocks,floors=activeBlocks,shade='#18191a'){
  if(impulse?.ground)rise=impulse.hover*Math.max(0,1-impulse.time*24)**2
  else if(floating){
   rise=height-meta.hover.offsets[pose-63];drift=.62*Math.sin(phaseOf(age))
+ // En 320 × 180, brutHeroine porte la lévitation dans le repère, au point d'écran près.
+  if(VALLEE&&vue==='E')rise=drift=0
  }else if(mode==='dodge'&&age<.068){
   const k=age/.068
   rise=dodgeHover*(1-k*k*(3-2*k))

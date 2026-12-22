@@ -64,9 +64,15 @@ function valleeReset(){
 function valleeCamera(){
  cam=clamp(px,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
  look=0
- base=vue==='D'||vue==='E'?valleeRail():VDATA.lieu.hauteur
+ base=vue==='E'?valleePalierCamera():vue==='D'?valleeRail():VDATA.lieu.hauteur
 }
-// Vues D et E : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
+// Vue E : deux hauteurs fixes, l'aval et l'amont, reliées par la seule montée du pont.
+// Ni un saut ni une marche ne déplacent le cadre en hauteur.
+function valleePalierCamera(){
+ const r=VDATA.brut.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
+ return Math.max(r[i]+(r[i+1]-r[i])*(k-i),py-150)
+}
+// Vue D : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
 // si l'héroïne va sortir du cadre.
 function valleeRail(){
  const r=VDATA.petit.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
@@ -84,6 +90,13 @@ function valleeResize(){
  const n=Math.floor(k+1e-6)
  if(n>=1&&(vEntier||n/k>=.92))k=n
  vFacteur=k
+ // Vue E : le canvas prend la finesse de l'écran (6 points par pixel au plus), pour
+ // que les plans glissent. Le style ramène toujours l'image à 320 × 180 fois k.
+ if(vue==='E'){
+  brutK=Math.max(1,Math.ceil(k-1e-6))
+  if(brutK>6)brutK=brutK%2?brutK:brutK/2
+  W.width=vw*brutK;W.height=vh*brutK;g.imageSmoothingEnabled=false
+ }
  // Appliquer la mise à l'échelle en une fois. À 125 % ou 150 %, arrondir
  // d'abord la largeur CSS du canvas décale certaines colonnes d'un pixel.
  const x=Math.round((dw-vw*k)/2)/ratio,y=Math.round((dh-vh*k)/2)/ratio

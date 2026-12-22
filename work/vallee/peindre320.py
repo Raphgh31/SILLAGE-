@@ -666,30 +666,27 @@ def avant():
     sauver('avant', t)
 
 
+AVAL, AMONT = -226, -370
+
+
 def rail(x):
-    k = np.exp(-((XS-x)/150.)**2/2)
-    return float((SOLS*k).sum()/k.sum())-38
-
-
-XS = np.arange(-20, 3760, 10)
-SOLS = np.array([next((b['t'] for b in lieu.blocs() if b['l'] >= -20 and b['r'] <= 3800 and b['l'] <= q < b['r']), np.nan)
-                 for q in XS], float)
-_ok = ~np.isnan(SOLS)
-SOLS = np.interp(XS, XS[_ok], SOLS[_ok])
+    """Hauteur de caméra : fixe en aval, fixe en amont, une seule rampe douce sur le pont."""
+    k = min(1, max(0, (x-1600)/500))
+    return AVAL+(AMONT-AVAL)*k*k*(3-2*k)
 
 
 def lisiere():
     """Le cadre sombre. Un liseré d'un ton suffit à dire de quoi il est fait."""
-    t = Toile(-40, -320, 2240, 30)
+    t = Toile(-90, -320, 2300, 90)
     for i, (cam, dx, w) in enumerate([(300, -150, 70), (560, 116, 44), (1330, -88, 60), (1800, 40, 62), (2280, 96, 54), (2900, -44, 66), (3420, -130, 60)]):
         r = Random(500+i)
         bas = round(rail(cam)/2)+79
         x = round(cam/2*1.19+dx)
-        for q in range(-w, w):
-            hh = (1-(q/w)**2)*12+4*bruit(q/7, 0, 40+i)+2*bruit(q/2, 0, 41+i)
-            if hh > 0:
-                hh -= (q/w)**6*34
-                t.boite(0, x+q, bas-hh, 1, 60)
+        # Les flancs descendent hors du cadre : la butte n'a jamais de bord droit.
+        for q in range(-2*w, 2*w):
+            hh = 12-12*(q/w)**2-34*max(0, abs(q/w)-.8)**1.4+4*bruit(q/7, 0, 40+i)+2*bruit(q/2, 0, 41+i)
+            if hh > -110:
+                t.boite(0, x+q, bas-hh, 1, 120)
                 if r.random() < .5:
                     t.boite(2, x+q, bas-hh, 1, 1)
         for _ in range(w//3):

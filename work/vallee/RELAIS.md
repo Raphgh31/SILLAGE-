@@ -30,7 +30,11 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
 - **Rendu** : `work/brut.js` (lumières en disques pleins, lagon, neige, fanions).
 - **Héroïne** : 35 px. Repos dessiné à la main (`heroine_petite.py`, quatre temps). **Toutes les autres poses sont réduites par vote**
   (`brutVote`) : provisoire, à reprendre à la main, la course d'abord.
-- **Contrôle** : `work/checkvallee320.py` (palette, appuis, matière lisible, zoom entier, grain, traversée).
+- **Stabilité (à ne plus casser)** : le canvas a la finesse de l'écran, les plans sont dessinés en gros pixels dans un repère
+  posé au point d'écran près (`brutCadre`). Ne jamais arrondir un plan au gros pixel, ne jamais calculer une position
+  à partir d'un autre plan que celui qui porte le dessin. La caméra a deux hauteurs fixes (`AVAL`, `AMONT` dans
+  `peindre320.py`) reliées par la montée du pont. La lévitation passe par `brutFlotte`, jamais par le sprite.
+- **Contrôle** : `work/checkvallee320.py` (palette, appuis, matière lisible, zoom entier, grain, traversée, défilement à pas constant, hauteur fixe en saut, lévitation).
 - Touches 1 à 5 : A, B, C (V15), D (V16), E (V17). Le réglage du menu repart sur E.
 - **Limites connues** : l'héroïne occupe encore environ un cinquième de la hauteur de l'image ; le menu reste en 960 × 540 ;
   le visage du Dormeur se devine plus qu'il ne se lit.

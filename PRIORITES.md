@@ -1,5 +1,8 @@
 # Sillage · Priorités après la première version PC
 
+> La suite du projet est décrite dans [la feuille de route](FEUILLE-DE-ROUTE.md) (proposition du 22 décembre 2026, à valider par Raph).
+> Le document ci-dessous garde le détail de la version PC.
+
 **Point V15.** Le menu du Lagon enneigé, les réglages et la pause sont intégrés. La validation sur un vrai PC Windows reste le prochain jalon. Voir [le relais](RELAIS-SILLAGE-V15.md) pour le détail des essais réalisés et les limites de chaque version.
 
 ## 1. Garder un prototype jouable à chaque modification

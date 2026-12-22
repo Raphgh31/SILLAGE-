@@ -1561,6 +1561,8 @@ function drawHeroine(ox,oy,activeBlocks,floors=activeBlocks,shade='#18191a'){
  if(impulse?.ground)rise=impulse.hover*Math.max(0,1-impulse.time*24)**2
  else if(floating){
   rise=height-meta.hover.offsets[pose-63];drift=.62*Math.sin(phaseOf(age))
+ // En 320 × 180, brutHeroine porte la lévitation dans le repère, au point d'écran près.
+  if(VALLEE&&vue==='E')rise=drift=0
  }else if(mode==='dodge'&&age<.068){
   const k=age/.068
   rise=dodgeHover*(1-k*k*(3-2*k))
@@ -3798,9 +3800,15 @@ function valleeReset(){
 function valleeCamera(){
  cam=clamp(px,VDATA.lieu.camera[0]+wide/2,VDATA.lieu.camera[1]-wide/2)
  look=0
- base=vue==='D'||vue==='E'?valleeRail():VDATA.lieu.hauteur
+ base=vue==='E'?valleePalierCamera():vue==='D'?valleeRail():VDATA.lieu.hauteur
 }
-// Vues D et E : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
+// Vue E : deux hauteurs fixes, l'aval et l'amont, reliées par la seule montée du pont.
+// Ni un saut ni une marche ne déplacent le cadre en hauteur.
+function valleePalierCamera(){
+ const r=VDATA.brut.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
+ return Math.max(r[i]+(r[i+1]-r[i])*(k-i),py-150)
+}
+// Vue D : la hauteur ne dépend que de l'endroit, jamais du saut. Elle ne cède que
 // si l'héroïne va sortir du cadre.
 function valleeRail(){
  const r=VDATA.petit.rail,k=clamp((px+20)/10,0,r.length-1.001),i=Math.floor(k)
@@ -3818,6 +3826,13 @@ function valleeResize(){
  const n=Math.floor(k+1e-6)
  if(n>=1&&(vEntier||n/k>=.92))k=n
  vFacteur=k
+ // Vue E : le canvas prend la finesse de l'écran (6 points par pixel au plus), pour
+ // que les plans glissent. Le style ramène toujours l'image à 320 × 180 fois k.
+ if(vue==='E'){
+  brutK=Math.max(1,Math.ceil(k-1e-6))
+  if(brutK>6)brutK=brutK%2?brutK:brutK/2
+  W.width=vw*brutK;W.height=vh*brutK;g.imageSmoothingEnabled=false
+ }
  // Appliquer la mise à l'échelle en une fois. À 125 % ou 150 %, arrondir
  // d'abord la largeur CSS du canvas décale certaines colonnes d'un pixel.
  const x=Math.round((dw-vw*k)/2)/ratio,y=Math.round((dh-vh*k)/2)/ratio
@@ -4415,15 +4430,32 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
 // Le monde et ses mesures ne changent pas : un pixel de cette image vaut deux unités
 // du moteur (scale = ½). Tout ce fichier compte en pixels de l'image, donc en unités
 // divisées par deux. Décor peint par work/vallee/peindre320.py.
+//
+// Stabilité : l'image compte 320 × 180 gros pixels, mais le canvas a la finesse de
+// l'écran (brutK points par pixel). Chaque plan glisse d'un seul tenant, au point
+// d'écran près, au lieu de sauter d'un gros pixel à la fois à son propre moment.
+// brutCadre(plan) pose le repère : tout se dessine ensuite en pixels entiers du plan,
+// donc rien ne tremble par rapport au dessin qui le porte.
+let brutK=1,brutX=0,brutY=0
+function brutPoser(x,y){
+ const X=Math.round(x*brutK),Y=Math.round(y*brutK)
+ brutX=X/brutK;brutY=Y/brutK
+ g.setTransform(brutK,0,0,brutK,X,Y)
+}
+function brutCadre(p){const [x,y]=brutOrigine(p);brutPoser(x,y)}
+// Visible à l'écran, pour un point du repère courant.
+function brutVu(x,m){return x+brutX>-m&&x+brutX<320+m}
 const B=()=>VDATA.brut
 function brutRect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
-function brutOrigine(p){return [Math.round(160-cam*p.fx/2),Math.round(101-base*p.fy/2)]}
+function brutOrigine(p){return [160-cam*p.fx/2,101-base*p.fy/2]}
 function brutPlan(nom){
- const p=B().plans[nom],im=vImages['e:'+nom],[cx,cy]=brutOrigine(p),x=cx+p.u,y=cy+p.v
- if(p.haut&&y>0){g.fillStyle=p.haut;g.fillRect(0,0,320,y)}
- const sx=Math.max(0,-x),sy=Math.max(0,-y),w=Math.min(p.w-sx,320-x-sx),h=Math.min(p.h-sy,180-y-sy)
- if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,x+sx,y+sy,w,h)
- if(p.bas&&y+p.h<180){g.fillStyle=p.bas;g.fillRect(0,y+p.h,320,180)}
+ const p=B().plans[nom],im=vImages['e:'+nom]
+ brutCadre(p)
+ const sx=Math.max(0,Math.floor(-brutX-p.u)),sy=Math.max(0,Math.floor(-brutY-p.v))
+ const w=Math.min(p.w-sx,322),h=Math.min(p.h-sy,182)
+ if(p.haut){g.fillStyle=p.haut;g.fillRect(p.u,p.v-200,p.w,200)}
+ if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,p.u+sx,p.v+sy,w,h)
+ if(p.bas){g.fillStyle=p.bas;g.fillRect(p.u,p.v+p.h,p.w,200)}
 }
 // ---- Héroïne à demi-grain ----
 // La pose de repos est dessinée à la main (heroine_petite.py). Les autres sont
@@ -4464,17 +4496,16 @@ function brutVote(cell){
 function brutFigure(i,hot){
  const cle=dashStyle+i,cache=brutPoses[+hot]
  if(cache.has(cle))return cache.get(cle)
- const pixels=brutVote(tintedCell(i,hot)),repos=meta.clips.repos.indexOf(i)
+ const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot)):new Uint32Array(80*56)
  if(repos>=0){
-  // Mêmes appuis que la planche d'origine : le bas et la gauche de la silhouette.
-  let bas=0,gauche=80
-  pixels.forEach((c,k)=>{if(c){bas=Math.max(bas,k/80|0);gauche=Math.min(gauche,k%80)}})
+  // Point d'ancrage unique : pied à la ligne 47, colonne fixe. La lévitation est
+  // ajoutée au moment du dessin, elle n'est jamais cuite dans l'image.
+  const bas=46,gauche=20
   if(!brutTeintes){
    const origine=colorsFor(1)
    brutTeintes=palettes.map(p=>new Map([...origine].map(([k,c])=>[c,p.get(k)])))
   }
   const lignes=B().repos[Math.floor(repos*4/meta.clips.repos.length)]
-  pixels.fill(0)
   lignes.forEach((l,y)=>[...l].forEach((a,x)=>{
    const c=parseInt(B().couleurs[a]?.slice(1),16)
    if(c>=0)pixels[(bas-lignes.length+1+y)*80+gauche+x]=(brutTeintes[+hot].get(c)??c)+16777216
@@ -4489,7 +4520,7 @@ function brutFigure(i,hot){
 }
 // ---- Lumières : disques pleins à trois tons, sans dégradé ----
 function brutHalo(x,y,rx,ry,c,k){
- if(k>0&&x+rx>0&&x-rx<320&&y+ry>0&&y-ry<180)valleePalier(x,y,rx,ry,c,k)
+ if(k>0&&brutVu(x,rx))valleePalier(x,y,rx,ry,c,k)
 }
 function brutClef(x,y,h,k){
  if(!k)return
@@ -4502,14 +4533,15 @@ function brutClef(x,y,h,k){
  }
 }
 function brutFoyers(){
- const [x,y]=brutOrigine(B().plans.vestiges),{arche,tempe}=B().reperes
- brutClef(x+arche[0],y+arche[1],9,valleeCharge(259))
- brutClef(x+tempe[0],y+tempe[1],7,valleeCharge(1975,.32))
+ const {arche,tempe}=B().reperes
+ brutCadre(B().plans.vestiges)
+ brutClef(arche[0],arche[1],9,valleeCharge(259))
+ brutClef(tempe[0],tempe[1],7,valleeCharge(1975,.32))
 }
-function brutMachines(ox,oy){
+function brutMachines(){
  for(const [n,u,v,r] of [[1782,891,-124,2],[1975,987,-128,6],[2712,1356,-125,2]]){
-  const k=valleeCharge(n),x=ox+u,y=oy+v
-  if(!k||x<-60||x>380)continue
+  const k=valleeCharge(n),x=u,y=v
+  if(!k||!brutVu(x,60))continue
   brutHalo(x,y,r*4+4,r*4+4,'#ea8b42',k*(.7+.1*Math.sin(vTemps*3)))
   for(let j=-r;j<=r;j++){
    const w=Math.round(Math.sqrt(r*r-j*j)*k)
@@ -4518,13 +4550,13 @@ function brutMachines(ox,oy){
  }
  // Vitres de la cabine : elles s'allument l'une après l'autre.
  for(let i=0;i<4;i++)if(valleeCharge(2712,.13*i)<.5)for(let j=0;j<4;j++)
-  brutRect(ox+1337+i*10,oy-152+j*5,7,5,['#17202f','#1d2a3f','#24344d','#2d405b'][j])
- brutHalo(ox+1828,oy-196,40,48,'#fff0b8',valleeCharge(3656)*.6)
+  brutRect(1337+i*10,-152+j*5,7,5,['#17202f','#1d2a3f','#24344d','#2d405b'][j])
+ brutHalo(1828,-196,40,48,'#fff0b8',valleeCharge(3656)*.6)
 }
-function brutSignaux(ox,oy){
+function brutSignaux(){
  for(const [u,v,grand] of B().plans.jeu.bornes){
-  const x=ox+u,y=oy+v-(grand?11:1),n=grand?19:11
-  if(x<-40||x>330)continue
+  const x=u,y=v-(grand?11:1),n=grand?19:11
+  if(!brutVu(x,40))continue
   const t=vTemps*6+u*2
   for(let i=1;i<n;i++){
    const k=i/n,b=Math.sin(i*.54-t)*1.2+Math.sin(i*.28-t*.52)*1.4
@@ -4535,25 +4567,25 @@ function brutSignaux(ox,oy){
   brutRect(x,y-1,1,1,'#ffedaa')
  }
 }
-function brutFeux(ox,oy){
+function brutFeux(){
  for(const [u,v,i] of B().reperes.piles){
-  const k=valleeCharge([905,1070,1217][i]),x=ox+u,y=oy+v
+  const k=valleeCharge([905,1070,1217][i]),x=u,y=v
   if(!k)continue
   brutHalo(x,y+1,11,9,'#ea8b42',k*.6)
   for(let j=0;j<=i;j++)brutRect(x+2*j-i,y,1,3,'#fff0b8')
   for(let j=0;j<6;j++){
    const a=Math.sin(vTemps*2.7+j*7.7)
-   if(a>-.5)brutRect(x-3+2*a,oy+VDATA.lieu.eau/2+4+j*2,6+4*a-j*.6,1,j<3?'#fcc46a':'#ea8b42')
+   if(a>-.5)brutRect(x-3+2*a,VDATA.lieu.eau/2+4+j*2,6+4*a-j*.6,1,j<3?'#fcc46a':'#ea8b42')
   }
  }
 }
-function brutOiseaux(ox,oy){
+function brutOiseaux(){
  const depart=vEveils.get(259)
  for(const [i,[u,v]] of [[135,-71],[146,-71],[244,-83]].entries()){
   const t=depart===undefined?0:Math.max(0,vTemps-depart-.07-i*.19)
   if(t>4)continue
-  const x=Math.round(ox+u+t*76),y=Math.round(oy+v-3-t*37-17*(1-Math.exp(-4*t))-2*Math.sin(13*t)),c='#0c1420'
-  if(x<-12||x>332)continue
+  const x=Math.round(u+t*76),y=Math.round(v-3-t*37-17*(1-Math.exp(-4*t))-2*Math.sin(13*t)),c='#0c1420'
+  if(!brutVu(x,12))continue
   brutRect(x-2,y,5,2,c);brutRect(x+2,y-1,2,2,c);brutRect(x+4,y,1,1,'#5b6f8a')
   if(!t){brutRect(x-4,y+1,2,1,c);brutRect(x,y+2,1,1,c)}
   else{
@@ -4561,7 +4593,10 @@ function brutOiseaux(ox,oy){
    for(let j=1;j<5;j++){brutRect(x-j,y-1+j*a,2,1,c);brutRect(x+j,y-1+j*a,1,1,c)}
   }
  }
+}
+function brutCorneilles(){
  const [x,y]=brutOrigine(B().plans.vestiges),t=vTemps%48
+ brutPoser(0,0)
  for(let i=0;i<5;i++){
   const u=Math.round(x-150+t*34-i*9),v=Math.round(y-104+i%3*5+4*Math.sin(i+t*.8)),b=Math.round(Math.sin(t*7+i))
   if(u<-4||u>324)continue
@@ -4570,55 +4605,62 @@ function brutOiseaux(ox,oy){
 }
 // ---- Lagon ----
 // Reflet de la scène ligne à ligne, voilé en trois paliers, rides pleines.
-const brutMiroir=document.createElement('canvas');brutMiroir.width=320;brutMiroir.height=180
-function brutLagon(ox,oy){
- const eau=valleeEaux()[0],l=Math.max(0,ox+eau.l/2-20),r=Math.min(320,ox+eau.r/2+34),y=oy+VDATA.lieu.eau/2-22
- if(r<=l||y>=180||y<=0)return
- brutMiroir.getContext('2d').drawImage(W,0,0)
- g.save();g.beginPath();g.rect(l,y,r-l,180);g.clip()
- for(let j=0;j<180-y;j++){
-  const v=Math.max(0,y-1-Math.floor(j*1.5)),q=j>>1
-  const dx=Math.round((Math.sin(q*2.3+vTemps*1.6)+Math.sin(q*5.1+vTemps*2.3))*(.45+j*.018))
-  g.drawImage(brutMiroir,0,v,320,1,dx,y+j,320,1)
-  if(dx)g.drawImage(brutMiroir,dx>0?0:319,v,1,1,dx>0?0:320+dx,y+j,Math.abs(dx),1)
+const brutMiroir=document.createElement('canvas')
+function brutLagon(){
+ brutCadre(B().plans.jeu)
+ const K=brutK,eau=valleeEaux()[0],y=Math.round((VDATA.lieu.eau/2-22+brutY)*K),L=W.width,H=W.height
+ const l=Math.max(0,Math.round((eau.l/2-20+brutX)*K)),r=Math.min(L,Math.round((eau.r/2+34+brutX)*K))
+ if(r<=l||y>=H||y<=0)return
+ if(brutMiroir.width!==L||brutMiroir.height!==H){brutMiroir.width=L;brutMiroir.height=H}
+ const m=brutMiroir.getContext('2d')
+ m.imageSmoothingEnabled=false;m.drawImage(W,0,0)
+ // Ici, tout compte en points d'écran. Une bande fait K points, soit un gros pixel.
+ g.setTransform(1,0,0,1,0,0)
+ g.save();g.beginPath();g.rect(l,y,r-l,H);g.clip()
+ for(let j=0;y+j*K<H;j++){
+  const v=Math.max(0,y-(1+Math.floor(j*1.5))*K),q=j>>1
+  const dx=K*Math.round((Math.sin(q*2.3+vTemps*1.6)+Math.sin(q*5.1+vTemps*2.3))*(.45+j*.018))
+  g.drawImage(brutMiroir,0,v,L,K,dx,y+j*K,L,K)
+  if(dx)g.drawImage(brutMiroir,dx>0?0:L-1,v,1,K,dx>0?0:L+dx,y+j*K,Math.abs(dx),K)
  }
  for(const [a,b,k] of [[0,9,.26],[9,24,.42],[24,180,.58]]){
-  g.globalAlpha=k;brutRect(l,y+a,r-l,b-a,'#3f5069')
+  g.globalAlpha=k;g.fillStyle='#3f5069';g.fillRect(l,y+a*K,r-l,(b-a)*K)
  }
  g.globalAlpha=1
- for(let j=3;j<180-y;j+=4){
-  const pas=97,s=((Math.imul(j+7,15731)%pas)-Math.round(cam/2*(.56+.44*Math.min(1,j/29))))%pas
+ for(let j=3;y+j*K<H;j+=4){
+  const pas=97*K,s=((Math.imul(j+7,15731)%97)*K-Math.round(K*cam/2*(.56+.44*Math.min(1,j/29))))%pas
   const w=Math.round(5+j*.18+3*Math.sin(j+vTemps*1.7))
-  for(let x=s;x<320;x+=pas){
-   brutRect(x,y+j,w,1,'#a8bccd')
-   if(j%8===3)brutRect(x+w+3,y+j+1,w>>1,1,'#7088a2')
+  for(let x=s;x<L;x+=pas){
+   g.fillStyle='#a8bccd';g.fillRect(x,y+j*K,w*K,K)
+   if(j%8===3){g.fillStyle='#7088a2';g.fillRect(x+(w+3)*K,y+(j+1)*K,(w>>1)*K,K)}
   }
  }
- brutRect(l,y,r-l,1,'#eaf2f5')
+ g.fillStyle='#eaf2f5';g.fillRect(l,y,r-l,K)
  g.restore()
 }
 const brutOmbre=document.createElement('canvas');brutOmbre.width=80;brutOmbre.height=56
-function brutReflet(ox,oy){
+function brutReflet(){
  const e=valleeEaux().find(e=>px+40>e.l&&px-40<e.r)
  if(!e||py>VDATA.lieu.eau)return
  const m=brutOmbre.getContext('2d')
  m.globalCompositeOperation='source-over';m.clearRect(0,0,80,56)
  m.drawImage(brutFigure(pose,!!furyLeft),0,0)
  m.globalCompositeOperation='source-in';m.fillStyle=B().plans.jeu.miroir;m.fillRect(0,0,80,56)
- const s=VDATA.lieu.eau/2,pieds=Math.round(oy+2*s-py/2)
- g.save();g.beginPath();g.rect(ox+e.l/2,oy+s+1,(e.r-e.l)/2,180);g.clip()
+ const s=VDATA.lieu.eau/2
+ g.save();brutCadre(B().plans.jeu)
+ g.beginPath();g.rect(e.l/2,s+1,(e.r-e.l)/2,180);g.clip()
+ brutPoser(brutX+px/2,brutY+2*s-(py-brutFlotte())/2);g.scale(dir,1)
  for(let j=0;j<56;j++){
   const rang=47-j
   if((rang+Math.floor(vTemps*3))%3===0)continue
-  g.save();g.translate(Math.round(ox+px/2)+Math.round(.8*Math.sin(vTemps*2.1+rang*.9)),pieds+rang-1);g.scale(dir,1)
-  g.drawImage(brutOmbre,0,j,80,1,-33,0,80,1);g.restore()
+  g.drawImage(brutOmbre,0,j,80,1,-33+Math.round(.8*Math.sin(vTemps*2.1+rang*.9)),rang-1,80,1)
  }
  g.restore()
 }
-function brutEclaboussure(ox,oy){
+function brutEclaboussure(){
  const e=vEclabousse
  if(!e)return
- const k=e.t/.5,x=ox+e.x/2,y=oy+VDATA.lieu.eau/2
+ const k=e.t/.5,x=e.x/2,y=VDATA.lieu.eau/2
  for(let i=0;i<6;i++){
   const a=(i-2.5)*.5,r=2+k*10
   brutRect(x+Math.sin(a)*r,y-Math.cos(a)*r*(1-k)*.9,1,1,'#ffffff')
@@ -4626,47 +4668,71 @@ function brutEclaboussure(ox,oy){
  brutRect(x-2-k*5,y,4+k*10,1,'#eaf2f5')
 }
 function brutNeige(){
+ brutPoser(0,0)
+ const fin=v=>Math.round(v*brutK)/brutK
  const rafale=Math.sin(vTemps*.85)*7+Math.sin(vTemps*1.72)*1.5
  for(let i=1;i<=62;i++){
   const h1=(Math.imul(i,2654435761)>>>0)/4294967296,h2=(Math.imul(i*i,1597334677)>>>0)/4294967296
   const prof=i%5,vit=7+prof*3+h2*6,par=.37+prof*.21
   const x=((h1*350-cam/2*par+vTemps*vit*.58+rafale*par+Math.sin(vTemps*1.1+i)*3)%350+350)%350-15
   const y=((h2*205+vTemps*vit-base/2*par)%205+205)%205-12
-  brutRect(x,y,prof===4&&i%3===0?2:1,1,prof<2?'#c2d2de':prof<3?'#eaf2f5':'#ffffff')
+  g.fillStyle=prof<2?'#c2d2de':prof<3?'#eaf2f5':'#ffffff'
+  g.fillRect(fin(x),fin(y),prof===4&&i%3===0?2:1,1)
  }
+}
+// ---- Héroïne à l'écran ----
+// Au repos, elle monte et descend lentement d'un pixel et demi, d'un seul tenant.
+function brutFlotte(){return mode==='idle'&&pose>=63&&pose<=86?floatHeight(age):0}
+function brutHeroine(){
+ // Le dessin du moteur se fait en pixels entiers autour d'elle ; le reste, inférieur à
+ // un pixel, passe dans le repère. Caméra centrée : elle est exactement immobile.
+ const p=B().plans.jeu,[cx,cy]=brutOrigine(p)
+ const x=cx+px/2,y=cy+(py-brutFlotte())/2,nx=Math.round(x),ny=Math.round(y)
+ const u=2*nx-px,v=2*ny-py
+ const active=blocks.filter(b=>b.r+u>-40&&b.l+u<wide+40&&b.t+v<VIEW+40&&b.b+v>-40)
+ // Ombre portée, posée sur le sol et non sur elle.
+ const sols=vSols.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01)
+ if(ground&&px>=1660&&px<2080)sols.unshift({l:px-10,r:px+10,t:py})
+ const sol=sols.sort((a,b)=>a.t-b.t)[0]
+ if(sol){
+  const h=sol.t-py+brutFlotte(),large=mode==='slide'||mode==='low'?15:clamp(10-h*.06,3,10)
+  brutPoser(x,cy+Math.floor(sol.t/2))
+  const a=Math.max(Math.round((sol.l-px)/2),-Math.round(large)),b=Math.min(Math.round((sol.r-px)/2),Math.round(large))
+  g.globalAlpha=clamp(.55-h*.003,.1,.55);brutRect(a,0,b-a,1,p.ombre);g.globalAlpha=1
+ }
+ const eaux=valleeEaux().map(e=>({l:e.l,r:e.r,t:VDATA.lieu.eau,b:VDATA.lieu.eau+400}))
+ brutPoser(x-nx,y-ny)
+ drawHeroine(u,v,[...active,...eaux],[],p.ombre)
+ return active
 }
 function brutRender(){
  renderHud()
- g.globalAlpha=1
+ g.globalAlpha=1;g.setTransform(brutK,0,0,brutK,0,0)
  if(!vallee.pret()){g.fillStyle='#8ca3ba';g.fillRect(0,0,320,180);return}
- const ox=Math.round(160-cam/2),oy=Math.round(101-base/2)
+ const jeu=B().plans.jeu
  for(const n of ['ciel','loin','chaine','vestiges'])brutPlan(n)
- brutFoyers()
+ brutFoyers();brutCorneilles()
  brutPlan('coteau')
- brutLagon(ox,oy)
- brutReflet(ox,oy)
+ brutLagon()
+ brutReflet()
  brutPlan('jeu')
- brutOiseaux(ox,oy);brutMachines(ox,oy);brutSignaux(ox,oy)
- // L'héroïne garde le dessin partagé du moteur, en unités : il se met à l'échelle seul.
- const u=ox*2,v=oy*2
- const active=blocks.filter(b=>b.r+u>-40&&b.l+u<wide+40&&b.t+v<VIEW+40&&b.b+v>-40)
- const sols=vSols.filter(b=>b.r+u>-40&&b.l+u<wide+40)
- if(ground&&px>=1660&&px<2080)sols.unshift({l:px-10,r:px+10,t:py})
- const eaux=valleeEaux().map(e=>({l:e.l,r:e.r,t:VDATA.lieu.eau,b:VDATA.lieu.eau+400}))
- drawHeroine(u,v,[...active,...eaux],sols,B().plans.jeu.ombre)
- brutEclaboussure(ox,oy)
+ brutOiseaux();brutMachines();brutSignaux()
+ const active=brutHeroine()
+ brutCadre(jeu);brutEclaboussure()
  brutPlan('avant')
  for(const b of active)if(b.m==='pierre'&&px>=b.l&&px<b.r&&py<=b.t){
   const w=clamp(17-(b.t-py)*.12,3,17),l=Math.max(b.l,px-w)/2,r=Math.min(b.r,px+w)/2
-  brutRect(ox+l,oy+Math.floor(b.t/2),r-l,1,B().plans.jeu.ombre)
+  brutRect(l,Math.floor(b.t/2),r-l,1,jeu.ombre)
  }
- brutFeux(ox,oy)
+ brutFeux()
  brutPlan('lisiere')
  brutNeige()
+ g.setTransform(brutK,0,0,brutK,0,0)
  if(vSortie){
   g.globalAlpha=clamp(Math.ceil((1-Math.abs(vSortie-.32)/.32)*5)/5,0,1)
   g.fillStyle='#8ca3ba';g.fillRect(0,0,320,180);g.globalAlpha=1
  }
+ g.setTransform(1,0,0,1,0,0)
  renderHints()
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]

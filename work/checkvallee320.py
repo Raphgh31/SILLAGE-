@@ -77,12 +77,12 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: erreurs.append(str(e)))
     p.goto(os.environ.get('SILLAGE_URL', 'http://127.0.0.1:3000')+'/?vallee&jeu')
     p.wait_for_function('window.vallee&&vallee.pret()')
-    assert p.evaluate('[vue,W.width,W.height,vFacteur]') == ['E', 320, 180, 4]
+    assert p.evaluate('[vue,W.width,W.height,vFacteur]') == ['E', 1280, 720, 4]
     assert p.evaluate('[wide,VIEW,scale]') == [640, 360, .5]
     # 3 ter. L'agrandissement est entier sur tous les écrans courants.
     for w, h, k in ((1280, 720, 4), (1920, 1080, 6), (2560, 1440, 8), (3840, 2160, 12), (1366, 768, 4)):
         p.set_viewport_size({'width': w, 'height': h})
-        p.wait_for_function('k=>vFacteur===k', arg=k)
+        p.wait_for_function('k=>vFacteur===k&&W.width===320*brutK&&k%brutK===0', arg=k)
     p.set_viewport_size({'width': 1280, 'height': 720})
     p.wait_for_function('vFacteur===4')
     # 3 quater. L'héroïne partage le grain du décor, sans demi-teinte ni couleur inventée.
@@ -120,6 +120,45 @@ with sync_playwright() as pw:
     }""")
     assert r[0] < .5 and r[1] > 100, r
     print('saut de', round(r[1]), 'px, cadre immobile')
+    # 5 bis. Stabilité, relevée pendant le vrai rendu, en points d'écran.
+    # Course et saut : chaque plan avance d'un pas constant (à un point près), jamais en
+    # hauteur, et l'héroïne reste à la même colonne. C'est la règle à ne plus casser.
+    p.evaluate('''()=>{
+      window.releve=null
+      const plan=brutPlan,hero=drawHeroine
+      brutPlan=n=>{plan(n);if(releve)(releve[n]??=[]).push([Math.round(brutX*brutK),Math.round(brutY*brutK)])}
+      drawHeroine=(ox,oy,...a)=>{hero(ox,oy,...a);if(releve)(releve.hero??=[]).push([Math.round((brutX+(ox+px)/2)*brutK),Math.round((brutY+(oy+py)/2)*brutK)])}
+      window.filmer=(x,y,images,saut,cap)=>{
+        vallee.placer(x,y,1);axis=cap;releve={}
+        for(let f=0;f<images;f++){
+          if(saut&&f===12){keys.add('Space');jumpPress()}
+          if(f===30)keys.delete('Space')
+          for(let i=0;i<4;i++)tick(1/240)
+          render()
+        }
+        axis=0;keys.clear();const r=releve;releve=null;return r
+      }
+    }''')
+    for nom, x, y, saut in (('course', 420, -166, False), ('saut', 420, -166, True), ('marches', 2100, -334, True), ('amont', 2820, -302, True)):
+        r = p.evaluate('([x,y,s])=>filmer(x,y,60,s,1)', [x, y, saut])
+        for n, suite in r.items():
+            a = np.array(suite)
+            pas = np.diff(a[13:, 0])
+            if n == 'hero':
+                assert np.ptp(a[:, 0]) == 0, (nom, 'héroïne décalée', np.unique(a[:, 0]))
+                continue
+            assert np.ptp(pas) <= 1, (nom, n, 'défilement irrégulier', np.unique(pas))
+            assert np.ptp(a[:, 1]) == 0, (nom, n, 'hauteur instable', np.unique(a[:, 1]))
+    # Repos : une seule colonne, une montée et une descente par cycle, sans retour en arrière.
+    r = p.evaluate('filmer(300,-142,290,false,0)')
+    a = np.array(r['hero'][20:])
+    sens = np.sign(np.diff(a[:, 1]))
+    sens = sens[sens != 0]
+    assert np.ptp(a[:, 0]) == 0 and np.abs(np.diff(a[:, 1])).max() <= 1, 'lévitation saccadée'
+    assert (np.diff(sens) != 0).sum() <= 5, ('lévitation tremblante', sens.tolist())
+    assert p.evaluate('''()=>new Set(meta.clips.repos.map(i=>{
+      const d=brutFigure(i,false).getContext('2d').getImageData(0,40,80,16).data;return d.join()})).size''') == 1, 'les jambes bougent au repos'
+    print('décor à pas constant, hauteur fixe en saut, lévitation régulière sur', np.ptp(a[:, 1]), 'points')
     # 6. Au gel l'image est stable ; après un pas, le décor vit.
     assert p.evaluate("""()=>{
       vallee.geler(true);vallee.placer(908,-156,1)
