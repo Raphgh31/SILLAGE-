@@ -33,13 +33,12 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Menu, étude hors du jeu** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py`, images dans `work/vallee/etudes320/`).
-  Validé : aube, soleil « auréole » (« parfait »), bâtiments, voyageuse de dos. Refusé dans ce fond : Dormeur, Ligne électrique.
-  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché, en lettres lisses. **Police « Fil » validée
-  (« parfaite »)**, avec un soleil dans le A ; élargie, épaissie et sans trous à sa demande (`onde` dans `courbes.py`).
-  À choisir : une deuxième lettre originale (S en sillage, I en balise, L en gradins, G à l'éclat d'anneau) et l'épaisseur.
-  Ensuite : intégrer, animer, trouver la place des sous-menus. Principes tirés de ses références : vide très clair et premier plan noir,
-  repère minuscule, masses coupées par le cadre, détails sur les contours seulement, composition penchée, sol absent.
+- **Menu, étude hors du jeu, à intégrer** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py` ; `work/vallee/etudes320/menu.png`).
+  Validé : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil » lisse, soleil dans le A,
+  éclat d'anneau dans le G, trait entre moyen et fort, bout du E derrière l'immeuble penché). Refusé dans ce fond : Dormeur, Ligne électrique.
+  **Suite : les sous-menus**, à placer ailleurs que sous le titre, de façon originale. Puis intégrer et animer (cape, cheveux, brume, neige).
+  Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
+  détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;

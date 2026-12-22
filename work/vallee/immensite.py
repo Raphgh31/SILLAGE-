@@ -12,7 +12,6 @@ import copy
 import functools
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -356,11 +355,11 @@ def lointain(nom, sorte):
     return s
 
 
-def composer(nom, sorte='aureole', pose='H', nom_titre=None):
+def composer(nom, sorte='aureole', pose='H', avec_titre=True):
     s = copy.deepcopy(lointain(nom, sorte))
     astre = SOLEILS[sorte]
-    if nom_titre:                                                        # il flotte dans l'air, derrière l'immeuble penché
-        titre.poser(s, *nom_titre)
+    if avec_titre:                                                        # il flotte dans l'air, derrière l'immeuble penché
+        titre.poser(s)
     t = plan(); epave(t)
     s.poser(t, .17, 12, astre=astre)
     s.brume(136, 196, .5, 25)
@@ -381,8 +380,5 @@ def composer(nom, sorte='aureole', pose='H', nom_titre=None):
 
 if __name__ == '__main__':
     d = Path(sys.argv[1]); d.mkdir(exist_ok=True, parents=True)
-    essais = [(None, None)]+titre.ESSAIS
-    with ProcessPoolExecutor(4) as f:
-        faits = f.map(composer, ['aube']*len(essais), ['aureole']*len(essais), ['H']*len(essais), [e if e[0] else None for e in essais])
-        for (p, c), im in zip(essais, faits):
-            im.save(d/(f'titre-{p}-{c}.png' if p else 'fond.png'))
+    composer('aube').save(d/'menu.png')
+    composer('aube', avec_titre=False).save(d/'fond.png')
