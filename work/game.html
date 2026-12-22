@@ -4791,7 +4791,92 @@ function lagonHiver(m,c,plan,voile,astre){
   corniche(a-5,y,2*w+10,6)
   corniche(a-4,y+68,2*w+8,7)
  }
- function cadran(x,y){
+ // Les câbles de la ligne arrivent sur les trois isolateurs de tête.
+ // Les gaines de cuivre suivent les pans coupés du bâti.
+ function gaine(...trajet){
+  for(const [largeur,ton,decalage] of [[6,'#08162a',1],[4,'#644b42',0],[2,'#92664e',-1],[1,'#b98d62',-2]]){
+   m.beginPath()
+   for(const [x,y] of trajet)m.lineTo(x+decalage,y+decalage)
+   m.lineWidth=largeur;m.strokeStyle=ton;m.stroke()
+  }
+  m.lineWidth=1
+ }
+ function isolateur(x,y,actif){
+  bloc('#091525',x-6,y,13,70)
+  bloc('#31465b',x-4,y,9,66)
+  bloc('#94674e',x-2,y,5,64)
+  bloc('#e9bc85',x,y,1,63)
+  for(let i=0;i<5;i++){
+   const v=y+4+i*5
+   bloc('#0f1f30',x-7,v,15,4)
+   bloc('#496177',x-6,v,12,2)
+   bloc('#91a4aa',x-4,v,8,1)
+  }
+  bloc('#101b2c',x-4,y+33,9,22)
+  bloc(actif?'#c98654':'#425975',x-1,y+36,3,14)
+  if(actif)bloc('#ffdf9a',x,y+37,1,10)
+  for(const v of [y+31,y+54,y+64])bloc('#718797',x-5,v,11,2)
+ }
+ function relais(cote){
+  // Trois arrivées, un collecteur et deux conduites de retour.
+  const panne=cote>0
+  for(const x of [87,117,147]){
+   isolateur(x,22,!panne||x===117)
+   const prise=121+(x-117)/3
+   gaine([x,109],[x,115],[x+Math.sign(prise-x)*Math.min(11,Math.abs(prise-x)),126],[prise,126],[prise,140])
+   bloc('#24364f',x-5,108,10,5)
+   bloc('#6c8597',x-4,112,8,1)
+  }
+  bloc('#091525',98,132,46,36)
+  bloc('#536c7e',99,133,44,2)
+  bloc('#26394e',101,136,40,30)
+  for(const x of [99,140])for(const y of [136,162])bloc('#a19478',x,y,2,2)
+  for(const x of [111,121,131])gaine([x,179],[x,185],[x-9,194],[x-9,208])
+  bloc('#12223b',96,197,31,5)
+  bloc('#658194',97,197,29,1)
+  for(const y of [235,248]){
+   gaine([43,y+18],[61,y],[84,y])
+   bloc('#344962',63,y-5,6,9)
+   bloc('#879ba5',64,y-4,2,7)
+  }
+  // Bobine extérieure sur consoles. Le capot droit s'est décroché.
+  bloc('#071427',24,164,34,132)
+  bloc('#304a64',27,169,28,119)
+  bloc('#101d2d',31,170,20,118)
+  bloc('#7a5745',37,171,8,117)
+  for(let i=0;i<16;i++){
+   const y=188+i*5
+   if(panne&&i>8&&i<14)continue
+   bloc('#362832',29,y,24,4)
+   bloc('#956044',30,y,22,2)
+   bloc('#c39262',38,y,11,1)
+   bloc('#5f403a',31,y,5,3)
+  }
+  for(const y of [166,273]){
+   bloc('#0b192c',19,y,44,14)
+   bloc('#39536c',22,y,39,9)
+   bloc('#728b9b',24,y,36,2)
+   for(const x of [26,54])bloc('#122239',x,y+4,3,3)
+  }
+  for(const x of [25,51]){
+   bloc('#0d1d32',x,180,6,93)
+   bloc('#4d6272',x+3,180,2,93)
+  }
+  if(panne){
+   pan('#101e34',[25,221],[55,229],[48,262],[18,254])
+   pan('#3c5166',[25,221],[52,229],[46,257],[19,252])
+   fil('#92a9b5',[25,221],[52,229],0)
+   for(let i=0;i<4;i++)fil('#172941',[30-i,232+4*i],[45-i,236+4*i],0)
+   for(const [x,y] of [[27,225],[48,231],[22,249]])bloc('#92a9b5',x,y,2,2)
+   fil('#0c1729',[20,250],[49,242],22)
+  }else{
+   bloc('#16283f',35,180,11,93)
+   bloc('#506a7b',43,180,2,93)
+   bloc('#b27449',39,203,2,42)
+   bloc('#ffc27a',39,215,1,24)
+  }
+ }
+ function cadran(x,y,cote){
   for(const [r,color] of [[40,'#0c182b'],[38,'#4c657e'],[36,'#21324a'],[32,'#09182a'],[28,'#866357'],[27,'#12233b'],[19,'#374f69'],[17,'#112138'],[8,'#0b172a'],[6,'#a47353'],[3,'#ffd289']]){
    m.fillStyle=color;m.beginPath();m.arc(x,y,r,0,2*PI);m.fill()
   }
@@ -4801,8 +4886,18 @@ function lagonHiver(m,c,plan,voile,astre){
     bloc(i%3?'#46617b':'#bf8863',x+r*cos(a),y+r*sin(a),1,1)
    if(i%3===0)bloc('#8096aa',x+34*cos(a)-1,y+34*sin(a)-1,2,2)
   }
-  for(const a of [-1.57,.52,2.62]){
-   for(let j=8;j<19;j++)bloc('#997351',x+j*cos(a),y+j*sin(a),2,2)
+  // Iris de la ligne, arrêté dans deux positions différentes.
+  for(let i=0;i<9;i++){
+   const a=i*2*PI/9+cote*.23
+   const pt=(r,d)=>[x+r*cos(a+d),y+r*sin(a+d)]
+   pan(i%3?'#3e5b70':'#5f7785',pt(9,0),pt(17,.42),pt(17,.99),pt(12,.53))
+   pan('#a58160',pt(9,0),pt(17,.42),pt(17,.55))
+   if(cote<0||i%3===0){
+    for(let k=0;k<11;k++){
+     const [u,v]=pt(30,k*.041)
+     bloc(i%3?'#8f634e':'#f2b074',u,v,1,1)
+    }
+   }
   }
   pan('#142033',[x-9,y-42],[x+9,y-42],[x+4,y-24],[x-4,y-24])
   bloc('#efa35d',x-1,y-40,2,11)
@@ -4857,7 +4952,6 @@ function lagonHiver(m,c,plan,voile,astre){
    for(let x=80+y%2*13;x<179;x+=26)bloc('#182941',x,y,1,13)
   }
   corniche(48,170,137,19)
-  cadran(112,245)
   corniche(68,300,126,21)
   for(const x of [95,127,159]){
    baie(x,339,10,130,false)
@@ -4870,6 +4964,24 @@ function lagonHiver(m,c,plan,voile,astre){
    bloc('#658098',x+14,121,1,290)
    for(let j=151;j<400;j+=48)bloc('#14243a',x-2,j,19,6)
   }
+  // Les deux retours descendent dans les puits derrière la passerelle.
+  for(const x of [95,127]){
+   bloc('#0c1a2c',x-5,332,10,68)
+   bloc('#69544b',x-3,332,6,68)
+   bloc('#9d8064',x+1,333,1,65)
+   for(let v=344;v<397;v+=17)bloc('#314860',x-5,v,10,4)
+  }
+  for(const x of [95,127]){
+   const u=x===95?102:120
+   gaine([u,278],[u,285],[x,292],[x,300])
+   bloc('#354d62',x-5,295,10,5)
+   bloc('#879ba5',x-4,295,8,1)
+  }
+  for(let u=73;u<=144;u+=10)bloc('#14243a',u,289,2,11)
+  bloc('#16263b',72,288,74,2)
+  bloc('#788da2',72,288,74,1)
+  relais(cote)
+  cadran(112,245,cote)
   pan('#0d1d32',[0,371],[46,312],[68,312],[68,463],[0,463])
   pan('#233b59',[0,380],[64,312],[70,312],[70,439],[0,451])
   pan('#57708b',[0,366],[46,311],[68,311],[0,382])
@@ -4887,13 +4999,17 @@ function lagonHiver(m,c,plan,voile,astre){
  ciel([[0,'#12224000'],[.56,'#24345b00'],[.9,'#6896b58d'],[1,'#a9baccbd']])
  // Les hautes tours encadrent une nef d'air sombre.
  for(const s of [-1,1]){
-  const x=480+s*354
+  const x=s<0?121:839
   for(let i=-1;i<=1;i++){
    bloc('#16283f',x+i*10-3,138,7,26)
+   if(s>0&&i!==0){
+    bloc('#556178',x+i*10-1,141,3,20)
+    continue
+   }
    bloc('#c07854',x+i*10-1,141,3,20)
    bloc('#ffe9b2',x+i*10,143,1,15)
   }
-  lueur(x,150,50)
+  lueur(x,150,s<0?50:32)
   m.save()
   if(s>0){m.translate(960,0);m.scale(-1,1)}
   fil('#0b1528',[0,31],[186,86],36)

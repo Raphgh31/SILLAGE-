@@ -14,6 +14,19 @@ with sync_playwright() as pw:
     titre = p.locator('#titreJeu')
     touche = p.keyboard.press
     assert titre.is_visible()
+    # La brume change une surface étendue, les flocons seulement quelques pixels.
+    assert p.evaluate("""()=>{
+        const toile=document.createElement('canvas'), peindre=paysageTitre(toile,1)
+        const zone=()=>toile.getContext('2d').getImageData(165,380,150,45).data
+        peindre(0)
+        const debut=zone()
+        peindre(12)
+        const fin=zone()
+        let mouvement=0
+        for(let i=0;i<fin.length;i+=4)
+            if(Math.abs(debut[i]-fin[i])>2)mouvement++
+        return mouvement>150*45*.1
+    }"""), "La brume au pied des galeries reste immobile"
     for i in [1,2,0]:
         assert titre.get_attribute('data-scene') == str(i)
         touche('ArrowRight')

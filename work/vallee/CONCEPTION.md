@@ -1,4 +1,8 @@
-# Vallée des Dormeurs · prototype `?vallee` (V13)
+# Vallée des Dormeurs · prototype `?vallee` (V14)
+
+## V14 · Les relais de la Ligne muette
+
+Dans le menu du Lagon, les trois isolateurs de chaque tour alimentent un collecteur. Les conduites rejoignent un iris et une bobine extérieure, puis disparaissent dans les puits sous la passerelle. À droite, le capot pend et un seul voyant reste allumé. Le décor mécanique est peint une fois à l’ouverture. Le test d’accueil vérifie aussi la dérive de la brume au pied des galeries.
 
 ## V13 · Les galeries du Lagon
 

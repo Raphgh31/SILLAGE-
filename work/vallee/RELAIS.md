@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V13, branche `prototype-vallee`)
+## Où en est le prototype (V14, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,10 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V14 · Les relais de la Ligne muette
+
+Dans le menu du Lagon, les trois isolateurs de chaque tour alimentent un collecteur. Les conduites rejoignent un iris et une bobine extérieure, puis disparaissent dans les puits sous la passerelle. À droite, le capot pend et un seul voyant reste allumé. Le décor mécanique est peint une fois à l’ouverture. Le test d’accueil vérifie aussi la dérive de la brume au pied des galeries.
 
 ## V13 · Les galeries du Lagon
 
