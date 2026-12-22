@@ -2,10 +2,11 @@
 
 Principe des grandes tours : des dalles aveugles, presque nues. Toute la machinerie tient dans
 les failles entre les dalles, dans des conduites d'un pixel et des passerelles minuscules.
-Étude : python vallee/menu320.py sortie.png        (depuis work/)
+La brume, les lueurs et la neige sont animées par lagon.js, entre les couches exportées ici.
+
+    python vallee/menu320.py        (depuis work/, écrit dans vallee/menu320/)
 """
-import math
-import sys
+import json
 from pathlib import Path
 
 import numpy as np
@@ -17,8 +18,13 @@ from trame import CHAUDS, EMAIL, EMAIL_M, FEU, FEU_C, FEU_O, Toile, VIDE, bruit
 # La rampe du jeu, de nuit. Les numéros gardent leur sens : 0 le plus proche, 12 la neige au jour.
 NUIT = ['#050a17', '#091223', '#0e1a30', '#15253e', '#1e334f', '#2a4462', '#3b5877', '#527190',
         '#7290aa', '#98b3c7', '#bdd2df', '#dcebf2', '#f8fdff']
-TEINTES = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for c in NUIT+CHAUDS], np.uint8)
+# Brume prise dans la lumière d'une lanterne, du bord vers le feu.
+LUEURS = ['#4d5f78', '#8a7672', '#c39468']
+TEINTES = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for c in NUIT+CHAUDS+LUEURS], np.uint8)
 L, HT = 320, 180
+DOSSIER = Path(__file__).resolve().parent/'menu320'
+# Lanternes, des plus lointaines aux plus proches : écart au centre, pied, hauteur.
+RANGS = [[(34, 153, 12), (53, 155, 17)], [(83, 160, 27)], [(131, 170, 45)]]
 
 
 def machines(t, x, y, w, h, g, clair=5, feux=.02):
@@ -35,10 +41,10 @@ def machines(t, x, y, w, h, g, clair=5, feux=.02):
                 q = int(r.integers(2, max(3, l-1)))
                 couper(a, b, q, k, n-1); couper(a+q, b, l-q, k, n-1)
             return
-        c = int(r.choice([1, 2, 2, 3, 3, 4]))
+        c = int(r.choice([1, 2, 2, 2, 3]))
         t.boite(c, a, b, l, k)
-        t.boite(min(clair, c+2) if r.random() < .55 else c+1, a, b, l, 1)
-        t.boite(0, a+l-1, b, 1, k)
+        t.boite(min(clair, c+2) if r.random() < .25 else c+1, a, b, l, 1)
+        t.boite(1, a+l-1, b, 1, k)
         if l >= 4 and k >= 4 and r.random() < .6:                  # grille, persiennes
             for q in range(b+2, b+k-1, 2):
                 t.boite(max(0, c-1), a+1, q, l-3, 1)
@@ -49,13 +55,11 @@ def machines(t, x, y, w, h, g, clair=5, feux=.02):
 
 
 def masse(t, pts, c, g, jour=2):
-    """Un grand volume nu. La lumière mord son arête, puis la valeur descend par pans irréguliers."""
+    """Un grand volume nu. Un seul ton, un filet de jour sur l'arête : la silhouette fait tout."""
     m = t.masque(pts)
     x, y = t.grille()
     bord = np.where(m.any(1), m.argmax(1), 0)[:, None]+t.l
-    u = x-bord+2.2*np.repeat(np.random.default_rng(g).integers(-1, 2, t.h//9+2), 9)[:t.h, None]
-    v = np.where(u < 7, c+1, np.where(u < 44, c, c-1))
-    t.a[m] = v[m]
+    t.a[m] = c
     t.a[m & (x == bord)] = c+jour
     return m
 
@@ -64,10 +68,10 @@ def plaque(t, x, y, w, h, c, g):
     """Une dalle de cuirasse : un ton d'écart, un joint en bas, aucun cadre."""
     r = np.random.default_rng(g)
     t.boite(c, x, y, w, h)
-    t.boite(max(0, c-2), x+int(r.integers(0, 4)), y+h, w-int(r.integers(0, 6)), 1)
-    if r.random() < .7:
-        t.boite(c+1, x, y, int(w*r.uniform(.3, .8)), 1)
-    for _ in range(max(1, w*h//130)):
+    t.boite(c-1 if c > 3 else c, x, y+h-1, w, 1)
+    t.boite(c-2, x, y+h, w, 1)
+    t.boite(c+1, x, y, w, 1)
+    for _ in range(w*h//260):
         a, b = x+int(r.integers(1, max(2, w-6))), y+int(r.integers(2, max(3, h-9)))
         q = r.random()
         if q < .45:
@@ -83,6 +87,11 @@ def tuyau(t, pts, c=5, ombre=1):
     t.trait(c, pts, 1)
 
 
+def bride(t, x, y, c=6):
+    """Un tuyau ne s'arrête jamais net : une bride l'attache au mur ou le ferme."""
+    t.boite(c, x-1, y, 3, 1); t.boite(1, x-1, y+1, 3, 1)
+
+
 def passerelle(t, x, y, l, c=5, garde=True):
     """Un pixel de tablier, un garde-corps de trois : un homme y serait un point."""
     t.boite(c, x, y, l, 1)
@@ -91,18 +100,21 @@ def passerelle(t, x, y, l, c=5, garde=True):
         t.boite(c-1, x, y-3, l, 1)
         for i in range(x, x+l, 3):
             t.boite(c-1, i, y-2, 1, 2)
+        # Potelet de bout, et une console qui rend le poids au mur.
+        t.boite(c, x, y-3, 1, 5)
+        t.trait(3, [(x+l//2, y+2), (x+l-1, y+2+l//3)], 1)
 
 
 def corniche(t, x, y, l):
-    t.boite(6, x, y, l, 1); t.boite(3, x, y+1, l, 1); t.boite(1, x+1, y+2, l, 1)
+    t.boite(5, x, y, l, 1); t.boite(3, x, y+1, l, 1); t.boite(2, x+2, y+2, l, 1)
+    t.boite(5, x, y, 2, 3); t.boite(3, x+1, y+3, 2, 1)          # retour d'angle
 
 
 def faille(t, x, y, w, h, g, clair=5, feux=.013):
     """Une coupure verticale entre deux joues : c'est là que vit la machine."""
     machines(t, x, y, w, h, g, clair, feux)
-    t.boite(5, x-1, y, 1, h)
-    t.boite(1, x+w, y, 1, h)
-    t.boite(4, x+w+1, y, 1, h)
+    t.boite(4, x-1, y, 1, h)
+    t.boite(4, x+w, y, 1, h)
 
 
 def tour_ouest():
@@ -113,9 +125,9 @@ def tour_ouest():
     masse(t, [(18, 66), (110, 66), (110, 124), (18, 124)], 3, 2)
     masse(t, [(13, 112), (110, 112), (110, 190), (-6, 190), (0, 152), (7, 128)], 3, 3)
     masse(t, [(9, 22), (12, 18), (110, 18), (110, 70), (22, 70), (9, 58)], 3, 4)
-    t.forme(1, [(10, 59), (22, 70), (90, 70), (90, 67), (24, 67), (13, 59)])
-    for a, b, w, h, c in ((26, -12, 12, 26, 4), (54, -12, 30, 24, 4), (14, 24, 20, 25, 4), (51, 21, 16, 41, 4), (66, 30, 20, 30, 2), (21, 74, 11, 27, 4),
-                          (52, 71, 18, 26, 4), (60, 104, 26, 16, 2), (14, 134, 15, 24, 4), (52, 128, 22, 30, 4)):
+    t.forme(2, [(10, 59), (22, 70), (110, 70), (110, 67), (24, 67), (13, 59)])
+    for a, b, w, h, c in ((26, -12, 12, 26, 4), (54, -12, 30, 24, 4), (14, 24, 20, 25, 4), (51, 21, 16, 41, 4), (21, 74, 11, 27, 4),
+                          (52, 71, 18, 26, 4), (14, 134, 15, 24, 4), (52, 128, 22, 30, 4)):
         plaque(t, a, b, w, h, c, a*7+b)
     faille(t, 40, -12, 10, 30, 5)
     faille(t, 38, 20, 10, 48, 15)
@@ -146,6 +158,8 @@ def tour_ouest():
     for x, y, h in ((-9, 58, 12), (-14, 97, 11), (-14, 133, 8)):
         t.boite(4, x, y-h, 1, h)
         t.boite(EMAIL, x, y-h-1, 1, 1)
+    for x, y in ((17, 13), (9, 83), (9, 115), (4, 40), (61, 74), (56, 115), (24, 78), (24, 107), (29, 26), (25, 49)):
+        bride(t, x, y)
     # Un étage encore habité.
     for i in range(4):
         t.boite(0, 53+i*4, 82, 2, 4)
@@ -173,7 +187,7 @@ def tour_est():
     masse(t, [(30, 40), (110, 40), (110, 190), (30, 190)], 3, 11)
     masse(t, [(14, 124), (110, 124), (110, 190), (4, 190), (8, 150)], 3, 13)
     masse(t, [(6, -12), (110, -12), (110, 46), (6, 46)], 3, 12)
-    for a, b, w, h, c in ((9, -12, 18, 28, 4), (12, 22, 15, 20, 4), (45, -12, 14, 48, 4), (62, 8, 22, 30, 2), (33, 82, 11, 32, 4), (58, 78, 18, 30, 4),
+    for a, b, w, h, c in ((9, -12, 18, 28, 4), (12, 22, 15, 20, 4), (45, -12, 14, 48, 4), (33, 82, 11, 32, 4), (58, 78, 18, 30, 4),
                           (18, 134, 16, 26, 4), (56, 130, 22, 30, 4)):
         plaque(t, a, b, w, h, c, a*5+b)
     faille(t, 31, -12, 11, 58, 31)
@@ -204,6 +218,8 @@ def tour_est():
         t.boite(4, 25, y, 5, 1)
     tuyau(t, [(1, 134), (1, 190)], 5)
     tuyau(t, [(66, 84), (66, 100), (72, 106), (72, 122)], 5, 2)
+    for x, y in ((1, 35), (-7, 29), (25, 80), (18, 121), (66, 84), (72, 121)):
+        bride(t, x, y)
     for x, y, h in ((9, 50, 24), (13, 52, 10), (21, 56, 17), (-7, 30, 15), (25, 58, 12)):
         t.boite(3, x, y, 1, h)
     passerelle(t, -9, 10, 15, 6)
@@ -224,9 +240,13 @@ def geante(t, x, w, haut, g, sens):
     s = Toile(-60, -20, L+60, HT)
     s.volume([(x-w, 160), (x-w, 98), (x-w+3, 94), (x-w+3, haut), (x+w-4, haut), (x+w-4, 60), (x+w, 64), (x+w, 160)],
              (6, 5, 5) if sens > 0 else (5, 5, 6), (.2, .75), g)
-    for _ in range(9):
+    if haut > 0:                                                  # couronnement en gradins, parapet, mât
+        s.boite(5, x-w+7, haut-3, 2*w-15, 3); s.boite(5, x-3, haut-7, 9, 4)
+        s.boite(7, x-w+7, haut-4, 2*w-15, 1); s.boite(7, x-3, haut-8, 9, 1)
+        s.boite(4, x+3, haut-20, 1, 12); s.boite(4, x+1, haut-15, 5, 1); s.boite(EMAIL_M, x+3, haut-21, 1, 1)
+    for _ in range(6):
         a, b = x-w+3+int(r.integers(0, 2*w-12)), haut+int(r.integers(0, 120))
-        s.boite(int(r.choice([5, 6, 6, 4])), a, b, int(r.integers(5, 14)), int(r.integers(9, 30)))
+        s.boite(int(r.choice([5, 6, 6])), a, b, int(r.integers(5, 14)), int(r.integers(9, 30)))
     for q in (-w-3, w+2):
         s.boite(4, x+q, haut, 1, 60); s.boite(4, x+q, 78, 1, 90)
         for y in range(max(0, haut)+8, 150, 23):
@@ -318,7 +338,7 @@ def composer():
         t.a[z] = np.minimum(t.a[z], plafond+(y[z] > 132))
     cite(t)
     geante(t, 91, 15, -20, 3, -1)
-    geante(t, 236, 13, 8, 5, 1)
+    geante(t, 236, 13, 22, 5, 1)
     # Deuxième rang : les tours-relais du jeu, telles quelles, dans la brume.
     for x, y, h, w, loin, g in ((97, 150, 58, 8, .10, 3), (226, 150, 66, 9, .06, 4)):
         s = Toile(0, -20, L, HT)
@@ -330,38 +350,36 @@ def composer():
     # Câbles de la Ligne entre les masses.
     for a, b, c in (((72, 58), (96, 96), 8), ((227, 88), (246, 30), 9), ((72, 62), (96, 100), 9)):
         t.cable(3, a, b, c)
+    sol(t)
+    couches = {'fond': t}
     g = retourner(tour_ouest(), 80)
     d = placer(tour_est(), 238)
-    for s, q in ((g, 1), (d, 2)):
-        s.brume(7, 0, 164, 58, q, 5)
-        t.coller(s)
-    lagon(t)
-    return t
+    c = Toile(0, 0, L, HT)
+    for s in (g, d):
+        c.coller(s)
+    couches['tours'] = c
+    for i, rang in enumerate(RANGS):
+        c = Toile(0, 0, L, HT)
+        for dx, y, h in rang:
+            for q in (-1, 1):
+                borne(c, 160+q*dx, y, h)
+        couches[f'rang{i}'] = c
+    return couches
 
 
-def lagon(t):
+def sol(t):
+    """La neige du Lagon. La brume la couvre presque : elle reste simple et sombre."""
     x, y = t.grille()
     xs = np.arange(L)
-    z = (xs-160)/160
-    bornes = {0: [(34, 148, 4), (-34, 148, 4)], 1: [(53, 150, 8), (-53, 150, 8)], 2: [(83, 152, 14), (-83, 152, 14)], 3: [(131, 158, 30), (-131, 158, 30)]}
-    for i, (y0, p, am, haut, bas, neige) in enumerate(((146, 13, 1.4, 7, 6, 9), (150, 14, 1.8, 8, 6, 10), (155, 9, 1.4, 9, 7, 11), (164, 12, 2.2, 5, 4, 8), (172, 14, 2, 3, 2, 5))):
-        h = np.rint(y0-p*z*z+am*(np.sin(xs*.05+i*2)+.4*np.sin(xs*.14-i)))
-        m = y >= h[None]
-        prof = y-h[None]+3*bruit(x/16, y/2.0, 40+i)
-        t.a[m] = np.where(prof < 5, haut, np.where(prof < 11, (haut+bas)//2, bas))[m]
-        t.a[m & (y == h[None])] = neige
-        r = np.random.default_rng(50+i)
-        for _ in range(26):                                      # stries de vent
-            a, b = int(r.integers(0, L)), int(r.integers(2, 13))
-            v = h[a]+b
-            if v < HT:
-                t.boite(min(12, haut+1) if r.random() < .6 else bas, a, v, int(r.integers(3, 12)), 1)
-        for dx, b, k in bornes.get(i, ()):
-            borne(t, 160+dx, b, k)
+    for i, (y0, p, haut, crete) in enumerate(((147, 13, 5, 7), (152, 12, 6, 8), (160, 10, 5, 7), (169, 12, 4, 5), (176, 9, 3, 4))):
+        h = np.rint(y0-p*((xs-160)/160)**2+1.6*(np.sin(xs*.05+i*2)+.4*np.sin(xs*.14-i)))[None]
+        t.a[y >= h] = haut
+        t.a[(y > h+5+2*bruit(x/16, y/2.0, 40+i))] = haut-1
+        t.a[y == h] = crete
 
 
 def borne(t, x, y, h):
-    w = max(1, h//7)
+    w = max(1, h//8)
     t.volume([(x-w-(h > 9), y+2), (x-w, y-h), (x+w, y-h), (x+w+(h > 9), y+2)], (5, 3, 1), graine=h)
     t.boite(2, x-w-1, y-h, 2*w+3, 1)
     t.boite(11, x-w-1, y-h-1, 2*w+3, 1)
@@ -373,9 +391,17 @@ def borne(t, x, y, h):
         t.boite(5, x-w, y-h//2+1, 2*w+1, 1)
 
 
-def image(t):
-    return Image.fromarray(TEINTES[np.clip(t.a, 0, None)])
+def exporter():
+    """Une image par couche : le rouge porte le numéro de couleur (× 8), le vide est transparent."""
+    DOSSIER.mkdir(exist_ok=True)
+    for nom, t in composer().items():
+        plein = t.a != VIDE
+        im = np.zeros((t.h, t.w, 4), np.uint8)
+        im[plein, 0] = t.a[plein]*8
+        im[plein, 3] = 255
+        Image.fromarray(im).save(DOSSIER/f'{nom}.png', optimize=True)
+    (DOSSIER/'menu.json').write_text(json.dumps(dict(teintes=TEINTES.tolist(), couches=list(composer()), rangs=RANGS)))
 
 
 if __name__ == '__main__':
-    image(composer()).resize((L*4, HT*4), 0).save(sys.argv[1])
+    exporter()

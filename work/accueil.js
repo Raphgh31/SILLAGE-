@@ -24,10 +24,7 @@ function paysageTitre(canvas,scene){
   for(const [x,y] of points)m.lineTo(x,y)
   m.stroke()
  }
- if(lagon){
-  const animer=lagonHiver(m,c,plan,voile,astre)
-  return t=>{c.drawImage(fond,0,0);animer(t)}
- }
+ if(lagon)return lagonHiver(c)
  const sx=arche?261:715,sy=171
  voile(m,m.createLinearGradient(0,0,0,465),arche?
   [[0,'#1b243e'],[.32,'#995461'],[.65,'#ef995c'],[1,'#302138']]:

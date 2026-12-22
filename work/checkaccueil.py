@@ -27,6 +27,22 @@ with sync_playwright() as pw:
             if(Math.abs(debut[i]-fin[i])>2)mouvement++
         return mouvement>150*45*.1
     }"""), "La brume au pied des galeries reste immobile"
+    # Elle cache presque le sol et le pied des tours, laisse le haut intact et reste sans pixels.
+    haut, bas, saut, feu = p.evaluate("""()=>{
+        const toile=document.createElement('canvas'), peindre=paysageTitre(toile,1), c=toile.getContext('2d')
+        peindre(4)
+        const ecart=(x,y,l,h)=>{const d=c.getImageData(x,y,l,h).data;let s=0,q=0,n=l*h
+            for(let i=0;i<d.length;i+=4){s+=d[i+1];q+=d[i+1]**2}
+            return Math.sqrt(q/n-(s/n)**2)}
+        const d=c.getImageData(150,500,60,1).data;let saut=0
+        for(let i=4;i<d.length;i+=4)saut=Math.max(saut,Math.abs(d[i+1]-d[i-3]))
+        return [ecart(100,100,60,90),ecart(140,455,60,35),saut,c.getImageData(29*3+1,136*3,1,1).data[0]]
+    }""")
+    print("brume", round(haut,1), round(bas,1), saut, feu)
+    assert haut > 8, ("la brume mange le haut des tours", haut)
+    assert bas < 8, ("le pied des tours reste trop visible", bas)
+    assert saut < 14, ("la brume montre des pixels", saut)
+    assert feu > 220, ("les lanternes ne percent plus la brume", feu)
     for i in [1,2,0]:
         assert titre.get_attribute('data-scene') == str(i)
         touche('ArrowRight')

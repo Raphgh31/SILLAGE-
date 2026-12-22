@@ -25,4 +25,9 @@ def paquet():
     data['brut'] = json.loads((e / 'plans.json').read_text())
     for nom in data['brut']['plans']:
         data['images']['e:' + nom] = 'data:image/png;base64,' + base64.b64encode((e / f'{nom}.png').read_bytes()).decode()
+    # Menu : couches fixes du Lagon, en numéros de couleur.
+    m = ICI / 'menu320'
+    data['menu'] = json.loads((m / 'menu.json').read_text())
+    for nom in data['menu']['couches']:
+        data['images']['m:' + nom] = 'data:image/png;base64,' + base64.b64encode((m / f'{nom}.png').read_bytes()).decode()
     return data
