@@ -35,8 +35,9 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 - **Menu, étude hors du jeu** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py`, images dans `work/vallee/etudes320/`).
   Validé : aube, soleil « auréole » (« parfait »), bâtiments, voyageuse de dos. Refusé dans ce fond : Dormeur, Ligne électrique.
-  À faire juger : titre à la place de la Ligne, dont le E passe derrière l'immeuble penché (4 formes en pixels, 4 nettes, 5 couleurs),
-  voyageuse retouchée (cape large, cheveux au vent, 1 px de moins). Antennes d'écoute : pas de remarque de Raph.
+  Titre : il flotte à la place de la Ligne, le bout du E derrière l'immeuble penché. Raph veut la finesse de « Relique » et la tenue
+  de « Stèle », en plus futuriste (surtout le A), et le S moins collé à la plateforme. **Il choisira parmi trois** (`lettrage.py`) :
+  Obélisque (à hauteur de la voyageuse), Anneau (plus bas, dans la brume), Monolithe (plus haut). Couleur : turquoise ou nuit.
   Ensuite : intégrer, animer, placer les boutons. Principes tirés de ses références : vide très clair et premier plan noir,
   repère minuscule, masses coupées par le cadre, détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.

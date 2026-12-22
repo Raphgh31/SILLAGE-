@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import lettrage
+
 L, H, E = 320, 180, 4
 X0, X1, Y0, Y1 = 143, 289, 118, 142                                     # place du mot, en pixels du jeu
 POLICES = Path(__file__).resolve().parent.parent/'polices'/'titre'
@@ -18,7 +20,7 @@ REFLETS = {'nuit': '#7f86b0', 'sarcelle': '#6fc4c4', 'braise': '#f5a56c', 'prune
 NETTES = {'marcellus': ('marcellus-400', 0), 'federo': ('federo-400', 0), 'syncopate': ('syncopate-700', 0), 'unica': ('unica-one-400', 0)}
 FORMES = [('relique', 'nuit'), ('bloc', 'prune'), ('traine', 'sarcelle'), ('stele', 'braise'),
           ('marcellus', 'nuit'), ('federo', 'sarcelle'), ('syncopate', 'ivoire'), ('unica', 'braise')]
-ESSAIS = FORMES+[(p, c) for p in ('bloc', 'stele') for c in COULEURS if (p, c) not in FORMES]
+ESSAIS = [(p, c) for p in lettrage.DESSINS for c in ('sarcelle', 'nuit')]
 
 
 def lettres(v, h, larg, H_):
@@ -58,9 +60,8 @@ def lettres(v, h, larg, H_):
     return out
 
 
-def aligner(ls):
-    """Répartit les lettres sur la largeur, avec des blancs égaux à l'œil (L et A se rapprochent)."""
-    serre = [0, 0, 0, -2, -1, 0]
+def aligner(ls, X0=X0, X1=X1, Y0=Y0, serre=(0, 0, 0, -2, -1, 0)):
+    """Répartit les lettres sur la largeur, avec des blancs égaux à l'œil (L et A se rapprochent, I s'écarte)."""
     vide = (X1-X0-sum(a.shape[1] for a in ls)-sum(serre))/6
     m, x = np.zeros((H, L)), X0
     pos = []
@@ -140,9 +141,14 @@ def flou(m, n):
 def poser(s, style, couleur):
     rvb = lambda c: np.array([int(c[i:i+2], 16) for i in (1, 3, 5)], float)
     pix = style not in NETTES
-    m = np.kron(pixels(style), np.ones((E, E))) if pix else net(NETTES[style][0])
+    haut_, bas_ = Y0, Y1
+    if style in lettrage.DESSINS:
+        f, g, d, haut_ = lettrage.DESSINS[style]
+        ls = f()
+        bas_ = haut_+ls[0].shape[0]
+    m = np.kron(aligner(ls, g, d, haut_, (0, 2, 0, -2, -1, 1))[0] if style in lettrage.DESSINS else pixels(style), np.ones((E, E))) if pix else net(NETTES[style][0])
     y = np.floor(s.y) if pix else s.y
-    q = np.clip((y-Y0)/(Y1-Y0), 0, 1)[..., None]
+    q = np.clip((y-haut_)/(bas_-haut_), 0, 1)[..., None]
     a, b = map(rvb, COULEURS[couleur])
     c = a+(b-a)*q
     if couleur == 'ivoire':                                             # clair sur clair : il lui faut une ombre douce
@@ -155,5 +161,11 @@ def poser(s, style, couleur):
         g = m > .9
         haut = g & ~np.roll(g, E, 0)
         c = np.where(haut[..., None], c+(rvb(REFLETS[couleur])-c)*.6, c)
-    pied = 1-.30*np.clip((s.y-(Y1-9))/9, 0, 1)                          # la brume mange le pied
+        if style in lettrage.DESSINS:                                   # l'arête des fûts tournée vers le soleil
+            dr = np.where(s.x < 208, 1, -1)
+            vide = np.where(dr > 0, ~np.roll(g, -E, 1), ~np.roll(g, E, 1))
+            plein = np.where(dr > 0, np.roll(g, E, 1) & np.roll(g, 2*E, 1), np.roll(g, -E, 1) & np.roll(g, -2*E, 1))
+            haut2 = ~np.roll(g, E, 0) | ~np.roll(g, -E, 0)
+            c = np.where((g & vide & plein & ~haut2)[..., None], c+(rvb(REFLETS[couleur])-c)*.38, c)
+    pied = 1-.30*np.clip((s.y-(bas_-9))/9, 0, 1)                          # la brume mange le pied
     s.im += (c-s.im)*(m*pied)[..., None]
