@@ -31,6 +31,9 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
+- **Avis de Raph sur deux études, pas encore dans le jeu** (`work/vallee/etudes320.py`, images dans `work/vallee/etudes320/`) :
+  le Dormeur redessiné (front réduit, nez naturel, tête plus humaine et un peu féminine, `dormeur.py`) et le menu repeint
+  en 320 × 180 avec de grandes tours sobres à failles techniques (`menu320.py`). Image fixe : l'animation viendra à l'intégration.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
