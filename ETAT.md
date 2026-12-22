@@ -10,7 +10,8 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
   Image de 320 × 180, décor peint au pixel, défilement stable.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Site en ligne** : il montre la V73. La Vallée n'y est pas publiée.
+- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu puis Vallée V17), `?salle` la salle grise.
+  L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
 ## Validé par Raph
 
@@ -19,6 +20,7 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Lagon enneigé comme menu principal. Visage du Dormeur conservé.
 - Une seule référence, `main`, et des documents courts.
+- Lien de jeu fixe à l'adresse racine du site, pour essayer le jeu en général et non la seule Vallée.
 - Dépôt laissé public : le passer en privé couperait le lien de jeu. À revoir si des vues apparaissent.
 
 ## Refusé par Raph
@@ -33,13 +35,11 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
   s'il le souhaite, un petit essai sans connecteur après ses deux pages.
-- **Lien de jeu fixe** pour la Vallée : proposé, pas encore fait. Montrer avant de publier.
 
 ## Suite proposée
 
-1. Lien de jeu fixe.
-2. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-3. Deux pages de Raph, puis éditeur de niveaux.
+1. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
+2. Deux pages de Raph, puis éditeur de niveaux.
 
 Détail dans `docs/feuille-de-route.md`.
 

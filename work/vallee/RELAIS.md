@@ -109,6 +109,20 @@ Voir [les priorités](../../docs/archives/PRIORITES-V15.md) et [la construction 
 - Le cadrage B affiche 960 × 540 pixels et remplit un écran 1920 × 1080 au facteur 2.
 - La portée du dash est doublée au sol et en l'air uniquement dans la Vallée.
 
+## Lien de jeu fixe
+
+`https://raphgh31.github.io/SILLAGE-/` est l'adresse unique pour essayer le jeu, quelle que soit la zone. `lien.py`, à la racine,
+tire de `output/index.html` la page `site/index.html`, qui ouvre le menu sans `?vallee`. `?salle` y ouvre la salle grise.
+L'ancienne page V73 reste à `v73.html`. Contrôle : `work/checklien.py`. **Publier seulement à la demande de Raph**, depuis la racine :
+
+```
+python reconstruire.py && python lien.py
+git fetch origin gh-pages && git worktree add --detach ../pages origin/gh-pages
+cp site/index.html ../pages/index.html
+git -C ../pages add index.html && git -C ../pages commit -m "Jeu : mise à jour du lien fixe"
+git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
+```
+
 ## Lancer, reconstruire, contrôler
 
 ```
