@@ -3729,7 +3729,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)hits.inputs.length=0
 })
 
-// ---- Vallée des Dormeurs · prototype ?vallee (V9) -----------------------------
+// ---- Vallée des Dormeurs · prototype ?vallee (V10) -----------------------------
 // Trois tableaux d'après les images de Raph : l'Arche, le Lagon, le Pont. Trois
 // cadrages comparables à tout moment. Tout ce fichier est inerte sans ?vallee.
 // Pour le retirer : supprimer vallee.js, sa ligne dans assemble.py et le bloc
@@ -4106,7 +4106,7 @@ function valleeLagon(ox,oy){
  const eau=valleeEaux()[0]
  if(!eau||ox+eau.r+80<0||ox+eau.l-80>wide)return
  const l=Math.max(0,ox+eau.l-51),r=Math.min(wide,ox+eau.r+80)
- const y=oy+VDATA.lieu.eau-62
+ const y=oy+VDATA.lieu.eau-58
  if(y>=VIEW||y<=0)return
  if(!vLagon)vLagon=document.createElement('canvas')
  if(vLagon.width!==wide||vLagon.height!==VIEW){vLagon.width=wide;vLagon.height=VIEW}
@@ -4124,7 +4124,7 @@ function valleeLagon(ox,oy){
   g.drawImage(vLagon,0,v,wide,1,dx,y+j,wide,1)
   if(dx)g.drawImage(vLagon,dx>0?0:wide-1,v,1,1,dx>0?0:wide+dx,y+j,Math.abs(dx),1)
   if(j%2===0){
-   const start=((Math.imul(j+7,15731)%271)-Math.round(cam*(.56+.44*Math.min(1,j/62))))%271
+   const start=((Math.imul(j+7,15731)%271)-Math.round(cam*(.56+.44*Math.min(1,j/58))))%271
    g.globalAlpha=.22+.13*a*.5
    for(let x=start;x<wide;x+=271)valleeRect(x+dx,y+j,Math.round(28+13*a),1,'#e1f3fc')
   }

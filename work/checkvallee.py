@@ -106,6 +106,8 @@ with sync_playwright() as pw:
             assert lieu.EAU-b['t']>=32 and r-l>=88,b
         elif r > l:
             assert (solide[b['t']-jeu['v'], l-jeu['u']:r-jeu['u']] == 255).all(), b
+    assert lieu.EAU == -114 == p.evaluate("VDATA.lieu.eau")
+    assert (solide[-192-jeu["v"]:-56-jeu["v"],1640-jeu["u"]:1670-jeu["u"]] == 255).all()
     # Toute la neige des ouvrages porte sur une épaisseur pleine, sans jour.
     assert set(lieu.PROFILS) == {'tablier', 'cabine'}
     for style,profil in lieu.PROFILS.items():

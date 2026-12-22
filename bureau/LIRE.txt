@@ -1,0 +1,19 @@
+SILLAGE   /   LA LIGNE MUETTE   /   PROTOTYPE 0.10
+Vallée des Dormeurs
+
+Extraire le dossier entier avant de lancer Sillage.
+Conserver les bibliothèques et le dossier resources à côté du programme.
+
+Flèches gauche et droite    Courir
+Espace                      Sauter
+I                           Dash
+R                           Recommencer
+F11 ou Alt + Entrée         Plein écran
+1, 2 et 3                   Choisir le cadrage
+H                           Masquer ou rétablir les commandes
+G                           Figer ou reprendre
+Alt + F4                    Quitter
+
+Le son et le mode de fenêtre sont enregistrés sur cet ordinateur.
+Le parcours reprend au départ à chaque lancement.
+Prototype de test hors ligne, sans compte Steam.

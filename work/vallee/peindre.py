@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · V9. Peinture hors ligne à la résolution de jeu.
+"""Vallée des Dormeurs · V10. Peinture hors ligne à la résolution de jeu.
 
 Les coordonnées de chaque plan sont celles de la caméra multipliées par sa
 parallaxe. Les tracés restent entiers, même sur les volumes éclairés en 3D.
@@ -539,6 +539,7 @@ def jeu():
     for c in roches:
         corniche(p,c['l'],c['r'],c['t'])
     ligne.pont(p)
+    ligne.culee(p)
     ligne.cabine(p)
     R.seed(86)
     for x,y,h,d in [(43,-212,103,-1),(338,-142,54,1),(1410,-216,96,1),(2888,-302,52,-1)]:

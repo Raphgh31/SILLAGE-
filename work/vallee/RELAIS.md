@@ -3,7 +3,7 @@
 À lire par Codex ou Claude Code avant de toucher au prototype de la vallée. Répondre en français ;
 commits et documents en français. Le détail de chaque version est dans `CONCEPTION.md` (même dossier).
 
-## Où en est le prototype (V9, branche `prototype-vallee`)
+## Où en est le prototype (V10, branche `prototype-vallee`)
 
 La direction proposée dans [DIRECTION.md](DIRECTION.md) s'appelle **La ligne muette**.
 Les mains ont quitté la vallée à la demande de Raph. Le visage du Dormeur est conservé.
@@ -18,6 +18,10 @@ Les sources des anciennes statues restent en archive, hors du jeu et de la peint
 
 Les anciennes découpes de `elements/` servent encore au calcul des collisions des falaises.
 Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
+
+## V10 · Version de bureau
+
+Voir [les priorités](../../PRIORITES.md) et [la construction du paquet](../../bureau/README.md). Le pivot gauche repose sur une pile. Le plan de contact de l’eau descend de 6 pixels et son horizon de 10 pixels.
 
 ## Réglages V9
 

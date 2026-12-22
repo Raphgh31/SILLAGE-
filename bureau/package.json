@@ -1,0 +1,7 @@
+{
+  "name": "sillage",
+  "productName": "Sillage",
+  "version": "0.10.0",
+  "private": true,
+  "main": "main.cjs"
+}

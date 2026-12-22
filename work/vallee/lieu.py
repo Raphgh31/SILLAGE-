@@ -1,4 +1,4 @@
-"""Vallée des Dormeurs · V9, relief et plans du décor.
+"""Vallée des Dormeurs · V10, relief et plans du décor.
 
 Les pièces extraites des images de Raph servent de gabarits pour les collisions.
 Le peintre dessine les corniches et les piles à ces hauteurs, en pixels de
@@ -21,7 +21,7 @@ ARCHE = (-20, -496)
 ARCHE_DROITE = (-230, -496)     # la falaise de droite de l'Arche, rapprochée de 210 px (vallon continu)
 LAGON = (490, -490)
 PONT = (1360, -542)
-EAU = LAGON[1] + 2 * 185        # surface du lagon (y du monde)
+EAU = LAGON[1] + 2 * 188        # surface du lagon (y du monde)
 
 # Pièces recopiées : (élément, (x, y) du monde où tombe le pixel (0, 0) de son image, options).
 # Les trois piles en pierre du Lagon. Bord gauche inclus, bord droit exclu.

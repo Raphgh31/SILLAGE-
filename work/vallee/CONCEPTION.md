@@ -1,4 +1,8 @@
-# Vallée des Dormeurs · prototype `?vallee` (V9)
+# Vallée des Dormeurs · prototype `?vallee` (V10)
+
+## V10 · Du navigateur au bureau
+
+Electron charge le même index avec le paramètre vallee. Le pivot bas repose sur une pile maçonnée. La surface de contact du Lagon passe à −114 et la ligne lointaine à −172. Les trois couronnements gardent leurs hauteurs de saut.
 
 ## V9 · La ligne muette
 

@@ -311,3 +311,26 @@ def bannieres(p):
                             (x+11,y+h-10),(x+13,y+h),(x+6,y+h-13),(x+4,y+h-8),(x,y+h-17)])
         p.forme('#b06c64',[(x+1,y+1),(x+7,y+1),(x+9,y+h-14),(x+3,y+h-22)])
         p.boite('#e1b395',x+5,y+9,2,13)
+
+
+def culee(p):
+    """Le pivot bas repose sur un pilier maçonné, fretté dans le rocher."""
+    for i,y in enumerate(range(-177,80,14)):
+        x=1628-min(i,9)
+        w=53+min(i,9)*2
+        p.boite(NUIT,x,y,w,14)
+        p.boite(FER,x+1,y,w-3,13)
+        p.boite(ACIER,x+2,y,7,12)
+        p.boite(OMBRE,x+w-18,y,16,13)
+        p.boite(NUIT,x+14+i%2*18,y,2,13)
+        p.boite(ACIER,x+9,y,w-12,1)
+    for y in (-181,-147,-86):
+        p.boite(NUIT,1621,y,68,10)
+        p.boite(ACIER,1623,y+1,64,3)
+        p.boite(REFLET,1623,y+1,48,1)
+        for x in range(1626,1688,11):
+            p.boite(REFLET,x,y+5,2,1)
+    p.forme(NUIT,[(1625,-207),(1671,-212),(1690,-190),(1682,-175),(1636,-175)])
+    p.forme(FER,[(1628,-205),(1669,-210),(1685,-190),(1680,-182),(1639,-182)])
+    moyeu(p,1663,-192,17)
+    p.trait(GIVRE,[(1625,-207),(1640,-209),(1652,-208)],2)
