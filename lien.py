@@ -18,7 +18,7 @@ def page(jeu):
     assert jeu.count(TITRE) == 1, 'titre introuvable'
     assert LECTURE in jeu and jeu.count(LECTURE) == jeu.count('location.search'), 'lecture de l’adresse inattendue'
     jeu = jeu.replace(LECTURE, 'new URLSearchParams(ADRESSE)')
-    return jeu.replace(TITRE, "<title>Sillage</title>\n"
+    return jeu.replace(TITRE, "<title>S1LLAGE</title>\n"
                        "<script>const ADRESSE=new URLSearchParams(location.search).has('salle')"
                        "?location.search:'?vallee&'+location.search.slice(1)</script>")
 

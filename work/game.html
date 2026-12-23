@@ -5445,7 +5445,7 @@ function aubeMenu(canvas,etroit){
 let vAccueil=null
 function accueilInit(){
  if(!VALLEE||['jeu','capture','volumes'].some(k=>VQ.has(k)))return
- document.title='Sillage • La ligne muette'
+ document.title='S1LLAGE • La ligne muette'
  const css=document.createElement('style')
  // --u : un pixel du décor. --m : la même unité pour le menu, plus grande sur un téléphone tenu droit.
  css.textContent=`
@@ -5498,8 +5498,8 @@ function accueilInit(){
  <use class="halo" href="#tour${cote}"/><use class="coeur" href="#tour${cote}"/><use class="trait" href="#tour${cote}" clip-path="url(#losange${cote})"/></svg></button>`
  const panneau=document.createElement('section')
  panneau.id='titreJeu'
- panneau.setAttribute('aria-label','Menu de Sillage')
- panneau.innerHTML=`<div class="vue"><canvas aria-hidden="true"></canvas><h1>Sillage</h1></div>
+ panneau.setAttribute('aria-label','Menu de S1LLAGE')
+ panneau.innerHTML=`<div class="vue"><canvas aria-hidden="true"></canvas><h1>S1LLAGE</h1></div>
  <p class="credits" hidden>Raphgh31 · Création et direction artistique<br>Développement avec Codex<br>Sons · HaelDB et artisticdude (CC0)<br>Pas sur sol dur · swuing et congusbongus<br>CC BY 3.0 · Extraits filtrés et superposés</p>
  <nav><p class="legende"></p>${losange(-1,'Choix précédent')}<button class="choix"></button>${losange(1,'Choix suivant')}</nav>`
  document.body.append(panneau)
