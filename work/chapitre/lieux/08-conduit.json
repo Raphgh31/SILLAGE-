@@ -1,0 +1,38 @@
+{
+"id": "conduit", "nom": "Le Conduit", "origine": [5400, -224], "cadre": [-200, 320, -1760, 0],
+"idee": "Le raccourci. Fermé vu d'en bas, ouvert depuis l'Atelier, il relie le haut et le bas pour de bon.",
+"gestes": "se laisser tomber de rebord en rebord, ou remonter sans rebond",
+"danger": "aucun", "recompense": "une cabine de guet à mi-hauteur", "prepare": "les allers-retours : vendre puis revenir vite",
+"interieur": true, "raccourci": true,
+"sols": [
+ {"nom": "Mur ouest, bas", "x": [0, 40], "y": [-800, -128], "pour": "laisse passer dessous : le chemin traverse le pied du Conduit"},
+ {"nom": "Mur ouest, haut", "x": [0, 40], "y": [-2048, -888], "pour": "referme le Conduit au-dessus du guet"},
+ {"nom": "Mur est", "x": [280, 320], "y": [-1376, -128], "pour": "second mur"},
+ {"nom": "Rebord 1", "x": [40, 128], "y": [-160, -128], "pour": "se prend depuis le sol"},
+ {"nom": "Rebord 2", "x": [192, 280], "y": [-320, -288], "pour": "160 d'un rebord à l'autre : monte vite, descend vite"},
+ {"nom": "Rebord 3", "x": [40, 128], "y": [-480, -448], "pour": "alternance"},
+ {"nom": "Rebord 4", "x": [192, 280], "y": [-640, -608], "pour": "alternance"},
+ {"nom": "Rebord 5", "x": [40, 128], "y": [-800, -768], "pour": "ouvre sur la cabine de guet"},
+ {"nom": "Rebord 6", "x": [192, 280], "y": [-960, -928], "pour": "alternance"},
+ {"nom": "Rebord 7", "x": [40, 128], "y": [-1120, -1088], "pour": "alternance"},
+ {"nom": "Rebord 8", "x": [192, 280], "y": [-1280, -1248], "pour": "alternance"},
+ {"nom": "Rebord 9", "x": [40, 128], "y": [-1440, -1408], "pour": "alternance"},
+ {"nom": "Rebord 10", "x": [192, 280], "y": [-1600, -1568], "pour": "dernier avant l'estrade"},
+ {"nom": "Plancher du guet", "x": [-160, 0], "y": [-800, -768], "pour": "pause et butin"},
+ {"nom": "Toit du guet", "x": [-200, 0], "y": [-912, -880], "pour": "ferme la cabine"},
+ {"nom": "Fond du guet", "x": [-200, -160], "y": [-880, -768], "pour": "ferme la cabine"}
+],
+"portes": [
+ {"id": "conduit", "nom": "Grille basse", "x": [128, 280], "y": [-144, -128], "pour": "se voit dès l'Arche ; ne s'ouvre pas d'en bas"},
+ {"id": "conduit", "nom": "Grille haute", "x": [40, 280], "y": [-1760, -1744], "pour": "sert de sol à côté du levier tant qu'elle est fermée"}
+],
+"decors": [
+ {"forme": "salle", "nom": "Intérieur du guet", "x": [-160, 40], "y": [-888, -800], "pour": "fond de la cabine"},
+ {"forme": "salle", "nom": "Intérieur du Conduit", "x": [40, 280], "y": [-1744, -128], "pour": "l'intérieur se distingue du dehors", "tient": true}
+],
+"elements": [{"type": "butin", "nom": "Longue-vue fêlée", "x": -100, "y": -800, "pour": "récompense qui s'arrête en route"}],
+"ennemis": [], "combats": [], "cadrages": [],
+"aller": [[190, 0], [84, -160, "saut"], [236, -320], [84, -480], [236, -640], [84, -800], [236, -960], [84, -1120], [236, -1280], [84, -1440], [236, -1600], [310, -1760]],
+"retour": [[310, -1760], [236, -1600, "tombe"], [84, -1440, "tombe"], [236, -1280, "tombe"], [84, -1120, "tombe"], [236, -960, "tombe"], [84, -800, "tombe"], [236, -640, "tombe"], [84, -480, "tombe"], [236, -320, "tombe"], [84, -160, "tombe"], [200, 0, "tombe"]],
+"detours": [{"nom": "Le guet", "butin": "Longue-vue fêlée", "risque": "nul", "depuis": [84, -800], "pas": [[-100, -800], [84, -800]]}]
+}

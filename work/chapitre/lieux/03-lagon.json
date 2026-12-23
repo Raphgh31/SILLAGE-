@@ -1,0 +1,38 @@
+{
+"id": "lagon", "nom": "Le Lagon", "origine": [5840, -224], "cadre": [0, 2320, -520, 160],
+"idee": "Trois piles, un îlot, une grande eau calme. Le joueur choisit le rythme de ses sauts.",
+"gestes": "sauter au-dessus du vide, de plus en plus loin",
+"danger": "l'eau : on revient au dernier appui sûr", "recompense": "la nacelle vue en passant, atteinte depuis l'îlot", "prepare": "les piles du viaduc, qu'on empruntera tout en haut ; une vanne noyée",
+"eau": 48,
+"sols": [
+ {"nom": "Rive ouest", "x": [0, 360], "y": [0, 480], "pour": "pause avant le premier vrai vide"},
+ {"nom": "Première pile", "x": [480, 592], "y": [-24, 480], "matiere": "pierre", "pour": "vide de 120, le plus court"},
+ {"nom": "Deuxième pile", "x": [728, 840], "y": [-48, 480], "matiere": "pierre", "pour": "vide de 136"},
+ {"nom": "Troisième pile", "x": [992, 1104], "y": [-24, 480], "matiere": "pierre", "pour": "vide de 152, un peu plus bas"},
+ {"nom": "Îlot", "x": [1256, 1640], "y": [0, 480], "pour": "repos, reprise, et départ du détour"},
+ {"nom": "Pile basse", "x": [1800, 1912], "y": [-32, 480], "matiere": "pierre", "pour": "dernier appui, vides de 160 et 168"},
+ {"nom": "Rive est", "x": [2080, 2320], "y": [0, 480], "pour": "pied du pont"},
+ {"nom": "Marchepied", "x": [1440, 1560], "y": [-160, -128], "pour": "monte vers les nacelles"},
+ {"nom": "Nacelle médiane", "x": [1216, 1328], "y": [-256, -224], "pour": "saut de 152, en montant, au-dessus du bord de l'îlot"},
+ {"nom": "Nacelle échouée", "x": [936, 1048], "y": [-320, -288], "pour": "saut de 168 au-dessus de l'eau : le vrai risque du détour"}
+],
+"decors": [
+ {"forme": "pylone", "nom": "Pile ouest du viaduc", "x": [160, 288], "y": [-1376, 0], "pour": "porte l'Atelier, 1 400 plus haut"},
+ {"forme": "pylone", "nom": "Pile est du viaduc", "x": [2140, 2268], "y": [-1376, 0], "pour": "porte l'Atelier ; mène l'œil vers le haut"},
+ {"forme": "cable", "nom": "Câble des nacelles", "x": [224, 2204], "y": [-560, -424], "pour": "tient les nacelles entre les deux piles"},
+ {"forme": "chaine", "nom": "Suspente du marchepied", "x": [1492, 1508], "y": [-452, -160], "pour": "tient le marchepied"},
+ {"forme": "chaine", "nom": "Suspente médiane", "x": [1264, 1280], "y": [-436, -256], "pour": "tient la nacelle médiane"},
+ {"forme": "chaine", "nom": "Suspente échouée", "x": [984, 1000], "y": [-436, -320], "pour": "tient la nacelle échouée"},
+ {"forme": "arbre", "nom": "Arbre de l'îlot", "x": [1340, 1452], "y": [-168, 0], "pour": "repère de loin l'endroit où se poser"}
+],
+"elements": [
+ {"type": "banc", "nom": "Banc du Lagon", "x": 90, "y": 0, "pour": "moment calme, face à l'eau"},
+ {"type": "repere", "nom": "Relais de l'îlot", "x": 1310, "y": 0, "pour": "reprise au milieu de l'eau"},
+ {"type": "butin", "nom": "Moteur de nacelle", "x": 992, "y": -320, "pour": "vu depuis la troisième pile, atteint depuis l'îlot"},
+ {"type": "scelle", "nom": "Vanne noyée", "x": 1596, "y": 0, "ouvre": "à définir par Raph", "pour": "passage sous l'îlot, pour un retour plus tard"}
+],
+"ennemis": [], "combats": [], "cadrages": [],
+"vides": [{"nom": "Eau du Lagon", "genre": "eau", "x": [360, 2080], "y": [120, 480]}],
+"aller": [[300, 0], [536, -24], [784, -48], [1048, -24], [1340, 0], [1600, 0], [1856, -32], [2130, 0], [2320, 0]],
+"detours": [{"nom": "Les nacelles", "butin": "Moteur de nacelle", "risque": "l'eau", "depuis": [1400, 0], "pas": [[1376, 0], [1500, -160, "saut"], [1272, -256], [992, -320], [1080, -24]]}]
+}

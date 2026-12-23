@@ -1,0 +1,35 @@
+{
+"id": "balcon", "nom": "Le Balcon du Dormeur", "origine": [10500, -1864], "cadre": [-2400, 0, -760, 280],
+"idee": "On sort à l'air libre devant un visage immense. On marche. On regarde.",
+"gestes": "marcher ; rien à réussir sur le chemin",
+"danger": "aucun, puis une machine devant l'Atelier", "recompense": "monter à hauteur de paupière", "prepare": "les Dormeurs ; une trappe à la nuque",
+"sols": [
+ {"nom": "Palier de sortie", "x": [-480, 0], "y": [0, 240], "pour": "la vue s'ouvre après le Puits"},
+ {"nom": "Rampe", "x": [-960, -480], "pente": [80, 0], "epais": 160, "pour": "on descend vers le visage, sans saut"},
+ {"nom": "Terrasse du Dormeur", "x": [-1680, -960], "y": [80, 240], "pour": "grand espace vide : le moment calme du chapitre"},
+ {"nom": "Rigole", "x": [-1800, -1680], "y": [200, 240], "pour": "coupe la promenade, sans danger"},
+ {"nom": "Terrasse ouest", "x": [-2400, -1800], "y": [24, 240], "pour": "la ruine reprend : terrain d'une machine"},
+ {"nom": "Échafaud, bas", "x": [-1240, -1120], "y": [-80, -48], "pour": "invite à monter vers le visage"},
+ {"nom": "Échafaud, milieu", "x": [-1440, -1328], "y": [-208, -176], "pour": "saut de 88, en montant"},
+ {"nom": "Échafaud, haut", "x": [-1240, -1128], "y": [-352, -320], "pour": "à hauteur de paupière"}
+],
+"decors": [
+ {"forme": "dormeur", "nom": "Le Dormeur", "x": [-1760, -900], "y": [-640, 80], "pour": "le sujet du lieu ; il porte l'échafaud", "tient": true},
+ {"forme": "roc", "nom": "Épaulement du viaduc", "x": [-2400, 0], "y": [240, 320], "pour": "le balcon est une construction, pas une île"},
+ {"forme": "pylone", "nom": "Pile du balcon, ouest", "x": [-2240, -2112], "y": [320, 1640], "pour": "descend jusqu'à la rive du Lagon"},
+ {"forme": "pylone", "nom": "Pile du balcon, milieu", "x": [-1240, -1112], "y": [320, 2360], "pour": "descend dans le gouffre du Pont"},
+ {"forme": "pylone", "nom": "Pile du balcon, est", "x": [-240, -112], "y": [320, 1360], "pour": "s'appuie sur la culée haute"},
+ {"forme": "lampe", "nom": "Lampe du balcon", "x": [-316, -284], "y": [-144, 0], "pour": "première lampe depuis le Lagon : on souffle"}
+],
+"elements": [
+ {"type": "repere", "nom": "Relais du balcon", "x": -380, "y": 0, "pour": "le Puits est derrière soi"},
+ {"type": "banc", "nom": "Banc du Dormeur", "x": -1040, "y": 80, "pour": "s'asseoir face au visage"},
+ {"type": "butin", "nom": "Éclat de paupière", "x": -1184, "y": -352, "pour": "première pièce prise sur un Dormeur : elle comptera à la fin"},
+ {"type": "scelle", "nom": "Trappe de la nuque", "x": -1620, "y": 80, "ouvre": "à définir par Raph", "pour": "entrer un jour dans le Dormeur"}
+],
+"ennemis": [{"nom": "Machine du seuil", "rang": 1, "x": [-2320, -1880], "y": 24, "pour": "rompt le calme et annonce l'Atelier"}],
+"combats": [{"nom": "La terrasse ouest", "rang": 1, "x": [-2400, -1800], "y": [-280, 24]}],
+"cadrages": [{"nom": "Face au Dormeur", "x": [-1680, -960], "y": [0, 100], "dy": -72, "pour": "le visage entier tient dans l'image"}],
+"aller": [[-400, 0], [-1000, 80], [-1640, 80], [-1860, 24], [-2400, 24]],
+"detours": [{"nom": "La paupière", "butin": "Éclat de paupière", "risque": "nul", "depuis": [-1040, 80], "pas": [[-1084, 80], [-1180, -80, "saut"], [-1220, -80], [-1384, -208], [-1350, -208], [-1184, -352], [-1080, 80]]}]
+}

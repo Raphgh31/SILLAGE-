@@ -1,0 +1,27 @@
+{
+"id": "station", "nom": "La première station", "origine": [2400, -3616], "cadre": [0, 1600, -640, 160],
+"idee": "Le but du chapitre. Une grande gare froide, qu'on rallume seule.",
+"gestes": "marcher, rallumer", "danger": "aucun", "recompense": "la chaleur, la reprise, le retour au village", "prepare": "la Ville en gradins, visible au bout du quai",
+"sols": [
+ {"nom": "Quai de la station", "x": [-40, 1200], "y": [0, 240], "pour": "longue ligne droite : l'arrivée se savoure"},
+ {"nom": "Marche du départ", "x": [1200, 1600], "y": [-56, 240], "pour": "quitte la gare vers la Ville"},
+ {"nom": "Marquise", "x": [560, 720], "y": [-160, -128], "pour": "accès au toit"},
+ {"nom": "Toit de la gare", "x": [840, 1040], "y": [-304, -272], "pour": "vue sur tout le chemin parcouru"}
+],
+"decors": [
+ {"forme": "gare", "nom": "La gare", "x": [480, 1120], "y": [-400, 0], "pour": "but visible, grande façade ; porte la marquise et le toit", "tient": true},
+ {"forme": "lampe", "nom": "Lampe du quai ouest", "x": [204, 236], "y": [-144, 0], "pour": "éteinte à l'arrivée"},
+ {"forme": "lampe", "nom": "Lampe du quai est", "x": [1144, 1176], "y": [-144, 0], "pour": "éteinte à l'arrivée"},
+ {"forme": "roc", "nom": "Assise de la station", "x": [-40, 1600], "y": [240, 360], "pour": "la station tient à la tour et à la montagne"},
+ {"forme": "pylone", "nom": "Pile de la station", "x": [1400, 1528], "y": [360, 1312], "pour": "s'appuie sur le Col"}
+],
+"elements": [
+ {"type": "station", "nom": "Foyer de la station", "x": 640, "y": 0, "pour": "se rallume, réchauffe, sert de reprise, ramène au village"},
+ {"type": "banc", "nom": "Banc du quai", "x": 380, "y": 0, "pour": "attendre au chaud"},
+ {"type": "butin", "nom": "Horloge arrêtée", "x": 1000, "y": -304, "pour": "on regarde le chemin d'en haut avant de partir"}
+],
+"ennemis": [], "combats": [], "cadrages": [{"nom": "La gare entière", "x": [300, 1200], "y": [-40, 20], "dy": -48, "pour": "la façade tient dans l'image"}],
+"aller": [[300, 0], [640, 0], [640, 0, "agir"], [1100, 0], [1300, -56], [1600, -56]],
+"retour": [[1300, -56], [1100, 0], [640, 0], [0, 0]],
+"detours": [{"nom": "Le toit de la gare", "butin": "Horloge arrêtée", "risque": "nul", "depuis": [500, 0], "pas": [[524, 0], [640, -160, "saut"], [700, -160], [900, -304], [1000, -304], [1100, 0]]}]
+}
