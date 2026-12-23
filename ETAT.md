@@ -36,6 +36,7 @@ Dernière mise à jour : 22 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu, étude hors du jeu, à intégrer** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py` ; `work/vallee/etudes320/menu.png`).
   Validé : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil » lisse, soleil dans le A,
   éclat d'anneau dans le G, trait entre moyen et fort, bout du E derrière l'immeuble penché). Refusé dans ce fond : Dormeur, Ligne électrique.
+  **À choisir : le trait qui souligne le titre**, effilé vers les bords (`SOULIGNEMENTS` dans `titre.py` : fuseau, reflet, horizon, vagues, brisé).
   **Suite : les sous-menus**, à placer ailleurs que sous le titre, de façon originale. Puis intégrer et animer (cape, cheveux, brume, neige).
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.

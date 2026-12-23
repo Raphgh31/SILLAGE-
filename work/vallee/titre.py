@@ -45,6 +45,7 @@ def lettres(t=TRAIT):
     return [(w, S), (t, I), (50, L_), (50, L_), (92, A), (104, G), (60, E_)]
 
 
+SOLEIL_X = 222                                                          # sa place dans l'image, à l'horizontale
 POINT = (46, 73, 8)                                                     # le soleil, dans le repère du A
 
 
@@ -80,20 +81,59 @@ def masques():
     return [np.asarray(i.resize((L*E, H*E), Image.LANCZOS))/255. for i in (mot, soleil)]
 
 
+def fuseau(x0, x1, y, ep, sommet=.5, fleche=0., coupes=(), n=240):
+    """Un trait qui s'affine vers ses deux bouts. `sommet` : où il est le plus épais ; `fleche` : sa courbure, en pixels du jeu ;
+    `coupes` : cassures en biais, comme celles de l'anneau. Rend des polygones."""
+    q = np.linspace(0, 1, n)
+    k = np.where(q < sommet, q/sommet, (1-q)/(1-sommet))
+    e = ep/2*np.sin(k*math.pi/2)**1.25
+    xs, ys = x0+(x1-x0)*q, y+fleche*(2*q-1)**2
+    out, bornes = [], [-1, *coupes, 2]
+    for a, b in zip(bornes, bornes[1:]):
+        m = (q > a+.004) & (q < b-.004)
+        haut, bas = np.stack([xs+e*.5, ys-e], 1)[m], np.stack([xs-e*.5, ys+e], 1)[m]
+        out.append([tuple(p) for p in np.vstack([haut, bas[::-1]])])
+    return out
+
+
+# Le milieu optique du mot est le soleil du A.
+SOULIGNEMENTS = {
+    'fuseau': lambda: fuseau(147, 285, 161.2, 1.9, .55),
+    'reflet': lambda: fuseau(147, 285, 161.2, 1.9, .55),
+    'horizon': lambda: fuseau(147, 287, 160.2, 2.1, .52, 3.2),
+    'vagues': lambda: fuseau(148, 285, 160.6, 1.5, .55)+fuseau(163, 268, 163.2, 1.1, .6)+fuseau(184, 247, 165.5, .8, .55),
+    'brise': lambda: fuseau(147, 285, 161.4, 2.3, .55, 0, (.30, .345, .74)),
+}
+
+
 def flou(m, n):
     return np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(n)))/255.
 
 
-def poser(s):
-    """Peint le titre dans la scène `s` (voir immensite.py)."""
+def poser(s, sous=None):
+    """Peint le titre dans la scène `s` (voir immensite.py). `sous` : le trait qui le souligne."""
     rvb = lambda c: np.array([int(c[i:i+2], 16) for i in (1, 3, 5)], float)
     mot, soleil = masques()
+    trait = np.zeros_like(mot)
+    if sous:
+        z = 3*E
+        im = Image.new('L', (L*z, H*z))
+        for p in SOULIGNEMENTS[sous]():
+            ImageDraw.Draw(im).polygon([(x*z, y*z) for x, y in p], 255)
+        trait = np.asarray(im.resize((L*E, H*E), Image.LANCZOS))/255.
 
     def teindre(c, k):
         s.im += (c-s.im)*k[..., None]
     a, b = map(rvb, COULEUR)
-    teindre(rvb(AIR), np.clip(flou(mot, 4*E)*1.3, 0, 1)*.40)            # l'air s'allume un peu derrière le mot
+    teindre(rvb(AIR), np.clip(flou(np.maximum(mot, trait), 4*E)*1.3, 0, 1)*.40)            # l'air s'allume un peu derrière le mot
     pied = 1-.30*np.clip((s.y-(BAS-9))/9, 0, 1)                         # la brume mange le pied
     teindre(a+(b-a)*np.clip((s.y-HAUT)/(BAS-HAUT), 0, 1)[..., None], mot*pied)
     teindre(rvb(LUEUR), np.clip(flou(soleil, 2.2*E)*1.5, 0, .75))
     teindre(rvb(SOLEIL), soleil)
+    c = np.broadcast_to(rvb('#176f7e'), s.im.shape)
+    if sous == 'reflet':                                                # le soleil du A s'y reflète, comme sur l'eau
+        k = np.exp(-(np.abs(s.x-SOLEIL_X)/11)**1.5)
+        teindre(rvb(LUEUR), np.clip(flou(trait, 1.6*E)*1.6, 0, .7)*k)
+        c = c+(rvb(SOLEIL)-c)*k[..., None]
+        c = c+(rvb('#ffd9a0')-c)*(np.exp(-((s.x-SOLEIL_X)/4)**2)*.6)[..., None]
+    teindre(c, trait*.95)

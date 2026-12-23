@@ -355,11 +355,11 @@ def lointain(nom, sorte):
     return s
 
 
-def composer(nom, sorte='aureole', pose='H', avec_titre=True):
+def composer(nom, sorte='aureole', pose='H', avec_titre=True, sous=None):
     s = copy.deepcopy(lointain(nom, sorte))
     astre = SOLEILS[sorte]
     if avec_titre:                                                        # il flotte dans l'air, derrière l'immeuble penché
-        titre.poser(s)
+        titre.poser(s, sous)
     t = plan(); epave(t)
     s.poser(t, .17, 12, astre=astre)
     s.brume(136, 196, .5, 25)
@@ -381,4 +381,6 @@ def composer(nom, sorte='aureole', pose='H', avec_titre=True):
 if __name__ == '__main__':
     d = Path(sys.argv[1]); d.mkdir(exist_ok=True, parents=True)
     composer('aube').save(d/'menu.png')
+    for q in titre.SOULIGNEMENTS:
+        composer('aube', sous=q).save(d/f'trait-{q}.png')
     composer('aube', avec_titre=False).save(d/'fond.png')
