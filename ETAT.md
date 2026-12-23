@@ -41,8 +41,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Avis de Raph attendu
-  sur la taille, la lisibilité et le plaisir. Ensuite seulement, dessiner un ennemi accordé à l'univers.
+- **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
+  Raph veut d'abord le plan du monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). « S1LLAGE » est à l'essai dans le menu seulement ; l'onglet,
   les documents et la version PC disent encore « Sillage ». À trancher par Raph ; marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
@@ -54,12 +54,12 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Suite proposée
 
-Acceptée par Raph le 23 décembre 2026. But : 10 à 15 minutes contenant toute la boucle (village, ruine, vente, mort).
+Ordre corrigé par Raph le 23 décembre 2026 : **le plan du monde en gros d'abord**, le combat ensuite.
 
-1. Raph essaie le jeu sur son PC, avec une manette.
-2. Essai de combat au format 320 × 180, en blocs gris : prêt, à juger. Puis choix du thème des ennemis.
+1. Plan du monde en gros, avec Raph : zones, ordre, ce qu'on trouve dans chacune, chemins et raccourcis.
+2. Choisir dans ce plan le morceau de 10 à 15 minutes à construire en premier (à confirmer par Raph).
 3. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-4. La boucle en blocs gris : butin, marchand, argent, médecin, sauvegarde. Puis éditeur de niveaux et décor.
+4. Ce morceau en blocs gris : butin, marchand, argent, médecin, combat, sauvegarde. Puis éditeur de niveaux et décor.
 
 Détail dans `docs/feuille-de-route.md`.
 
