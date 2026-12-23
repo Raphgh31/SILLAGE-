@@ -175,7 +175,10 @@ def epave(t):
             t.boite(3, x0-l*c, y0-l*s+p, 1, l)
 
 
-def cadre(t):
+CABLES = (((40, 20), (101, -6), 13), ((28, 30), (74, 6), 15), ((70, 4), (150, -8), 9), ((252, -8), (326, 26), 8))
+
+
+def cadre(t, cables=True):
     """Le tout premier plan : noir, irrégulier, sans matière. Il fait entrer le regard."""
     r = np.random.default_rng(31)
     for x in range(-2, L+2):
@@ -202,7 +205,9 @@ def cadre(t):
     for x, h, p in ((14, 13, 3), (23, 8, -2), (292, 17, -5), (306, 25, 4), (276, 8, 3)):
         y = 139 if x < 60 else 170
         t.trait(3, [(x, y+4), (x+p, y-h)])
-    t.cable(3, (40, 20), (101, -6), 13); t.cable(3, (28, 30), (74, 6), 15); t.cable(3, (70, 4), (150, -8), 9); t.cable(3, (252, -8), (326, 26), 8)
+    if cables:
+        for c in CABLES:
+            t.cable(3, *c)
     t.boite(3, 80, 141, 53, 1)
     for x in (84, 92, 100):
         t.boite(3, x, 137, 1, 5)
@@ -249,9 +254,10 @@ def ecoute(t, x, y, R, angle, casse=0):
 SOLEILS = dict(voile=(212, 84), couronne=(206, 66), aureole=(208, 68), fracture=(208, 72), couchant=(208, 92), double=(208, 66))
 
 
-def soleil(s, sorte):
+def soleil(s, sorte, anime=False):
     """La lumière vient en couches : un cœur presque blanc, une chair dorée, une grande nappe, puis des rayons.
-    Le ciel se referme un peu loin d'elle : c'est cet écart qui la fait briller."""
+    Le ciel se referme un peu loin d'elle : c'est cet écart qui la fait briller.
+    `anime` : sans les nuages ni les rayons, que le jeu fait bouger."""
     A, D = rvb(s.a['astre']), rvb(s.a['halo'])
     B = np.array([255., 253, 246])
     cx, cy = SOLEILS[sorte]
@@ -294,10 +300,14 @@ def soleil(s, sorte):
     vu = np.convolve(np.r_[vu[-30:], vu, vu[:30]], g/g.sum(), 'valid')
     lame = np.interp((np.degrees(np.arctan2(s.y-cy, s.x-cx)) % 360)*2, np.arange(721), np.r_[vu, vu[0]])
     k = lame*np.clip((fin-R0+3)/8, 0, 1)*np.exp(-np.maximum(0, fin-R1)/62)*.62
+    if anime != 'rayons' and anime:
+        k = k*0
     s.im += (A-s.im)*k[..., None]
+    if anime == 'rayons':
+        return
     # Le soleil : cœur blanc, bord doré, quelques nuages fins en bas.
     m = q < coeur
-    nuage = (bruit(gx/34, gy/1.9, 21) > .25) & (gy > cy)
+    nuage = (bruit(gx/34, gy/1.9, 21) > .25) & (gy > cy) & (not anime)
     teindre(m, .97, B); teindre(m & (q > coeur-1.5), .5, A); teindre(m & nuage & (coeur > 12), .55, D)
     s.lumiere(cx, cy, coeur+16, .5, '#fffaf0')
     if sorte == 'couronne':
@@ -323,35 +333,50 @@ def soleil(s, sorte):
             teindre(np.abs(gx-cx-z*math.cos(w))+np.abs(gy-cy-z*math.sin(w))*1.5 < l, .8, pierre)
 
 
+# Les brumes : (haut, bas, force, graine). Le jeu les refait et les pousse au vent.
+BRUMES = dict(antennes=(114, 160, .5, 3), souffle=(98, 156, .5, 7), tours=(94, 160, .55, 11), colosse=(84, 142, .9, 15), sol=(122, 180, .62, 21), epave=(136, 196, .5, 25))
+
+
+def antennes(s, astre):
+    """Presque rien : les stations d'écoute, à peine un souffle plus sombres que l'air."""
+    t = plan(); ecoute(t, 246, 108, 7, 118); ecoute(t, 187, 107, 9, 62)
+    s.poser(t, .76, 14, (108, 126))
+    t = plan(); ecoute(t, 222, 103, 19, 122, 3)
+    s.poser(t, .62, 15, (106, 130), astre)
+
+
+def souffle(s, astre):
+    """Une cité, au loin."""
+    t = plan()
+    for a in ((134, 4, 70, 170, 41, .0, 1), (143, 2, 92, 170, 42, .03, 1), (262, 4, 66, 170, 43, -.02, 1), (271, 3, 84, 170, 44, 0, 1), (253, 2, 104, 170, 45, .16, 1)):
+        tour(t, *a)
+    s.poser(t, .80, fondu=(100, 140))
+
+
+def tours(s, astre):
+    """La même tour, deux fois plus grande."""
+    t = plan()
+    tour(t, 24, 10, 44, 180, 51); tour(t, 282, 9, 34, 180, 52, -.02); tour(t, 296, 5, 70, 180, 53, -.24)
+    s.poser(t, .66, fondu=(96, 138), astre=astre)
+
+
+def grande(s, astre):
+    """Celle que le cadre ne contient pas. La lumière déborde sur les masses."""
+    t = plan(); colosse(t)
+    s.poser(t, .52, 12, (92, 131), astre)
+    s.lumiere(*astre, 120, .20, s.a['halo'])
+
+
 @functools.lru_cache(2)
 def lointain(nom, sorte):
     """Tout ce qui est derrière le titre."""
     s = Scene(nom)
     soleil(s, sorte)
-    astre = SOLEILS[sorte]
-    # 1. Presque rien : les stations d'écoute et une cité, à peine un souffle plus sombres que l'air.
-    t = plan(); ecoute(t, 246, 108, 7, 118); ecoute(t, 187, 107, 9, 62)
-    s.poser(t, .76, 14, (108, 126))
-    t = plan(); ecoute(t, 222, 103, 19, 122, 3)
-    s.poser(t, .62, 15, (106, 130), astre)
-    s.brume(114, 160, .5, 3)
-    t = plan()
-    for a in ((134, 4, 70, 170, 41, .0, 1), (143, 2, 92, 170, 42, .03, 1), (262, 4, 66, 170, 43, -.02, 1), (271, 3, 84, 170, 44, 0, 1), (253, 2, 104, 170, 45, .16, 1)):
-        tour(t, *a)
-    s.poser(t, .80, fondu=(100, 140))
-    s.brume(98, 156, .5, 7)
-    # 2. La même tour, deux fois plus grande.
-    t = plan()
-    tour(t, 24, 10, 44, 180, 51); tour(t, 282, 9, 34, 180, 52, -.02); tour(t, 296, 5, 70, 180, 53, -.24)
-    s.poser(t, .66, fondu=(96, 138), astre=astre)
-    s.brume(94, 160, .55, 11)
-    # 3. Celle que le cadre ne contient pas.
-    t = plan(); colosse(t)
-    s.poser(t, .52, 12, (92, 131), astre)
-    s.lumiere(*astre, 120, .20, s.a['halo'])                             # la lumière déborde sur les masses
-    s.brume(84, 142, .9, 15)
+    for etage, brume in ((antennes, 'antennes'), (souffle, 'souffle'), (tours, 'tours'), (grande, 'colosse')):
+        etage(s, SOLEILS[sorte])
+        s.brume(*BRUMES[brume])
     s.feux.append((78, 64, 2.2, .8))
-    s.brume(122, 180, .62, 21)
+    s.brume(*BRUMES['sol'])
     return s
 
 
@@ -365,7 +390,7 @@ def composer(nom, sorte='aureole', pose='H', avec_titre=True, fond=None, devant=
         titre.poser(s)
     t = plan(); epave(t)
     s.poser(t, .17, 12, astre=astre)
-    s.brume(136, 196, .5, 25)
+    s.brume(*BRUMES['epave'])
     t = plan(); cadre(t)
     s.poser(t, .0, 0, astre=astre)
     # Neige : fine et pâle au loin, plus grosse devant.

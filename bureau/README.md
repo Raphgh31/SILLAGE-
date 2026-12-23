@@ -10,7 +10,7 @@ python bureau/assembler.py win32 Sillage-V15-Windows-x64
 
 Le dernier script télécharge Electron 45.8.2 x64 depuis sa publication officielle et vérifie son SHA-256 avant extraction. Pour réutiliser une copie locale, ajouter `--archive chemin/vers/electron.zip`. Conserver les licences du moteur et les crédits audio. Le script produit un dossier autonome, un ZIP contrôlé et son empreinte. Décompresser le ZIP intégralement avant d’exécuter Sillage.exe. Le programme utilise un profil utilisateur local et ne dépend ni de Node ni de Python sur le PC du joueur.
 
-Le jeu démarre sur le menu de la Vallée. Échap ou Start ouvre la pause. F11 ou Alt + Entrée bascule le plein écran. Les flèches changent la sélection et le paysage. Le bouton Quitter ferme l’application.
+Le jeu démarre sur le menu de la Vallée. Échap ou Start ouvre la pause. F11 ou Alt + Entrée bascule le plein écran. Les flèches font défiler les choix. Le bouton Quitter ferme l’application.
 
 ## Contrôle de développement sous Linux
 

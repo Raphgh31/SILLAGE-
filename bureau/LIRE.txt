@@ -6,7 +6,7 @@ Conserver les bibliothèques et le dossier resources à côté du programme.
 
 Échap ou Start              Pause et reprise
 Entrée ou bouton bas        Valider dans le menu
-Flèches gauche et droite    Changer le paysage du menu
+Flèches gauche et droite    Faire défiler les choix du menu
 Flèches gauche et droite    Courir
 Espace                      Sauter
 I                           Dash

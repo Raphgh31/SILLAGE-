@@ -130,6 +130,16 @@ git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
 - Tours : grandes dalles d'un seul ton, machines seulement dans les failles, brides et consoles aux extrémités.
 - Repeindre : `python vallee/menu320.py` depuis `work/`, puis `python reconstruire.py`. Contrôle : `checkaccueil.py`.
 
+## Menu « aube » (remplace le Lagon et les deux autres paysages)
+
+- `immensite.py`, `voyageuse.py`, `titre.py` : l'image fixe. `calques.py` la découpe en plans dans `aube/`, `police.py` fabrique `aube/fil.ttf`.
+- `work/aube.js` anime entre ces plans : brumes, trois vols d'oiseaux et une ronde autour de la tour, neige, cape, cheveux, câbles,
+  lanterne, nuages du soleil, balises, fenêtres, miettes de roche. Un seul vent (`rafale`, `souffle`). Le décor lui-même ne bouge pas.
+- `work/accueil.js` : un mot à la fois entre deux losanges. Haut et bas changent une valeur ; valider prend le volume en main.
+- Décor peint en 1920 × 1080, ou 960 × 540 sur petit écran et sur machine lente (plus de 30 ms par image).
+- Repeindre, depuis `work/vallee` : `python police.py && python calques.py`, puis `python reconstruire.py` à la racine. Contrôle : `checkaccueil.py`.
+- `lagon.js`, `menu320.py` et `menu320/` ne sont plus dans le jeu ; gardés jusqu'à l'accord de Raph.
+
 ## Lancer, reconstruire, contrôler
 
 ```

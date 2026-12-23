@@ -5061,347 +5061,343 @@ function loop(now){
  }
  requestAnimationFrame(loop)
 }
-// Le Lagon du menu, au gros pixel du jeu (320 × 180). Les couches fixes viennent de
-// vallee/menu320.py et portent des numéros de couleur : la palette reste celle du jeu, de nuit.
-// Seules la brume et les lueurs sont douces et transparentes, à la demande de Raph.
-function lagonHiver(c){
- const L=320,H=180,T=VDATA.menu.teintes,{floor,round,abs,sin,max,min}=Math
- const toile=document.createElement('canvas');toile.width=L;toile.height=H
- const k=toile.getContext('2d',{willReadFrequently:true})
- const couches=Object.fromEntries(VDATA.menu.couches.map(n=>{
-  k.clearRect(0,0,L,H);k.drawImage(vImages['m:'+n],0,0)
-  const d=k.getImageData(0,0,L,H).data,a=new Uint8Array(L*H).fill(255)
-  for(let i=0;i<a.length;i++)if(d[i*4+3])a[i]=round(d[i*4]/8)
-  return [n,a]
+// Le décor du menu : les plans peints par vallee/calques.py, et tout ce qui vit entre eux.
+// Un seul vent (de droite à gauche, avec des rafales lentes) pousse la cape, la neige, les brumes et les câbles.
+// Unités : pixels du jeu (320 × 180). Les formes gardent leur gros pixel, mais glissent au pixel de l'écran : rien ne saute.
+function aubeMenu(canvas,etroit){
+ const A=VDATA.aube,L=320,H=180,k=etroit?3:6,{sin,cos,floor,round,max,min,PI}=Math
+ canvas.width=L*k;canvas.height=H*k
+ const c=canvas.getContext('2d',{alpha:false})
+ const toile=(w,h)=>{const t=document.createElement('canvas');t.width=w;t.height=h;return [t,t.getContext('2d')]}
+ const doux=q=>(q=min(1,max(0,q)),q*q*(3-2*q))
+ const rafale=t=>.5+.3*sin(t*.23)+.2*sin(t*.57+1.3)
+ const souffle=t=>.5*t-1.3*cos(t*.23)-.35*cos(t*.57+1.3)                // chemin parcouru par le vent : jamais d'à-coup
+ const plans=Object.fromEntries(Object.entries(A.calques).map(([n,[x,y]])=>{
+  const im=vImages['a:'+n],[t,g]=toile(round(im.naturalWidth*k/6),round(im.naturalHeight*k/6))
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,t.width,t.height)
+  return [n,()=>c.drawImage(t,x*k,y*k)]
  }))
- // Fente éclairée du signe ouest : cherchée dans la peinture, jamais recopiée à la main.
- const SIGNE=(()=>{const a=couches.tours,ys=[];let x0=0
-  for(let y=0;y<H/2;y++)for(let x=0;x<60;x++)if(a[y*L+x]===11){x0=x;ys.push(y)}
-  return [x0,ys[0],ys.length]})()
- // La brume, elle, n'a pas de pixels : une densité continue, calculée en petit puis
- // étirée en douceur. Chaque voile est transparent ; c'est leur somme qui cache le sol.
- const PAS=2,BL=L/PAS,BH=H/PAS,TOUR=256,rideau=document.createElement('canvas')
- rideau.width=BL;rideau.height=BH
- const v=rideau.getContext('2d'),densite=v.createImageData(BL,BH)
- // Volutes périodiques en x, étirées par le vent : trois tailles superposées.
- function volutes(g){
+ const px=(x,y,w=1,h=1)=>c.fillRect(round(x*k),round(y*k),w*k,h*k)
+ function lueur(x,y,r,couleur,force){
+  if(force<=.004)return
+  const g=c.createRadialGradient(x*k,y*k,0,x*k,y*k,r*k)
+  for(let i=0;i<=5;i++)g.addColorStop(i/5,couleur+round(255*min(1,force)*(1-doux(i/5))).toString(16).padStart(2,'0'))
+  c.fillStyle=g;c.fillRect((x-r)*k,(y-r)*k,2*r*k,2*r*k)
+ }
+ // Bruit doux, périodique en x : `tour` cases de large.
+ function bruit(tour,haut,tailles,g){
   let s=g*7919+17
-  const h=()=>(s=Math.imul(s,1103515245)+12345>>>0)/4294967296
-  const o=new Float32Array(TOUR*BH),f=q=>q*q*(3-2*q)
-  for(const [px,py,poids] of [[64,20,.5],[32,10,.3],[16,5,.2]]){
-   const n=TOUR/px,t=Float32Array.from({length:n*(floor(BH/py)+2)},h)
-   for(let y=0;y<BH;y++)for(let x=0;x<TOUR;x++){
-    const i=floor(x/px),j=floor(y/py),a=f(x/px-i),b=f(y/py-j),z=(q,r)=>t[r*n+q%n]
-    o[y*TOUR+x]+=poids*((z(i,j)*(1-a)+z(i+1,j)*a)*(1-b)+(z(i,j+1)*(1-a)+z(i+1,j+1)*a)*b)
+  const h=()=>(s=Math.imul(s,1103515245)+12345>>>0)/2147483648-1
+  const o=new Float32Array(tour*haut),f=q=>q*q*(3-2*q)
+  for(const [lx,ly,poids] of tailles){
+   const n=tour/lx,t=Float32Array.from({length:n*(floor(haut/ly)+2)},h)
+   for(let y=0;y<haut;y++)for(let x=0;x<tour;x++){
+    const i=floor(x/lx),j=floor(y/ly),a=f(x/lx-i),b=f(y/ly-j),z=(q,r)=>t[r*n+q%n]
+    o[y*tour+x]+=poids*((z(i,j)*(1-a)+z(i+1,j)*a)*(1-b)+(z(i,j+1)*(1-a)+z(i+1,j+1)*a)*b)
    }
   }
   return o
  }
- const vagues=[volutes(3),volutes(11)]
- function lire(o,x,y){
-  // Entre deux points : la dérive reste continue, sans à-coup.
-  const i=floor(x),k=x-i,q=y*TOUR
-  return o[q+((i%TOUR)+TOUR)%TOUR]*(1-k)+o[q+(((i+1)%TOUR)+TOUR)%TOUR]*k
- }
- // cotes et centre : hauteur où le voile commence. fondu : pixels pour atteindre sa densité.
- function voile(t,{cotes,centre,fondu,force,vent,teinte}){
-  const d=densite.data
-  for(let y=0,i=0;y<BH;y++)for(let x=0;x<BL;x++,i+=4){
-   const haut=centre+(cotes-centre)*abs((x*PAS-160)/160)**1.2
-   let q=(y*PAS-haut)/fondu+.55
-   if(q<=0){d[i+3]=0;continue}
-   const n=.6*lire(vagues[0],x+t*vent,y)+.4*lire(vagues[1],x*1.3-t*vent*.7+40,y)
-   q=min(1,max(0,q-1.1*(.75-n)));q=q*q*(3-2*q)
-   d[i]=teinte[0];d[i+1]=teinte[1];d[i+2]=teinte[2]
-   d[i+3]=255*force*q*min(1,.5+max(0,n-.3)*1.6)
+
+ // Brumes : transparentes et lisses, une case pour deux pixels, étirée en douceur.
+ const TOUR=320,VENT={antennes:.7,souffle:-.5,tours:1.2,colosse:1.7,sol:2.6,epave:4.2}
+ const brumes=Object.fromEntries(Object.entries(A.brumes).map(([nom,[haut,bas,force,g]])=>{
+  const y0=floor(haut-.3*(bas-haut)),h=Math.ceil((H-y0)/2)+3,w=TOUR+L/2+2,[t,q]=toile(w,h)
+  const n=bruit(TOUR,h,[[40,8,.32],[16,4,.22],[8,2,.12]],g),d=q.createImageData(w,h)
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+   d.data[i]=230;d.data[i+1]=205;d.data[i+2]=187
+   d.data[i+3]=255*force*doux((y0+y*2-haut)/(bas-haut)-.6*(.2-n[y*TOUR+x%TOUR]))
   }
-  v.putImageData(densite,0,0)
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
-  c.drawImage(rideau,0,0,960,540)
-  c.imageSmoothingEnabled=false
+  q.putImageData(d,0,0)
+  return [nom,temps=>{
+   const x=(((souffle(temps)*2*VENT[nom])%640)+640)%640
+   c.imageSmoothingEnabled=true
+   c.drawImage(t,-x*k,(y0+.9*sin(temps*.17+g)-.9)*k,w*2*k,h*2*k)
+   c.imageSmoothingEnabled=false
+  }]
+ }))
+
+ // Soleil : les nuages fins passent devant lui, coupés au rond de pixels.
+ const [ax,ay]=A.astre,R=33,NU=544,[bandes,nb]=toile(NU+R*2+2,R)
+ {
+  const n=bruit(NU,R,[[34,1,1]],23)
+  nb.fillStyle='#ffe3bd'
+  for(let y=1;y<R;y++)for(let x=0;x<bandes.width;x++)if(n[y*NU+x%NU]> .5)nb.fillRect(x,y,1,1)
  }
- const CLAIR=[176,205,224],BLEU=[128,164,194],NUIT=[44,72,104]
- const voiles=[
-  {cotes:88,centre:126,fondu:46,force:.55,vent:1.1,teinte:BLEU},
-  {cotes:100,centre:132,fondu:42,force:.86,vent:-1.5,teinte:BLEU},
-  {cotes:118,centre:136,fondu:30,force:.72,vent:2.1,teinte:CLAIR},
-  {cotes:130,centre:143,fondu:30,force:.66,vent:-2.6,teinte:CLAIR},
-  {cotes:138,centre:149,fondu:30,force:.74,vent:3.2,teinte:BLEU},
-  {cotes:160,centre:158,fondu:36,force:.8,vent:-3.8,teinte:NUIT}]
- function lueur(x,y,r,force){
-  const g=c.createRadialGradient(x*3,y*3,0,x*3,y*3,r*3)
-  for(const [p,a] of [[0,.75],[.18,.42],[.45,.15],[1,0]])g.addColorStop(p,`rgba(255,172,88,${a*force})`)
-  c.globalCompositeOperation='screen';c.fillStyle=g
-  c.fillRect((x-r)*3,(y-r)*3,r*6,r*6)
-  c.globalCompositeOperation='source-over'
+ const [rond,rg]=toile(R*2*k,R*k),[disque,dg]=toile(R*2,R)
+ for(let y=0;y<R;y++)for(let x=0;x<R*2;x++)if(Math.hypot(x-R,y)<R-1)dg.fillRect(x,y,1,1)
+ rg.imageSmoothingEnabled=false
+ function nuages(t){
+  rg.globalCompositeOperation='copy'
+  rg.drawImage(bandes,-round(((t*.55)%NU)*k),0,bandes.width*k,R*k)
+  rg.globalCompositeOperation='destination-in'
+  rg.drawImage(disque,0,0,R*2*k,R*k)
+  c.globalAlpha=.72;c.drawImage(rond,(ax-R)*k,ay*k);c.globalAlpha=1
  }
- // Les couches peintes gardent leurs pixels francs.
- const [fond,tours,...rangs]=VDATA.menu.couches.map(n=>{
-  const o=document.createElement('canvas');o.width=L;o.height=H
-  const g=o.getContext('2d'),im=g.createImageData(L,H)
-  const rang=VDATA.menu.rangs[Number(n.slice(4))]
-  couches[n].forEach((q,i)=>{
-   if(q===255)return
-   // Le pied des lanternes se dissout dans la brume au lieu de s'arrêter net.
-   let opaque=1
-   if(n.startsWith('rang')){
-    const x=abs(i%L-160),[,pied,h]=rang.reduce((a,b)=>abs(b[0]-x)<abs(a[0]-x)?b:a)
-    opaque=min(1,max(0,(pied-1-floor(i/L))/(h*.52)))
-   }
-   im.data.set([...T[q],255*opaque],i*4)
-  })
-  g.putImageData(im,0,0)
-  return o
- })
- const poser=o=>c.drawImage(o,0,0,960,540)
- return t=>{
-  c.imageSmoothingEnabled=false
-  poser(fond);voile(t,voiles[0])
-  poser(tours)
-  // Le signe de la tour ouest répond encore, par intermittence.
-  c.globalAlpha=.5+.5*sin(t*.68)
-  c.fillStyle='#527190';c.fillRect(SIGNE[0]*3,SIGNE[1]*3,3,SIGNE[2]*3)
+
+ // Oiseaux : trois tailles pour trois distances. Quelques battements, puis ils planent.
+ const AILES={
+  1:['#.#/.#.','###/...','.#./#.#','###/...','#.#/.#.'],
+  2:['#...#/.#.#./..#..','##.##/..#../.....','..#../.#.#./#...#','##.##/..#../.....','##.##/..#../.....'],
+  3:['.#.....#./..#...#../...###...','','...###.../..#...#../.#.....#.','........./####.####/...###...']
+ }
+ AILES[3][1]=AILES[3][4]=AILES[3][3]
+ const formes=Object.fromEntries(Object.entries(AILES).map(([n,f])=>[n,f.map(s=>s.split('/').flatMap((l,y)=>[...l].flatMap((q,x)=>q==='#'?[[x-(l.length>>1),y]]:[])))]))
+ function oiseau(t,x,y,taille,g){
+  if(x<-12||x>L+12)return
+  const cycle=(t+g*3.7)%(5+g%3),bat=cycle<2.6
+  for(const [i,j] of formes[taille][bat?floor(cycle*(taille===3?6:8))%4:4])px(x+i,y+j)
+ }
+ function volee(t,{n,duree,pause,depart,y,pente,sens,taille,ecart,couleur}){
+  const q=((t+depart)%(duree+pause))/duree
+  if(q>1)return
+  const large=n*ecart,x=sens>0?-10+q*(L+large+20):L+10-q*(L+large+20)
+  c.fillStyle=couleur
+  for(let i=0;i<n;i++){
+   const r=i+1>>1,cote=i%2?1:-.55                                       // un V inégal, comme un vrai vol
+   oiseau(t,x-sens*r*ecart+1.2*sin(t*.4+i*2),y+pente*q+r*cote*ecart*.42+1.1*sin(t*.55+i*1.7),taille,i)
+  }
+ }
+ // Ceux-là tournent autour de la grande tour : devant, puis derrière.
+ function ronde(t,devant){
+  for(let i=0;i<5;i++){
+   const a=t*.15+i*.38+.2*sin(t*.11+i),z=sin(a)
+   if(z>0!==devant)continue
+   c.fillStyle=devant?'#3d3f50c4':'#77778799'
+   oiseau(t,92+(44+i*2.5)*cos(a),48+i*2.4+6*z+1.5*sin(t*.3+i),1,i)
+  }
+ }
+
+ // Neige : trois profondeurs, le même vent.
+ let graine=77
+ const hasard=()=>(graine=Math.imul(graine,1664525)+1013904223>>>0)/4294967296
+ const flocons=[[70,.34,2.1,3.2],[52,.6,3.6,6],[30,.9,5.6,10]].map(([n,a,vy,vx])=>({a,vy,vx,f:Array.from({length:n},()=>[hasard()*330,hasard()*190,hasard()*6.3,.8+hasard()*.4])}))
+ function neige(t,i){
+  const {a,vy,vx,f}=flocons[i],s=souffle(t)*vx
+  c.fillStyle='#ffffff';c.globalAlpha=a
+  for(const [x,y,g,v] of f)px((((x-s*v+1.6*sin(t*.7+g))%330)+330)%330-5,(y+t*vy*v)%190-5)
   c.globalAlpha=1
-  voile(t,voiles[1])
-  VDATA.menu.rangs.forEach((rang,i)=>{
-   poser(rangs[i]);voile(t,voiles[2+i])
-   // La lumière traverse le voile : elle se pose par-dessus, large et douce.
-   for(const [dx,y,h] of rang)for(const s of [-1,1])
-    lueur(160+s*dx,y-h*.8,9+h*.85,.8+.09*sin(t*1.7+dx*s)+.05*sin(t*4.3+dx))
+ }
+
+ // La voyageuse : le corps ne bouge pas. Une onde court dans la cape et les cheveux, colonne par colonne.
+ const corps=A.voyageuse.flatMap((l,y)=>[...l].flatMap((q,x)=>q==='.'?[]:[{x,y,c:A.couleurs[q],cape:y>9&&x<18&&'DE'.includes(q),tif:y<9&&x<17&&'AH'.includes(q)}]))
+ function voyageuse(t){
+  const v=rafale(t)
+  for(const p of corps){
+   let dy=0
+   if(p.cape){const a=(18-p.x)/17;dy=a*(.9+1.5*v)*sin((18-p.x)*.4-t*3.1)-a*(v-.5)*3}
+   if(p.tif){const a=(17-p.x)/8;dy=a*(.4+.7*v)*sin((17-p.x)*.55-t*3.7+1)}
+   c.fillStyle=p.c
+   px(105+p.x,113+p.y+round(dy))
+  }
+ }
+ function cables(t){
+  c.fillStyle='#0d1020'
+  A.cables.forEach(([a,b,creux],i)=>{
+   const s=creux+(.4+rafale(t))*.9*sin(t*.8+i*1.9),n=round(2.2*Math.hypot(b[0]-a[0],b[1]-a[1]))
+   for(let j=0;j<=n;j++){const q=j/n;px(round(a[0]+(b[0]-a[0])*q),round(a[1]+(b[1]-a[1])*q+4*s*q*(1-q)))}
   })
-  voile(t,voiles[5])
-  for(let i=0;i<130;i++){
-   const q=i%3,x=floor((i*127+t*(4+q*3)+3*sin(t*.8+i))%(L+4)),y=floor((i*i*31+t*(5+q*4))%(H+4))
-   if(abs(x-160)<66&&y<172&&y>30)continue
-   c.globalAlpha=[.35,.6,.9][q];c.fillStyle='#e8f4fb';c.fillRect(x*3,y*3,3,3)
+ }
+
+ // Signaux : quelques balises oubliées répondent encore, chacune à son rythme.
+ const BALISES=[[270,29,6.5,0,'#ffb161'],[210,83,9,2.5,'#ffb161'],[133,64,11,6,'#e8f4ff'],[259,62,8,4.4,'#ffb161']]
+ function balises(t){
+  for(const [x,y,periode,g,couleur] of BALISES){
+   const q=(t+g)%periode,f=q<1.6?sin(q/1.6*PI)**2:0
+   if(!f)continue
+   lueur(x+.5,y+.5,5,couleur,f*.6)
+   c.globalAlpha=f;c.fillStyle='#fff0c4';px(x,y);c.globalAlpha=1
   }
-  c.globalAlpha=1
  }
-}
-// Le titre est un tableau indépendant du monde simulé. Le fond est composé une
-// fois par variante, à partir des mêmes plans que la traversée.
-function paysageTitre(canvas,scene){
- const fond=document.createElement('canvas'),w=960,h=540
- fond.width=canvas.width=w;fond.height=canvas.height=h
- const m=fond.getContext('2d'),c=canvas.getContext('2d')
- m.imageSmoothingEnabled=c.imageSmoothingEnabled=false
- const arche=scene===2,lagon=scene===1
- function voile(ctx,grad,tons){
-  tons.forEach(([pos,color])=>grad.addColorStop(pos,color))
-  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)
+ const FENETRES=[[74,60],[77,60],[80,60],[80,64],[108,96],[111,96]]
+ function fenetres(t){
+  lueur(78.5,64.5,3.2,'#ffb161',.6+.08*sin(t*2.3)+.05*sin(t*5.1))
+  c.fillStyle='#fff0c4';c.globalAlpha=.8;px(78,64);c.globalAlpha=1
+  FENETRES.forEach(([x,y],i)=>{
+   const f=doux((sin(t*.09+i*2.4)-.45)*5)*.75
+   if(!f)return
+   lueur(x+.5,y+1,2.6,'#ffb161',f*.5)
+   c.globalAlpha=f;c.fillStyle='#ffdf9f';px(x,y,1,2);c.globalAlpha=1
+  })
  }
- function astre(ctx,x,y,r,color){
-  voile(ctx,ctx.createRadialGradient(x,y,0,x,y,r),[[0,color],[1,color.slice(0,7)+'00']])
- }
- function plan(n,x,y,k=1,opacity=1){
-  const p=VDATA.plans[n]
-  m.globalAlpha=opacity
-  m.drawImage(vImages[n],Math.round(x+p.u*k),Math.round(y+p.v*k),Math.round(p.w*k),Math.round(p.h*k))
-  m.globalAlpha=1
- }
- function trait(points,color,ep=1){
-  m.strokeStyle=color;m.lineWidth=ep;m.beginPath()
-  for(const [x,y] of points)m.lineTo(x,y)
-  m.stroke()
- }
- if(lagon)return lagonHiver(c)
- const sx=arche?261:715,sy=171
- voile(m,m.createLinearGradient(0,0,0,465),arche?
-  [[0,'#1b243e'],[.32,'#995461'],[.65,'#ef995c'],[1,'#302138']]:
-  [[0,'#061325'],[.42,'#355b80'],[.78,'#9cc8d8'],[1,'#233751']])
- astre(m,sx,sy,305,arche?'#ffcd83':'#8accff98')
- for(let i=1;i<200;i++){
-  m.fillStyle=i%9?'#e1f4ff66':'#ffffff'
-  m.fillRect((i*i*31+41*i)%960,(i*1837)%235,1,1)
- }
- m.fillStyle=arche?'#ffe9b7':'#d7f6ff'
- m.beginPath();m.arc(sx,sy,60,0,Math.PI*2);m.fill()
- plan('loin',220,417,1.3,.49)
- plan('chaine',-94,443,1.2,.64)
- if(arche)plan('vestiges',-137,526,1.55)
- else plan('vestiges',-692,558,1.51)
- m.globalCompositeOperation='multiply'
- voile(m,m.createLinearGradient(0,0,0,435),[[0,arche?'#ffbf95':'#bfdcff'],[.78,arche?'#bd6666':'#6987ad'],[1,'#314361']])
- m.globalCompositeOperation='source-over'
- astre(m,sx,sy,218,arche?'#ffb05b99':'#c5edff60')
- {
-  // Surplomb au premier plan, taillé dans la falaise à l'arbre.
-  m.save()
-  if(!arche){m.translate(960,0);m.scale(-1,1)}
-  m.beginPath();m.rect(0,140,357,400);m.clip()
-  for(const n of ['jeu','avant'])plan(n,345-1566*1.65,413+216*1.65,1.65)
-  m.restore()
- }
- // Les câbles ferment le haut de l'image, loin de la typographie.
- {
-  m.save()
-  if(arche){m.translate(960,0);m.scale(-1,1)}
-  for(const [dy,ep] of [[0,2],[13,1],[-28,4]]){
-   const pts=[]
-   for(let i=0;i<400;i++){
-    const y=49+dy-.00193*(i-226)**2
-    pts.push([560+i,y])
-    if(ep===2&&[162,266,326].includes(i)){
-     const x=560+i
-     trait([[x,y],[x,y+23]],'#0b1528',2)
-     trait([[x,y+21],[x,y+40]],'#101a2d',6)
-     trait([[x,y+24],[x,y+35]],'#d48451',1)
-    }
-   }
-   trait(pts,'#0e1a2e',ep)
+ const LAMPE=53
+ function lanterne(t){
+  const v=1+.07*sin(t*3.1)+.05*sin(t*7.3+1)-.06*rafale(t)
+  c.save();c.beginPath();c.rect(0,144*k,133*k,40*k);c.clip()           // elle éclaire la pierre, sous elle
+  c.translate(LAMPE*k,143*k);c.scale(2.4,1)
+  const g=c.createRadialGradient(0,0,0,0,0,19*k)
+  for(let i=0;i<=5;i++)g.addColorStop(i/5,'#a8582c'+round(255*.42*v*(1-doux(i/5))).toString(16).padStart(2,'0'))
+  c.fillStyle=g;c.fillRect(-30*k,0,60*k,40*k);c.restore()
+  c.fillStyle='#0b1322';px(LAMPE,128,1,15)
+  lueur(LAMPE+.5,127.5,9.5,'#ffb161',.78*v)
+  c.fillStyle='#fff0c4';px(LAMPE,127)
+  for(let i=0;i<3;i++){                                                 // une étincelle s'échappe, de temps en temps
+   const q=((t+i*3.4)%10.2)/2.4
+   if(q>1)continue
+   c.globalAlpha=(1-q)*.9;c.fillStyle='#ffb161'
+   px(LAMPE-q*(5+9*rafale(t-q*2.4))+1.5*sin(q*7+i),126-q*15);c.globalAlpha=1
   }
-  m.restore()
  }
- const ombre=m.createLinearGradient(arche?960:0,0,arche?0:960,0)
- voile(m,ombre,[[0,'#060f20fa'],[.26,'#09162cf7'],[.47,'#0b1930ca'],[.72,'#0c203117'],[1,'#05122933']])
- voile(m,m.createLinearGradient(0,375,0,540),[[0,'#030c1d00'],[1,'#020a18ed']])
- {
-  m.save();m.beginPath();m.rect(0,415,960,125);m.clip()
-  plan('lisiere',arche?-25:903,558,1);m.restore()
- }
- return t=>{
-  c.drawImage(fond,0,0)
-  if(arche){
-   astre(c,263,104,52,'#ffb85455')
-   c.fillStyle='#ffdc96';c.fillRect(261,76,6,40)
-   astre(c,263,176,68,'#ffe19f55')
-  }else{
-   astre(c,614,271,52,'#ffb35a45')
-   astre(c,614,271,12,'#ffdc9999')
+ // Des miettes de roche tombent encore dans le vide.
+ const MIETTES=[[120,157,13,1],[139,146,17,6],[91,24,19,11],[101,166,23,15]]
+ function miettes(t){
+  c.fillStyle='#0d1020'
+  for(const [x,y,periode,g] of MIETTES){
+   const q=(t+g)%periode
+   if(q<2.2)px(x,y+34*q*q),q>.25&&px(x+2,y-3+34*(q-.25)**2)
   }
+ }
+
+ // titre : 0 caché, 1 présent.
+ return (t,titre=1)=>{
+  c.globalAlpha=1;c.imageSmoothingEnabled=false
+  plans.ciel()
+  c.globalAlpha=.8+.2*sin(t*.31);plans.rayons();c.globalAlpha=1
+  nuages(t)
+  lueur(ax,ay,78,'#fff3d8',.13*(.5+.5*sin(t*.42)))
   {
-   const x=arche?256:704
-   c.save();c.translate(x,414);c.scale(arche?1:-1,1)
-   const poses=meta.clips.repos
-   c.drawImage(tintedCell(poses[Math.floor(t*1000/meta.idle_ms)%poses.length],false),-132,-188+Math.round(3*Math.sin(t*2)),320,224)
-   c.restore()
-   const feu=arche?306:654
-   astre(c,feu,324,44,'#ff7b32a1')
-   c.fillStyle='#ffcb73';c.fillRect(feu-3,321,7,7)
-   c.fillStyle='#fff4c2';c.fillRect(feu-1,322,3,4)
-   for(let i=0;i<49;i++){
-    c.fillStyle=i%12<8?'#a53224':'#df5034'
-    c.fillRect(feu+(arche?i:-i),339+Math.round(i*.11*Math.sin(t*5-i*.17)),1,10-Math.floor(i/6))
-   }
+   const q=(t+9)%19/6                                                   // une lumière fait le tour de l'anneau
+   if(q<1){const a=(146+252*q)*PI/180;lueur(ax+.5+41.5*cos(a),ay+.5+41.5*sin(a),7,'#fffaf0',.8*sin(q*PI))}
   }
-  for(let i=1;i<310;i++){
-   const k=i%4
-   c.globalAlpha=.23+.13*k+.12*Math.sin(i+t*2)
-   c.fillStyle=arche?'#ffeac9':'#fff'
-   c.fillRect(Math.floor((i*97+t*(5+k*4)+7*Math.sin(t+i))%970),Math.floor((i*i*187+t*(12+k*7))%548),k===3?2:1,k===3?2:1)
+  plans.antennes();brumes.antennes(t)
+  plans.souffle();brumes.souffle(t)
+  volee(t,{n:11,duree:58,pause:9,depart:5,y:52,pente:-16,sens:1,taille:1,ecart:6,couleur:'#5f5564d0'})
+  plans.tours();brumes.tours(t)
+  neige(t,0);ronde(t,false)
+  plans.colosse()
+  brumes.colosse(t);fenetres(t);balises(t);ronde(t,true)
+  volee(t,{n:5,duree:34,pause:21,depart:40,y:30,pente:14,sens:-1,taille:2,ecart:11,couleur:'#454555d0'})
+  brumes.sol(t)
+  if(titre>0){
+   c.globalAlpha=titre;plans.titre();c.globalAlpha=1
+   const f=(.5+.5*sin(t*.9))*titre                                      // le soleil du A respire, son reflet aussi
+   lueur(222.2,150,8,'#ffb161',.30*f)
+   c.save();c.translate(222*k,161.2*k);c.scale(3.2,1);c.translate(-222*k,-161.2*k);lueur(222,161.2,4.5,'#ffc98a',.45*f);c.restore()
   }
-  c.globalAlpha=1
+  neige(t,1)
+  volee(t,{n:2,duree:15,pause:49,depart:30,y:104,pente:-46,sens:1,taille:3,ecart:17,couleur:'#262839'})
+  plans.epave();brumes.epave(t);miettes(t)
+  cables(t);plans.cadre()
+  lanterne(t);voyageuse(t);neige(t,2)
  }
 }
-
-// Lettrage dessiné pour le jeu. La clef en cuivre traverse le A.
-const vTitreLogo=`<svg viewBox="0 0 480 130" role="img" aria-label="Sillage">
-<g fill="currentColor" stroke="none">
-<path d="M53 30Q44 19 29 20C4 21 3 48 24 60L39 69C61 82 48 104 31 102Q10 101 7 82L5 82L6 102Q18 108 31 107C61 107 70 76 46 61L26 49C8 37 19 24 31 24Q49 24 52 41H54V20Z"/>
-<path id="i" d="M76 22H108V24L97 26V101L108 103V105H76V103L86 101V26L76 24Z"/>
-<path id="l" d="M124 22H156V24L145 26V100H169Q180 99 185 84H187L183 105H124V103L134 101V26L124 24Z"/>
-<path d="M193 22H225V24L214 26V100H238Q247 99 251 90L279 20L312 101L321 103V105H287V103L299 101L289 75H263L253 101L263 103V105H193V103L203 101V26L193 24ZM265 70H287L276 42Z" fill-rule="evenodd"/>
-<path d="M393 30Q379 20 362 20C300 20 302 108 363 107Q380 107 395 99V74L403 71V69H371V71L384 74V98C321 126 316 21 363 24Q389 24 393 44H395V20Z"/>
-<path d="M416 22H472L473 39H471L465 27H437V59H458L462 49H464V74H462L458 64H437V100H465L474 85H476L472 105H416V103L426 101V26L416 24Z"/>
-</g><g stroke="#ffca86" stroke-width="1" fill="none">
-<path d="M279 2L282 10L279 18L276 10Z M265 115H293 M279 110V127"/>
-<path d="M0 115H255M303 115H480" opacity=".58"/></g></svg>`
-
+// Le menu : un seul choix à la fois, en grand dans la roche, entre deux losanges. Le décor est dans aube.js.
 let vAccueil=null
 function accueilInit(){
  if(!VALLEE||['jeu','capture','volumes'].some(k=>VQ.has(k)))return
  document.title='Sillage • La ligne muette'
  const css=document.createElement('style')
+ // --u : un pixel du décor. --m : la même unité pour le menu, plus grande sur un téléphone tenu droit.
  css.textContent=`
+ @font-face{font-family:Fil;src:url(${VDATA.aube.police})}
  body.titreOuvert :is(header,footer,#touch,#vueLabel){visibility:hidden!important}
- #titreJeu{position:fixed;inset:0;background:#081323;z-index:20;overflow:hidden;color:#f8f2e5;
-  --u:min(1vw,1.7778dvh);font-family:Georgia,'Times New Roman',serif}
+ #titreJeu{position:fixed;inset:0;background:#0d1020;z-index:20;overflow:hidden;color:#ffe9bd;touch-action:none;user-select:none;-webkit-user-select:none;
+  --u:min(100vw / 320,100dvh / 180);--m:var(--u);font-family:Fil,system-ui,sans-serif}
  #titreJeu[hidden]{display:none}
- #titreJeu canvas{position:absolute;width:100%;height:100%;object-fit:cover}
- #titreJeu[data-scene="1"] .choix{filter:drop-shadow(0 1px 3px #020d20)}
- #titreJeu[data-scene="1"] .serie{color:#eaf4ff;text-shadow:0 1px 4px #081529}
- #titreJeu .centre{position:absolute;left:26%;top:48%;transform:translate(-50%,-50%);width:calc(40 * var(--u));text-align:center}
- #titreJeu[data-scene="1"] .centre{left:50%;top:47%}
- #titreJeu[data-scene="2"] .centre{left:74%}
- #titreJeu svg{width:100%;height:auto;filter:drop-shadow(0 3px 8px #081124aa)}
- #titreJeu h1{margin:0;font:inherit;line-height:0}
- #titreJeu h2{color:#f7ce97;letter-spacing:.31em;text-transform:uppercase;font:500 calc(1.13 * var(--u)) system-ui;letter-spacing:.38em;margin:calc(1.3 * var(--u)) 0 calc(4.2 * var(--u))}
- #titreJeu button{box-shadow:none;background:none;border:0;border-radius:0;color:#d4dfeb;position:relative;
-  font:normal calc(2.12 * var(--u)) Georgia,serif;height:calc(4.3 * var(--u));letter-spacing:.06em;outline:none}
- #titreJeu h2:before,#titreJeu h2:after{content:'';display:inline-block;width:10%;height:1px;background:linear-gradient(90deg,transparent,#dfb776);vertical-align:middle;margin:0 4%}
- #titreJeu h2:after{transform:rotate(180deg)}
- #titreJeu .choix{display:flex;flex-direction:column;align-items:center}
- #titreJeu .choix button{min-width:55%}
- #titreJeu .choix button.actif{color:#ffdaa3;text-shadow:0 0 17px #ffae5696}
- #titreJeu .actif:before,#titreJeu .actif:after{content:'';position:absolute;top:50%;width:calc(4 * var(--u));height:calc(.88 * var(--u));background:currentColor;clip-path:polygon(0 46%,73% 42%,87% 0,100% 50%,87% 100%,73% 58%,0 54%)}
- #titreJeu .actif:before{left:0;transform:translate(-65%,-50%)}
- #titreJeu .actif:after{right:0;transform:translate(65%,-50%) rotate(180deg)}
- #titreJeu .serie{display:flex;align-items:center;justify-content:center;position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:500 max(11px,calc(1 * var(--u))) system-ui;letter-spacing:.22em;text-transform:uppercase;color:#b1c6dc;white-space:nowrap}
- #titreJeu .serie button{font:normal max(26px,calc(2.45 * var(--u))) Georgia;min-width:44px;min-height:36px;color:#edc590}
- #titreJeu .serie span{min-width:14em;text-align:center}
- #titreJeu .serie button:hover,#titreJeu .serie button:focus-visible{color:white;text-shadow:0 0 9px white}
- #titreJeu p{margin:0 auto 1.5em;font:normal max(12px,calc(1.25 * var(--u)))/1.6 system-ui;color:#d4dfeb}
- #titreJeu .second h1{width:62%;margin:auto}
- #titreJeu .second h2{margin-bottom:calc(2 * var(--u))}
- #titreJeu .second .choix button{font-size:calc(1.85 * var(--u))}
- #titreJeu .actif strong{color:#fff3ce}
- #titreJeu strong{color:#9bcbd8;letter-spacing:0;font-weight:400}
- #titreJeu .choix .regler{padding:0 9px;display:inline-grid;place-items:center;min-width:30px;height:100%}
- #titreJeu .regler:hover{color:white}
+ #titreJeu .vue{position:absolute;inset:0;margin:auto;width:calc(320 * var(--u));height:calc(180 * var(--u));overflow:hidden}
+ #titreJeu canvas{position:absolute;inset:0;width:100%;height:100%;animation:aubeLever 1.6s ease-out both}
+ @keyframes aubeLever{from{opacity:0}}
+ #titreJeu h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+ #titreJeu nav{position:absolute;left:calc(50vw - 107 * var(--u));top:calc(50dvh + 67 * var(--u));width:0;height:0}
+ #titreJeu button{box-shadow:none;background:none;border:0;border-radius:0;padding:0;margin:0;color:inherit;font:inherit;outline:none;cursor:pointer;position:absolute;top:0;left:0;transform:translate(-50%,-50%)}
+ #titreJeu .choix{white-space:nowrap;letter-spacing:0;line-height:1.2;font-size:calc(12.86 * var(--taille,1) * var(--m));padding:0 calc(2 * var(--m));
+  text-shadow:0 0 calc(1.5 * var(--m)) #ff9d4599,0 0 calc(4 * var(--m)) #ff9d4566}
+ #titreJeu .value .choix{top:calc(2 * var(--m))}
+ #titreJeu .legende{position:absolute;margin:0;transform:translate(-50%,-50%);top:calc(-8.6 * var(--m));white-space:nowrap;font-size:calc(5.2 * var(--m));line-height:1.2;color:#d8a878}
+ #titreJeu .arrive{animation:motArrive .2s .08s ease-out both}
+ #titreJeu .part{animation:motPart .1s ease-in both;pointer-events:none}
+ @keyframes motArrive{from{opacity:0;translate:calc(var(--sens) * 9 * var(--m)) 0}}
+ @keyframes motPart{to{opacity:0;translate:calc(var(--sens) * -9 * var(--m)) 0}}
+ #titreJeu .losange{width:calc(18 * var(--m));height:calc(20 * var(--m));top:calc(.5 * var(--m));left:calc(var(--cote) * (var(--ecart) + 2.8) * var(--m));display:grid;place-items:center}
+ #titreJeu .losange svg{width:calc(11.2 * var(--m));height:calc(6.4 * var(--m));overflow:visible;transform:scaleX(var(--cote));transition:translate .3s cubic-bezier(.2,.8,.3,1)}
+ #titreJeu .losange .halo{fill:#ff8a35;stroke:none;filter:blur(1.5px);opacity:.42;transition:opacity .5s}
+ #titreJeu .losange .coeur{fill:#ff8a35;stroke:none;opacity:.12;transition:opacity .5s}
+ #titreJeu .losange .trait{fill:none;stroke:#f08a3c;stroke-width:2.2}
+ #titreJeu .losange:is(.pousse,:focus-visible) .halo,#titreJeu .regle .losange .halo{opacity:1;transition-duration:.06s}
+ #titreJeu .losange:is(.pousse,:focus-visible) .coeur,#titreJeu .regle .losange .coeur{opacity:.6;transition-duration:.06s}
+ #titreJeu .losange.pousse svg{translate:calc(var(--cote) * 1.7 * var(--m)) 0;transition-duration:.06s}
+ @media(hover:hover){#titreJeu .losange:hover .halo{opacity:.8}}
+ #titreJeu .credits{position:absolute;margin:0;left:calc(50vw + 57 * var(--u));top:calc(50dvh + 56 * var(--u));transform:translate(-50%,-50%);
+  font-size:calc(5 * var(--u));line-height:1.45;text-align:center;white-space:nowrap;color:#0f4a59;transition:opacity .6s}
+ #titreJeu .credits[hidden]{display:block;opacity:0;pointer-events:none}
  #titreJeu.ferme{pointer-events:none;animation:disparition .45s ease both}
  @keyframes disparition{to{opacity:0}}
- @media(max-aspect-ratio:4/3){
- #titreJeu{--u:min(1.6vw,1.65dvh)}
- #titreJeu .centre,#titreJeu[data-scene] .centre{left:50%;width:min(78vw,65dvh)}
- #titreJeu canvas{opacity:.52}
- #titreJeu .choix button,#titreJeu .second .choix button{height:6.4dvh;font-size:min(5vw,3dvh)}
- #titreJeu h2{font-size:min(3vw,1.8dvh);margin-bottom:5dvh}
+ /* Téléphone tenu droit : le décor en haut, resserré ; la roche noire continue dessous et porte le menu. */
+ @media(max-aspect-ratio:1/1){
+ #titreJeu{--u:.5vw;--m:min(.86vw,.62dvh)}
+ #titreJeu .vue{width:100vw;margin:0;inset:0 0 auto;mask-image:linear-gradient(#000 91%,transparent)}
+ #titreJeu canvas{width:160vw;left:-50vw}
+ #titreJeu nav{left:50vw;top:max(66dvh,calc(90vw + 16 * var(--m)))}
+ #titreJeu .credits{left:50vw;top:calc(max(66dvh,90vw + 16 * var(--m)) + 27 * var(--m));color:#d8a878;font-size:min(3.4vw,2dvh)}
  }
- @media(max-aspect-ratio:3/4){
- #titreJeu[data-scene="1"] canvas{object-fit:cover;height:min(63vw,42dvh);opacity:1;top:3dvh;
-  mask-image:linear-gradient(transparent,black 10%,black 82%,transparent)}
- #titreJeu canvas{height:44dvh;opacity:1;mask-image:linear-gradient(black 68%,transparent)}
- #titreJeu[data-scene="2"] canvas{object-position:9% center}
- #titreJeu[data-scene="0"] canvas{object-position:91% center}
- #titreJeu[data-scene] .centre{top:64%;width:min(82vw,56dvh)}
- #titreJeu[data-scene="1"] .centre{top:min(66%,calc(41dvh + 36vw))}
- #titreJeu h2{margin-bottom:2.6dvh}
- #titreJeu .second p{font-size:min(3.2vw,1.65dvh)}
- }
- @media(max-height:500px){#titreJeu .choix button,#titreJeu .second .choix button{height:8.7dvh;font-size:4.4dvh}
- #titreJeu p{font-size:3.1dvh}#titreJeu .serie{bottom:1%}}
- @media(prefers-reduced-motion:reduce){#titreJeu.ferme{animation:none}}
+ @media(prefers-reduced-motion:reduce){#titreJeu,#titreJeu *{animation:none!important;transition:none!important}}
  `
  document.head.append(css)
+ const losange=(cote,nom)=>`<button class="losange" style="--cote:${cote}" aria-label="${nom}"><svg viewBox="-2.8 -3.2 11.2 6.4" aria-hidden="true">
+ <clipPath id="losange${cote}"><path id="tour${cote}" d="M-2.8 0Q-.97-1.1 0-3.2Q2.9-1.1 8.4 0Q2.9 1.1 0 3.2Q-.97 1.1-2.8 0Z"/></clipPath>
+ <use class="halo" href="#tour${cote}"/><use class="coeur" href="#tour${cote}"/><use class="trait" href="#tour${cote}" clip-path="url(#losange${cote})"/></svg></button>`
  const panneau=document.createElement('section')
  panneau.id='titreJeu'
  panneau.setAttribute('aria-label','Menu de Sillage')
- panneau.innerHTML=`<canvas aria-hidden="true"></canvas><div class="centre"><h1>${vTitreLogo}</h1>
- <h2></h2><p></p><div class="choix"></div></div>
- <div class="serie"><button aria-label="Paysage précédent">‹</button><span aria-live="polite"></span><button aria-label="Paysage suivant">›</button></div>`
+ panneau.innerHTML=`<div class="vue"><canvas aria-hidden="true"></canvas><h1>Sillage</h1></div>
+ <p class="credits" hidden>Raphgh31 · Création et direction artistique<br>Développement avec Codex<br>Sons · HaelDB et artisticdude (CC0)<br>Pas sur sol dur · swuing et congusbongus<br>CC BY 3.0 · Extraits filtrés et superposés</p>
+ <nav><p class="legende"></p>${losange(-1,'Choix précédent')}<button class="choix"></button>${losange(1,'Choix suivant')}</nav>`
  document.body.append(panneau)
- const el=s=>panneau.querySelector(s),choix=el('.choix')
+ const el=s=>panneau.querySelector(s),nav=el('nav'),fleches=[...panneau.querySelectorAll('.losange')]
  const memoire=(k,def)=>{try{return localStorage.getItem('sillage.'+k)??def}catch{return def}}
  const garder=(k,v)=>{try{localStorage.setItem('sillage.'+k,v)}catch{}}
- let scene=Number(memoire('paysageHiver',1)),dessin=null,temps=0,lecture=true
- if(![0,1,2].includes(scene))scene=1
- let courant='titre',index=0,actions=[],pause=false,attente=false,precedent='',liberer=false
+ let dessin=null,temps=0,lecture=true,refaire=true,titre=0,leger=false,lenteur=0,avant=0
+ let courant='titre',index=0,actions=[],regle=false,pause=false,attente=false,precedent='',liberer=false
  const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const droit=matchMedia('(max-aspect-ratio:1/1)')
  let mouvement=memoire('animation',reduit?'0':'1')==='1'
  const cadrage=memoire('cadre320','E')
  if(!VQ.has('vue')&&Object.hasOwn(VUES,cadrage))valleeVue(cadrage)
- function variante(d){
-  scene=(scene+d+3)%3;garder('paysageHiver',scene);dessin=null
-  panneau.dataset.scene=scene
-  el('.serie span').textContent=['Le Dormeur','Le Lagon','L’Arche'][scene]
+ // Les losanges se calent sur le mot le plus long de la page : ils ne bougent pas quand on défile.
+ const regleMot=document.createElement('canvas').getContext('2d')
+ function caler(){
+  regleMot.font='100px Fil'
+  const large=Math.max(...actions.map(a=>regleMot.measureText(a.valeur?.()??a.nom).width))*.1286
+  const taille=Math.min(1,56/large)
+  nav.style.setProperty('--taille',taille)
+  nav.style.setProperty('--ecart',Math.max(24,large*taille/2)+7)
  }
- function selection(i,focus=true){
-  index=(i+actions.length)%actions.length
-  ;[...choix.children].forEach((b,j)=>{
-   b.classList.toggle('actif',j===index)
-   b.tabIndex=0
-  })
-  if(focus)choix.children[index].focus({preventScroll:true})
+ document.fonts.load('100px Fil').then(caler)
+ function montrer(sens=0){
+  const a=actions[index],vieux=el('.choix:not(.part)'),mot=document.createElement('button'),valeur=a.valeur?.()
+  mot.className='choix'
+  mot.textContent=valeur??a.nom
+  mot.setAttribute('aria-label',valeur===undefined?a.nom:a.nom+' '+valeur)
+  mot.onclick=()=>agir()
+  nav.querySelectorAll('.part').forEach(e=>e.remove())
+  if(sens){
+   nav.style.setProperty('--sens',sens)
+   mot.classList.add('arrive')
+   const ombre=vieux.cloneNode(true)
+   ombre.classList.replace('arrive','part')||ombre.classList.add('part')
+   ombre.setAttribute('aria-hidden','true');ombre.tabIndex=-1
+   ombre.onanimationend=()=>ombre.remove()
+   nav.append(ombre)
+   if(reduit)ombre.remove()
+  }
+  vieux.replaceWith(mot)
+  const legende=valeur!==undefined?a.nom:courant==='abandon'?'Quitter la traversée ?':pause&&courant==='titre'?'Pause':''
+  el('.legende').textContent=legende
+  nav.classList.toggle('value',!!legende)
+  nav.classList.toggle('regle',regle)
+  fleches.forEach(f=>f.hidden=actions.length<2)
+  mot.focus({preventScroll:true})
+ }
+ function pousser(d){
+  const f=fleches[d<0?0:1]
+  f.classList.add('pousse')
+  clearTimeout(f.repos);f.repos=setTimeout(()=>f.classList.remove('pousse'),190)
+ }
+ function tourner(d){
+  pousser(d);soundInit()
+  if(regle){actions[index].regler(d);montrer()}
+  else if(actions.length>1){index=(index+d+actions.length)%actions.length;montrer(d)}
+  valleeCloche(440+index*55)
  }
  function fermer(){
   if(attente||!vallee.pret()||!imgs.atlas?.naturalWidth)return
@@ -5419,48 +5415,38 @@ function accueilInit(){
   fermer()
  }
  function retour(){
-  if(courant!=='titre')afficher('titre')
+  if(regle){regle=false;montrer()}
+  else if(courant!=='titre')afficher('titre')
   else if(pause)fermer()
  }
  function afficher(page,i=0){
-  courant=page
-  const accueil=page==='titre'
-  el('.centre').classList.toggle('second',!accueil)
-  el('h2').textContent={titre:pause?'Pause':'La ligne muette',options:'Réglages',credits:'Crédits',abandon:'Retour au titre'}[page]
-  const texte=el('p')
-  texte.hidden=accueil||page==='options'
-  texte.innerHTML=page==='credits'?'Raphgh31 · Création et direction artistique<br>Développement avec Codex<br><br>Sons · HaelDB et artisticdude (CC0)<br>Pas sur sol dur · swuing et congusbongus<br>CC BY 3.0 · Extraits filtrés et superposés':page==='abandon'?'La traversée en cours sera perdue.':''
-  const changer=(nom,valeur,fn)=>[nom,d=>{fn(d);afficher(page,index)},valeur]
-  if(accueil){
-   actions=[[pause?'Reprendre':'Jouer',jouer],['Réglages',()=>afficher('options')],['Crédits',()=>afficher('credits')]]
-   if(pause)actions.push(['Retour au titre',()=>afficher('abandon')])
-   else if(navigator.userAgent.includes('Electron/'))actions.push(['Quitter',()=>window.close()])
+  courant=page;index=i;regle=false;refaire=true
+  el('.credits').hidden=page!=='credits'
+  if(page==='titre'){
+   actions=[{nom:pause?'Reprendre':'Jouer',fn:jouer},{nom:'Réglages',fn:()=>afficher('options')},{nom:'Crédits',fn:()=>afficher('credits')}]
+   if(pause)actions.push({nom:'Accueil',fn:()=>afficher('abandon')})
+   else if(navigator.userAgent.includes('Electron/'))actions.push({nom:'Quitter',fn:()=>window.close()})
   }else if(page==='options'){
    actions=[
-    changer('Volume',(muted?0:volume.value)+' %',d=>{
+    {nom:'Volume',continu:true,valeur:()=>String(muted?0:volume.value),regler:d=>{
      volume.value=clamp((muted?0:volume.valueAsNumber)+d*5,0,100)
      muted=!volume.valueAsNumber;updateSound()
-    }),
-    changer('Cadrage',vue,d=>{valleeVue('ABCDE'[('ABCDE'.indexOf(vue)+d+5)%5]);garder('cadre320',vue)}),
-    changer('Animation du menu',mouvement?'Oui':'Non',()=>{mouvement=!mouvement;garder('animation',+mouvement)}),
-    ['Retour',retour]]
-  }else if(page==='abandon')actions=[['Annuler',retour],['Confirmer',()=>{pause=false;valleeReset();afficher('titre')}]]
-  else actions=[['Retour',retour]]
-  choix.replaceChildren()
-  actions.forEach(([nom,fn,valeur],j)=>{
-   const b=document.createElement('button')
-   b.textContent=nom
-   if(valeur)b.insertAdjacentHTML('beforeend',`<strong><span class="regler" data-d="-1">‹</span>${valeur}<span class="regler">›</span></strong>`)
-   b.onpointermove=e=>{if(e.pointerType==='mouse'&&index!==j)selection(j)}
-   b.onfocus=()=>selection(j,false)
-   b.onclick=e=>{selection(j);agir(Number(e.target.dataset.d)||1)}
-   choix.append(b)
-  })
-  selection(i)
+    }},
+    {nom:'Cadrage',valeur:()=>vue,regler:d=>{valleeVue('ABCDE'[('ABCDE'.indexOf(vue)+d+5)%5]);garder('cadre320',vue)}},
+    {nom:'Animation',valeur:()=>mouvement?'Oui':'Non',regler:()=>{mouvement=!mouvement;garder('animation',+mouvement)}},
+    {nom:'Retour',fn:retour}]
+  }else if(page==='abandon')actions=[{nom:'Annuler',fn:retour},{nom:'Confirmer',fn:()=>{pause=false;valleeReset();afficher('titre')}}]
+  else actions=[{nom:'Retour',fn:retour}]
+  caler();montrer()
  }
- function agir(d){
+ // Valider : ouvre une page, change une valeur, ou prend en main un réglage continu (les losanges restent allumés).
+ function agir(){
   if(attente)return
-  soundInit();actions[index][1](d);valleeCloche(220+index*55)
+  const a=actions[index]
+  soundInit()
+  if(a.fn)a.fn()
+  else{a.continu?regle=!regle:a.regler(1);montrer()}
+  valleeCloche(220+index*55)
  }
  function ouvrir(enJeu){
   clear();lecture=true;pause=enJeu;panneau.hidden=false
@@ -5469,14 +5455,13 @@ function accueilInit(){
  }
  function commande(k){
   if(attente)return
+  if(k==='gauche'||k==='droite')tourner(k==='gauche'?-1:1)
   if(k==='haut'||k==='bas'){
-   selection(index+(k==='haut'?-1:1));soundInit();valleeCloche(440+index*55)
+   const a=actions[index]
+   if(a.regler){a.regler(k==='haut'?1:-1);soundInit();montrer();valleeCloche(440+index*55)}
+   else tourner(k==='haut'?-1:1)
   }
-  if(k==='gauche'||k==='droite'){
-   const d=k==='gauche'?-1:1
-   if(actions[index][2])agir(d);else variante(d)
-  }
-  if(k==='valider')agir(1)
+  if(k==='valider')agir()
   if(k==='retour')retour()
  }
  const touches={ArrowUp:'haut',ArrowDown:'bas',ArrowLeft:'gauche',ArrowRight:'droite',Enter:'valider',Space:'valider',Escape:'retour'}
@@ -5490,17 +5475,25 @@ function accueilInit(){
   if(e.code==='Tab')return
   e.preventDefault()
   if(e.repeat&&!e.code.startsWith('Arrow'))return
-  if(document.activeElement.closest('.serie')&&['Space','Enter'].includes(e.code))document.activeElement.click()
+  if(document.activeElement.closest('.losange')&&['Space','Enter'].includes(e.code))document.activeElement.click()
   else commande(touches[e.code])
  },true)
- el('.serie button').onclick=()=>variante(-1)
- el('.serie button:last-child').onclick=()=>variante(1)
+ fleches.forEach((f,i)=>{f.onclick=()=>tourner(i?1:-1)})
+ // Au doigt : glisser d'un côté fait défiler.
+ let doigt=null
+ panneau.onpointerdown=e=>{doigt=e.pointerType==='mouse'?null:e.clientX}
+ panneau.onpointerup=e=>{
+  const d=doigt===null?0:e.clientX-doigt
+  doigt=null
+  if(Math.abs(d)>45&&!attente)tourner(d<0?1:-1)
+ }
+ droit.onchange=()=>{refaire=true}
  const bouton=document.createElement('button')
  bouton.textContent='Ⅱ';bouton.className='icon';bouton.title='Pause (Échap)'
  bouton.setAttribute('aria-label','Pause')
  bouton.onclick=()=>ouvrir(true)
  $('reset').before(bouton)
- variante(0);ouvrir(false)
+ ouvrir(false)
  return dt=>{
   let pad
   try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected)}catch{}
@@ -5515,10 +5508,17 @@ function accueilInit(){
   if(!lecture&&liberer){impactFrame(dt);render();return true}
   if(!lecture)return false
   if(vallee.pret()){
-   if(mouvement)temps+=dt
-   if(!dessin||mouvement){
-    dessin??=paysageTitre(el('canvas'),scene)
-    dessin(temps)
+   // Le titre sort de la brume ; il s'efface devant les crédits, sauf quand ils ont leur place dessous.
+   const but=courant==='credits'&&!droit.matches?0:1
+   if(mouvement){temps+=dt;titre+=Math.sign(but-titre)*Math.min(Math.abs(but-titre),dt/(but?1.5:.5))}
+   else if(titre!==but){titre=but;refaire=true}
+   if(mouvement||refaire||!dessin){
+    // Machine lente : même décor, peint avec quatre fois moins de points.
+    const top=performance.now(),q=top-avant
+    avant=top
+    if(mouvement&&!leger&&q<400&&(lenteur=lenteur*.97+q*.03)>30){leger=true;dessin=null}
+    dessin??=aubeMenu(el('canvas'),leger||Math.max(innerWidth,innerHeight*1.6)*devicePixelRatio<=1000)
+    dessin(temps,titre*titre*(3-2*titre));refaire=false
    }
   }
   return true

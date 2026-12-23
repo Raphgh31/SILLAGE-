@@ -19,7 +19,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - Héroïne à 35 px. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
-- Lagon enneigé comme menu principal.
+- Lagon enneigé comme menu principal, jusqu'au nouveau menu « aube ».
 - Une seule référence, `main`, et des documents courts.
 - Lien de jeu fixe à l'adresse racine du site, pour essayer le jeu en général et non la seule Vallée.
 - Dépôt laissé public : le passer en privé couperait le lien de jeu. À revoir si des vues apparaissent.
@@ -33,17 +33,12 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Menu, étude hors du jeu, à intégrer** (`work/vallee/immensite.py`, `voyageuse.py`, `titre.py` ; `work/vallee/etudes320/menu.png`).
-  Validé : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil » lisse, soleil dans le A,
-  éclat d'anneau dans le G, trait entre moyen et fort, bout du E derrière l'immeuble penché). Refusé dans ce fond : Dormeur, Ligne électrique.
-  Trait « Reflet » sous le titre : retenu (effilé, le soleil du A s'y reflète).
-  **Sous-menu, piste demandée par Raph** (`enseigne.py`, images `enseigne*.png`) : un seul choix à la fois, en grand et centré dans la
-  corniche noire, défilé au joystick : « c'est bien ». Demandé ensuite : des minuscules, et de chaque côté un losange à petits côtés vers
-  le mot et grands côtés effilés vers l'extérieur, loin du bord et du vide (`marges`).
-  Losange retenu en **contour seul**, un peu plus épais, légèrement incurvé, avec un peu de lumière. **À choisir** : sa version parmi six
-  (`enseigne-losanges.png`), et l'écriture (« Jouer » en minuscules utilisé, pas encore confirmé).
-  Essais précédents, sans avis de Raph (`menus.py`, `menu-*.png`) : étages de la tour, choix gravés dans la roche, cadran dans l'anneau du soleil.
-  Puis intégrer et animer (cape, cheveux, brume, neige).
+- **Nouveau menu animé, dans le jeu sur la branche** (ni fusionné, ni publié) : avis de Raph attendu, en mouvement.
+  Validé avant l'animation : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil », trait « Reflet »),
+  un seul mot à la fois dans la corniche entre deux losanges, losange n° 2 qui s'allume et avance du côté poussé.
+  Refusé dans ce fond : Dormeur, Ligne électrique.
+  À juger : oiseaux, brume, cape, neige, lumières ; place des réglages et des crédits ; version téléphone.
+  Conséquence à confirmer : gauche/droite servant aux choix, les paysages Lagon, Dormeur et Arche ne sont plus dans le menu (fichiers gardés).
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
@@ -60,7 +55,7 @@ Détail dans `docs/feuille-de-route.md`.
 
 ## Défauts connus
 
-- Menu : seul Le Lagon est au format du jeu. Les tableaux Le Dormeur et L'Arche gardent l'ancien décor et l'ancien visage.
+- Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
 - Hors repos, les poses de l'héroïne sont réduites automatiquement depuis l'ancien sprite.
 - Taille des ennemis pas encore adaptée au nouveau format.
 - Performances mesurées sans carte graphique seulement, jamais sur le PC de Raph.
