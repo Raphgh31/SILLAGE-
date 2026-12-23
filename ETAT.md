@@ -37,8 +37,10 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
   Validé : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil » lisse, soleil dans le A,
   éclat d'anneau dans le G, trait entre moyen et fort, bout du E derrière l'immeuble penché). Refusé dans ce fond : Dormeur, Ligne électrique.
   Trait « Reflet » sous le titre : retenu (effilé, le soleil du A s'y reflète).
-  **À choisir : le sous-menu** (`menus.py`, images `menu-*-accueil.png` et `menu-*-reglages.png`) : étages de la **tour**,
-  gravé dans la **roche** sous la lanterne, ou cadran qui tourne dans l'**anneau** du soleil. Puis intégrer et animer (cape, cheveux, brume, neige).
+  **Sous-menu, piste demandée par Raph** (`enseigne.py`, images `enseigne*.png`) : un seul choix à la fois, en grand et centré dans la
+  corniche noire, entre deux flèches en losange et triangle, défilé au joystick. **À choisir : police, taille, flèches.**
+  Essais précédents, sans avis de Raph (`menus.py`, `menu-*.png`) : étages de la tour, choix gravés dans la roche, cadran dans l'anneau du soleil.
+  Puis intégrer et animer (cape, cheveux, brume, neige).
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
