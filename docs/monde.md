@@ -3,7 +3,8 @@
 **Voulu par Raph (23 décembre 2026)** : le village tout en bas ; des ruines de plus en plus hautes ; une neige de plus en plus dense, des
 territoires plus froids et plus complexes ; une ascension au long terme.
 
-**Tout le reste est une proposition de Claude, à valider.** Noms provisoires. Carte : [monde/carte.png](monde/carte.png)
+**Le reste est une proposition de Claude, que Raph a trouvée « parfaite »** sans se prononcer point par point (la neige due aux ventes, notamment). Noms provisoires.
+Le jeu est uniquement en 2D. Carte : [monde/carte.png](monde/carte.png)
 (source `monde/carte.html`).
 
 ## L'idée qui tient l'ensemble
@@ -43,4 +44,4 @@ voit son chemin sur la montagne.
 
 ## Le premier morceau à construire
 
-Le village, le début de la Vallée et sa première station : 10 à 15 minutes avec toute la boucle.
+Tout le premier chapitre en blocs gris : le Village, la Vallée, la première station, le seuil de la Ville. Voir [la consigne](chapitre-1-consigne.md).

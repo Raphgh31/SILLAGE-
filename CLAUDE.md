@@ -26,6 +26,7 @@ Répondre en français, simplement. Commits et documents en français.
 |---|---|
 | Ce qu'est le jeu, par Raph | `docs/jeu.md` |
 | Plan du monde (village, zones, ascension) | `docs/monde.md` |
+| Premier chapitre en blocs gris : consigne et portées de l'héroïne | `docs/chapitre-1-consigne.md` |
 | Suite du projet, Steam | `docs/feuille-de-route.md` |
 | Vallée : technique, réglages, touches | `work/vallee/RELAIS.md` |
 | Vallée : univers, « La ligne muette » | `work/vallee/DIRECTION.md`, `work/vallee/CONCEPTION.md` |

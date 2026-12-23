@@ -42,7 +42,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 ## En attente
 
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
-  Raph veut d'abord le plan du monde. Pas urgent à juger.
+  Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
   les documents, la salle grise et la version PC disent encore « Sillage ». Marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
@@ -54,13 +54,13 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Suite proposée
 
-Ordre corrigé par Raph le 23 décembre 2026 : **le plan du monde en gros d'abord**, le combat ensuite.
+**Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-1. Plan du monde en gros : proposition dans `docs/monde.md`, avec sa carte. **Voulu par Raph** : village en bas, ruines de plus en plus hautes,
-   neige et froid croissants, longue ascension. Le reste attend son avis.
-2. Choisir dans ce plan le morceau de 10 à 15 minutes à construire en premier (à confirmer par Raph).
-3. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-4. Ce morceau en blocs gris : butin, marchand, argent, médecin, combat, sauvegarde. Puis éditeur de niveaux et décor.
+1. **Tout le premier chapitre en blocs gris** (Village, Vallée entière, première station, seuil de la Ville en gradins), demandé par Raph.
+   Consigne complète, avec les portées mesurées de l'héroïne : `docs/chapitre-1-consigne.md`. Pas commencé.
+2. Raph y joue ; on corrige.
+3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
+4. Éditeur de niveaux et décor.
 
 Détail dans `docs/feuille-de-route.md`.
 
