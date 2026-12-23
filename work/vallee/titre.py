@@ -1,4 +1,4 @@
-"""Le titre du menu, validé par Raph : SILLAGE en lettres lisses, qui flotte dans la brume.
+"""Le titre du menu, validé par Raph : S1LLAGE, un 1 à la place du I, en lettres lisses, qui flotte dans la brume.
 
 Hauteur des lettres : 100. Un soleil tient lieu de barre au A, un éclat de l'anneau brisé suit la courbe du G,
 et l'immeuble penché du premier plan cache le bout du E. Dessin original, sans police.
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 L, H, E = 320, 180, 6
-GAUCHE, HAUT, BAS, DROITE = 150, 131, 157, 283                         # place du mot, en pixels du jeu
+GAUCHE, HAUT, BAS, DROITE = 148.9, 132.3, 157, 279.95                  # place du mot, en pixels du jeu
 TRAIT = 8                                                               # entre « moyen » (7) et « fort » (9)
 SERRE = (0, 3, 0, -5, -5, 1)                                            # correction des blancs entre deux lettres
 COULEUR = ('#0f5a6b', '#1c8390')                                        # en haut, en bas
@@ -35,14 +35,14 @@ def lettres(t=TRAIT):
     """Les sept lettres : (largeur, [(points, épaisseur)...])."""
     m, r, w = t/2, (100-t)/4, 70
     S = [(d((w-2, m), (m+r, m))+arc(m+r, m+r, r, 270, 90)+d((m+r, 50), (w-m-r, 50))+arc(w-m-r, 100-m-r, r, -90, 90)+d((w-m-r, 100-m), (0, 100-m)), t)]
-    I = [(d((m, 0), (m, 100)), t)]
+    UN = [(d((19+m, 0), (19+m, 100)), t), (d((1.5, 24.5), (20+m, 1.5)), t*.92)]
     L_ = [(d((m, 0), (m, 100)), t), (d((0, 100-m), (50, 100-m)), t)]
     A = [(d((m-1.6, 104), (45.6, -1)), t), (d((46.4, -1), (93.6-m, 104)), t)]
     e = m+t*1.75
     G = [(arc(52, 50, 52-m, -42, -360, 50-m)+d((104-m, 50), (62, 50)), t),
          (arc(52, 50, 52-e, 194, 258, 50-e), t*.5), (arc(52, 50, 52-e, 267, 292, 50-e), t*.5)]
     E_ = [(d((m, 0), (m, 100)), t), (d((0, m), (60, m)), t), (d((0, 50), (51, 50)), t), (d((0, 100-m), (60, 100-m)), t)]
-    return [(w, S), (t, I), (50, L_), (50, L_), (92, A), (104, G), (60, E_)]
+    return [(w, S), (19+t, UN), (50, L_), (50, L_), (92, A), (104, G), (60, E_)]
 
 
 SOLEIL_X = 222                                                          # sa place dans l'image, à l'horizontale
@@ -105,7 +105,7 @@ def poser(s):
     mot, soleil = masques()
     z = 3*E
     im = Image.new('L', (L*z, H*z))
-    ImageDraw.Draw(im).polygon([(x*z, y*z) for x, y in fuseau(147, 285, 161.2, 1.9, .55)], 255)
+    ImageDraw.Draw(im).polygon([(x*z, y*z) for x, y in fuseau(146.05, 281.85, 161.2, 1.9, .55)], 255)
     trait = np.asarray(im.resize((L*E, H*E), Image.LANCZOS))/255.
 
     def teindre(c, k):

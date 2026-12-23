@@ -221,7 +221,7 @@ function aubeMenu(canvas,etroit){
   if(titre>0){
    c.globalAlpha=titre;plans.titre();c.globalAlpha=1
    const f=(.5+.5*sin(t*.9))*titre                                      // le soleil du A respire, son reflet aussi
-   lueur(222.2,150,8,'#ffb161',.30*f)
+   lueur(222.2,150.3,8,'#ffb161',.30*f)
    c.save();c.translate(222*k,161.2*k);c.scale(3.2,1);c.translate(-222*k,-161.2*k);lueur(222,161.2,4.5,'#ffc98a',.45*f);c.restore()
   }
   neige(t,1)
