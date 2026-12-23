@@ -11,7 +11,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
+- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
 ## Validé par Raph
@@ -23,6 +23,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu « aube », provisoirement terminé : « vraiment pas mal ». Ne plus y toucher sans demande.** Soleil « auréole », voyageuse de dos,
   titre (police « Fil », trait « Reflet »), un mot à la fois dans la corniche, losanges qui s'allument du côté poussé.
   Cape **« même forme, unie »**, « parfaite », choisie parmi six (`work/vallee/etudes320/capes.png`), 30 % plus rapide.
+  Titre **« S1LLAGE »**, version E choisie sur image : 1 intermédiaire, mot réduit de 5 %, plus loin de la roche. Publié à sa demande.
   Vitesses jugées sur une vidéo exacte ; oiseaux 30 % plus vite ensuite (`VOL` dans `aube.js`), pas encore revus par lui.
 - Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
@@ -35,20 +36,31 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - Brume dessinée au gros pixel : trop lourde. Elle doit être légère, douce et transparente. Bâtiments trop chargés en relief et en ombres.
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
+- **Ennemis au thème du feu** (les quatre actuels) : pas en accord avec l'univers. Ne pas les faire entrer dans la Vallée tels quels.
 - Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
 
 ## En attente
 
+- **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
+  Raph veut d'abord construire le monde. Pas urgent à juger.
+- **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
+  les documents, la salle grise et la version PC disent encore « Sillage ». Marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
-- **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
+- **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
+  environ 10 h. Fin « Ce qu'elle a vendu » retenue **provisoirement**. Reste à définir par lui : le prix de la mort, la téléportation, l'histoire ancienne.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
-  s'il le souhaite, un petit essai sans connecteur après ses deux pages.
+  s'il le souhaite, un petit essai sans connecteur, maintenant que ses deux pages sont là.
 
 ## Suite proposée
 
-1. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-2. Deux pages de Raph, puis éditeur de niveaux.
+**Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
+
+1. **Tout le premier chapitre en blocs gris** (Village, Vallée entière, première station, seuil de la Ville en gradins), demandé par Raph.
+   Consigne complète, avec les portées mesurées de l'héroïne : `docs/chapitre-1-consigne.md`. Pas commencé.
+2. Raph y joue ; on corrige.
+3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
+4. Éditeur de niveaux et décor.
 
 Détail dans `docs/feuille-de-route.md`.
 

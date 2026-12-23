@@ -24,6 +24,9 @@ Répondre en français, simplement. Commits et documents en français.
 
 | Sujet | Document |
 |---|---|
+| Ce qu'est le jeu, par Raph | `docs/jeu.md` |
+| Plan du monde (village, zones, ascension) | `docs/monde.md` |
+| Premier chapitre en blocs gris : consigne et portées de l'héroïne | `docs/chapitre-1-consigne.md` |
 | Suite du projet, Steam | `docs/feuille-de-route.md` |
 | Vallée : technique, réglages, touches | `work/vallee/RELAIS.md` |
 | Vallée : univers, « La ligne muette » | `work/vallee/DIRECTION.md`, `work/vallee/CONCEPTION.md` |
@@ -39,7 +42,7 @@ Répondre en français, simplement. Commits et documents en français.
   `vallee.js` et `brut.js` (Vallée), `accueil.js` et `aube.js` (menu), `vallee/*.py` (décors peints).
 - `work/game.html` et `output/index.html` sont **produits** : ne jamais les modifier à la main.
 - `work/assemble.py` assemble par remplacements de texte : une modification peut en casser une autre plus loin.
-- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée.
+- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée, `/?vallee&jeu&combat` l'essai de combat.
 
 ```sh
 python -m pip install -r requirements.txt playwright     # une fois

@@ -39,6 +39,7 @@ checks = [
     ["checkvallee640.py"],
     ["checkvallee320.py"],
     ["checkaccueil.py"],
+    ["checkcombat.py"],
     ["checklien.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]
