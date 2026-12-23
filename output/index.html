@@ -5347,12 +5347,12 @@ function aubeMenu(canvas,etroit){
   }
   plans.antennes();brumes.antennes(t)
   plans.souffle();brumes.souffle(t)
-  volee(t,{n:11,duree:58,pause:9,depart:5,y:52,pente:-16,sens:1,taille:1,ecart:6,couleur:'#5f5564d0'})
+  volee(t,{n:6,duree:58,pause:9,depart:20,y:52,pente:-16,sens:1,taille:1,ecart:6,couleur:'#5f5564d0'})
   plans.tours();brumes.tours(t)
   neige(t,0);ronde(t,false)
   plans.colosse()
   brumes.colosse(t);fenetres(t);balises(t);ronde(t,true)
-  volee(t,{n:5,duree:34,pause:21,depart:40,y:30,pente:14,sens:-1,taille:2,ecart:11,couleur:'#454555d0'})
+  volee(t,{n:5,duree:34,pause:21,depart:45,y:30,pente:14,sens:-1,taille:2,ecart:11,couleur:'#454555d0'})
   brumes.sol(t)
   if(titre>0){
    c.globalAlpha=titre;plans.titre();c.globalAlpha=1
@@ -5361,7 +5361,7 @@ function aubeMenu(canvas,etroit){
    c.save();c.translate(222*k,161.2*k);c.scale(3.2,1);c.translate(-222*k,-161.2*k);lueur(222,161.2,4.5,'#ffc98a',.45*f);c.restore()
   }
   neige(t,1)
-  volee(t,{n:2,duree:15,pause:49,depart:30,y:104,pente:-46,sens:1,taille:3,ecart:17,couleur:'#262839'})
+  volee(t,{n:2,duree:15,pause:49,depart:44,y:104,pente:-46,sens:1,taille:3,ecart:17,couleur:'#262839'})
   plans.epave();brumes.epave(t);miettes(t)
   cables(t);plans.cadre()
   lanterne(t);voyageuse(t);neige(t,2)

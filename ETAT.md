@@ -37,7 +37,10 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
   Validé avant l'animation : aube, soleil « auréole », bâtiments, voyageuse de dos, **titre fini** (police « Fil », trait « Reflet »),
   un seul mot à la fois dans la corniche entre deux losanges, losange n° 2 qui s'allume et avance du côté poussé.
   Refusé dans ce fond : Dormeur, Ligne électrique.
-  À juger : oiseaux, brume, cape, neige, lumières ; place des réglages et des crédits ; version téléphone.
+  Retour de Raph : « c'est bien », mais trop rapide et trop d'oiseaux dans un vol. Sa vidéo était accélérée environ 8 fois par l'outil de
+  tournage : vitesses du jeu inchangées, vol de gauche réduit de 11 à 6. **À choisir** : vitesse actuelle (A) ou 40 % plus lente (B).
+  Filmer le menu en imposant l'instant à `aubeMenu`, jamais avec l'horloge simulée de Playwright.
+  À juger encore : place des réglages et des crédits ; version téléphone.
   Conséquence à confirmer : gauche/droite servant aux choix, les paysages Lagon, Dormeur et Arche ne sont plus dans le menu (fichiers gardés).
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
