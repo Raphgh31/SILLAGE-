@@ -26,7 +26,8 @@ Répondre en français, simplement. Commits et documents en français.
 |---|---|
 | Ce qu'est le jeu, par Raph | `docs/jeu.md` |
 | Plan du monde (village, zones, ascension) | `docs/monde.md` |
-| Premier chapitre en blocs gris : consigne et portées de l'héroïne | `docs/chapitre-1-consigne.md` |
+| Premier chapitre : plan, carte, touches, comment le modifier | `docs/chapitre-1.md` |
+| Premier chapitre : consigne de Raph et portées de l'héroïne | `docs/chapitre-1-consigne.md` |
 | Suite du projet, Steam | `docs/feuille-de-route.md` |
 | Vallée : technique, réglages, touches | `work/vallee/RELAIS.md` |
 | Vallée : univers, « La ligne muette » | `work/vallee/DIRECTION.md`, `work/vallee/CONCEPTION.md` |
@@ -39,10 +40,11 @@ Répondre en français, simplement. Commits et documents en français.
 ## Le code
 
 - Sources dans `work/` : `room.js` (mouvements), `paint.js` (dessin de l'héroïne), `boss.js`, `scarab.js`, `fauche.js`, `bastion.js`,
-  `vallee.js` et `brut.js` (Vallée), `accueil.js` et `aube.js` (menu), `vallee/*.py` (décors peints).
+  `vallee.js` et `brut.js` (Vallée), `chapitre.js`, `chapitre_dessin.js` et `chapitre/lieux/*.json` (premier chapitre), `accueil.js` et `aube.js` (menu), `vallee/*.py` (décors peints).
 - `work/game.html` et `output/index.html` sont **produits** : ne jamais les modifier à la main.
 - `work/assemble.py` assemble par remplacements de texte : une modification peut en casser une autre plus loin.
-- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée, `/?vallee&jeu&combat` l'essai de combat.
+- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée, `/?vallee&jeu&combat` l'essai de combat,
+  `/?vallee&jeu&chapitre` le premier chapitre en blocs gris.
 
 ```sh
 python -m pip install -r requirements.txt playwright     # une fois

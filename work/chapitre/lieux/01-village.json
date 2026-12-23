@@ -1,0 +1,45 @@
+{
+"id": "village", "nom": "Le Village", "origine": [0, 0], "cadre": [0, 3200, -520, 200],
+"idee": "Trois terrasses qui montent vers la sortie. On s'y réveille, on y vend, on en repart. Rien n'y ralentit.",
+"gestes": "courir ; les marches se franchissent d'elles-mêmes ; premiers sauts sur les toits, sans risque",
+"danger": "aucun", "recompense": "le banc du toit, d'où l'on voit la Couronne", "prepare": "la tour-relais qu'on gravira, la porte scellée à son pied",
+"depart": [260, 0],
+"sols": [
+ {"nom": "Falaise de l'ouest", "x": [-400, 0], "y": [-900, 480], "pour": "ferme le monde à gauche"},
+ {"nom": "Terrasse du médecin", "x": [0, 1040], "y": [0, 480], "pour": "réveil au calme, puis un trajet court et plat vers le marché"},
+ {"nom": "Place du marché", "x": [1040, 2360], "y": [-56, 480], "pour": "tous les achats et ventes sur un seul niveau"},
+ {"nom": "Quai du village", "x": [2360, 3200], "y": [-112, 480], "pour": "arrivée de la station et départ vers la Vallée"},
+ {"nom": "Auvent de la pesée", "x": [1240, 1400], "y": [-216, -184], "pour": "premier rebord à attraper, au-dessus d'un sol sûr"},
+ {"nom": "Toit des armes", "x": [1520, 1720], "y": [-272, -240], "pour": "premier saut d'un toit à l'autre, sans danger"},
+ {"nom": "Toit du guetteur", "x": [1840, 2000], "y": [-328, -296], "pour": "porte le banc et la vue sur la Couronne"}
+],
+"decors": [
+ {"forme": "maison", "nom": "Hutte du médecin", "x": [100, 420], "y": [-232, 0], "pour": "le lieu du réveil, première silhouette du jeu"},
+ {"forme": "maison", "nom": "Maison basse", "x": [560, 760], "y": [-176, 0], "pour": "le village est habité"},
+ {"forme": "arbre", "nom": "Arbre nu", "x": [840, 960], "y": [-208, 0], "pour": "sépare la hutte du marché"},
+ {"forme": "etal", "nom": "Halle de la pesée", "x": [1216, 1424], "y": [-216, -56], "pour": "porte l'auvent ; l'acheteuse principale est dessous"},
+ {"forme": "maison", "nom": "Forge", "x": [1504, 1736], "y": [-272, -56], "toit": "plat", "pour": "porte le toit des armes"},
+ {"forme": "maison", "nom": "Atelier des étoffes", "x": [1824, 2016], "y": [-328, -56], "toit": "plat", "pour": "porte le toit du guetteur"},
+ {"forme": "etal", "nom": "Étal des fournitures", "x": [2104, 2280], "y": [-184, -56], "pour": "dernier arrêt avant de partir"},
+ {"forme": "lampe", "nom": "Lampe du quai", "x": [2520, 2552], "y": [-256, -112], "pour": "annonce le quai"},
+ {"forme": "arche", "nom": "Porte du village", "x": [2976, 3160], "y": [-352, -112], "pour": "la sortie se voit de loin, sans porte à ouvrir"}
+],
+"elements": [
+ {"type": "repere", "nom": "Lit du médecin", "x": 260, "y": 0, "pour": "on s'y réveille après une défaite"},
+ {"type": "medecin", "nom": "Médecin", "x": 372, "y": 0, "pour": "soigne contre paiement ; nom à définir par Raph"},
+ {"type": "habitant", "nom": "Habitante au seuil", "x": 660, "y": 0, "pour": "montre le peu d'estime pour les marcheurs"},
+ {"type": "marchand", "nom": "La pesée", "x": 1320, "y": -56, "pour": "acheteuse principale du butin"},
+ {"type": "marchand", "nom": "Armes", "x": 1620, "y": -56, "pour": "dépense de l'argent"},
+ {"type": "marchand", "nom": "Vêtements", "x": 1920, "y": -56, "pour": "le vêtement chaud qui permettra de monter"},
+ {"type": "marchand", "nom": "Fournitures", "x": 2192, "y": -56, "pour": "potions et vivres, juste avant le départ"},
+ {"type": "habitant", "nom": "Enfant du quai", "x": 2440, "y": -112, "pour": "regarde la ligne éteinte"},
+ {"type": "banc", "nom": "Banc du guetteur", "x": 1910, "y": -328, "pour": "la Couronne au loin, but de tout le jeu"},
+ {"type": "butin", "nom": "Boulon oublié", "x": 1970, "y": -328, "pour": "premier objet vendable, à deux pas de l'acheteuse"},
+ {"type": "quai", "nom": "Quai éteint", "x": 2760, "y": -112, "pour": "arrivée de la station ; s'éveille quand elle est rallumée"},
+ {"type": "scelle", "nom": "Pied de la tour-relais", "x": 2060, "y": -56, "ouvre": "à définir par Raph", "pour": "porte scellée de la grande tour qu'on gravira plus haut"}
+],
+"ennemis": [],
+"cadrages": [{"nom": "Vue du guetteur", "x": [1840, 2000], "y": [-360, -300], "dy": -40, "pour": "donne sa place à la Couronne"}],
+"aller": [[640, 0], [1000, 0], [1160, -56], [2300, -56], [2480, -112], [3200, -112]],
+"detours": [{"nom": "Le chemin des toits", "butin": "Boulon oublié", "risque": "nul", "depuis": [1180, -56], "pas": [[1204, -56], [1300, -216, "saut"], [1560, -272], [1880, -328], [1970, -328], [2060, -56]]}]
+}

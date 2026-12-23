@@ -1,0 +1,50 @@
+{
+"id": "col", "nom": "Le Col des câbles", "origine": [5400, -2304], "cadre": [-3000, 0, -620, 320],
+"idee": "Le vide des deux côtés, des pylônes espacés, du vent. On apprend à voler un peu.",
+"gestes": "sauter puis dasher, d'abord au-dessus de la neige, puis du vide",
+"danger": "le grand vide, deux machines", "recompense": "la cabine haute, d'où l'on retombe sur le chemin", "prepare": "la tour-relais, enfin entière devant soi",
+"sols": [
+ {"nom": "Sortie de l'Atelier", "x": [-400, 0], "y": [0, 160], "pour": "élan pour le premier dash"},
+ {"nom": "Creux de neige", "x": [-700, -400], "y": [120, 160], "pour": "300 de large : le dash s'apprend sans rien perdre"},
+ {"nom": "Corniche des vents", "x": [-1180, -700], "y": [0, 160], "pour": "terrain d'une machine"},
+ {"nom": "Premier pylône", "x": [-1620, -1460], "y": [0, 48], "pour": "280 de vide : le dash pour de vrai"},
+ {"nom": "Cabine arrêtée", "x": [-1860, -1740], "y": [-56, 24], "pour": "saut simple, on souffle"},
+ {"nom": "Second pylône", "x": [-2140, -2000], "y": [-112, -64], "pour": "le chemin haut ou le chemin droit"},
+ {"nom": "Corniche de la tour", "x": [-3000, -2400], "y": [-112, 128], "pour": "260 de vide, puis un vrai sol et la seconde machine"},
+ {"nom": "Cabine pendue", "x": [-2340, -2220], "y": [-240, -208], "pour": "départ du chemin haut"},
+ {"nom": "Cabine haute", "x": [-2820, -2620], "y": [-296, -264], "pour": "le saut le plus long du chapitre"}
+],
+"decors": [
+ {"forme": "roc", "nom": "Éperon du Col", "x": [-1180, 0], "y": [160, 260], "pour": "le Col est une crête, portée par le Conduit et l'Atelier"},
+ {"forme": "pylone", "nom": "Pile du Col", "x": [-960, -832], "y": [260, 2136], "pour": "descend jusqu'à l'Arche"},
+ {"forme": "pylone", "nom": "Fût du premier pylône", "x": [-1576, -1504], "y": [48, 2192], "pour": "descend jusqu'à l'Arche"},
+ {"forme": "pylone", "nom": "Fût du second pylône", "x": [-2106, -2034], "y": [-64, 2192], "pour": "descend jusqu'au chemin d'entrée"},
+ {"forme": "potence", "nom": "Potence du premier pylône", "x": [-1584, -1496], "y": [-400, 0], "pour": "tient les câbles"},
+ {"forme": "potence", "nom": "Potence du second pylône", "x": [-2114, -2026], "y": [-520, -112], "pour": "tient les câbles"},
+ {"forme": "cable", "nom": "Câble bas", "x": [-2070, -1540], "y": [-520, -360], "bouts": [-520, -400], "pour": "tient la cabine arrêtée"},
+ {"forme": "cable", "nom": "Câble haut", "x": [-3000, -2070], "y": [-560, -456], "bouts": [-560, -520], "pour": "tient les cabines du chemin haut, jusqu'à la tour"},
+ {"forme": "chaine", "nom": "Suspente arrêtée", "x": [-1808, -1792], "y": [-376, -56], "pour": "tient la cabine arrêtée"},
+ {"forme": "chaine", "nom": "Suspente pendue", "x": [-2288, -2272], "y": [-496, -240], "pour": "tient la cabine pendue"},
+ {"forme": "chaine", "nom": "Suspente haute", "x": [-2728, -2712], "y": [-486, -296], "pour": "tient la cabine haute"},
+ {"forme": "roc", "nom": "Encorbellement de la tour", "x": [-3000, -2400], "y": [128, 240], "pour": "la corniche tient à la tour"},
+ {"forme": "banniere", "nom": "Manche à vent", "x": [-1000, -920], "y": [-184, 0], "pour": "dit le vent et la direction"}
+],
+"elements": [
+ {"type": "repere", "nom": "Relais des vents", "x": -820, "y": 0, "pour": "reprise avant le vide"},
+ {"type": "repere", "nom": "Relais de la corniche", "x": -2460, "y": -112, "pour": "reprise après le vide"},
+ {"type": "butin", "nom": "Boîte de vol", "x": -2740, "y": -296, "pour": "la plus chère : un dash au-dessus du vide"}
+],
+"ennemis": [
+ {"nom": "Machine des vents", "rang": 1, "x": [-1120, -880], "y": 0, "pour": "garde l'élan du grand saut"},
+ {"nom": "Machine de la corniche", "rang": 1, "x": [-2940, -2560], "y": -112, "pour": "dernier combat, sur un vrai terrain"}
+],
+"combats": [
+ {"nom": "La corniche des vents", "rang": 1, "x": [-1180, -700], "y": [-300, 0]},
+ {"nom": "La corniche de la tour", "rang": 1, "x": [-3000, -2400], "y": [-280, -112]}
+],
+"cadrages": [],
+"vides": [{"nom": "Grand vide du Col", "genre": "gouffre", "x": [-2400, -1180], "y": [360, 900]}],
+"aller": [[-340, 0], [-760, 0, "dash"], [-1140, 0], [-1520, 0, "dash"], [-1800, -56], [-2070, -112], [-2100, -112], [-2460, -112, "dash"], [-3000, -112]],
+"retour": [[-2460, -112], [-2070, -112, "dash"], [-1800, -56], [-1540, 0], [-1500, 0], [-1120, 0, "dash"], [-760, 0], [-340, 0, "dash"], [0, 0]],
+"detours": [{"nom": "Le chemin haut", "butin": "Boîte de vol", "risque": "le grand vide", "depuis": [-2070, -112], "pas": [[-2110, -112], [-2280, -240], [-2310, -240], [-2720, -296, "dash"], [-2740, -296], [-2580, -112, "tombe"]]}]
+}

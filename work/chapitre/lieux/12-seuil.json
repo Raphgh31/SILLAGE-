@@ -1,0 +1,33 @@
+{
+"id": "seuil", "nom": "Le seuil de la Ville", "origine": [4000, -3672], "cadre": [0, 2240, -760, 160],
+"idee": "La Ville monte par gradins derrière une grille. On voit la suite, on n'y entre pas.",
+"gestes": "monter les gradins, regarder", "danger": "le froid, plus tard", "recompense": "un dernier recoin avant la grille", "prepare": "la Ville en gradins, ses toits et ses étages",
+"sols": [
+ {"nom": "Esplanade", "x": [0, 640], "y": [0, 240], "pour": "la Ville se découvre d'un coup"},
+ {"nom": "Premier gradin", "x": [640, 900], "y": [-56, 240], "pour": "la forme de la zone suivante, en petit"},
+ {"nom": "Deuxième gradin", "x": [900, 1480], "y": [-112, 240], "pour": "place devant la grille"},
+ {"nom": "Corniche du guetteur", "x": [1000, 1100], "y": [-272, -240], "pour": "rebord vers le dernier recoin"},
+ {"nom": "Balcon fermé", "x": [1200, 1320], "y": [-400, -368], "pour": "vue par-dessus la grille"},
+ {"nom": "Troisième gradin", "x": [1480, 1840], "y": [-168, 240], "pour": "déjà la Ville, hors d'atteinte"},
+ {"nom": "Quatrième gradin", "x": [1840, 2240], "y": [-280, 240], "pour": "déjà la Ville, hors d'atteinte"},
+ {"nom": "Fronton de la grille", "x": [1480, 1560], "y": [-960, -360], "pour": "ferme le passage par le haut"},
+ {"nom": "Falaise de l'est", "x": [2240, 2700], "y": [-1000, 240], "pour": "ferme le monde à droite"}
+],
+"portes": [{"id": "ville", "nom": "Grille de la Ville", "x": [1480, 1520], "y": [-360, -168], "future": true, "ouvre": "un vêtement plus chaud, d'après le plan du monde ; à confirmer par Raph", "pour": "le chapitre finit ici"}],
+"decors": [
+ {"forme": "maison", "nom": "Maison du guetteur", "x": [980, 1340], "y": [-440, -112], "toit": "plat", "pour": "porte la corniche et le balcon", "tient": true},
+ {"forme": "immeuble", "nom": "Immeuble penché", "x": [1600, 1800], "y": [-520, -168], "pour": "la Ville derrière la grille"},
+ {"forme": "immeuble", "nom": "Immeuble haut", "x": [1880, 2160], "y": [-760, -280], "pour": "la Ville continue de monter"},
+ {"forme": "lampe", "nom": "Lampe des gradins", "x": [704, 736], "y": [-200, -56], "pour": "la ligne va plus loin"},
+ {"forme": "roc", "nom": "Assise de la Ville", "x": [0, 2240], "y": [240, 360], "pour": "la Ville est bâtie dans la montagne"}
+],
+"elements": [
+ {"type": "butin", "nom": "Clé d'appartement", "x": 1280, "y": -400, "pour": "ouvrira quelque chose dans la Ville ; à définir par Raph"},
+ {"type": "fin", "nom": "Fin du chapitre", "x": 1420, "y": -112, "pour": "on voit la suite, on ne peut pas encore y entrer"}
+],
+"ennemis": [{"nom": "Machine de la Ville", "rang": 2, "x": [1600, 1800], "y": -168, "pour": "aperçue derrière la grille : la suite sera plus rude"}],
+"combats": [], "cadrages": [{"nom": "Les gradins", "x": [900, 1480], "y": [-150, -90], "dy": -56, "pour": "la Ville s'élève dans l'image"}],
+"aller": [[500, 0], [800, -56], [1000, -112], [1420, -112]],
+"retour": [[1000, -112], [800, -56], [500, 0], [0, 0]],
+"detours": [{"nom": "Le balcon fermé", "butin": "Clé d'appartement", "risque": "nul", "depuis": [940, -112], "pas": [[964, -112], [1050, -272, "saut"], [1080, -272], [1240, -400], [1280, -400], [1380, -112]]}]
+}

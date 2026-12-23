@@ -25,6 +25,8 @@ def paquet():
     data['brut'] = json.loads((e / 'plans.json').read_text())
     for nom in data['brut']['plans']:
         data['images']['e:' + nom] = 'data:image/png;base64,' + base64.b64encode((e / f'{nom}.png').read_bytes()).decode()
+    # Premier chapitre en blocs gris : un fichier par lieu, dans l'ordre du chemin.
+    data['chapitre'] = {'lieux': [json.loads(f.read_text(encoding='utf-8')) for f in sorted((ICI.parent / 'chapitre' / 'lieux').glob('*.json'))]}
     # Menu : les plans de l'aube, animés par aube.js, et la police Fil.
     a = ICI / 'aube'
     data['aube'] = json.loads((a / 'aube.json').read_text())

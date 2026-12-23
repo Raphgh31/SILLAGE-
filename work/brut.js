@@ -10,6 +10,8 @@
 // brutCadre(plan) pose le repère : tout se dessine ensuite en pixels entiers du plan,
 // donc rien ne tremble par rapport au dessin qui le porte.
 let brutK=1,brutX=0,brutY=0
+// Taille de l'image, et décalage du cadre de 320 × 180 dedans. Seul le premier chapitre les change.
+let brutL=320,brutH=180,brutDX=0,brutDY=0
 function brutPoser(x,y){
  const X=Math.round(x*brutK),Y=Math.round(y*brutK)
  brutX=X/brutK;brutY=Y/brutK
@@ -17,10 +19,10 @@ function brutPoser(x,y){
 }
 function brutCadre(p){const [x,y]=brutOrigine(p);brutPoser(x,y)}
 // Visible à l'écran, pour un point du repère courant.
-function brutVu(x,m){return x+brutX>-m&&x+brutX<320+m}
+function brutVu(x,m){return x+brutX>-m&&x+brutX<brutL+m}
 const B=()=>VDATA.brut
 function brutRect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
-function brutOrigine(p){return [160-cam*p.fx/2,101-base*p.fy/2]}
+function brutOrigine(p){return [160+brutDX-cam*p.fx/2,101+brutDY-base*p.fy/2]}
 function brutPlan(nom){
  const p=B().plans[nom],im=vImages['e:'+nom]
  brutCadre(p)

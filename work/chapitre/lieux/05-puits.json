@@ -1,0 +1,38 @@
+{
+"id": "puits", "nom": "Le Puits", "origine": [10500, -504], "cadre": [0, 800, -1700, 200],
+"idee": "Un puits d'ascenseur aux cabines coincées. On monte entre deux murs, d'un palier à l'autre.",
+"gestes": "rebondir entre deux murs, d'abord au-dessus du sol, puis de plus en plus haut",
+"danger": "retomber d'un palier", "recompense": "une niche derrière la cabine haute", "prepare": "la porte des Galeries, scellée dans la roche",
+"interieur": true,
+"sols": [
+ {"nom": "Fond du Puits", "x": [0, 720], "y": [0, 480], "pour": "sol sûr pour apprendre le rebond"},
+ {"nom": "Roche de l'est", "x": [720, 1200], "y": [-1800, 480], "pour": "ferme le monde à droite ; mur de tous les rebonds"},
+ {"nom": "Mur ouest", "x": [0, 80], "y": [-1360, -160], "pour": "second mur ; son sommet est la sortie"},
+ {"nom": "Cabine coincée", "x": [440, 560], "y": [-336, -96], "pour": "première cheminée, large de 160, au-dessus du sol"},
+ {"nom": "Palier ouest", "x": [80, 320], "y": [-448, -416], "pour": "repos ; rattrape la deuxième cheminée"},
+ {"nom": "Contrepoids", "x": [240, 320], "y": [-800, -560], "pour": "deuxième cheminée, 350 de haut"},
+ {"nom": "Cabine haute", "x": [480, 640], "y": [-848, -552], "pour": "relais vers l'est ; cache la niche"},
+ {"nom": "Niche", "x": [640, 720], "y": [-576, -544], "pour": "cul-de-sac dont on ressort en rebondissant"},
+ {"nom": "Palier est", "x": [560, 720], "y": [-1008, -976], "pour": "repos ; rattrape la dernière cheminée"},
+ {"nom": "Contrepoids haut", "x": [480, 560], "y": [-1360, -1120], "pour": "troisième cheminée"},
+ {"nom": "Grille de chute", "x": [80, 400], "y": [-1120, -1088], "pour": "rattrape les deux derniers sauts"},
+ {"nom": "Console", "x": [232, 360], "y": [-1360, -1328], "pour": "appui des deux derniers sauts"}
+],
+"decors": [
+ {"forme": "salle", "nom": "Paroi du Puits", "x": [0, 720], "y": [-1640, 0], "pour": "l'intérieur se distingue du dehors ; porte paliers et consoles", "tient": true},
+ {"forme": "chaine", "nom": "Câble de la cabine coincée", "x": [492, 508], "y": [-552, -336], "pour": "la cabine pend encore"},
+ {"forme": "chaine", "nom": "Câble du contrepoids", "x": [272, 288], "y": [-1096, -800], "pour": "le contrepoids pend de la grille"},
+ {"forme": "chaine", "nom": "Câble du contrepoids haut", "x": [512, 528], "y": [-1640, -1360], "pour": "tient le contrepoids haut"},
+ {"forme": "roue", "nom": "Grande poulie", "x": [432, 608], "y": [-1720, -1544], "pour": "dit de loin que c'était un ascenseur"}
+],
+"elements": [
+ {"type": "repere", "nom": "Relais du palier ouest", "x": 130, "y": -448, "pour": "ne pas refaire la première cheminée"},
+ {"type": "repere", "nom": "Relais du palier est", "x": 600, "y": -1008, "pour": "ne pas refaire la deuxième"},
+ {"type": "butin", "nom": "Lampe de cabine", "x": 680, "y": -576, "pour": "descendre dans une fente et savoir en ressortir"},
+ {"type": "scelle", "nom": "Porte des Galeries", "x": 692, "y": -1008, "ouvre": "à définir par Raph", "pour": "annonce les Galeries, dans la roche"}
+],
+"ennemis": [], "combats": [], "cadrages": [],
+"aller": [[640, 0], [500, -336, "mur"], [230, -448], [160, -448], [280, -800, "mur"], [520, -848], [500, -848], [640, -1008, "saut"], [520, -1360, "mur"], [296, -1360], [40, -1360], [0, -1360]],
+"retour": [[40, -1360], [296, -1360], [384, -1120, "tombe"], [520, -848], [280, -800], [360, 0, "tombe"], [0, 0]],
+"detours": [{"nom": "La niche de la cabine haute", "butin": "Lampe de cabine", "risque": "une fente à remonter", "depuis": [540, -848], "pas": [[680, -576, "tombe"], [560, -848, "mur"]]}]
+}

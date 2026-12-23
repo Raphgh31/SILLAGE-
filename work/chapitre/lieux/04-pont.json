@@ -1,0 +1,37 @@
+{
+"id": "pont", "nom": "Le Pont couché", "origine": [8160, -224], "cadre": [0, 2340, -640, 240],
+"idee": "Un tablier tombé de travers. On le monte par-dessus, ou on se faufile dessous.",
+"gestes": "sauter en montant, première glissade obligatoire, enchaîner les deux",
+"danger": "le gouffre, et une machine qui charge près du bord", "recompense": "la passerelle de service, sous le tablier", "prepare": "le Puits, dont la masse ferme l'horizon",
+"sols": [
+ {"nom": "Culée basse", "x": [0, 360], "y": [0, 480], "pour": "élan ; le bord laisse voir la passerelle"},
+ {"nom": "Tablier penché", "x": [440, 1000], "pente": [0, -112], "epais": 48, "pour": "montée douce, sans saut"},
+ {"nom": "Tablier haut", "x": [1240, 1960], "y": [-168, -120], "pour": "terrain de la machine, puis passage du mât"},
+ {"nom": "Talon du tablier", "x": [1160, 1240], "y": [-168, 16], "pour": "mur derrière l'échelon : on ne tombe pas en montant"},
+ {"nom": "Mât couché", "x": [1760, 1840], "y": [-416, -216], "pour": "trop haut pour être franchi : il faut glisser"},
+ {"nom": "Culée haute", "x": [2080, 2340], "y": [-280, 480], "pour": "arrivée en rebord, puis entrée du Puits"},
+ {"nom": "Passerelle, départ", "x": [360, 560], "y": [144, 176], "pour": "rattrape le premier saut et lance le détour"},
+ {"nom": "Passerelle, milieu", "x": [680, 840], "y": [144, 176], "pour": "saut sous plafond"},
+ {"nom": "Passerelle, fin", "x": [936, 1040], "y": [88, 120], "pour": "porte le butin"},
+ {"nom": "Échelon de la cassure", "x": [1072, 1160], "y": [-16, 16], "pour": "remonte sur le tablier et rattrape un saut court"}
+],
+"decors": [
+ {"forme": "pylone", "nom": "Pile de la culée", "x": [440, 520], "y": [48, 720], "pour": "porte le tablier penché et la passerelle"},
+ {"forme": "pylone", "nom": "Pile de la passerelle", "x": [720, 800], "y": [8, 720], "pour": "porte la passerelle et le tablier"},
+ {"forme": "pylone", "nom": "Pile de la cassure", "x": [936, 1000], "y": [-64, 720], "pour": "s'arrête où le tablier a cédé"},
+ {"forme": "pylone", "nom": "Pile du tablier haut", "x": [1160, 1256], "y": [-120, 720], "pour": "porte le tablier haut et l'échelon"},
+ {"forme": "pylone", "nom": "Pile du mât", "x": [1752, 1848], "y": [-120, 720], "pour": "porte le tablier sous le mât"},
+ {"forme": "tour", "nom": "Hauban du mât", "x": [1776, 1824], "y": [-640, -168], "pour": "le mât est tombé de ce hauban ; il le retient encore"},
+ {"forme": "roc", "nom": "Fond du gouffre", "x": [360, 2080], "y": [560, 720], "pour": "le fond se devine, les piles s'y appuient"}
+],
+"elements": [
+ {"type": "butin", "nom": "Clavette d'émail", "x": 980, "y": 88, "pour": "au bout de la passerelle, sous la cassure"},
+ {"type": "repere", "nom": "Relais de la culée haute", "x": 2180, "y": -280, "pour": "reprise avant le Puits"}
+],
+"ennemis": [{"nom": "Machine du tablier", "rang": 1, "x": [1290, 1600], "y": -168, "pour": "même machine que sur la rive, avec un vide derrière soi"}],
+"combats": [{"nom": "Le tablier haut", "rang": 1, "x": [1160, 1740], "y": [-460, -168]}],
+"cadrages": [],
+"vides": [{"nom": "Gouffre du pont", "genre": "gouffre", "x": [360, 2080], "y": [340, 720]}],
+"aller": [[320, 0], [500, -8], [960, -104], [1220, -168], [1700, -168], [1900, -168], [2150, -280], [2340, -280]],
+"detours": [{"nom": "La passerelle de service", "butin": "Clavette d'émail", "risque": "le gouffre", "depuis": [320, 0], "pas": [[404, 144], [530, 144], [760, 144], [980, 88], [1100, -16], [1220, -168, "saut"]]}]
+}
