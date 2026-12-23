@@ -38,7 +38,9 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
   éclat d'anneau dans le G, trait entre moyen et fort, bout du E derrière l'immeuble penché). Refusé dans ce fond : Dormeur, Ligne électrique.
   Trait « Reflet » sous le titre : retenu (effilé, le soleil du A s'y reflète).
   **Sous-menu, piste demandée par Raph** (`enseigne.py`, images `enseigne*.png`) : un seul choix à la fois, en grand et centré dans la
-  corniche noire, entre deux flèches en losange et triangle, défilé au joystick. **À choisir : police, taille, flèches.**
+  corniche noire, défilé au joystick : « c'est bien ». Demandé ensuite : des minuscules, et de chaque côté un losange à petits côtés vers
+  le mot et grands côtés effilés vers l'extérieur, loin du bord et du vide (`marges`).
+  **À choisir** : capitales ou minuscules (`enseigne-minuscules.png`), forme du losange (`enseigne-losanges.png`).
   Essais précédents, sans avis de Raph (`menus.py`, `menu-*.png`) : étages de la tour, choix gravés dans la roche, cadran dans l'anneau du soleil.
   Puis intégrer et animer (cape, cheveux, brume, neige).
   Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
