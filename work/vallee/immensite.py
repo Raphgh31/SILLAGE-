@@ -355,11 +355,14 @@ def lointain(nom, sorte):
     return s
 
 
-def composer(nom, sorte='aureole', pose='H', avec_titre=True, sous=None):
+def composer(nom, sorte='aureole', pose='H', avec_titre=True, fond=None, devant=None, lanterne=72):
+    """`fond` et `devant` : ce qu'un sous-menu peint dans le lointain, puis sur le premier plan."""
     s = copy.deepcopy(lointain(nom, sorte))
     astre = SOLEILS[sorte]
+    if fond:
+        fond(s)
     if avec_titre:                                                        # il flotte dans l'air, derrière l'immeuble penché
-        titre.poser(s, sous)
+        titre.poser(s)
     t = plan(); epave(t)
     s.poser(t, .17, 12, astre=astre)
     s.brume(136, 196, .5, 25)
@@ -371,8 +374,10 @@ def composer(nom, sorte='aureole', pose='H', avec_titre=True, sous=None):
     for i in range(150):
         x, y, f = int(r.integers(0, L)), int(r.integers(0, H)), [.35, .6, .9][i % 3]
         im[y*E:y*E+E, x*E:x*E+E] += (255-im[y*E:y*E+E, x*E:x*E+E])*f
-    s.feux.append((72, 127, 8, 1))
-    im[128*E:143*E, 72*E:73*E] = rvb('#0b1322')
+    s.feux.append((lanterne, 127, 8, 1))
+    im[128*E:143*E, lanterne*E:(lanterne+1)*E] = rvb('#0b1322')
+    if devant:
+        devant(s)
     out = s.image()
     voyageuse.poser(out, pose, 126, 141, E)
     return out
@@ -381,6 +386,4 @@ def composer(nom, sorte='aureole', pose='H', avec_titre=True, sous=None):
 if __name__ == '__main__':
     d = Path(sys.argv[1]); d.mkdir(exist_ok=True, parents=True)
     composer('aube').save(d/'menu.png')
-    for q in titre.SOULIGNEMENTS:
-        composer('aube', sous=q).save(d/f'trait-{q}.png')
     composer('aube', avec_titre=False).save(d/'fond.png')
