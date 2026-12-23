@@ -38,6 +38,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
+- **Cape de la voyageuse du menu, étude hors du jeu** (`work/vallee/capes.js`, `capes.py`, `etudes320/capes.png`) : Raph la veut un peu plus
+  rapide et a demandé des essais plus larges au bout, rectangulaires, pleins et propres. Six versions montrées, toutes 30 % plus rapides. **À choisir.**
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
