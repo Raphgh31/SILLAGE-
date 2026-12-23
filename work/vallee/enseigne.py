@@ -3,7 +3,6 @@
 python vallee/enseigne.py dossier
 """
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -43,36 +42,45 @@ def libre(nom, blanc=.12):
 
 
 LETTRES = dict(fil=fil(10), epais=fil(15), stele=libre('titre/marcellus-400.ttf', .05))
-# Le losange de Raph : deux petits côtés vers le mot, deux grands qui s'affinent vers l'extérieur.
-# Celui de droite, autour de (0, 0) : (points, couleur). Celui de gauche est son reflet. Couleur None : évidé.
-CLAIR, ORANGE, SOMBRE = '#ffc27a', '#f08a3c', '#bf5a26'
+# Le losange de Raph : deux petits côtés vers le mot, deux grands qui s'affinent vers l'extérieur, en contour, avec une lueur.
+# creux : 0 côtés droits, 1 très creusés ; ep : épaisseur du trait ; lueur : force du halo ; coeur : lumière à l'intérieur.
+LONG, COURT, HAUT = 8.4, 2.8, 3.2
+LOSANGES = dict(
+    leger=('À peine incurvé', dict(creux=.25)),
+    moyen=('Un peu plus incurvé', dict(creux=.5)),
+    large=('Trait plus large', dict(creux=.35, ep=1.35)),
+    lumineux=('Lueur plus forte', dict(creux=.35, lueur=.85)),
+    braise=('Braise : le cœur rougeoie', dict(creux=.35, coeur=.38)),
+    clair=('Trait clair, lueur orange', dict(creux=.35, couleur='#ffce8c', lueur=.7)))
 
 
-def courbe(a, c, b, n=24):
+def courbe(a, b, creux, n=60):
+    """De a à b, en se creusant vers le centre du losange."""
+    c = [(a[i]+b[i])/2*(1-.62*creux) for i in (0, 1)]
     return [tuple((1-q)**2*a[i]+2*q*(1-q)*c[i]+q*q*b[i] for i in (0, 1)) for q in np.linspace(0, 1, n)]
 
 
-LOSANGES = dict(
-    franc=('Franc', [([(-2.4, 0), (0, -2.8), (7.6, 0), (0, 2.8)], ORANGE)]),
-    fin=('Fin et long', [([(-1.9, 0), (0, -2), (9, 0), (0, 2)], ORANGE)]),
-    courbe=('Côtés creusés', [([(-2.4, 0), (0, -3.2)]+courbe((0, -3.2), (1.7, -.5), (8.6, 0))+courbe((8.6, 0), (1.7, .5), (0, 3.2)), ORANGE)]),
-    taille=('Taillé comme une pierre', [([(-2.4, 0), (0, -2.8), (0, 0)], ORANGE), ([(0, -2.8), (7.6, 0), (0, 0)], CLAIR),
-                                       ([(-2.4, 0), (0, 2.8), (0, 0)], SOMBRE), ([(0, 2.8), (7.6, 0), (0, 0)], ORANGE)]),
-    contour=('Contour seul', [([(-2.6, 0), (0, -3), (8, 0), (0, 3)], ORANGE), ([(-1.5, 0), (.15, -1.95), (5.3, 0), (.15, 1.95)], None)]),
-    fendu=('Fendu', [([(-2.8, 0), (-.45, -2.7), (-.45, 2.7)], ORANGE), ([(.45, -2.7), (8, 0), (.45, 2.7)], ORANGE)]))
-
-
-def losanges(forme, ecart, cote=None, u=0.):
-    """Un masque par couleur. `cote` et `u` : le losange poussé par le joystick avance un peu."""
+def losanges(ecart, creux, ep=1.1, cote=None, u=0.):
+    """Le trait et l'intérieur. `cote` et `u` : le losange poussé par le joystick avance un peu."""
     z = 3*E
-    ims = {}
-    for s in (-1, 1):
-        for pts, c in LOSANGES[forme][1]:
-            p = [((CX+s*(ecart+x+(1.6*u if s == cote else 0)))*z, (CY+.5+y)*z) for x, y in pts]
-            for k in ([c] if c else list(ims)):
-                im = ims.setdefault(k, Image.new('L', (L*z, H*z)))
-                ImageDraw.Draw(im).polygon(p, 255 if c else 0)
-    return {c: np.asarray(i.resize((L*E, H*E), Image.LANCZOS))/255. for c, i in ims.items()}
+    coins = [(-COURT, 0), (0, -HAUT), (LONG, 0), (0, HAUT)]
+    tour = [p for a, b in zip(coins, coins[1:]+coins[:1]) for p in courbe(a, b, creux)]
+    w, h = int(13*z), int(8*z)
+    im = Image.new('L', (w, h)); ImageDraw.Draw(im).polygon([((x+3.5)*z, (y+4)*z) for x, y in tour], 255)
+    plein = np.asarray(im) > 0
+    y, x = np.nonzero(plein)
+    T = (np.array(tour)+(3.5, 4))*z
+    creuse = np.zeros((h, w), bool)
+    creuse[y, x] = np.hypot(x[:, None]-T[:, 0], y[:, None]-T[:, 1]).min(1) > ep*z     # même épaisseur partout
+    out = []
+    for m in (plein & ~creuse, creuse):
+        W = Image.new('L', (L*z, H*z))
+        for s in (-1, 1):
+            q = Image.fromarray((m[:, ::s]*255).astype(np.uint8))
+            o = CX+s*(ecart+(1.6*u if s == cote else 0))
+            W.paste(q, (round((o-(3.5 if s == 1 else 9.5))*z), round((CY+.5-4)*z)), q)
+        out.append(np.asarray(W.resize((L*E, H*E), Image.LANCZOS))/255.)
+    return out
 
 
 def ecart_fixe(lettres, h, mots=MOTS):
@@ -80,7 +88,7 @@ def ecart_fixe(lettres, h, mots=MOTS):
     return max(LETTRES[lettres](q, CX, h)[1] for q in mots)/2+6.2
 
 
-def peindre(base, mot, lettres='fil', h=9, forme='franc', ecart=None, glisse=0., voile=1., cote=None, u=0., casse=str):
+def peindre(base, mot, lettres='fil', h=9, forme='moyen', ecart=None, glisse=0., voile=1., cote=None, u=0., casse=str):
     s = SimpleNamespace(im=base.astype(float), x=X, y=Y)
     ecart = ecart or ecart_fixe(lettres, h, [casse(q) for q in MOTS])
     m = LETTRES[lettres](casse(mot), CX+glisse, h)[0]*voile
@@ -88,14 +96,18 @@ def peindre(base, mot, lettres='fil', h=9, forme='franc', ecart=None, glisse=0.,
     teindre(s, '#a8582c', np.exp(-(((X-CX)/34)**2+((Y-143)/14)**2)*1.5)*roche*.42)
     teindre(s, '#ff9d45', np.clip(flou(m, 1.8*E)*1.2, 0, .38))
     teindre(s, '#ffe9bd', m)
-    for c, f in losanges(forme, ecart, cote, u).items():
-        teindre(s, c, f)
+    r = dict(couleur='#f08a3c', lueur=.5, coeur=.0, ep=1.1) | LOSANGES[forme][1]
+    trait, dedans = losanges(ecart, r['creux'], r['ep'], cote, u)
+    plein = trait+dedans
+    teindre(s, '#ff8a35', np.clip(flou(plein, 3*E)*1.1+flou(plein, 1.1*E)*.6, 0, 1)*r['lueur']*.8)
+    teindre(s, '#ff9d45', dedans*r['coeur'])
+    teindre(s, r['couleur'], trait)
     return Image.fromarray(np.clip(s.im+.5, 0, 255).astype(np.uint8))
 
 
-def marges(base, forme, lettres='fil', h=9):
+def marges(base, lettres='fil', h=9):
     """Distance, en pixels du jeu, de chaque pointe au bord de l'image et au vide."""
-    bout = max(x for pts, _ in LOSANGES[forme][1] for x, _ in pts)+ecart_fixe(lettres, h)
+    bout = LONG+ecart_fixe(lettres, h)
     clair = base[E//2::E, E//2::E].sum(2) > 330
     clair &= np.roll(clair, 1, 0) & np.roll(clair, -1, 0) & np.roll(clair, 1, 1) & np.roll(clair, -1, 1)       # sans les flocons
     y, x = np.nonzero(clair)
@@ -115,21 +127,16 @@ def planche(base, essais, chemin):
     W = Image.new('RGB', (1720, len(essais)*320-6), '#0b0f18'); D = ImageDraw.Draw(W)
     for i, (nom, kw) in enumerate(essais):
         D.text((8, i*320+4), f'{i+1}. {nom}', '#efe6dc', F)
-        for j, mot in enumerate(MOTS[:2]):
-            W.paste(peindre(base, mot, **kw).crop((0, 800, 855, 1080)), (j*865, i*320+32))
+        im = peindre(base, 'Réglages', **kw)
+        W.paste(im.crop((0, 800, 855, 1080)), (0, i*320+32))
+        W.paste(im.crop((425, 910, 638, 980)).resize((852, 280), Image.LANCZOS), (865, i*320+32))      # quatre fois plus gros
     W.save(chemin)
 
 
 if __name__ == '__main__':
     D = Path(sys.argv[1]); D.mkdir(exist_ok=True, parents=True)
     b = fond()
-    for k in LOSANGES:
-        print(k, 'bord et vide :', marges(b, k))
-    planches = [
-        ([('Capitales, pour comparer', dict(h=8, casse=str.upper)), ('Minuscules', {}), ('Tout en minuscules', dict(casse=str.lower)),
-          ('Minuscules, trait épais', dict(lettres='epais')), ('Minuscules, Stèle', dict(lettres='stele'))], D/'enseigne-minuscules.png'),
-        ([(t, dict(forme=k)) for k, (t, _) in LOSANGES.items()], D/'enseigne-losanges.png')]
-    with ThreadPoolExecutor(3) as ex:
-        list(ex.map(lambda a: planche(b, *a), planches))
-        for i, q in enumerate(('jouer', 'reglages')):
-            peindre(b, MOTS[i], forme='courbe').save(D/f'enseigne-{q}.png')
+    print('bord et vide :', marges(b))
+    planche(b, [(t, dict(forme=k)) for k, (t, _) in LOSANGES.items()], D/'enseigne-losanges.png')
+    for i, q in enumerate(('jouer', 'reglages')):
+        peindre(b, MOTS[i]).save(D/f'enseigne-{q}.png')
