@@ -5222,6 +5222,7 @@ function aubeMenu(canvas,etroit){
  }
 
  // Oiseaux : trois tailles pour trois distances. Quelques battements, puis ils planent.
+ const VOL=1.3                                                          // allure de tous les oiseaux, réglée par Raph
  const AILES={
   1:['#.#/.#.','###/...','.#./#.#','###/...','#.#/.#.'],
   2:['#...#/.#.#./..#..','##.##/..#../.....','..#../.#.#./#...#','##.##/..#../.....','##.##/..#../.....'],
@@ -5235,6 +5236,7 @@ function aubeMenu(canvas,etroit){
   for(const [i,j] of formes[taille][bat?floor(cycle*(taille===3?6:8))%4:4])px(x+i,y+j)
  }
  function volee(t,{n,duree,pause,depart,y,pente,sens,taille,ecart,couleur}){
+  t*=VOL
   const q=((t+depart)%(duree+pause))/duree
   if(q>1)return
   const large=n*ecart,x=sens>0?-10+q*(L+large+20):L+10-q*(L+large+20)
@@ -5246,6 +5248,7 @@ function aubeMenu(canvas,etroit){
  }
  // Ceux-là tournent autour de la grande tour : devant, puis derrière.
  function ronde(t,devant){
+  t*=VOL
   for(let i=0;i<5;i++){
    const a=t*.15+i*.38+.2*sin(t*.11+i),z=sin(a)
    if(z>0!==devant)continue

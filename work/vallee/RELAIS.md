@@ -139,6 +139,7 @@ git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
 - Décor peint en 1920 × 1080, ou 960 × 540 sur petit écran et sur machine lente (plus de 30 ms par image).
 - Repeindre, depuis `work/vallee` : `python police.py && python calques.py`, puis `python reconstruire.py` à la racine. Contrôle : `checkaccueil.py`.
 - `lagon.js`, `menu320.py` et `menu320/` ne sont plus dans le jeu ; gardés jusqu'à l'accord de Raph.
+- Filmer le menu : imposer l'instant à `aubeMenu`. L'horloge simulée de Playwright l'a accéléré 8 fois sans prévenir.
 
 ## Lancer, reconstruire, contrôler
 
