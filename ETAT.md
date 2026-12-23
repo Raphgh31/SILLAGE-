@@ -44,14 +44,16 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
   les documents et la version PC disent encore « Sillage ». À trancher par Raph ; marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
-- **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
+- **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
+  environ 10 h. Reste à définir par lui : l'objectif final et l'usage de l'argent, le prix de la mort, la téléportation, l'histoire ancienne.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
-  s'il le souhaite, un petit essai sans connecteur après ses deux pages.
+  s'il le souhaite, un petit essai sans connecteur, maintenant que ses deux pages sont là.
 
 ## Suite proposée
 
-1. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-2. Deux pages de Raph, puis éditeur de niveaux.
+1. Avec Raph : compléter `docs/jeu.md`, surtout l'objectif final.
+2. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
+3. Éditeur de niveaux.
 
 Détail dans `docs/feuille-de-route.md`.
 

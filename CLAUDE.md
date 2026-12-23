@@ -24,6 +24,7 @@ Répondre en français, simplement. Commits et documents en français.
 
 | Sujet | Document |
 |---|---|
+| Ce qu'est le jeu, par Raph | `docs/jeu.md` |
 | Suite du projet, Steam | `docs/feuille-de-route.md` |
 | Vallée : technique, réglages, touches | `work/vallee/RELAIS.md` |
 | Vallée : univers, « La ligne muette » | `work/vallee/DIRECTION.md`, `work/vallee/CONCEPTION.md` |

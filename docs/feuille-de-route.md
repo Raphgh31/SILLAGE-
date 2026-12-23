@@ -14,7 +14,7 @@ une première zone jouable, un essai de version PC.
 - Mouvements, combat, décor et menus partagent un même fichier d'environ 6 000 lignes, sans frontières.
 - Un niveau est un script Python. Raph ne peut pas en déplacer une corniche lui-même.
 - Le dépôt garde environ 540 Mo d'anciennes versions et de fichiers produits (`versions/`, `output/`).
-- Il n'y a ni sauvegarde de partie, ni passage d'une zone à l'autre, ni document qui dise ce qu'est le jeu entier.
+- Il n'y a ni sauvegarde de partie, ni passage d'une zone à l'autre.
 
 ## Décision 1 · Le moteur
 
@@ -40,7 +40,7 @@ Raph pose des blocs gris et joue tout de suite. Le décor ne vient qu'une fois l
 
 Chaque étape se termine par quelque chose que Raph peut essayer.
 
-1. **Décrire le jeu en deux pages.** Écrites par Raph, rangées dans `docs/jeu.md`.
+1. **Décrire le jeu en deux pages.** Première version de Raph reçue le 23 décembre 2026, dans `docs/jeu.md`. À compléter.
 2. **Un lien de jeu fixe**, toujours à jour, pour juger sans télécharger de fichier.
 3. **Ranger le code** : des modules séparés à la place des remplacements de texte, jeu identique.
    Puis sortir les anciennes versions du dépôt de travail, sans rien perdre.
