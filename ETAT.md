@@ -45,15 +45,18 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
-  environ 10 h. Reste à définir par lui : l'objectif final (un élément marquant trouvé dans les ruines), le prix de la mort, la téléportation, l'histoire ancienne.
+  environ 10 h. Fin « Ce qu'elle a vendu » retenue **provisoirement**. Reste à définir par lui : le prix de la mort, la téléportation, l'histoire ancienne.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
   s'il le souhaite, un petit essai sans connecteur, maintenant que ses deux pages sont là.
 
 ## Suite proposée
 
-1. Avec Raph : compléter `docs/jeu.md`, surtout l'objectif final.
-2. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
-3. Éditeur de niveaux.
+Proposée le 23 décembre 2026, pas encore validée par Raph. But : 10 à 15 minutes contenant toute la boucle (village, ruine, vente, mort).
+
+1. Raph essaie le jeu sur son PC, avec une manette.
+2. Essai de combat au format 320 × 180, en blocs gris.
+3. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
+4. La boucle en blocs gris : butin, marchand, argent, médecin, sauvegarde. Puis éditeur de niveaux et décor.
 
 Détail dans `docs/feuille-de-route.md`.
 

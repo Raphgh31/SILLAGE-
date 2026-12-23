@@ -1,7 +1,7 @@
 # Le jeu
 
 Écrit par Raph le 23 décembre 2026, recopié de ses deux feuilles. Seule l'orthographe est corrigée.
-**Ne rien ajouter ici qui ne vienne pas de lui.** Les manques sont listés à la fin.
+**Ne rien ajouter ici sans son accord.** Les manques sont listés à la fin.
 
 ## Que fait le joueur pendant dix minutes ?
 
@@ -44,9 +44,20 @@ Cette catégorie de personnes est peu respectée par les gens du village.
 D'anciennes civilisations [à définir] ont connu un drame [à définir]. Leurs technologies étaient modernes et avancées, impossibles à
 reproduire par les nouvelles civilisations, qui sont nées sur les ruines de leurs ancêtres, sans leur héritage technologique.
 
+## La fin · « Ce qu'elle a vendu »
+
+*Proposée par Claude, retenue provisoirement par Raph le 23 décembre 2026.*
+
+- Au fond d'une ruine, elle trouve une petite pierre tiède dont aucun marchand ne veut. La pierre s'éclaire près de certaines pièces.
+- Pendant leur drame, les anciens ont confié leur mémoire aux Dormeurs, géants reliés par la ligne. Les pièces revendues viennent d'eux :
+  à chaque voyage, elle les éteint un peu plus.
+- Pour en réveiller un, il manque la toute première pièce qu'elle a vendue. Le médecin l'a achetée : elle fait marcher la machine
+  qui sauve l'héroïne à chaque défaite.
+- Il la lui rend. Dernière descente, sans personne pour la sauver. En cas d'échec, on reprend cette descente, la partie n'est pas effacée.
+- Le Dormeur ouvre l'œil, la ligne se remet à chanter, les stations s'allument jusqu'au village. Son chemin apparaît : son sillage.
+
 ## À définir par Raph
 
-- L'objectif final. Raph veut un élément marquant, trouvé dans les ruines par exemple, qui amène à une fin originale et belle.
 - Ce que coûte la mort : prix du médecin, sort du butin, cas où l'on n'a pas de quoi payer.
 - Le déblocage de la téléportation.
 - Le nom du médecin, les anciennes civilisations, leur drame.
