@@ -9,50 +9,77 @@ with sync_playwright() as pw:
     erreurs = []
     p.on('pageerror', lambda e: erreurs.append(str(e)))
     p.goto(url)
-    pret = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width===960'
+    pret = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width>=960'
     p.wait_for_function(pret)
+    p.evaluate('document.fonts.ready')
     titre = p.locator('#titreJeu')
     touche = p.keyboard.press
+    def bouton(nom):
+        return p.get_by_role('button',name=nom,exact=True)
     assert titre.is_visible()
-    # La brume change une surface étendue, les flocons seulement quelques pixels.
-    assert p.evaluate("""()=>{
-        const toile=document.createElement('canvas'), peindre=paysageTitre(toile,1)
-        const zone=()=>toile.getContext('2d').getImageData(165,380,150,45).data
-        peindre(0)
-        const debut=zone()
-        peindre(12)
-        const fin=zone()
-        let mouvement=0
-        for(let i=0;i<fin.length;i+=4)
-            if(Math.abs(debut[i]-fin[i])>2)mouvement++
-        return mouvement>150*45*.1
-    }"""), "La brume au pied des galeries reste immobile"
-    for i in [1,2,0]:
-        assert titre.get_attribute('data-scene') == str(i)
+    assert bouton('Jouer').is_visible()
+    # Le décor vit (oiseaux, brume, cape), mais la pierre ne tremble pas.
+    vie = p.evaluate("""()=>{
+        const toile=document.createElement('canvas'), peindre=aubeMenu(toile,true), c=toile.getContext('2d')
+        const zones={brume:[165,112,60,16],cape:[104,121,18,12],oiseaux:[140,20,150,40],roche:[4,164,70,14],immeuble:[298,96,20,40]}
+        const lire=()=>Object.fromEntries(Object.entries(zones).map(([n,[x,y,l,h]])=>[n,c.getImageData(x*3,y*3,l*3,h*3).data]))
+        const change=(a,b,seuil)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>seuil)n++;return n/(a.length/4)}
+        const part={}
+        peindre(20);let avant=lire()
+        for(let t=20.5;t<32;t+=.5){
+            peindre(t);const la=lire()
+            for(const n in zones)part[n]=Math.max(part[n]??0,change(avant[n],la[n],n==='brume'?0:24))
+        }
+        return part
+    }""")
+    print('part de l’image qui change', {k:round(v,3) for k,v in vie.items()})
+    assert vie['brume']>.1, 'La brume reste immobile'
+    assert vie['cape']>.05, 'La cape reste immobile'
+    assert vie['oiseaux']>.004, 'Aucun oiseau ne traverse'
+    assert vie['roche']<.03 and vie['immeuble']<.04, 'Le décor tremble'
+    # Les losanges ne bougent pas d'un mot à l'autre, ne serrent aucun mot et restent loin du bord.
+    p.wait_for_timeout(300)
+    places = set()
+    for nom in ['Jouer','Réglages','Crédits']:
+        assert bouton(nom).is_visible(), nom
+        a, m, b = p.evaluate("""()=>{const r=e=>{const q=e.getBoundingClientRect();return [q.left,q.right]}
+            const [g,d]=document.querySelectorAll('#titreJeu .losange svg')
+            const mot=document.createRange();mot.selectNodeContents(document.querySelector('#titreJeu .choix:not(.part)'))
+            return [r(g),r(mot),r(d)]}""")
+        places.add((round(a[0]),round(b[1])))
+        assert m[0]-a[1]>3.5*4 and b[0]-m[1]>3.5*4, ('losange trop serré', nom, a, m, b)
         touche('ArrowRight')
+        p.wait_for_timeout(500)
+    assert len(places)==1, places
+    assert a[0]>9*4 and b[1]<98*4, ('losange trop près du bord ou du vide', a, b)
+    assert bouton('Jouer').is_visible()
     for k in ['g','t','h','r','1','i']:
         touche(k)
     assert p.evaluate("!vGel&&!vCapture&&vRalenti===1&&vue==='E'&&px===110")
-    touche('ArrowDown')
+    touche('ArrowRight')
+    touche('Enter')
     touche('Enter')
     touche('ArrowLeft')
-    touche('ArrowDown')
+    assert bouton('Volume 60').is_visible()
+    touche('Escape')
     touche('ArrowRight')
-    touche('ArrowDown')
+    touche('ArrowUp')
     touche('ArrowRight')
+    touche('Enter')
+    assert bouton('Animation Non').is_visible()
     assert p.evaluate("vue==='A'&&volume.value==='60'")
     touche('Escape')
     p.reload()
     p.wait_for_function(pret)
     assert p.evaluate("vue==='A'&&volume.value==='60'")
-    assert titre.get_attribute('data-scene') == '1'
     image = p.evaluate('document.querySelector("#titreJeu canvas").toDataURL()')
     p.wait_for_timeout(180)
     assert image == p.evaluate('document.querySelector("#titreJeu canvas").toDataURL()')
     p.set_viewport_size({'width':390,'height':844})
-    def bouton(nom):
-        return p.get_by_role('button',name=nom,exact=True)
+    bouton('Choix suivant').tap()
+    bouton('Choix suivant').tap()
     bouton('Crédits').tap()
+    assert p.get_by_text('Développement avec Codex').is_visible()
     bouton('Retour').tap()
     bouton('Jouer').tap()
     titre.wait_for(state='hidden')
@@ -63,7 +90,8 @@ with sync_playwright() as pw:
     avant = p.evaluate('vallee.etat()')
     p.wait_for_timeout(200)
     assert p.evaluate('vallee.etat()') == avant
-    bouton('Retour au titre').tap()
+    bouton('Choix précédent').tap()
+    bouton('Accueil').tap()
     bouton('Annuler').tap()
     assert p.evaluate('vallee.etat()') == avant
     p.evaluate("""()=>{
@@ -87,6 +115,8 @@ with sync_playwright() as pw:
     pad(-1)
     pad(0)
     pad(-1)
+    pad(15)
+    pad(-1)
     bouton('Confirmer').tap()
     assert bouton('Jouer').is_visible()
     assert p.evaluate('px===110')
@@ -95,4 +125,4 @@ with sync_playwright() as pw:
     assert p.evaluate('ground&&px===110')
     assert not erreurs, erreurs
     navigateur.close()
-    print('Accueil, trois paysages, réglages mémorisés, pause et reprise validés.')
+    print('Accueil animé, losanges, réglages mémorisés, pause et reprise validés.')

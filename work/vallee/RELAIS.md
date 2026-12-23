@@ -35,8 +35,7 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
   `peindre320.py`) reliées par la montée du pont. La lévitation passe par `brutFlotte`, jamais par le sprite.
 - **Contrôle** : `work/checkvallee320.py` (palette, appuis, matière lisible, zoom entier, grain, traversée, défilement à pas constant, hauteur fixe en saut, lévitation).
 - Touches 1 à 5 : A, B, C (V15), D (V16), E (V17). Le réglage du menu repart sur E.
-- **Limites connues** : l'héroïne occupe encore environ un cinquième de la hauteur de l'image ; le menu reste en 960 × 540 ;
-  le visage du Dormeur se devine plus qu'il ne se lit.
+- **Limites connues** : l'héroïne occupe encore environ un cinquième de la hauteur de l'image .
 
 ## V16 · Essai en 640 × 360 (vue D, remplacée par la V17)
 
@@ -122,6 +121,25 @@ cp site/index.html ../pages/index.html
 git -C ../pages add index.html && git -C ../pages commit -m "Jeu : mise à jour du lien fixe"
 git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
 ```
+
+## V18 · Le Dormeur et le menu
+
+- `dormeur.py` : la tête, en vraies proportions (repères en tête du fichier), volumes éclairés puis ramenés à la palette.
+- `menu320.py` peint les couches fixes du Lagon (`menu320/`) ; `lagon.js` pose entre elles six voiles de brume transparents,
+  les lueurs et la neige. Réglages : `voiles` (hauteur sur les côtés et au centre, fondu, force, vent).
+- Tours : grandes dalles d'un seul ton, machines seulement dans les failles, brides et consoles aux extrémités.
+- Repeindre : `python vallee/menu320.py` depuis `work/`, puis `python reconstruire.py`. Contrôle : `checkaccueil.py`.
+
+## Menu « aube » (remplace le Lagon et les deux autres paysages)
+
+- `immensite.py`, `voyageuse.py`, `titre.py` : l'image fixe. `calques.py` la découpe en plans dans `aube/`, `police.py` fabrique `aube/fil.ttf`.
+- `work/aube.js` anime entre ces plans : brumes, trois vols d'oiseaux et une ronde autour de la tour, neige, cape, cheveux, câbles,
+  lanterne, nuages du soleil, balises, fenêtres, miettes de roche. Un seul vent (`rafale`, `souffle`). Le décor lui-même ne bouge pas.
+- `work/accueil.js` : un mot à la fois entre deux losanges. Haut et bas changent une valeur ; valider prend le volume en main.
+- Décor peint en 1920 × 1080, ou 960 × 540 sur petit écran et sur machine lente (plus de 30 ms par image).
+- Repeindre, depuis `work/vallee` : `python police.py && python calques.py`, puis `python reconstruire.py` à la racine. Contrôle : `checkaccueil.py`.
+- `lagon.js`, `menu320.py` et `menu320/` ne sont plus dans le jeu ; gardés jusqu'à l'accord de Raph.
+- Filmer le menu : imposer l'instant à `aubeMenu`. L'horloge simulée de Playwright l'a accéléré 8 fois sans prévenir.
 
 ## Lancer, reconstruire, contrôler
 

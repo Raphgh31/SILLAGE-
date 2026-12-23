@@ -36,7 +36,7 @@ Répondre en français, simplement. Commits et documents en français.
 ## Le code
 
 - Sources dans `work/` : `room.js` (mouvements), `paint.js` (dessin de l'héroïne), `boss.js`, `scarab.js`, `fauche.js`, `bastion.js`,
-  `vallee.js` et `brut.js` (Vallée), `accueil.js` et `lagon.js` (menu), `vallee/*.py` (décors peints).
+  `vallee.js` et `brut.js` (Vallée), `accueil.js` et `aube.js` (menu), `vallee/*.py` (décors peints).
 - `work/game.html` et `output/index.html` sont **produits** : ne jamais les modifier à la main.
 - `work/assemble.py` assemble par remplacements de texte : une modification peut en casser une autre plus loin.
 - `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée.
