@@ -120,13 +120,23 @@ function aubeMenu(canvas,etroit){
  }
 
  // La voyageuse : le corps ne bouge pas. Une onde court dans la cape et les cheveux, colonne par colonne.
- const corps=A.voyageuse.flatMap((l,y)=>[...l].flatMap((q,x)=>q==='.'?[]:[{x,y,c:A.couleurs[q],cape:y>9&&x<18&&'DE'.includes(q),tif:y<9&&x<17&&'AH'.includes(q)}]))
+ // La cape est un pan uni, dessiné depuis l'épaule : seul son bord du haut prend la lumière.
+ const corps=A.voyageuse.flatMap((l,y)=>[...l].flatMap((q,x)=>q==='.'||y>9&&x<18&&'DE'.includes(q)?[]:
+  [{x,y,c:A.couleurs[x===18&&y>9&&q==='D'?'E':q],tif:y<9&&x<17&&'AH'.includes(q)}]))
+ const PAN=17
+ function cape(t,v){
+  for(let i=0;i<PAN;i++){
+   const u=i/(PAN-1),a=1.7*u**.8*(.55+.9*v),leve=(v-.5)*3*u,f=i*.38-t*4,coin=i===PAN-1?1:0
+   const haut=round(11+1.5*u+a*sin(f)-leve)+coin,bas=round(18-1.5*u*u+a*sin(f-.55)-leve)-coin
+   c.fillStyle=A.couleurs.E;px(122-i,113+haut,1,bas-haut+1)
+   c.fillStyle=A.couleurs.D;px(122-i,113+haut)
+  }
+ }
  function voyageuse(t){
   const v=rafale(t)
+  cape(t,v)
   for(const p of corps){
-   let dy=0
-   if(p.cape){const a=(18-p.x)/17;dy=a*(.9+1.5*v)*sin((18-p.x)*.4-t*3.1)-a*(v-.5)*3}
-   if(p.tif){const a=(17-p.x)/8;dy=a*(.4+.7*v)*sin((17-p.x)*.55-t*3.7+1)}
+   const a=p.tif?(17-p.x)/8:0,dy=a*(.4+.7*v)*sin((17-p.x)*.55-t*3.7+1)
    c.fillStyle=p.c
    px(105+p.x,113+p.y+round(dy))
   }

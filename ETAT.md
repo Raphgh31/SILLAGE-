@@ -11,7 +11,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (ancien menu puis Vallée V17 ; la V18 et le menu « aube » ne sont pas publiés), `?salle` la salle grise.
+- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
 ## Validé par Raph
@@ -22,6 +22,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
 - **Menu « aube », provisoirement terminé : « vraiment pas mal ». Ne plus y toucher sans demande.** Soleil « auréole », voyageuse de dos,
   titre (police « Fil », trait « Reflet »), un mot à la fois dans la corniche, losanges qui s'allument du côté poussé.
+  Cape **« même forme, unie »**, « parfaite », choisie parmi six (`work/vallee/etudes320/capes.png`), 30 % plus rapide.
   Vitesses jugées sur une vidéo exacte ; oiseaux 30 % plus vite ensuite (`VOL` dans `aube.js`), pas encore revus par lui.
 - Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
@@ -38,8 +39,6 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Cape de la voyageuse du menu, étude hors du jeu** (`work/vallee/capes.js`, `capes.py`, `etudes320/capes.png`) : Raph la veut un peu plus
-  rapide et a demandé des essais plus larges au bout, rectangulaires, pleins et propres. Six versions montrées, toutes 30 % plus rapides. **À choisir.**
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu entier en deux pages** : Raph l'écrit lui-même et l'enverra. Ne pas l'écrire à sa place. La ranger dans `docs/jeu.md`.
