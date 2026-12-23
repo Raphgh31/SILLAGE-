@@ -11,6 +11,8 @@ Pour explorer, il doit passer des ennemis de plus en plus complexes, et récolte
 
 L'argent se dépense en armes, vêtements, fournitures (potions de soin par exemple), etc.
 
+Elle vend surtout aux marchands. **Le médecin n'est pas son acheteur principal.**
+
 ## Quelles parts ?
 
 Environ 40 % d'exploration, 30 % de parcours et de voltige, 30 % de combat. Chiffres à prendre comme un ordre d'idée.
@@ -51,7 +53,7 @@ reproduire par les nouvelles civilisations, qui sont nées sur les ruines de leu
 - Au fond d'une ruine, elle trouve une petite pierre tiède dont aucun marchand ne veut. La pierre s'éclaire près de certaines pièces.
 - Pendant leur drame, les anciens ont confié leur mémoire aux Dormeurs, géants reliés par la ligne. Les pièces revendues viennent d'eux :
   à chaque voyage, elle les éteint un peu plus.
-- Pour en réveiller un, il manque la toute première pièce qu'elle a vendue. Le médecin l'a achetée : elle fait marcher la machine
+- Pour en réveiller un, il manque la toute première pièce qu'elle a vendue à un marchand. Le médecin l'a rachetée depuis : elle fait marcher la machine
   qui sauve l'héroïne à chaque défaite.
 - Il la lui rend. Dernière descente, sans personne pour la sauver. En cas d'échec, on reprend cette descente, la partie n'est pas effacée.
 - Le Dormeur ouvre l'œil, la ligne se remet à chanter, les stations s'allument jusqu'au village. Son chemin apparaît : son sillage.

@@ -40,7 +40,7 @@ Répondre en français, simplement. Commits et documents en français.
   `vallee.js` et `brut.js` (Vallée), `accueil.js` et `aube.js` (menu), `vallee/*.py` (décors peints).
 - `work/game.html` et `output/index.html` sont **produits** : ne jamais les modifier à la main.
 - `work/assemble.py` assemble par remplacements de texte : une modification peut en casser une autre plus loin.
-- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée.
+- `/` ouvre la salle grise (essais des mouvements et ennemis), `/?vallee` le menu, `/?vallee&jeu` la Vallée, `/?vallee&jeu&combat` l'essai de combat.
 
 ```sh
 python -m pip install -r requirements.txt playwright     # une fois

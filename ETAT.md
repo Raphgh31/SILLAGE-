@@ -36,10 +36,13 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - Brume dessinée au gros pixel : trop lourde. Elle doit être légère, douce et transparente. Bâtiments trop chargés en relief et en ombres.
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
+- **Ennemis au thème du feu** (les quatre actuels) : pas en accord avec l'univers. Ne pas les faire entrer dans la Vallée tels quels.
 - Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
 
 ## En attente
 
+- **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Avis de Raph attendu
+  sur la taille, la lisibilité et le plaisir. Ensuite seulement, dessiner un ennemi accordé à l'univers.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). « S1LLAGE » est à l'essai dans le menu seulement ; l'onglet,
   les documents et la version PC disent encore « Sillage ». À trancher par Raph ; marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
@@ -51,10 +54,10 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Suite proposée
 
-Proposée le 23 décembre 2026, pas encore validée par Raph. But : 10 à 15 minutes contenant toute la boucle (village, ruine, vente, mort).
+Acceptée par Raph le 23 décembre 2026. But : 10 à 15 minutes contenant toute la boucle (village, ruine, vente, mort).
 
 1. Raph essaie le jeu sur son PC, avec une manette.
-2. Essai de combat au format 320 × 180, en blocs gris.
+2. Essai de combat au format 320 × 180, en blocs gris : prêt, à juger. Puis choix du thème des ennemis.
 3. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
 4. La boucle en blocs gris : butin, marchand, argent, médecin, sauvegarde. Puis éditeur de niveaux et décor.
 
