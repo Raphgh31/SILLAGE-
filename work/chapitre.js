@@ -41,6 +41,24 @@ function chBlocs(){
 }
 const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.lieux.reduce((a,l)=>{
  const d=Math.hypot(Math.max(l.l-x,0,x-l.r),Math.max(l.t-y,0,y-l.b));return d<a.d?{d,l}:a},{d:1e9}).l
+// ---- Format de l'image ----
+// On vise 384 × 216. Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend
+// ensuite un peu plus ou un peu moins pour le remplir, sans jamais montrer moins que 320 × 190.
+const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+function chTailler(dw,dh){
+ let zoom=0
+ for(let k=1;dw/k>=CH_FORMAT.min[0]&&dh/k>=CH_FORMAT.min[1];k++)
+  if(!zoom||Math.abs(Math.log(dh/k/CH_FORMAT.h))<Math.abs(Math.log(dh/zoom/CH_FORMAT.h)))zoom=k
+ // Écran trop petit pour un facteur entier : l'image de référence, réduite.
+ if(!zoom)return {zoom:0,l:CH_FORMAT.l,h:CH_FORMAT.h}
+ return {zoom,l:Math.min(Math.ceil(dw/zoom),CH_FORMAT.max[0]),h:Math.min(Math.ceil(dh/zoom),CH_FORMAT.max[1])}
+}
+function chFormat(){
+ const r=devicePixelRatio||1,f=chTailler(Math.round(innerWidth*r),Math.round(innerHeight*r))
+ vZoom=f.zoom;brutL=f.l;brutH=f.h;VUES.E=[f.l,f.h]
+ // Les pieds restent à la même hauteur relative ; tout ce que montrait le cadre de 320 × 180 reste visible.
+ brutDX=(f.l-320)/2;brutDY=Math.round((f.h-180)*.594)
+}
 // ---- Caméra ----
 // Horizontalement, elle suit l'héroïne sans retard. Verticalement, elle ne suit que ce qui
 // porte : un sol ou une prise. En l'air, elle ne bouge que si l'héroïne va sortir du cadre.
@@ -62,7 +80,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,320,11140);look=0
+ cam=clamp(px,brutL,11460-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true
@@ -139,6 +157,8 @@ function chapitreInit(){
  if(la){const e=la.aller[0];ch.depart=[la.origine[0]+e[0],la.origine[1]+e[1]]}
  const eau=ch.vides.find(v=>v.type==='eau')
  Object.assign(VDATA.lieu,{vides:ch.vides,sortie:Infinity,filet:900,eau:eau.surface})
+ const tailler=valleeResize
+ valleeResize=()=>{chFormat();tailler()}
  vue='E';vEntier=true;valleeResize()
  valleeRelais=()=>{}
  // Le monde s'empile : on ne donne au moteur que les blocs proches, en hauteur aussi.

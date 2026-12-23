@@ -193,12 +193,30 @@ with sync_playwright() as pw:
       chRecommencer();let b=base,x=cam,v=0;const m={haut:1e9,bas:-1e9,acc:0,vit:0,x:0}
       const t=tick;let ay=null
       tick=dt=>{t(dt);const w=base-b,sy=202+py-base
-       if(ay!==null&&Math.abs(px-ax)<20&&Math.abs(py-ay)<20){m.acc=Math.max(m.acc,Math.abs(w-v));m.vit=Math.max(m.vit,Math.abs(w));m.x=Math.max(m.x,Math.abs(cam-clamp(px,320,11140)))}
+       if(ay!==null&&Math.abs(px-ax)<20&&Math.abs(py-ay)<20){m.acc=Math.max(m.acc,Math.abs(w-v));m.vit=Math.max(m.vit,Math.abs(w));m.x=Math.max(m.x,Math.abs(cam-clamp(px,brutL,11460-brutL)))}
        m.haut=Math.min(m.haut,sy);m.bas=Math.max(m.bas,sy);v=w;b=base;ay=py;ax=px}
       let ax=px
       const r=joueur.suivre(joueur.route());tick=t;return {...m,echec:r.echec}}''')
     assert not r.get('echec') and r['x'] == 0 and r['haut'] > 78 and r['bas'] < 345 and r['vit'] < 4.5 and r['acc'] < 1.2, r
     print('caméra : fixe en saut à plat, pieds entre', round(r['haut']), 'et', round(r['bas']), 'sur 360')
+    # Format : pixels entiers et écran rempli, jamais moins de décor que prévu, sur chaque écran courant.
+    for (l, h), attendu in {(1920, 1080): [5, 384, 216], (3840, 2160): [10, 384, 216], (2560, 1440): [7, 366, 206],
+                            (1280, 720): [3, 427, 240], (1366, 768): [4, 342, 192], (1280, 800): [4, 320, 200]}.items():
+        f = p.evaluate('([l,h])=>{const f=chTailler(l,h);return [f.zoom,f.l,f.h]}', [l, h])
+        assert f == attendu and f[0]*f[1] >= l and f[0]*f[2] >= h, (l, h, f)
+    p.set_viewport_size({'width': 1920, 'height': 1080})
+    p.wait_for_function('brutL===384&&brutH===216')
+    assert p.evaluate('[W.width,W.height,W.getBoundingClientRect().width]') == [1920, 1080, 1920]
+    p.set_viewport_size({'width': 1280, 'height': 720})
+    p.wait_for_function('brutL===427')
+    # Tout ce qui se pose par rapport au décor y reste, quelle que soit la taille de l'image.
+    r = p.evaluate('''()=>{const o=[];for(const e of ch.ennemis){
+      vallee.placer((e.l+e.r)/2,e.y-4);brutCadre(B().plans.jeu);const y0=brutY,f=brutRect;let d=null
+      brutRect=()=>{d??=brutY-y0-e.y/2};chMachine(e);brutRect=f;o.push(d)}
+      brutCadre(B().plans.jeu);const [x0,y0]=[brutX,brutY];brutHeroine()
+      return {machines:o,cadre:[x0+cam/2-brutL/2,y0+base/2-101-brutDY]}}''')
+    assert r['machines'] and all(d is not None and abs(d) < .5 for d in r['machines']) and all(abs(d) < .5 for d in r['cadre']), r
+    print('image : 384 x 216 en 1080p et 4K, écran rempli en pixels entiers ailleurs')
     # Les plans glissent d'un seul tenant : même pas pour les blocs et pour l'héroïne.
     r = p.evaluate('''()=>{
       const q=joueur.monde(joueur.lieu('village'),[1100,-56]);vallee.placer(q[0],q[1]);axis=1;const xs=[]

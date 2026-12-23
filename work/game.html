@@ -3753,6 +3753,8 @@ const VUES={A:[896,504],B:[960,540],C:[1088,612],D:[640,360],E:[320,180]}
 const V_ANCRE=.56,V_PORTEE=2
 // Montée et descente automatiques au sol : le dessus des neiges n'est pas plat.
 const V_PAS=8
+// vZoom : facteur imposé, quand l'image est taillée pour l'écran (premier chapitre).
+let vZoom=0
 let vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
@@ -3825,6 +3827,7 @@ function valleeResize(){
  let k=Math.min(dw/vw,dh/vh)
  const n=Math.floor(k+1e-6)
  if(n>=1&&(vEntier||n/k>=.92))k=n
+ if(vZoom)k=vZoom
  vFacteur=k
  // Vue E : le canvas prend la finesse de l'écran (6 points par pixel au plus), pour
  // que les plans glissent. Le style ramène toujours l'image à 320 × 180 fois k.
@@ -4437,6 +4440,8 @@ body.capture header,body.capture footer,body.capture #touch,body.capture #vueLab
 // brutCadre(plan) pose le repère : tout se dessine ensuite en pixels entiers du plan,
 // donc rien ne tremble par rapport au dessin qui le porte.
 let brutK=1,brutX=0,brutY=0
+// Taille de l'image, et décalage du cadre de 320 × 180 dedans. Seul le premier chapitre les change.
+let brutL=320,brutH=180,brutDX=0,brutDY=0
 function brutPoser(x,y){
  const X=Math.round(x*brutK),Y=Math.round(y*brutK)
  brutX=X/brutK;brutY=Y/brutK
@@ -4444,10 +4449,10 @@ function brutPoser(x,y){
 }
 function brutCadre(p){const [x,y]=brutOrigine(p);brutPoser(x,y)}
 // Visible à l'écran, pour un point du repère courant.
-function brutVu(x,m){return x+brutX>-m&&x+brutX<320+m}
+function brutVu(x,m){return x+brutX>-m&&x+brutX<brutL+m}
 const B=()=>VDATA.brut
 function brutRect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
-function brutOrigine(p){return [160-cam*p.fx/2,101-base*p.fy/2]}
+function brutOrigine(p){return [160+brutDX-cam*p.fx/2,101+brutDY-base*p.fy/2]}
 function brutPlan(nom){
  const p=B().plans[nom],im=vImages['e:'+nom]
  brutCadre(p)
@@ -4925,6 +4930,24 @@ function chBlocs(){
 }
 const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.lieux.reduce((a,l)=>{
  const d=Math.hypot(Math.max(l.l-x,0,x-l.r),Math.max(l.t-y,0,y-l.b));return d<a.d?{d,l}:a},{d:1e9}).l
+// ---- Format de l'image ----
+// On vise 384 × 216. Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend
+// ensuite un peu plus ou un peu moins pour le remplir, sans jamais montrer moins que 320 × 190.
+const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+function chTailler(dw,dh){
+ let zoom=0
+ for(let k=1;dw/k>=CH_FORMAT.min[0]&&dh/k>=CH_FORMAT.min[1];k++)
+  if(!zoom||Math.abs(Math.log(dh/k/CH_FORMAT.h))<Math.abs(Math.log(dh/zoom/CH_FORMAT.h)))zoom=k
+ // Écran trop petit pour un facteur entier : l'image de référence, réduite.
+ if(!zoom)return {zoom:0,l:CH_FORMAT.l,h:CH_FORMAT.h}
+ return {zoom,l:Math.min(Math.ceil(dw/zoom),CH_FORMAT.max[0]),h:Math.min(Math.ceil(dh/zoom),CH_FORMAT.max[1])}
+}
+function chFormat(){
+ const r=devicePixelRatio||1,f=chTailler(Math.round(innerWidth*r),Math.round(innerHeight*r))
+ vZoom=f.zoom;brutL=f.l;brutH=f.h;VUES.E=[f.l,f.h]
+ // Les pieds restent à la même hauteur relative ; tout ce que montrait le cadre de 320 × 180 reste visible.
+ brutDX=(f.l-320)/2;brutDY=Math.round((f.h-180)*.594)
+}
 // ---- Caméra ----
 // Horizontalement, elle suit l'héroïne sans retard. Verticalement, elle ne suit que ce qui
 // porte : un sol ou une prise. En l'air, elle ne bouge que si l'héroïne va sortir du cadre.
@@ -4946,7 +4969,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,320,11140);look=0
+ cam=clamp(px,brutL,11460-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true
@@ -5023,6 +5046,8 @@ function chapitreInit(){
  if(la){const e=la.aller[0];ch.depart=[la.origine[0]+e[0],la.origine[1]+e[1]]}
  const eau=ch.vides.find(v=>v.type==='eau')
  Object.assign(VDATA.lieu,{vides:ch.vides,sortie:Infinity,filet:900,eau:eau.surface})
+ const tailler=valleeResize
+ valleeResize=()=>{chFormat();tailler()}
  vue='E';vEntier=true;valleeResize()
  valleeRelais=()=>{}
  // Le monde s'empile : on ne donne au moteur que les blocs proches, en hauteur aussi.
@@ -5270,7 +5295,7 @@ function chToilesDe(l){
 let chLoin=null
 function chFond(){
  g.setTransform(brutK,0,0,brutK,0,0)
- CG.ciel.forEach((c,i)=>brutRect(0,i*60,320,60,c))
+ CG.ciel.forEach((c,i)=>brutRect(0,Math.round(i*brutH/3),brutL,Math.ceil(brutH/3)+1,c))
  if(!chLoin){
   chLoin=chToile(520,420);const P=chPinceau(chLoin.getContext('2d'),0,0),x=260
   P.poly([[40,420],[120,300],[150,292],[186,196],[204,188],[236,96],[250,90],[258,74],[268,88],[282,96],[318,206],[338,212],[372,300],[404,312],[490,420]],CG.loin)
@@ -5279,14 +5304,14 @@ function chFond(){
   for(const [a,b] of [[2.25,3.95],[4.15,5.25],[5.45,.95]])P.anneau(x,52,20.4,4,'#a6aeb9',a,b)
  }
  const fx_=-(cam-1600)*.012,fy=-base*.007
- brutPoser(-128+fx_,-14+fy);g.drawImage(chLoin,0,0)
+ brutPoser(brutDX-128+fx_,brutDY-14+fy);g.drawImage(chLoin,0,0)
  // Deux crêtes, de plus en plus proches.
  for(const [f,h,amp,pas,c] of [[.06,150,16,46,'#bcc3cb'],[.13,166,12,34,'#b3bac4']]){
   const y0=h-base*f*.32
-  brutPoser(-cam*f/2,0)
-  for(let i=Math.floor((cam*f/2-pas)/pas);i*pas<cam*f/2+320;i++){
+  brutPoser(brutDX-cam*f/2,brutDY)
+  for(let i=Math.floor((cam*f/2-pas-brutDX)/pas);i*pas<cam*f/2+320+brutDX;i++){
    const u=n=>((Math.imul(n,2654435761)>>>0)/4294967296)*amp
-   for(let k=0;k<pas;k+=2){const y=y0-u(i)+(u(i)-u(i+1))*k/pas-Math.abs(k-pas/2)*.12;if(y<180)brutRect(i*pas+k,y,2,180-y,c)}
+   for(let k=0;k<pas;k+=2){const y=y0-u(i)+(u(i)-u(i+1))*k/pas-Math.abs(k-pas/2)*.12;if(y+brutDY<brutH)brutRect(i*pas+k,y,2,brutH-brutDY-y,c)}
   }
  }
 }
@@ -5359,8 +5384,8 @@ function chTexte(s,x,y,taille=5,c='#11151b'){
  g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#ffffffe6';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)
 }
 function chNoms(tout=false){
- const vu=(l,r,t,b)=>tout||r/2+brutX>0&&l/2+brutX<320&&b/2+brutY>0&&t/2+brutY<180,faits=new Set()
- const centre=(l,r)=>tout?(l+r)/4:clamp((l+r)/4,Math.max(l/2,-brutX)+4,Math.min(r/2,320-brutX)-4)
+ const vu=(l,r,t,b)=>tout||r/2+brutX>0&&l/2+brutX<brutL&&b/2+brutY>0&&t/2+brutY<brutH,faits=new Set()
+ const centre=(l,r)=>tout?(l+r)/4:clamp((l+r)/4,Math.max(l/2,-brutX)+4,Math.min(r/2,brutL-brutX)-4)
  for(const d of ch.decors)if(vu(d.l,d.r,d.t,d.b)&&!['chaine','salle','cable'].includes(d.forme))chTexte(d.nom,centre(d.l,d.r),Math.max(d.t/2+14,tout?-1e9:-brutY+30),4.2,'#59626f')
  for(const s of ch.sols){
   if(!vu(s.l,s.r,s.t,s.b)||s.pente&&faits.has(s.nom+s.lieu))continue
@@ -5400,7 +5425,7 @@ function chRender(){
  g.globalAlpha=1;chFond()
  const jeu=B().plans.jeu
  brutCadre(jeu)
- chMonde(b=>b.r+brutX>0&&b.x+brutX<320&&b.b+brutY>0&&b.y+brutY<180)
+ chMonde(b=>b.r+brutX>0&&b.x+brutX<brutL&&b.b+brutY>0&&b.y+brutY<brutH)
  g.globalAlpha=1;brutHeroine();brutCadre(jeu);brutEclaboussure()
  const e=chProche()
  if(e&&!ch.voyage){
@@ -5411,8 +5436,8 @@ function chRender(){
  if(ch.plan)chPlan()
  if(ch.noms)chNoms()
  g.setTransform(brutK,0,0,brutK,0,0)
- if(ch.noms||ch.plan){const l=chLieu();g.font='600 7px system-ui';chTexte(l.nom,160,12,7)}
- if(ch.voyage){g.globalAlpha=clamp(Math.ceil((1-Math.abs(ch.voyage.t-.45)/.45)*6)/6,0,1);brutRect(0,0,320,180,'#eef0f2');g.globalAlpha=1}
+ if(ch.noms||ch.plan){const l=chLieu();g.font='600 7px system-ui';chTexte(l.nom,brutL/2,12,7)}
+ if(ch.voyage){g.globalAlpha=clamp(Math.ceil((1-Math.abs(ch.voyage.t-.45)/.45)*6)/6,0,1);brutRect(0,0,brutL,brutH,'#eef0f2');g.globalAlpha=1}
  g.setTransform(1,0,0,1,0,0)
  renderHints()
 }

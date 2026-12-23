@@ -9,7 +9,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Vallée des Dormeurs (V18)** : première zone, une traversée d'environ 20 secondes, sans ennemi. Pause et réglages.
   Image de 320 × 180, décor peint au pixel, défilement stable.
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
-  avec retour, raccourcis et treize butins à atteindre. Raph ne l'a pas encore jugé. Plan, carte et touches : `docs/chapitre-1.md`.
+  avec retour, raccourcis et treize butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -18,7 +18,9 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Validé par Raph
 
-- Format 320 × 180 et rendu « brut, centré sur le pixel ».
+- **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
+- Format **384 × 216** pour la suite (héroïne trop grosse à son goût en 320 × 180), adapté à chaque écran. En place dans le chapitre seulement ;
+  la Vallée peinte et le menu sont encore en 320 × 180. Rendu « brut, centré sur le pixel ».
 - Héroïne à 35 px. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
@@ -58,8 +60,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-1. **Raph joue au premier chapitre en blocs gris** et dit ce qui le gêne. Rien n'est figé : on corrige dans les fichiers de `work/chapitre/lieux/`.
-2. Avec son accord : fusion dans `main`, puis lien public s'il le demande.
+1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
+2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
 4. Éditeur de niveaux et décor.
 

@@ -131,7 +131,7 @@ def carte():
             d.text((x, y+38+19*i), t, font=sans(14), fill='#39424e')
     x, y = 40, 34
     d.text((x, y), 'S1LLAGE · Premier chapitre en blocs gris', font=fil(46), fill=ENCRE)
-    d.text((x, y+66), 'Carte tirée des données du jeu. Noms provisoires. Un écran fait 160 × 90 sur cette carte.', font=sans(16), fill='#39424e')
+    d.text((x, y+66), 'Carte tirée des données du jeu. Noms provisoires. Un écran fait 192 × 108 sur cette carte.', font=sans(16), fill='#39424e')
     y += 118
     for forme, texte in (('o', 'chemin principal'), ('s', 'raccourcis, ouverts depuis le haut'), ('v', 'détours'), ('b', 'butin'), ('r', 'reprise'),
                          ('l', 'levier'), ('p', 'passage fermé, pour plus tard'), ('e', 'machine prévue, avec son rang'), ('g', 'station')):

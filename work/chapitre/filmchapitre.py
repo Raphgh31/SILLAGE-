@@ -2,7 +2,7 @@
 
     python reconstruire.py && python work/chapitre/filmchapitre.py film.mp4
 
-Le joueur automatique (joueur.js) tient les commandes. Chaque image correspond à 1/60 de seconde de jeu.
+L'image est celle d'un écran 1080p : 384 × 216 pixels de jeu. Le joueur automatique (joueur.js) tient les commandes. Chaque image correspond à 1/60 de seconde de jeu.
 Quatre navigateurs rejouent le même parcours et filment chacun leur quart.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -44,7 +44,7 @@ def main(sortie):
     def filmer(port, a, b, part='0'):
         with sync_playwright() as pw:
             n = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/opt/pw-browsers/chromium'), args=['--no-sandbox'])
-            p = n.new_page(viewport={'width': 1280, 'height': 720})
+            p = n.new_page(viewport={'width': 1920, 'height': 1080})
             p.set_default_timeout(600000)
             p.goto(f'http://127.0.0.1:{port}/?vallee&jeu&capture&chapitre')
             p.wait_for_function('window.vallee&&vallee.pret()')

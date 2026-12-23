@@ -198,7 +198,7 @@ function chToilesDe(l){
 let chLoin=null
 function chFond(){
  g.setTransform(brutK,0,0,brutK,0,0)
- CG.ciel.forEach((c,i)=>brutRect(0,i*60,320,60,c))
+ CG.ciel.forEach((c,i)=>brutRect(0,Math.round(i*brutH/3),brutL,Math.ceil(brutH/3)+1,c))
  if(!chLoin){
   chLoin=chToile(520,420);const P=chPinceau(chLoin.getContext('2d'),0,0),x=260
   P.poly([[40,420],[120,300],[150,292],[186,196],[204,188],[236,96],[250,90],[258,74],[268,88],[282,96],[318,206],[338,212],[372,300],[404,312],[490,420]],CG.loin)
@@ -207,14 +207,14 @@ function chFond(){
   for(const [a,b] of [[2.25,3.95],[4.15,5.25],[5.45,.95]])P.anneau(x,52,20.4,4,'#a6aeb9',a,b)
  }
  const fx_=-(cam-1600)*.012,fy=-base*.007
- brutPoser(-128+fx_,-14+fy);g.drawImage(chLoin,0,0)
+ brutPoser(brutDX-128+fx_,brutDY-14+fy);g.drawImage(chLoin,0,0)
  // Deux crêtes, de plus en plus proches.
  for(const [f,h,amp,pas,c] of [[.06,150,16,46,'#bcc3cb'],[.13,166,12,34,'#b3bac4']]){
   const y0=h-base*f*.32
-  brutPoser(-cam*f/2,0)
-  for(let i=Math.floor((cam*f/2-pas)/pas);i*pas<cam*f/2+320;i++){
+  brutPoser(brutDX-cam*f/2,brutDY)
+  for(let i=Math.floor((cam*f/2-pas-brutDX)/pas);i*pas<cam*f/2+320+brutDX;i++){
    const u=n=>((Math.imul(n,2654435761)>>>0)/4294967296)*amp
-   for(let k=0;k<pas;k+=2){const y=y0-u(i)+(u(i)-u(i+1))*k/pas-Math.abs(k-pas/2)*.12;if(y<180)brutRect(i*pas+k,y,2,180-y,c)}
+   for(let k=0;k<pas;k+=2){const y=y0-u(i)+(u(i)-u(i+1))*k/pas-Math.abs(k-pas/2)*.12;if(y+brutDY<brutH)brutRect(i*pas+k,y,2,brutH-brutDY-y,c)}
   }
  }
 }
@@ -287,8 +287,8 @@ function chTexte(s,x,y,taille=5,c='#11151b'){
  g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#ffffffe6';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)
 }
 function chNoms(tout=false){
- const vu=(l,r,t,b)=>tout||r/2+brutX>0&&l/2+brutX<320&&b/2+brutY>0&&t/2+brutY<180,faits=new Set()
- const centre=(l,r)=>tout?(l+r)/4:clamp((l+r)/4,Math.max(l/2,-brutX)+4,Math.min(r/2,320-brutX)-4)
+ const vu=(l,r,t,b)=>tout||r/2+brutX>0&&l/2+brutX<brutL&&b/2+brutY>0&&t/2+brutY<brutH,faits=new Set()
+ const centre=(l,r)=>tout?(l+r)/4:clamp((l+r)/4,Math.max(l/2,-brutX)+4,Math.min(r/2,brutL-brutX)-4)
  for(const d of ch.decors)if(vu(d.l,d.r,d.t,d.b)&&!['chaine','salle','cable'].includes(d.forme))chTexte(d.nom,centre(d.l,d.r),Math.max(d.t/2+14,tout?-1e9:-brutY+30),4.2,'#59626f')
  for(const s of ch.sols){
   if(!vu(s.l,s.r,s.t,s.b)||s.pente&&faits.has(s.nom+s.lieu))continue
@@ -328,7 +328,7 @@ function chRender(){
  g.globalAlpha=1;chFond()
  const jeu=B().plans.jeu
  brutCadre(jeu)
- chMonde(b=>b.r+brutX>0&&b.x+brutX<320&&b.b+brutY>0&&b.y+brutY<180)
+ chMonde(b=>b.r+brutX>0&&b.x+brutX<brutL&&b.b+brutY>0&&b.y+brutY<brutH)
  g.globalAlpha=1;brutHeroine();brutCadre(jeu);brutEclaboussure()
  const e=chProche()
  if(e&&!ch.voyage){
@@ -339,8 +339,8 @@ function chRender(){
  if(ch.plan)chPlan()
  if(ch.noms)chNoms()
  g.setTransform(brutK,0,0,brutK,0,0)
- if(ch.noms||ch.plan){const l=chLieu();g.font='600 7px system-ui';chTexte(l.nom,160,12,7)}
- if(ch.voyage){g.globalAlpha=clamp(Math.ceil((1-Math.abs(ch.voyage.t-.45)/.45)*6)/6,0,1);brutRect(0,0,320,180,'#eef0f2');g.globalAlpha=1}
+ if(ch.noms||ch.plan){const l=chLieu();g.font='600 7px system-ui';chTexte(l.nom,brutL/2,12,7)}
+ if(ch.voyage){g.globalAlpha=clamp(Math.ceil((1-Math.abs(ch.voyage.t-.45)/.45)*6)/6,0,1);brutRect(0,0,brutL,brutH,'#eef0f2');g.globalAlpha=1}
  g.setTransform(1,0,0,1,0,0)
  renderHints()
 }

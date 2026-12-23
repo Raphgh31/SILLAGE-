@@ -17,6 +17,8 @@ const VUES={A:[896,504],B:[960,540],C:[1088,612],D:[640,360],E:[320,180]}
 const V_ANCRE=.56,V_PORTEE=2
 // Montée et descente automatiques au sol : le dessus des neiges n'est pas plat.
 const V_PAS=8
+// vZoom : facteur imposé, quand l'image est taillée pour l'écran (premier chapitre).
+let vZoom=0
 let vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
@@ -89,6 +91,7 @@ function valleeResize(){
  let k=Math.min(dw/vw,dh/vh)
  const n=Math.floor(k+1e-6)
  if(n>=1&&(vEntier||n/k>=.92))k=n
+ if(vZoom)k=vZoom
  vFacteur=k
  // Vue E : le canvas prend la finesse de l'écran (6 points par pixel au plus), pour
  // que les plans glissent. Le style ramène toujours l'image à 320 × 180 fois k.

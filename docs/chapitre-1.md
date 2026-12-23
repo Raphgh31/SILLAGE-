@@ -1,11 +1,20 @@
 # Premier chapitre · le plan
 
 Construit en blocs gris le 23 décembre 2026 d'après [la consigne](chapitre-1-consigne.md). Noms provisoires.
+**Raph, le jour même : « Ton squelette de début de monde est très bon. »**
 Carte : [chapitre-1-carte.png](chapitre-1-carte.png), dessinée à partir des données du jeu.
 
 **Y jouer** : `/?vallee&jeu&chapitre`. Commencer à un lieu : ajouter `&lieu=puits` (noms des lieux ci-dessous).
 Touches propres au mode : ↓ ou S pour agir (levier, station) et, maintenue, pour regarder en bas ; N pour les noms ;
 V pour les repères de conception ; R pour reprendre au dernier relais. Les autres touches sont celles de la Vallée.
+
+## Le format de l'image
+
+**384 × 216, choisi par Raph** le 23 décembre 2026 : l'héroïne lui paraissait grosse en 320 × 180. Elle garde ses 35 pixels, on voit plus de monde.
+Aucune taille fixe entre 320 × 180 et 640 × 360 ne tombe juste sur tous les écrans. L'image s'adapte donc : pixels toujours entiers, écran rempli,
+et un peu plus ou un peu moins de décor sur les bords (384 × 216 en 1080p et 4K, 366 × 206 en 1440p, 427 × 240 en 720p).
+Elle ne montre jamais moins que 320 × 190 ni plus que 480 × 270 : **peindre les décors pour 480 × 270**, juger la lisibilité en 320 × 190.
+Règle dans `chTailler` (`work/chapitre.js`). La Vallée peinte et le menu restent en 320 × 180 pour l'instant.
 
 ## Le parcours
 
