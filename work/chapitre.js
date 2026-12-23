@@ -4,7 +4,8 @@
 // commandes d'usage. Le dessin est dans chapitre_dessin.js.
 const CHAPITRE=VALLEE&&VQ.has('chapitre')
 // CH_ACCROC : vivacité du cadre. CH_PIEDS : hauteur des pieds à l'écran, en unités. CH_MOU : écart de sol toléré sans bouger.
-const CH_PIEDS=214,CH_MOU=20,CH_ACCROC=8,CH_ELAN=2000
+// CH_ELAN : accélération maximale. Entre deux murs : CH_HAUT, avance prise vers le haut ; CH_REBOND, retard permis ; CH_VIF, vivacité ajoutée.
+const CH_PIEDS=214,CH_MOU=20,CH_ACCROC=8,CH_ELAN=3000,CH_REBOND=20,CH_HAUT=60,CH_VIF=4
 const ch={lieux:[],sols:[],portes:[],decors:[],elements:[],ennemis:[],vides:[],cadrages:[],combats:[],
  ouvertes:new Set(),vus:new Set(),station:false,reprise:null,voyage:null,noms:false,plan:false,t:0,
  ref:0,haut:0,vit:0,montre:0,bas:false}
@@ -63,23 +64,26 @@ function chRegard(){
 function chCamera(dt){
  cam=clamp(px,320,11140);look=0
  const pose_=ground&&mode!=='vault'
+ if(pose_)ch.rebond=false
+ else if(wall)ch.rebond=true
  if(pose_||wall||vault||mode==='climb'){
   // Dès qu'elle attrape un rebord, le cadre part vers la hauteur où elle va se poser.
-  const voulu=vault?vault.top:py+(pose_?chRegard():0)
+  const voulu=vault?vault.top:py+(pose_?chRegard():wall?-CH_HAUT:0)
   ch.ref=clamp(ch.ref,voulu-CH_MOU,voulu+CH_MOU)
  }else{
   // En l'air : garder la tête sous le haut du cadre et les pieds au-dessus du bas.
-  ch.ref=clamp(ch.ref,py-(262-CH_PIEDS),py+(CH_PIEDS-78))
+  // De mur en mur, elle ne redescendra pas au même endroit : le cadre monte avec elle.
+  ch.ref=clamp(ch.ref,py-(262-CH_PIEDS),py+(ch.rebond?CH_REBOND:CH_PIEDS-82))
  }
  // Le moteur garde sa propre hauteur dans « base » : la nôtre vit à part.
  if(dt===undefined){ch.ref=py+(ground?chRegard():0);base=ch.haut=ch.ref+202-CH_PIEDS;ch.vit=0;return}
  // Ressort amorti : départ et arrivée en douceur, sans dépassement. Plus vif dans une longue chute.
- const but=ch.ref+202-CH_PIEDS,e=ch.haut-but,w=CH_ACCROC+(v=>16*v*clamp(-e/90,0,1))(ground||wall||vault?0:clamp((vy-300)/300,0,1)),k=ch.vit+w*e,f=Math.exp(-w*dt)
+ const but=ch.ref+202-CH_PIEDS,e=ch.haut-but,w=CH_ACCROC+(ch.rebond?CH_VIF:0)+(v=>16*v*clamp(-e/90,0,1))(ground||wall||vault?0:clamp((vy-300)/300,0,1)),k=ch.vit+w*e,f=Math.exp(-w*dt)
  // L'élan se prend et se perd progressivement, même quand elle saisit un rebord bien plus haut.
  ch.vit+=clamp((ch.vit-w*k*dt)*f-ch.vit,-CH_ELAN*dt,CH_ELAN*dt)
  const y=ch.haut+ch.vit*dt
  const avant=ch.haut
- base=ch.haut=clamp(y,py-140,py+150)
+ base=ch.haut=clamp(y,py-140,py+122)
  if(y!==ch.haut)ch.vit=(ch.haut-avant)/dt // retenue au bord du cadre : elle garde l'allure de l'héroïne
 }
 // ---- Commande « agir » : ↓ ou S, croix bas ----

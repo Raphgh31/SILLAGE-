@@ -8,6 +8,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
   Bastion, Fauche-Astre, Gardien des météores.
 - **Vallée des Dormeurs (V18)** : première zone, une traversée d'environ 20 secondes, sans ennemi. Pause et réglages.
   Image de 320 × 180, décor peint au pixel, défilement stable.
+- **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
+  avec retour, raccourcis et treize butins à atteindre. Raph ne l'a pas encore jugé. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -56,9 +58,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-1. **Tout le premier chapitre en blocs gris** (Village, Vallée entière, première station, seuil de la Ville en gradins), demandé par Raph.
-   Consigne complète, avec les portées mesurées de l'héroïne : `docs/chapitre-1-consigne.md`. Pas commencé.
-2. Raph y joue ; on corrige.
+1. **Raph joue au premier chapitre en blocs gris** et dit ce qui le gêne. Rien n'est figé : on corrige dans les fichiers de `work/chapitre/lieux/`.
+2. Avec son accord : fusion dans `main`, puis lien public s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
 4. Éditeur de niveaux et décor.
 
@@ -66,6 +67,7 @@ Détail dans `docs/feuille-de-route.md`.
 
 ## Défauts connus
 
+- Chapitre 1 : parcouru par un joueur automatique seulement. Durée humaine, manette et téléphone non vérifiés. Machines sans combat, butins non ramassables.
 - Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
 - Hors repos, les poses de l'héroïne sont réduites automatiquement depuis l'ancien sprite.
 - Taille des ennemis pas encore adaptée au nouveau format.

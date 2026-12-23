@@ -197,7 +197,7 @@ with sync_playwright() as pw:
        m.haut=Math.min(m.haut,sy);m.bas=Math.max(m.bas,sy);v=w;b=base;ay=py;ax=px}
       let ax=px
       const r=joueur.suivre(joueur.route());tick=t;return {...m,echec:r.echec}}''')
-    assert not r.get('echec') and r['x'] == 0 and r['haut'] > 48 and r['bas'] < 345 and r['vit'] < 4 and r['acc'] < 1.8, r
+    assert not r.get('echec') and r['x'] == 0 and r['haut'] > 78 and r['bas'] < 345 and r['vit'] < 4.5 and r['acc'] < 1.2, r
     print('caméra : fixe en saut à plat, pieds entre', round(r['haut']), 'et', round(r['bas']), 'sur 360')
     # Les plans glissent d'un seul tenant : même pas pour les blocs et pour l'héroïne.
     r = p.evaluate('''()=>{
