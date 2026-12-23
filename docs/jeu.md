@@ -9,6 +9,8 @@ Il explore, cherche et s'enfonce dans les ruines, toujours plus profondes. Le bu
 pierres magiques de plus en plus rares, afin de les revendre au meilleur prix aux marchands.
 Pour explorer, il doit passer des ennemis de plus en plus complexes, et récolte tout ce qui est vendable.
 
+L'argent se dépense en armes, vêtements, fournitures (potions de soin par exemple), etc.
+
 ## Quelles parts ?
 
 Environ 40 % d'exploration, 30 % de parcours et de voltige, 30 % de combat. Chiffres à prendre comme un ordre d'idée.
@@ -44,7 +46,7 @@ reproduire par les nouvelles civilisations, qui sont nées sur les ruines de leu
 
 ## À définir par Raph
 
-- L'objectif final, et ce que l'argent permet d'acheter.
+- L'objectif final. Raph veut un élément marquant, trouvé dans les ruines par exemple, qui amène à une fin originale et belle.
 - Ce que coûte la mort : prix du médecin, sort du butin, cas où l'on n'a pas de quoi payer.
 - Le déblocage de la téléportation.
 - Le nom du médecin, les anciennes civilisations, leur drame.

@@ -45,7 +45,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
-  environ 10 h. Reste à définir par lui : l'objectif final et l'usage de l'argent, le prix de la mort, la téléportation, l'histoire ancienne.
+  environ 10 h. Reste à définir par lui : l'objectif final (un élément marquant trouvé dans les ruines), le prix de la mort, la téléportation, l'histoire ancienne.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
   s'il le souhaite, un petit essai sans connecteur, maintenant que ses deux pages sont là.
 
