@@ -5,7 +5,7 @@
 
 ## Que fait le joueur pendant dix minutes ?
 
-Il explore, cherche et s'enfonce dans les ruines, toujours plus profondes. Le but étant d'obtenir des pièces, moteurs, artéfacts,
+Il explore, cherche et s'enfonce dans les ruines, toujours plus profondes. *(Précisé ensuite : le village est en bas et les ruines montent, voir [monde.md](monde.md).)* Le but étant d'obtenir des pièces, moteurs, artéfacts,
 pierres magiques de plus en plus rares, afin de les revendre au meilleur prix aux marchands.
 Pour explorer, il doit passer des ennemis de plus en plus complexes, et récolte tout ce qui est vendable.
 
@@ -55,7 +55,7 @@ reproduire par les nouvelles civilisations, qui sont nées sur les ruines de leu
   à chaque voyage, elle les éteint un peu plus.
 - Pour en réveiller un, il manque la toute première pièce qu'elle a vendue à un marchand. Le médecin l'a rachetée depuis : elle fait marcher la machine
   qui sauve l'héroïne à chaque défaite.
-- Il la lui rend. Dernière descente, sans personne pour la sauver. En cas d'échec, on reprend cette descente, la partie n'est pas effacée.
+- Il la lui rend. Dernière ascension, sans personne pour la sauver. En cas d'échec, on reprend cette ascension, la partie n'est pas effacée.
 - Le Dormeur ouvre l'œil, la ligne se remet à chanter, les stations s'allument jusqu'au village. Son chemin apparaît : son sillage.
 
 ## À définir par Raph

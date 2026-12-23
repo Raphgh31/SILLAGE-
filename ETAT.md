@@ -11,7 +11,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
+- **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
 ## Validé par Raph
@@ -23,7 +23,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Menu « aube », provisoirement terminé : « vraiment pas mal ». Ne plus y toucher sans demande.** Soleil « auréole », voyageuse de dos,
   titre (police « Fil », trait « Reflet »), un mot à la fois dans la corniche, losanges qui s'allument du côté poussé.
   Cape **« même forme, unie »**, « parfaite », choisie parmi six (`work/vallee/etudes320/capes.png`), 30 % plus rapide.
-  Titre **« S1LLAGE »**, version E choisie sur image : 1 intermédiaire, mot réduit de 5 %, plus loin de la roche. À revoir en mouvement.
+  Titre **« S1LLAGE »**, version E choisie sur image : 1 intermédiaire, mot réduit de 5 %, plus loin de la roche. Publié à sa demande.
   Vitesses jugées sur une vidéo exacte ; oiseaux 30 % plus vite ensuite (`VOL` dans `aube.js`), pas encore revus par lui.
 - Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
   détails sur les contours seulement, composition penchée, sol absent.
@@ -43,8 +43,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord le plan du monde. Pas urgent à juger.
-- **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). « S1LLAGE » est à l'essai dans le menu seulement ; l'onglet,
-  les documents et la version PC disent encore « Sillage ». À trancher par Raph ; marques (INPI, EUIPO) non vérifiées.
+- **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
+  les documents, la salle grise et la version PC disent encore « Sillage ». Marques (INPI, EUIPO) non vérifiées.
 - **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
 - **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
@@ -56,7 +56,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 Ordre corrigé par Raph le 23 décembre 2026 : **le plan du monde en gros d'abord**, le combat ensuite.
 
-1. Plan du monde en gros, avec Raph : zones, ordre, ce qu'on trouve dans chacune, chemins et raccourcis.
+1. Plan du monde en gros : proposition dans `docs/monde.md`, avec sa carte. **Voulu par Raph** : village en bas, ruines de plus en plus hautes,
+   neige et froid croissants, longue ascension. Le reste attend son avis.
 2. Choisir dans ce plan le morceau de 10 à 15 minutes à construire en premier (à confirmer par Raph).
 3. Rangement du code : des modules à la place des remplacements de texte, jeu identique.
 4. Ce morceau en blocs gris : butin, marchand, argent, médecin, combat, sauvegarde. Puis éditeur de niveaux et décor.
