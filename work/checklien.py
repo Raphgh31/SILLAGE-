@@ -19,7 +19,7 @@ class Muet(SimpleHTTPRequestHandler):
         pass
 
 
-PRET = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width>=960'
+PRET = 'window.vallee && vallee.pret() && document.querySelector("#titreJeu canvas")?.width>=640'
 with TemporaryDirectory() as d:
     # Même dossier que sur le site : /SILLAGE-/
     f = Path(d)/'SILLAGE-'/'index.html'

@@ -42,22 +42,26 @@ function chBlocs(){
 const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.lieux.reduce((a,l)=>{
  const d=Math.hypot(Math.max(l.l-x,0,x-l.r),Math.max(l.t-y,0,y-l.b));return d<a.d?{d,l}:a},{d:1e9}).l
 // ---- Format de l'image ----
-// On vise 384 × 216. Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend
-// ensuite un peu plus ou un peu moins pour le remplir, sans jamais montrer moins que 320 × 190.
+// Choix de Raph : le jeu vise 384 × 216, le menu 320 × 180. Chaque pixel du jeu vaut un nombre entier de
+// points de l'écran ; l'image s'étend ensuite un peu plus ou un peu moins pour le remplir, sans jamais
+// montrer moins que `min`.
 const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
-function chTailler(dw,dh){
+const CH_MENU={l:320,h:180,min:[320,180],max:[480,270]}
+function chTailler(dw,dh,format=CH_FORMAT){
  let zoom=0
- for(let k=1;dw/k>=CH_FORMAT.min[0]&&dh/k>=CH_FORMAT.min[1];k++)
-  if(!zoom||Math.abs(Math.log(dh/k/CH_FORMAT.h))<Math.abs(Math.log(dh/zoom/CH_FORMAT.h)))zoom=k
+ for(let k=1;dw/k>=format.min[0]&&dh/k>=format.min[1];k++)
+  if(!zoom||Math.abs(Math.log(dh/k/format.h))<Math.abs(Math.log(dh/zoom/format.h)))zoom=k
  // Écran trop petit pour un facteur entier : l'image de référence, réduite.
- if(!zoom)return {zoom:0,l:CH_FORMAT.l,h:CH_FORMAT.h}
- return {zoom,l:Math.min(Math.ceil(dw/zoom),CH_FORMAT.max[0]),h:Math.min(Math.ceil(dh/zoom),CH_FORMAT.max[1])}
+ if(!zoom)return {zoom:0,l:format.l,h:format.h}
+ return {zoom,l:Math.min(Math.ceil(dw/zoom),format.max[0]),h:Math.min(Math.ceil(dh/zoom),format.max[1])}
 }
+// Part de l'image ajoutée à gauche et au-dessus du cadre de 320 × 180.
+const chMarge=(l,h)=>[(l-320)/2,Math.round((h-180)*.594)]
 function chFormat(){
  const r=devicePixelRatio||1,f=chTailler(Math.round(innerWidth*r),Math.round(innerHeight*r))
  vZoom=f.zoom;brutL=f.l;brutH=f.h;VUES.E=[f.l,f.h]
  // Les pieds restent à la même hauteur relative ; tout ce que montrait le cadre de 320 × 180 reste visible.
- brutDX=(f.l-320)/2;brutDY=Math.round((f.h-180)*.594)
+ ;[brutDX,brutDY]=chMarge(f.l,f.h)
 }
 // ---- Caméra ----
 // Horizontalement, elle suit l'héroïne sans retard. Verticalement, elle ne suit que ce qui

@@ -10,11 +10,11 @@ V pour les repères de conception ; R pour reprendre au dernier relais. Les autr
 
 ## Le format de l'image
 
-**384 × 216, choisi par Raph** le 23 décembre 2026 : l'héroïne lui paraissait grosse en 320 × 180. Elle garde ses 35 pixels, on voit plus de monde.
+**384 × 216, choisi par Raph** le 23 décembre 2026 : l'héroïne lui paraissait grosse en 320 × 180. On voit plus de monde. Elle mesure 31 pixels depuis le 24 décembre.
 Aucune taille fixe entre 320 × 180 et 640 × 360 ne tombe juste sur tous les écrans. L'image s'adapte donc : pixels toujours entiers, écran rempli,
 et un peu plus ou un peu moins de décor sur les bords (384 × 216 en 1080p et 4K, 366 × 206 en 1440p, 427 × 240 en 720p).
 Elle ne montre jamais moins que 320 × 190 ni plus que 480 × 270 : **peindre les décors pour 480 × 270**, juger la lisibilité en 320 × 190.
-Règle dans `chTailler` (`work/chapitre.js`). La Vallée peinte et le menu restent en 320 × 180 pour l'instant.
+Règle dans `chTailler` (`work/chapitre.js`). Le menu suit la même règle en visant 320 × 180 (`CH_MENU`), choix de Raph. La Vallée peinte reste en 320 × 180 pour l'instant.
 
 ## Le parcours
 

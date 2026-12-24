@@ -703,7 +703,7 @@ def construire():
             META[nom] = meta
             REPERES.update(reperes)
     trajet = [round(rail(x), 2) for x in range(-20, 3761, 10)]
-    (DOSSIER/'plans.json').write_text(json.dumps(dict(plans=META, rail=trajet, reperes=REPERES, repos=heroine_petite.respiration(),
+    (DOSSIER/'plans.json').write_text(json.dumps(dict(plans=META, rail=trajet, reperes=REPERES,
                                                       couleurs=heroine_petite.COULEURS), separators=(',', ':')))
 
 

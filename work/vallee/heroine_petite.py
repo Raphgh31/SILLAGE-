@@ -113,6 +113,21 @@ def respiration():
     return [base, bouger(base, meche), bouger(base, meche+epi), bouger(base, epi)]
 
 
+# Tailles plus petites : la même pose, dont on retire les lignes et les colonnes qui répètent leur voisine.
+# Aucun trait n'est redessiné, donc le visage, la cape et la ceinture gardent leur forme.
+TAILLES = {35: ((), ()), 31: ((4, 13, 21, 28), (8, 14, 19)), 28: ((4, 7, 13, 16, 21, 26, 28), (7, 9, 14, 19))}
+AXE = 13                                                                # colonne du corps dans PETITE ; elle tombe toujours sur la colonne 33
+
+
+def tailles():
+    """Pour chaque taille : les quatre temps du repos, et où commence l'image à gauche."""
+    out = {}
+    for n, (lignes, colonnes) in TAILLES.items():
+        temps = [[''.join(c for x, c in enumerate(l) if x not in colonnes) for y, l in enumerate(t) if y not in lignes] for t in respiration()]
+        out[n] = dict(gauche=33-AXE+sum(c < AXE for c in colonnes), temps=temps)
+    return out
+
+
 def image(texte):
     t = texte.split()
     im = Image.new('RGBA', (max(map(len, t)), len(t)))
