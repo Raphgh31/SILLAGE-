@@ -10,6 +10,8 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   Image de 320 × 180, décor peint au pixel, défilement stable.
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et treize butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
+- **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
+  **proposé, pas encore jugé**. Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -46,6 +48,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
+- **Avis de Raph sur le Village peint**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -61,18 +64,19 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-0. **Prochain fil : continuer ce premier monde**, demandé par Raph le 24 décembre 2026. Partir de `main`, lire `docs/chapitre-1.md`,
-   puis lui demander par quel lieu commencer. Les blocs gris sont faits : rien n'est à reconstruire.
+0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : corriger le Village selon son avis, puis peindre l'Arche,
+   un lieu à la fois, selon `docs/direction-decors.md`.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
-4. Éditeur de niveaux et décor.
+4. Éditeur de niveaux.
 
 Détail dans `docs/feuille-de-route.md`.
 
 ## Défauts connus
 
 - Chapitre 1 : parcouru par un joueur automatique seulement. Durée humaine, manette et téléphone non vérifiés. Machines sans combat, butins non ramassables.
+- Village peint : trois fois plus lourd à dessiner que les blocs gris sans carte graphique. Habitants provisoires.
 - Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
 - Hors repos, les poses de l'héroïne sont réduites automatiquement depuis l'ancien sprite.
 - Taille des ennemis pas encore adaptée au nouveau format.
