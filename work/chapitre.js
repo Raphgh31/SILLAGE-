@@ -42,9 +42,12 @@ function chBlocs(){
 const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.lieux.reduce((a,l)=>{
  const d=Math.hypot(Math.max(l.l-x,0,x-l.r),Math.max(l.t-y,0,y-l.b));return d<a.d?{d,l}:a},{d:1e9}).l
 // ---- Format de l'image ----
-// On vise 384 × 216. Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend
-// ensuite un peu plus ou un peu moins pour le remplir, sans jamais montrer moins que 320 × 190.
-const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+// Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend ensuite un peu plus
+// ou un peu moins pour le remplir, sans jamais montrer moins que `min`. Le menu et le chapitre visent
+// 384 × 216. `?format=320` les montre en 320 × 180, pour comparer.
+const CH_FORMATS={384:{l:384,h:216,min:[320,190],max:[480,270]},320:{l:320,h:180,min:[320,180],max:[480,270]}}
+let CH_FORMAT=CH_FORMATS[VQ.get('format')]||CH_FORMATS[384]
+function chChoisirFormat(n){CH_FORMAT=CH_FORMATS[n];dispatchEvent(new Event('resize'))}
 function chTailler(dw,dh){
  let zoom=0
  for(let k=1;dw/k>=CH_FORMAT.min[0]&&dh/k>=CH_FORMAT.min[1];k++)

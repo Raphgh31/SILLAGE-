@@ -38,8 +38,8 @@ function brutPlan(nom){
 // Trois tailles existent (35, 31 et 28 px) : seul le dessin change, jamais le corps ni les mouvements.
 const brutPoses=[new Map(),new Map()]
 let brutTeintes=null
-// Hauteur de l'héroïne au repos, en pixels. L'original en a 69 ; chaque taille est réduite directement depuis lui.
-let brutTaille=35
+// Hauteur de l'héroïne au repos, en pixels. Choix de Raph : 31. L'original en a 69 ; chaque taille est réduite directement depuis lui.
+let brutTaille=31
 function brutChoisirTaille(n){
  if(!B().repos[n])return
  brutTaille=n

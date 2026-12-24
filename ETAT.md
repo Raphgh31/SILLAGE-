@@ -21,7 +21,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - Format **384 × 216** pour la suite (héroïne trop grosse à son goût en 320 × 180), adapté à chaque écran. En place dans le chapitre et le menu ;
   la Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
-- Héroïne à 35 px. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
+- **Héroïne à 31 px : « parfait »** (24 décembre 2026), hauteur des villageois. Seul le dessin a changé, pas le corps ni les mouvements. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
 - **Menu « aube », provisoirement terminé : « vraiment pas mal ». Ne plus y toucher sans demande.** Soleil « auréole », voyageuse de dos,
@@ -45,9 +45,8 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Taille de l'héroïne** : Raph la veut un peu plus petite « en gardant ses formes au max ». Le jeu sait la dessiner en 35, 31 et 28 px
-  (`brutChoisirTaille` dans `brut.js`, repos dans `heroine_petite.py`), sans changer ni son corps ni ses mouvements. **31 px conseillée**
-  (hauteur des villageois). Le jeu reste à 35 px jusqu'à son choix.
+- **Format** : Raph veut revoir le menu et le chapitre en 320 × 180, « pour voir » : `?format=320`. Le jeu reste en 384 × 216 jusqu'à son choix.
+  À 31 px, l'héroïne occupe 17 % de la hauteur en 320 × 180 et 14 % en 384 × 216.
 - **Menu en 384 × 216**, demandé par Raph « en gardant tout à l'identique » : le dessin d'origine n'a pas bougé, l'image continue autour. À juger par lui.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
