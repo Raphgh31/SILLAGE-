@@ -8,7 +8,7 @@ const CP_FIN=3560 // la suite n'est pas encore peinte : on s'arrête ici
 function chapitrePeint(){
  if(!PEINT)return
  const A=VDATA.peint,{sin,cos,floor,round,max,min,PI}=Math
- document.title='S1LLAGE • Le Village, première peinture'
+ document.title='S1LLAGE • Le Village, peint'
  ch.sols.push({l:CP_FIN,r:CP_FIN+80,t:-1400,b:-112,nom:'Fin de la peinture',lieu:'village',pour:'arrête la promenade où la peinture s’arrête',m:'roc'})
  chBlocs()
  const camera=chCamera
@@ -64,9 +64,9 @@ function chapitrePeint(){
  function fond(){
   if(!ciel||ciel.width!==brutL||ciel.height!==brutH)ciel=chToile(brutL,brutH)
   const m=ciel.getContext('2d'),d=m.createLinearGradient(0,0,0,brutH),[ox,oy]=brutOrigine({fx:.06,fy:.02})
-  d.addColorStop(0,A.ciel[0]);d.addColorStop(.3,'#cfcac6');d.addColorStop(.6,A.ciel[1]);d.addColorStop(1,'#efcfae')
+  d.addColorStop(0,A.ciel[0]);d.addColorStop(.3,'#c9cbcc');d.addColorStop(.6,A.ciel[1]);d.addColorStop(1,'#e2d6ca')
   m.fillStyle=d;m.fillRect(0,0,brutL,brutH)
-  for(const [r,c,k] of [[190,'#ffe9c0',.75],[74,'#fff4d8',.8]]){m.globalAlpha=k;m.drawImage(rond(c),ox+15-r,oy-80-r,2*r,2*r)}
+  for(const [r,c,k] of [[180,'#fbecd0',.66],[74,'#fdf5e0',.78]]){m.globalAlpha=k;m.drawImage(rond(c),ox+15-r,oy-80-r,2*r,2*r)}
   m.globalAlpha=1
   ecran();g.imageSmoothingEnabled=true;g.drawImage(ciel,0,0,brutL,brutH);g.imageSmoothingEnabled=false
  }
@@ -133,10 +133,14 @@ function chapitrePeint(){
   for(const [x,y,w,h,c] of A.tissus){
    if(x+brutX<-40||x+brutX>brutL+40)continue
    const v=rafale(t+x*.01)
-   for(let j=0;j<h;j++){
-    const q=j/h,dx=round(-q*q*(1.5+5*v)+q*1.4*sin(t*2.6-j*.33+x)),manque=j>h-4?(j*7+x)%3:0
-    brutRect(x+dx,y+j,w-manque,1,c)
-    if(w>4){g.globalAlpha=.34;for(let i=1+(x&1);i<w-1;i+=3)brutRect(x+dx+i,y+j,1,1,'#251a20');g.globalAlpha=1}
+   // Usés : le bas s'effiloche, un accroc laisse voir le jour, une pièce cousue tient encore.
+   const n=((x*37+y*11)%97+97)%97,ty=3+n%max(1,h-9),tx=1+n%max(1,w-3),py_=2+n*5%max(1,h-8),px_=n*3%max(1,w-3)
+   for(let j=0;j<h+1;j++){
+    const q=j/h,dx=round(-q*q*(1.5+5*v)+q*1.4*sin(t*2.6-j*.33+x))
+    if(j<h-2&&!(w>5&&h>11&&j>=ty&&j<ty+2)){brutRect(x+dx,y+j,w,1,c)}
+    else for(let i=0;i<w;i++){if(j<h-2?i<tx||i>tx+1:(i*i*3+i*5+n)%5>j-h+2)brutRect(x+dx+i,y+j,1,1,c)}
+    if(w>6&&n%3&&j>=py_&&j<py_+4)brutRect(x+dx+px_,y+j,3,1,n%2?'#9b8d80':'#576477')
+    if(w>4&&j<h-2){g.globalAlpha=.34;for(let i=1+(x&1);i<w-1;i+=3)brutRect(x+dx+i,y+j,1,1,'#251a20');g.globalAlpha=1}
    }
   }
  }
@@ -154,7 +158,7 @@ function chapitrePeint(){
   A.feux.forEach(([x,y,r,k],i)=>{
    if(x+brutX<-r*1.3||x+brutX>brutL+r*1.3)return
    const v=r>50?1+.10*sin(t*9.1)+.08*sin(t*14.3+1):1+.05*sin(t*3.1+i)+.04*sin(t*7.3+i*2)
-   if(r>12)lueur(x,y,r*1.1,'#ff9a4c',k*.26*v,'screen');lueur(x,y,r*.5,'#ffc27a',k*.32*v,'screen')
+   if(r>12)lueur(x,y,r*1.1,'#ff9a4c',k*.18*v,'screen');lueur(x,y,r*.5,'#ffc27a',k*.26*v,'screen')
   })
   for(const [x,y,q] of A.balises){
    const f=doux(sin(t*1.1+q)*2-.6);brutRect(x,y,1,2,f>.3?'#e06a58':'#7a3f42');lueur(x+.5,y+1,9,'#e0604e',f*.5)
@@ -202,7 +206,7 @@ function chapitrePeint(){
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
   plan('sol');repere(1,1);passants();vapeurs();lumieres();butins()
   brutHeroine();repere(1,1);brutEclaboussure();neige(1)
-  plan('devant');plan('voute');neige(2)
+  plan('voute');neige(2)
   if(ch.noms){repere(1,1);chNoms()}
   ecran();if(ch.voyage){g.globalAlpha=max(0,1-Math.abs(ch.voyage.t-.45)/.45);brutRect(0,0,brutL,brutH,'#f6e8d6');g.globalAlpha=1}
   g.setTransform(1,0,0,1,0,0);renderHints()

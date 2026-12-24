@@ -31,7 +31,7 @@
  {"forme": "maison", "nom": "Hutte du médecin", "x": [-1300, -980], "y": [-232, 0], "pour": "le lieu du réveil, première silhouette du jeu"},
  {"forme": "maison", "nom": "Serre", "x": [-900, -812], "y": [-84, 0], "pour": "les seules plantes du village, tenues au chaud"},
  {"forme": "fut", "nom": "Grand Poêle", "x": [-550, -390], "y": [-300, 168], "pour": "le cœur du village, vu de partout ; porte la passerelle"},
- {"forme": "maison", "nom": "Auberge des Trois Cabines", "x": [0, 400], "y": [-248, 0], "toit": "plat", "pour": "porte le balcon et le toit"},
+ {"forme": "maison", "nom": "Auberge des Cabines", "x": [0, 400], "y": [-248, 0], "toit": "plat", "pour": "porte le balcon et le toit"},
  {"forme": "maison", "nom": "Maison basse", "x": [560, 760], "y": [-176, 0], "pour": "le village est habité"},
  {"forme": "arbre", "nom": "Arbre nu", "x": [840, 960], "y": [-208, 0], "pour": "sépare la hutte du marché"},
  {"forme": "etal", "nom": "Halle de la pesée", "x": [1216, 1424], "y": [-216, -56], "pour": "porte l'auvent ; l'acheteuse principale est dessous"},

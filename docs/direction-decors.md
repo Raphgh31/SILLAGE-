@@ -5,11 +5,15 @@ le même jour. Le Village a donc ses propres règles, juste en dessous.
 
 ## Le Village : le chaud contre le froid
 
+**Dosage** : la deuxième version était « un tout petit peu trop » chaleureuse. Ne pas dépasser les réglages actuels.
 Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujours original, et **posé au sol, pas sur pilotis**.
 
 - **Un cœur** : le Grand Poêle, une chambre de pression des anciens remplie de braises. Ses tuyaux de cuivre relient toutes les maisons et guident l'œil.
 - **La terre est pleine**, coupée devant nous : pavés, pierres, racines, et des caves éclairées où l'on vit.
-- **Chaque maison a sa matière** (`MATIERES`) : bois, brique, ocre, vert, cuivre, bleu. Les ombres sont brunes, jamais noires.
+- **Chaque matière a sa raison** (`MATIERES`) : la pierre porte, les planches montent, la tôle et les cabines viennent des ruines, la brique est réservée au feu.
+  Rien n'est neuf : planches inégales, peinture écaillée, réparations clouées, toiles trouées et recousues (`planches`, `rapiecer`, `bache`).
+- **Tout se tient** : une conduite part du poêle, un potelet la porte ; une cave est sous sa maison, avec trappe et échelle ; une cabine garde le vert et la bande rouge de la ligne ;
+  un marchand est derrière son comptoir ; rien ne verdit dehors.
 - **La lumière est peinte dans la matière**, en quatre paliers francs autour de chaque foyer (`eclairer`).
 - **La neige fond près du poêle.** Un trait de pierre tiède y remplace le trait de neige sur l'appui.
 - **La vie** : passants, baigneurs, chat, vapeur, linge, guirlandes.
@@ -50,4 +54,4 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 
 - Seul le Village est peint : la promenade s'arrête après la porte.
 - Les habitants sont des silhouettes provisoires, sans rôle.
-- Sans carte graphique, une image en 1080p demande environ 36 ms, contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.
+- Sans carte graphique, une image en 1080p demande environ 33 ms, contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.

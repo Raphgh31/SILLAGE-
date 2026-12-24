@@ -22,27 +22,26 @@ SORTIE = ICI/'peint'
 # Tons d'un plan : creux, ombre, jour, reflet, neige, neige à l'ombre.
 CREUX, OMBRE, JOUR, REFLET, NEIGE, NEIGE_O = range(6)
 FEU_O, FEU, FEU_C, ROUGE_O, ROUGE, ECRU, ECRU_O, PEAU, BRAISE = range(6, 15)
-ACCENTS = ['#b5602f', '#f7a851', '#ffe7a8', '#7a3532', '#b9533f', '#dccdb4', '#a99683', '#d09c7c', '#4a2524']
-# Matières des façades : ombre, jour, reflet. Une maison, une matière.
-MATIERES = {'bois': ['#46302a', '#67473a', '#b38660'], 'brique': ['#57302c', '#7d4537', '#c98560'], 'ocre': ['#73513a', '#a47a4c', '#e2b878'],
-            'vert': ['#38453e', '#526455', '#97ab84'], 'cuivre': ['#74402c', '#b06a3e', '#f0b274'], 'bleu': ['#3d4757', '#576477', '#9aa6b2'], 'pierre': ['#4b3c3c', '#665250', '#a98d78']}
+ACCENTS = ['#a65f38', '#efa654', '#ffe6ae', '#683736', '#a35246', '#cfc3ae', '#9b8d80', '#c99c80', '#452726']
+# Matières des façades : ombre, jour, reflet. La pierre porte, le bois monte, le reste vient des ruines ; la brique est réservée au feu.
+MATIERES = {'bois': ['#43332f', '#624a40', '#a28465'], 'gris': ['#4b4445', '#6d615c', '#a69686'], 'brique': ['#4e312e', '#6e463b', '#b08062'], 'ocre': ['#665140', '#8c7050', '#c8a97c'],
+            'vert': ['#3a4642', '#526258', '#8fa089'], 'cuivre': ['#643f31', '#965f41', '#d79c6c'], 'bleu': ['#3d4757', '#576477', '#9aa6b2'], 'pierre': ['#463d3f', '#5e5151', '#9b8878']}
 MAT = {}
 for _n, _c in MATIERES.items():
     MAT[_n] = [len(ACCENTS)+6+q for q in range(3)]; ACCENTS += _c
 FEUILLE_O, FEUILLE, FEUILLE_C, EAU_O, EAU, EAU_C, CHAUD, CHAUD_O = range(len(ACCENTS)+6, len(ACCENTS)+14)
-ACCENTS += ['#3c5138', '#66824a', '#a9b868', '#2f6468', '#55989a', '#bfe3d3', '#f0cfa2', '#a67452']
-CIEL_H, CIEL_B, AIR = '#a7b4c1', '#f6dfc1', '#ecd8c2'
+ACCENTS += ['#3c5138', '#66824a', '#a9b868', '#2f6468', '#55989a', '#bfe3d3', '#e8cda8', '#93705a']
+CIEL_H, CIEL_B, AIR = '#a7b5c2', '#eee0cf', '#e2d8ce'
 TONS = {
     'couronne': ['#b2a5a6', '#b5a9aa', '#c0b4b2', '#fff1d3', '#fff6e0', '#dccfc8'],
     'colosses': ['#b5b3b9', '#bcb9bd', '#c9c2c1', '#dfd3c9', '#ecdfd0', '#d2c8c3'],
     'cite':     ['#a39ea6', '#aea6ab', '#bcb0b0', '#d3c2b6', '#e4d2c2', '#c8b7b0'],
     'ruines':   ['#857b85', '#91858c', '#a2938f', '#c3ada0', '#e0cab7', '#b9a499'],
-    'arriere':  ['#59464c', '#6b5355', '#866a63', '#b79576', '#f0dcc6', '#c2a798'],
+    'arriere':  ['#584a52', '#68575c', '#80706d', '#ae9785', '#e9dfd4', '#b9aaa5'],
     'tour':     ['#4a434e', '#5b5159', '#72635f', '#a88e7c', '#e8d3bd', '#a8958c'],
-    'village':  ['#251a20', '#3b2a2e', '#573f3b', '#a67e5d', '#f6e6d2', '#c9ada2'],
-    'sol':      ['#251a1e', '#3a2829', '#523a34', '#8f6b4e', '#f8ead6', '#cbb0a3'],
+    'village':  ['#251a20', '#3a2c30', '#54413f', '#9c7d64', '#eee8df', '#b8aaa8'],
+    'sol':      ['#251a1e', '#392a2c', '#4e3b38', '#876a55', '#f0eae1', '#baaca9'],
     'voute':    ['#1a1318']*6,
-    'devant':   ['#1a1318', '#1a1318', '#261b1f', '#3d2b2b', '#7d6358', '#4b3939'],
 }
 FEUX, FUMEES, GENS, BALISES, TISSUS, VAPEURS = [], [], [], [], [], []
 
@@ -315,6 +314,10 @@ def arriere():
     for i, (x, w, h) in enumerate(lots):
         b = int(colline(x))+6; h = b-h
         tour(t, x, w, h+6, b, 60+i, .5, (7, 12), .35, 0, 0, False, False)
+        for u in range(int(x-w)+3, int(x+w)-1, 4 if i % 3 else 7):           # bardages, planches, volets
+            for v in range(h+8, b-2, 9):
+                if r.random() < .5:
+                    t.boite(OMBRE if u < x else CREUX, u, v, 1, int(r.integers(4, 9)))
         p = int(r.integers(9, 17))                                         # deux vrais versants, chargés de neige
         f = x+(w*.35 if i % 2 else -w*.35)
         t.forme(CREUX, [(x-w-4, h+9), (f, h-p), (x+w+4, h+9), (x+w+1, h+11), (x-w-1, h+11)])
@@ -401,6 +404,75 @@ def mur(t, x, y, w, h, g, jour=.4, bandes=11):
         a = x+int(r.integers(4, w-3)); t.boite(CREUX, a, y+int(r.integers(0, h//2)), 1, int(r.integers(5, max(6, h//2))))
 
 
+def planches(t, x, y, w, h, g, m='bois', peinture=None, couche=False, masque=None):
+    """Des planches de récupération : largeurs inégales, bouts qui dépassent, une fente, un clou, un reste de peinture."""
+    r = alea(g); s = Toile(x-3, y-3, x+w+3, y+h+3); L, H = (h, w) if couche else (w, h); u = 0
+    def b(c, a, d, l, e):
+        s.boite(c, *((x+d, y+a, e, l) if couche else (x+a, y+d, l, e)))
+    b(CREUX, 0, 0, L, H)
+    while u < L:
+        l = min(int(r.integers(4, 8)), L-u); a = int(r.integers(-1, 2)) if r.random() < .35 else 0; f = MAT[m]; fonce = r.random() < (.28 if u < L*.55 else .62)
+        d = 0
+        while d < H:                                                        # une planche, ou deux bouts mis à la suite
+            e = H-d if r.random() < .55 else min(H-d, int(r.integers(14, 34))); k = MAT[peinture] if peinture and r.random() < .5 else f
+            c = k[0] if fonce else k[1]; b(c, u, d+(a if d == 0 else 0), max(1, l-1), e-(1 if d+e < H else 0))
+            if r.random() < .5:
+                q = int(r.integers(2, max(3, min(12, e)))); b(k[2], u, d+int(r.integers(0, max(1, e-q))), 1, q)
+            if e > 12 and l > 4:
+                q = d+int(r.integers(4, e-6)); b(k[0] if not fonce else CREUX, u+1+int(r.integers(0, l-3)), q, 1, int(r.integers(3, 9)))
+            if l > 4 and e > 9:
+                b(CREUX, u+l//2-1, d+2, 1, 1); b(CREUX, u+l//2-1, d+e-3, 1, 1)
+            if peinture and k is not f and e > 10:                             # la peinture s'écaille par le bas
+                q = int(r.integers(3, 9)); b(f[0] if fonce else f[1], u, d+e-q, max(1, l-1-int(r.integers(0, 3))), q-1)
+            d += e
+        if h > 24 and w > 24 and r.random() < .07:                             # une planche manque : du noir, et une traverse
+            q = int(r.integers(6, 14)); b(CREUX, u, int(r.integers(3, max(4, H-q))), l, q)
+        u += l
+    if masque is not None:
+        j, i = s.t-t.t, s.l-t.l; s.a[~masque[j:j+s.h, i:i+s.w]] = VIDE
+    t.coller(s)
+
+
+def rapiecer(t, x, y, w, h, g, m='gris'):
+    """Une réparation clouée en travers."""
+    r = alea(g); n = max(1, h//5)
+    for i in range(n):
+        a, d = int(r.integers(-2, 3)), int(r.integers(-2, 3)); v = y+i*5; t.boite(CREUX, x+a-1, v-1, w+d+2, 6); t.boite(MAT[m][1 if r.random() < .6 else 0], x+a, v, w+d, 4); t.boite(MAT[m][2], x+a, v, max(2, (w+d)//3), 1)
+        t.boite(CREUX, x+a+1, v+2, 1, 1); t.boite(CREUX, x+a+w+d-2, v+2, 1, 1)
+
+
+USEES = {'rouge': (ROUGE_O, ROUGE), 'ecru': (ECRU_O, ECRU), 'vert': (MAT['vert'][0], MAT['vert'][1]), 'bleu': (MAT['bleu'][0], MAT['bleu'][1]), 'ocre': (MAT['ocre'][0], MAT['ocre'][1])}
+
+
+def bache(t, haut, chute, c, g, raye=None, trous=3, neige=False):
+    """Une toile usée : elle suit `haut`, pend de `chute`, s'effiloche, se troue, et on l'a recousue."""
+    r = alea(g); xs = np.arange(round(haut[0][0]), round(haut[-1][0])+1); ys = np.rint(np.interp(xs, *zip(*haut))).astype(int); s = Toile(xs[0]-2, ys.min()-3, xs[-1]+3, ys.max()+chute+12)
+    for x, y in zip(xs, ys):
+        o, j = USEES[raye] if raye and ((x-xs[0])//8) % 2 else USEES[c]; pli = bruit(x/5, 0, g) < -.15
+        b = chute+round(2.2*bruit(x/6, 0, g+1)+1.8*bruit(x/1.7, 0, g+2)); s.boite(CREUX, x, y, 1, max(2, b)+1); s.boite(o if pli else j, x, y, 1, max(2, b))
+        if r.random() < .07:
+            s.boite(o, x, y+b, 1, int(r.integers(2, 6)))                          # fil qui pend
+    n = len(xs)
+    for _ in range(trous):
+        i = int(r.integers(4, max(5, n-6))); y = ys[i]+int(r.integers(3, max(4, chute-4))); s.boite(CREUX, xs[i]-1, y, int(r.integers(2, 5)), int(r.integers(1, 4))); s.boite(CREUX, xs[i], y-1, 2, 1)
+    for _ in range(max(1, n//34)):                                                # pièces, à grands points
+        i = int(r.integers(3, max(4, n-11))); y = ys[i]+int(r.integers(2, max(3, chute-7))); k = ['ecru', 'bleu', 'ocre', 'vert', 'rouge'][int(r.integers(0, 5))]; w, h = int(r.integers(5, 9)), int(r.integers(4, 7))
+        s.boite(USEES[k][0], xs[i], y, w, h)
+        for q in range(0, w, 2):
+            s.boite(ECRU, xs[i]+q, y-1, 1, 1); s.boite(ECRU, xs[i]+q, y+h, 1, 1)
+    t.coller(s)
+    if neige:
+        toit(t, haut, 1, g+5)
+
+
+def echelle(t, x, y0, y1, m='bois'):
+    t.boite(CREUX, x-1, y0, 9, 1)
+    for y in range(y0+2, y1, 4):
+        t.boite(MAT[m][1], x, y, 6, 1)
+    for u in (x, x+6):
+        t.boite(CREUX, u, y0-3, 1, y1-y0+3); t.boite(MAT[m][0], u-1, y0-3, 1, y1-y0+3)
+
+
 def toit(t, pts, ep, g):
     """Versants couverts de neige : un seul trait clair, épais, et son ombre rongée."""
     r = alea(g); xs = np.arange(round(pts[0][0]), round(pts[-1][0])+1); ys = np.rint(np.interp(xs, *zip(*pts))).astype(int)
@@ -440,10 +512,10 @@ def porte(t, x, y, w=13, h=27, feu=True):
 
 def hutte(t):
     """Le médecin : une cabine de la ligne, couchée sur ses cales, qu'un grand toit a fini par avaler."""
-    mur(t, 74, -52, 118, 52, 11, .45, 12)
+    planches(t, 74, -52, 118, 52, 11, 'bois')
     cab = [(120, -8), (120, -36), (126, -43), (186, -43), (193, -36), (193, -8), (187, -3), (126, -3)]      # la cabine
-    t.forme(CREUX, [(x+(2 if x > 156 else -2), y+(-2 if y < -20 else 2)) for x, y in cab]); t.forme(OMBRE, cab)
-    t.forme(JOUR, [(120, -8), (120, -36), (126, -43), (152, -43), (148, -20), (150, -3), (126, -3)])
+    t.forme(CREUX, [(x+(2 if x > 156 else -2), y+(-2 if y < -20 else 2)) for x, y in cab]); t.forme(MAT['vert'][0], cab)
+    t.forme(MAT['vert'][1], [(120, -8), (120, -36), (126, -43), (152, -43), (148, -20), (150, -3), (126, -3)])
     t.boite(REFLET, 126, -43, 34, 1); t.boite(REFLET, 120, -34, 1, 12); t.boite(ROUGE_O, 120, -15, 73, 3); t.boite(ROUGE, 120, -15, 32, 1)
     for i, x in enumerate((127, 142, 157, 172)):
         t.boite(CREUX, x-1, -37, 13, 15)
@@ -459,13 +531,14 @@ def hutte(t):
     t.forme(CREUX, [*ligne, (208, -36), (196, -41), (66, -42), (54, -36)])
     t.forme(OMBRE, [(66, -47), (90, -74), (106, -89), (120, -92), (138, -86), (166, -61), (192, -47)])
     t.forme(JOUR, [(66, -47), (90, -74), (106, -89), (112, -84), (104, -66), (108, -47)])
+    planches(t, 62, -94, 134, 48, 121, 'gris', None, True, t.masque([(66, -47), (90, -74), (106, -89), (120, -92), (138, -86), (166, -61), (192, -47)])); rapiecer(t, 142, -66, 17, 10, 122, 'bois'); rapiecer(t, 78, -30, 11, 10, 123, 'gris')
     r = alea(12)
-    for _ in range(26):                                                                                     # quelques tôles, pas un damier
+    for _ in range(0):                                                                                     # quelques tôles, pas un damier
         x, y = int(r.integers(76, 180)), int(r.integers(-84, -48))
         if t.a[y-t.t, x-t.l] in (OMBRE, JOUR) and t.a[y-t.t, x+9-t.l] in (OMBRE, JOUR):
             t.boite(CREUX if r.random() < .6 else REFLET, x, y, int(r.integers(4, 10)), 1)
     t.boite(CREUX, 109, -76, 13, 14); t.boite(FEU_O, 111, -74, 9, 10); t.boite(FEU, 112, -72, 7, 7); t.boite(CREUX, 115, -74, 1, 10); FEUX.append([115, -69, 20, .6])
-    toit(t, [(105, -79), (115, -85), (126, -78)], 2, 13); toit(t, ligne, 4, 14)
+    toit(t, [(105, -79), (115, -85), (126, -78)], 2, 13); toit(t, ligne, 4, 14); bache(t, [(150, -80), (168, -64), (198, -47)], 13, 'bleu', 124, None, 2)
     t.boite(CREUX, 160, -104, 6, 36); t.boite(REFLET, 160, -100, 1, 26); t.forme(CREUX, [(157, -104), (163, -109), (169, -104)]); FUMEES.append(['village', 163, -110, 1.])
     mat(t, 86, -76, 34, CREUX, True, 3); t.cable(CREUX, (86, -108), (163, -104), 8)
     t.boite(CREUX, 46, -34, 20, 2); t.boite(CREUX, 52, -32, 1, 4); t.boite(CREUX, 49, -28, 7, 9); t.boite(ROUGE, 50, -25, 5, 5); t.boite(ECRU, 51, -27, 3, 2)   # la fiole
@@ -482,9 +555,9 @@ def conduit(t):
     t.a[(d < R-1) & (d > R-2.2) & s & (gx < x) & (gy < y+4)] = REFLET
     a = np.degrees(np.arctan2(gy-y, gx-x)) % 30
     t.a[(d < R-1) & (d > R-6) & s & (a < 2)] = CREUX
-    m = (d < R-8) & s; t.a[m] = OMBRE; t.a[m & ((gx-x) % 7 == 0)] = CREUX
+    m = (d < R-8) & s; t.a[m] = OMBRE; planches(t, x-28, y-28, 56, 58, 131, 'gris', 'ocre', False, m); rapiecer(t, x-2, y-8, 15, 5, 132, 'bois')
     porte(t, x-17, 0, 13, 25, False); fenetre(t, x+5, y+8, 2, 6, 4, 6, .7, 16); fenetre(t, x-6, y-17, 2, 5, 3, 4, .5, 12)
-    mur(t, 360, -24, 20, 24, 15, .3); toit(t, [(354, -33), (386, -23)], 2, 16)
+    planches(t, 360, -26, 20, 26, 15, 'bois'); t.boite(CREUX, 365, -17, 9, 17); t.boite(MAT['gris'][0], 366, -16, 7, 16); t.boite(MAT['gris'][1], 366, -16, 3, 16); toit(t, [(354, -33), (386, -23)], 2, 16)
     toit(t, [(x+R*math.cos(math.radians(q)), y+R*math.sin(math.radians(q))) for q in range(222, 322, 5)], 2, 17)
     t.boite(CREUX, 345, -78, 4, 18); t.forme(CREUX, [(343, -78), (347, -82), (351, -78)]); FUMEES.append(['village', 347, -83, .7])
     t.cable(CREUX, (200, -40), (297, -44), 7)
@@ -521,6 +594,8 @@ def guirlande(t, a, b, fleche, pas=11, force=.42):
     t.cable(CREUX, a, b, fleche); n = max(2, int((b[0]-a[0])/pas))
     for i in range(1, n):
         k = i/n; x, y = round(a[0]+(b[0]-a[0])*k), round(a[1]+(b[1]-a[1])*k+4*fleche*k*(1-k))
+        if alea(x*7+pas).random() < .24:
+            continue
         t.boite(CREUX, x, y+1, 2, 1); t.boite(FEU, x, y+2, 2, 2); t.boite(FEU_C, x, y+2, 1, 2); FEUX.append([x+1, y+3, 9, force])
 
 
@@ -563,9 +638,9 @@ def fond_place(t):
     """La place est creusée : ses murs de pierre coupent le vent, et chaque renfoncement sert."""
     appareil(t, -400, -3, 372, 88, 'pierre', 201); r = alea(202)
     for x in (-398, -286, -176, -62):                                            # contreforts
-        t.boite(CREUX, x-1, 2, 13, 83); appareil(t, x, 2, 11, 83, 'pierre', 210+x); t.boite(CREUX, x-3, -1, 17, 3); t.boite(NEIGE, x-3, -2, 17, 1)
+        t.boite(CREUX, x-1, 2, 13, 83); appareil(t, x, 2, 11, 83, 'pierre', 210+x); t.boite(CREUX, x-3, -1, 17, 3); t.boite(NEIGE if abs(x+229) > 80 else MAT['pierre'][2], x-3, -2, 17, 1)
     for x in range(-400, -28):                                                  # le garde-corps, sous la neige
-        t.boite(CREUX, x, -4, 1, 2); t.boite(NEIGE, x, -6+(bruit(x/8, 0, 203) > .2), 1, 2)
+        t.boite(CREUX, x, -4, 1, 2); froid = abs(x+235) > 74+12*bruit(x/5, 0, 205); t.boite(NEIGE if froid else MAT['pierre'][2], x, -6+(bruit(x/8, 0, 203) > .2) if froid else -5, 1, 2 if froid else 1)
     # Le bûcher.
     niche(t, -340, 84, 38, 40, CREUX)
     for j in range(6):
@@ -581,8 +656,8 @@ def fond_place(t):
     for x in range(-163, -122, 8):
         t.boite(CREUX, x, 73, 1, 11)
     t.boite(CREUX, -140, 61, 13, 9); t.boite(MAT['cuivre'][1], -139, 62, 6, 7); t.boite(CREUX, -142, 60, 17, 2); VAPEURS.append([-134, 58, 20, .55, 1])
-    pts = [(-178, 36), (-172, 30), (-119, 30), (-113, 36)]; m = t.masque([*pts, (-113, 41), (-178, 41)]); t.a[m] = ROUGE_O; t.a[m & ((gx+178)//8 % 2 == 0)] = ECRU
-    t.boite(NEIGE, -171, 29, 50, 1); FEUX.append([-145, 60, 40, .9]); lanterne(t, -118, 41, 5, 24, .8)
+    bache(t, [(-178, 35), (-171, 29), (-120, 30), (-112, 36)], 11, 'rouge', 204, 'ecru', 4)
+    FEUX.append([-145, 60, 40, .9]); lanterne(t, -118, 41, 5, 24, .8)
     # Petites fenêtres dans l'épaisseur du mur.
     for x, y in ((-268, 22), (-196, 18), (-100, 14), (-88, 14)):
         t.boite(CREUX, x-1, y-1, 7, 11); t.boite(FEU_O, x, y, 5, 9); t.boite(FEU, x+1, y+2, 3, 6); t.boite(NEIGE, x-2, y+10, 9, 1); FEUX.append([x+2.5, y+5, 15, .5])
@@ -593,13 +668,16 @@ def poele(t):
     """Le Grand Poêle : une chambre de pression des anciens, retournée, bourrée de braises. Tout le village y est branché."""
     o, j, c = MAT['cuivre']; x, y, R = -235, 34, 41; gx, gy = t.grille(); d = np.hypot(gx+.5-x, gy+.5-y)
     tuyau(t, [(-268, 20), (-300, 20), (-300, -20), (-406, -20)], 5); tuyau(t, [(-203, 20), (-186, 20), (-186, -22), (8, -22)], 5)
+    tuyau(t, [(-300, 18), (-300, 31), (-352, 31)], 4)                          # le départ vers les bains
+    for u, v in ((-340, -20), (-376, -20), (-150, -22), (-104, -22), (-50, -22)):  # des potelets de bois portent la conduite
+        t.boite(CREUX, u, v+3, 3, -4-v-2); t.boite(MAT['bois'][1], u, v+3, 1, -4-v-2); t.boite(CREUX, u-2, v+3, 7, 1)
     for q in (-1, 1):                                                          # pattes
         t.forme(CREUX, [(x+q*20-5, y+28), (x+q*20+5, y+28), (x+q*31+5, 84), (x+q*31-6, 84)]); t.boite(c, x+q*29-3, 80, 3, 1)
     # La cheminée traverse la passerelle.
     t.boite(CREUX, x-10, -166, 20, 170); t.boite(o, x-8, -166, 16, 170); t.boite(j, x-8, -166, 8, 170); t.boite(c, x-7, -160, 1, 150)
     for v in (-154, -118, -84, -30):
         t.boite(CREUX, x-12, v, 24, 4); t.boite(j, x-11, v+1, 12, 2); t.boite(c, x-11, v+1, 6, 1)
-    t.forme(CREUX, [(x-17, -166), (x-10, -178), (x+10, -178), (x+17, -166)]); t.boite(j, x-10, -172, 12, 2); t.boite(CREUX, x-6, -186, 12, 8); t.boite(NEIGE, x-7, -187, 9, 1); FUMEES.append(['village', x, -188, 1.8])
+    t.forme(CREUX, [(x-17, -166), (x-10, -178), (x+10, -178), (x+17, -166)]); t.boite(j, x-10, -172, 12, 2); t.boite(CREUX, x-6, -186, 12, 8); FUMEES.append(['village', x, -188, 1.8])
     # La sphère : tons par bandes brisées, joints rivetés.
     t.a[d < R+2] = CREUX; t.a[d < R] = o
     l = ((gx-x)*-.55+(gy-y)*-.65)/R+.16*bruit(gx/6, gy/3, 220)
@@ -610,6 +688,14 @@ def poele(t):
         w = math.sqrt(R*R-v*v); t.boite(CREUX, x-w, y+v, 2*w, 2); t.boite(c, x-w+4, y+v-1, w*.8, 1)
         for u in range(int(-w)+4, int(w)-2, 6):
             t.boite(c if u < 0 else j, x+u, y+v+3, 1, 1)
+    # Le temps : vert-de-gris sous les joints, suie autour de la gueule, plaques rapportées.
+    v_ = bruit(gx/5, gy/9, 222)+.5*bruit(gx/2, gy/3, 223)
+    t.a[(d < R-1) & (l < .45) & (v_ > .72) & (gy > y-17)] = MAT['vert'][1]; t.a[(d < R-1) & (np.abs(gy-y+13) < 3) & (v_ > .35)] = MAT['vert'][0]
+    t.a[(d < R-1) & (np.hypot(gx-x, gy-y-1) < 25+5*bruit(gx/4, gy/4, 224)) & (gy < y+4)] = o
+    for u, v, w, h in ((14, -28, 12, 9), (-31, 9, 9, 11)):
+        t.boite(CREUX, x+u-1, y+v-1, w+2, h+2); t.boite(MAT['gris'][1], x+u, y+v, w, h); t.boite(MAT['gris'][2], x+u, y+v, w//2, 1)
+        for a, b_ in ((0, 0), (w-1, 0), (0, h-1), (w-1, h-1)):
+            t.boite(CREUX, x+u+a, y+v+b_, 1, 1)
     # La gueule.
     t.a[np.hypot(gx+.5-x, gy+.5-y-7) < 20] = CREUX; t.a[np.hypot(gx+.5-x, gy+.5-y-7) < 18] = j; t.a[(np.hypot(gx+.5-x, gy+.5-y-7) < 18) & (gy < y+2) & (gx < x)] = c
     f = np.hypot(gx+.5-x, gy+.5-y-7); t.a[f < 15] = CREUX
@@ -634,7 +720,8 @@ def passerelle(t):
     l, r_, h, b = SOL['Passerelle du poêle']
     for x in (l+6, l+62, r_-62, r_-8):
         t.trait(CREUX, [(x, b), (-235+(-9 if x < -235 else 9), b+34)], 2)
-    appui(t, 'Passerelle du poêle', 231, 12)
+    appui(t, 'Passerelle du poêle', 231, 12); planches(t, l+2, h+4, r_-l-4, 6, 232, 'gris'); echelle(t, r_-13, b+3, -4)
+    k = (t.a == NEIGE) | (t.a == NEIGE_O); gx, gy = t.grille(); k &= (np.abs(gx+235) < 27+4*bruit(gx/3, 0, 233)); t.a[k & (gy == h)] = CHAUD; t.a[k & (gy > h)] = CREUX
     for x in range(l+2, r_-1, 14):                                              # garde-corps de corde
         if abs(x+235) > 14:
             t.boite(CREUX, x, h-13, 2, 13)
@@ -651,13 +738,13 @@ def bains(t):
         m = (np.abs(gx-x-31) < 31) & (np.hypot((gx-x-31)/29., (gy-56)/28.) > 1) & (gy >= 26) & (gy < 56); t.a[m] = o; t.a[m & (gy < 28)] = CREUX
         e = np.hypot((gx-x-31)/29., (gy-56)/28.); t.a[(np.abs(gx-x-31) < 31) & (e > 1) & (e < 1.09) & (gy < 56) & (gy >= 26)] = c
         t.boite(CREUX, x-3, 54, 8, 30); t.boite(j, x-2, 55, 3, 29); t.boite(c, x-2, 55, 1, 20)
-    t.boite(CREUX, -590, 66, 154, 18); t.boite(EAU_O, -588, 69, 150, 15); r = alea(242)     # le bassin
+    planches(t, -432, 58, 72, 26, 245, 'bois', None, True); t.boite(CREUX, -590, 66, 154, 18); t.boite(EAU_O, -588, 69, 150, 15); r = alea(242)     # le bassin
     for _ in range(46):
         x, y = int(r.integers(-588, -450)), int(r.integers(69, 84)); t.boite(EAU if r.random() < .7 else EAU_C, x, y, int(r.integers(5, 20)), 1)
     t.boite(EAU_C, -588, 69, 150, 1); t.boite(MAT['pierre'][2], -592, 66, 158, 2); t.boite(CREUX, -592, 68, 158, 1)
     for x in (-560, -500):                                                       # bouches de cuivre
         tuyau(t, [(x, 27), (x, 45), (x+8, 45)], 3); t.boite(EAU, x+9, 47, 1, 19); t.boite(EAU_C, x+9, 49, 1, 4); t.boite(EAU_C, x+9, 58, 1, 3); t.boite(EAU_C, x+6, 66, 8, 2); VAPEURS.append([x+10, 64, 40, .6, 2])
-    VAPEURS.append([-530, 66, 50, .55, 2]); VAPEURS.append([-464, 66, 40, .5, 2]); tuyau(t, [(-600, 31), (-352, 31)], 4)
+    VAPEURS.append([-530, 66, 50, .55, 2]); VAPEURS.append([-464, 66, 40, .5, 2]); tuyau(t, [(-600, 31), (-346, 31)], 4)
     for x, s_ in ((-574, 1), (-484, -1)):                                        # deux baigneurs, épaules dans l'eau
         t.boite(PEAU, x-4, 63, 9, 6); t.boite(PEAU, x-2, 56, 5, 7); t.boite(CREUX, x-3, 54, 7, 4); t.boite(CREUX, x-3 if s_ > 0 else x+3, 56, 1, 4); t.boite(ECRU, x-3, 53, 7, 2)
     for u, w, k, c_ in ((-430, 9, 17, ECRU), (-418, 8, 14, MAT['bleu'][2]), (-404, 9, 18, ECRU)):
@@ -685,9 +772,12 @@ def serre(t):
 
 
 def auberge(t):
-    """L'auberge des Trois Cabines : deux nacelles de la ligne, hissées sur une salle de brique."""
+    """L'auberge des Cabines : deux nacelles de la ligne, hissées sur une salle de brique."""
     l, r_, h, b = SOL["Toit de l'auberge"]
-    mur(t, 6, -58, 190, 58, 261, .5, 12); o, j, c = MAT['bois']
+    planches(t, 6, -58, 190, 50, 261, 'bois', 'brique'); appareil(t, 6, -10, 190, 10, 'pierre', 265, 5); o, j, c = MAT['bois']
+    for x in (6, 186):
+        appareil(t, x, -58, 10, 58, 'pierre', 266+x)
+    rapiecer(t, 146, -52, 16, 10, 267, 'gris')
     t.boite(CREUX, 0, -62, 200, 5); t.boite(REFLET, 0, -62, 90, 1); t.boite(NEIGE, 0, -63, 26, 1); t.boite(NEIGE, 168, -63, 32, 1)
     # La grande salle, ouverte par trois baies.
     for x in (18, 62, 106):
@@ -704,25 +794,31 @@ def auberge(t):
     # Deux cabines de travers, un balcon entre elles et la charpente qui les tient.
     for x in (12, 102, 190):
         t.boite(CREUX, x, b-2 if x > 28 else -76, 4, 66 if x > 28 else 16); t.boite(o, x+1, b if x > 28 else -76, 1, 62 if x > 28 else 14)
-    for x, w, ang, m in ((34, 62, -.03, 'vert'), (110, 74, 0, 'ocre')):
+    for x, w, ang, m in ((34, 62, -.03, 'vert'), (110, 74, 0, 'vert')):
         s = Toile(-6, -62, w+6, 6); q = MAT[m]
         f = lambda e: [(-e, -6), (-e, -46-e), (7, -56-e), (w-7, -56-e), (w+e, -46-e), (w+e, -6), (w-6, e), (6, e)]
         s.forme(CREUX, f(2)); s.forme(q[0], f(0)); s.forme(q[1], [(0, -6), (0, -46), (7, -56), (w*.62, -56), (w*.55, -30), (w*.6, 0), (6, 0)]); s.boite(q[2], 7, -56, w*.5, 1); s.boite(q[2], 0, -44, 1, 22)
-        s.boite(ROUGE_O if m == 'vert' else MAT['brique'][0], 0, -17, w, 4); s.boite(ROUGE if m == 'vert' else MAT['brique'][1], 0, -17, w//2, 1)
+        s.boite(ROUGE_O, 0, -17, w, 4); s.boite(ROUGE, 0, -17, w//2, 1)
         for i in range(w//16):
             u = 5+i*16; s.boite(CREUX, u-1, -45, 13, 20); s.boite(FEU_O, u, -44, 11, 18)
             if (i+w) % 3:
                 s.boite(FEU, u+1, -42, 9, 14); s.boite(FEU_C, u+2, -37, 5, 7); s.boite(ROUGE_O, u, -44, 3, 18)
             s.boite(CREUX, u+5, -44, 1, 18)
             FEUX.append([x+u+5, -64-35, 17, .5])
+        if w > 70:                                                                # une fenêtre bouchée, de la rouille
+            planches(s, 36, -46, 15, 22, 268, 'gris', None, True); rapiecer(s, 4, -13, 13, 10, 269, 'bois')
+        z = alea(270+w)
+        for _ in range(9):
+            a, b_ = int(z.integers(3, w-6)), int(z.integers(-24, -4)); s.boite(MAT['cuivre'][0], a, b_, int(z.integers(1, 5)), int(z.integers(1, 5)))
         coucher(t, s, x, -64, ang)
     appui(t, "Balcon de l'auberge", 263, 12); x0, x1, h1, b1 = SOL["Balcon de l'auberge"]
     t.trait(CREUX, [(x0+6, b1), (8, -58)], 3); t.boite(CREUX, x0+2, h1-12, 1, 12); t.boite(CREUX, x0+2, h1-12, 26, 1); t.boite(CREUX, x0+26, h1-12, 1, 12); t.boite(CREUX, 10, b1, 26, 3)
-    for x in (x0+6, x0+14):                                                       # des pots, avec de quoi verdir
-        t.boite(MAT['cuivre'][0], x, h1-5, 6, 5); t.boite(FEUILLE, x-1, h1-9, 7, 4); t.boite(FEUILLE_C, x, h1-10, 3, 2)
+    for x in (x0+6, x0+14):                                                       # des sacs de grain
+        t.boite(CREUX, x-1, h1-7, 8, 7); t.boite(ECRU_O, x, h1-6, 6, 6); t.boite(ECRU, x, h1-6, 3, 3); t.boite(CREUX, x+2, h1-8, 2, 2)
     appui(t, "Toit de l'auberge", 264, 12)
     t.boite(CREUX, 150, h-30, 14, 30); t.boite(MAT['brique'][0], 151, h-28, 12, 28); t.boite(MAT['brique'][1], 151, h-28, 5, 28); t.boite(CREUX, 148, h-32, 18, 3); t.boite(NEIGE, 148, h-33, 18, 1); FUMEES.append(['village', 157, h-34, 1.2])
     t.boite(CREUX, 96, h-7, 24, 2); t.boite(MAT['bois'][2], 96, h-7, 13, 1); t.boite(CREUX, 99, h-5, 2, 5); t.boite(CREUX, 115, h-5, 2, 5)
+    echelle(t, -6, b1+3, -62); bache(t, [(30, b), (106, b+1)], 7, 'ocre', 271, None, 2); bache(t, [(161, -43), (188, -43)], 6, 'rouge', 272, None, 1)
     # L'enseigne : une petite cabine de cuivre.
     t.boite(CREUX, -16, -52, 24, 2); t.boite(CREUX, -9, -50, 1, 4); t.forme(CREUX, [(-17, -44), (-14, -47), (-3, -47), (0, -44), (0, -34), (-17, -34)]); t.boite(MAT['cuivre'][1], -15, -44, 13, 8)
     for x in (-14, -10, -6):
@@ -733,10 +829,10 @@ def auberge(t):
 
 
 def maison_quai(t):
-    y = -56; mur(t, 1200, y-44, 46, 44, 271, .5, 11); t.boite(CREUX, 1206, y-68, 34, 26); mur(t, 1207, y-68, 32, 28, 272, .5, 11)
-    t.forme(CREUX, [(1192, y-41), (1223, y-88), (1254, y-41), (1250, y-39), (1223, y-80), (1196, y-39)]); t.forme(OMBRE, [(1200, y-42), (1223, y-78), (1246, y-42)]); t.forme(JOUR, [(1200, y-42), (1223, y-78), (1226, y-42)])
+    y = -56; t.boite(CREUX, 1206, y-68, 34, 26)
+    t.forme(CREUX, [(1192, y-41), (1223, y-88), (1254, y-41), (1250, y-39), (1223, y-80), (1196, y-39)]); planches(t, 1200, y-80, 46, 80, 271, 'gris', 'ocre', False, t.masque([(1200, y), (1200, y-42), (1223, y-79), (1245, y-42), (1245, y)])); appareil(t, 1200, y-8, 46, 8, 'pierre', 274, 4); rapiecer(t, 1230, y-42, 13, 10, 275, 'bois')
     toit(t, [(1191, y-41), (1223, y-90), (1255, y-41)], 4, 273); porte(t, 1204, y, 12, 26); fenetre(t, 1224, y-26, 2, 9, 7, 10, .8, 20); fenetre(t, 1218, y-60, 2, 6, 4, 8, .6, 16)
-    t.boite(CREUX, 1236, y-96, 6, 36); t.boite(NEIGE, 1235, y-97, 8, 1); FUMEES.append(['village', 1239, y-99, .9]); t.boite(MAT['cuivre'][0], 1222, y-13, 21, 4); t.boite(FEUILLE, 1223, y-16, 18, 3)
+    t.boite(CREUX, 1236, y-96, 6, 36); t.boite(NEIGE, 1235, y-97, 8, 1); FUMEES.append(['village', 1239, y-99, .9]); t.boite(CREUX, 1222, y-15, 22, 2); t.boite(NEIGE, 1222, y-16, 22, 1)
 
 
 def halle(t):
@@ -746,14 +842,13 @@ def halle(t):
         d = 1 if x < 650 else -1; t.trait(CREUX, [(x+2, y-40), (x+2+d*20, b)], 2)
     appui(t, 'Auvent de la pesée', 31)
     t.forme(CREUX, [(l-10, h+9), (l, h+3), (l, b), (l-10, b-1)]); t.forme(CREUX, [(r_, h+3), (r_+10, h+9), (r_+10, b-1), (r_, b)])
-    for x in range(l-9, r_+8, 6):
-        t.boite(ROUGE_O if (x//6) % 3 else CREUX, x, b-1, 5, 4+(x*7) % 4)
+    bache(t, [(l-9, b-2), (l+30, b), (r_-26, b), (r_+9, b-2)], 9, 'rouge', 33, None, 5)
     # Le fléau : un rail de la ligne, deux plateaux, visible de loin.
     t.boite(CREUX, 659, b, 3, 14); t.trait(CREUX, [(634, b+15), (687, b+10)], 2); t.trait(REFLET, [(636, b+14), (660, b+12)], 1)
     for x, v in ((635, b+16), (686, b+11)):
         t.trait(CREUX, [(x, v), (x-6, v+15)], 1); t.trait(CREUX, [(x, v), (x+6, v+15)], 1); t.boite(CREUX, x-8, v+15, 17, 2); t.boite(REFLET, x-7, v+15, 8, 1)
     t.boite(CREUX, 632, b+27, 6, 4); t.boite(JOUR, 633, b+28, 2, 2); t.boite(FEU_O, 685, b+23, 3, 3)
-    mur(t, 632, y-14, 56, 14, 32, .4, 7); t.boite(CREUX, 629, y-17, 62, 3); t.boite(REFLET, 629, y-17, 30, 1)
+    planches(t, 632, y-14, 56, 14, 32, 'gris'); t.boite(CREUX, 629, y-17, 62, 3); t.boite(REFLET, 629, y-17, 30, 1)
     for x, w, k in ((700, 11, 12), (709, 8, 8), (612, 9, 9)):
         t.forme(CREUX, [(x, y), (x+1, y-k+2), (x+w*.5, y-k), (x+w-1, y-k+3), (x+w, y)]); t.boite(JOUR, x+2, y-k+3, 3, k-5)
     lanterne(t, 646, b, 7, 34, .9)
@@ -776,6 +871,7 @@ def forge(t):
     for x, k in ((834, 24), (839, 30), (844, 21)):
         t.boite(REFLET, x, y-38, 1, k); t.boite(CREUX, x-1, y-40, 3, 2)
     t.boite(CREUX, 831, y-42, 18, 2)
+    planches(t, 762, b, 96, 26, 43, 'bois', None, True); rapiecer(t, 806, y-66, 14, 5, 44, 'gris'); bache(t, [(760, y-55), (775, y-58), (838, y-57), (854, y-54)], 7, 'ocre', 45, None, 4)
     fenetre(t, 778, y-72, 2, 6, 4, 6, .5, 14); t.boite(CREUX, 826, y-74, 11, 9); t.trait(REFLET, [(828, y-67), (832, y-72)], 1)
     appui(t, 'Toit des armes', 42); t.forme(CREUX, [(l-9, h+7), (l, h+3), (l, b), (l-4, b)]); t.boite(CREUX, r_, h+4, 6, 10)
     for x in range(l+3, r_-3, 12):
@@ -787,7 +883,7 @@ def forge(t):
 
 def etoffes(t):
     y = -28; l, r_, h, b = SOL['Toit du guetteur']
-    mur(t, 919, b, 81, y-b, 51, .4, 15)
+    planches(t, 919, b, 81, y-b, 51, 'gris', 'bleu'); appareil(t, 919, y-10, 81, 10, 'pierre', 53, 5); rapiecer(t, 966, y-64, 22, 10, 54, 'bois'); rapiecer(t, 926, y-104, 16, 10, 55, 'gris')
     for v in (y-48, y-86):
         t.boite(CREUX, 914, v, 90, 4); t.boite(REFLET, 914, v, 34, 1); t.boite(NEIGE, 914, v-1, 12, 1); t.boite(NEIGE, 990, v-1, 14, 1)
     for x in (918, 960, 998):
@@ -802,6 +898,7 @@ def etoffes(t):
     for x in range(l-2, r_+2, 13):
         t.boite(CREUX, x, b, 3, 5)
     t.boite(CREUX, 943, h-8, 26, 2); t.boite(REFLET, 943, h-8, 14, 1); t.boite(CREUX, 946, h-6, 2, 6); t.boite(CREUX, 964, h-6, 2, 6); t.boite(CREUX, 943, h-15, 2, 8)
+    bache(t, [(921, y-42), (928, y-46), (960, y-45)], 9, 'ocre', 56, None, 2)
     lanterne(t, 914, b-2, 6, 26, .8); mat(t, 996, h, 30, CREUX, True, 3)
     t.cable(CREUX, (872, -96), (917, -112), 7)
     for u, w, k, c in ((880, 8, 24, ROUGE), (891, 6, 31, ECRU_O), (901, 7, 20, ROUGE_O)):
@@ -818,9 +915,8 @@ def etal(t):
         while x < 1127:
             w, k = int(r.integers(2, 6)), int(r.integers(3, 8)); t.boite([JOUR, OMBRE, ROUGE_O, JOUR, ECRU_O, FEU_O][int(r.integers(0, 6))], x, v-k, w, k); x += w+int(r.integers(1, 5))
         t.boite(REFLET, 1061, v, 70, 1)
-    mur(t, 1058, y-14, 76, 14, 61, .45, 7); t.boite(CREUX, 1055, y-17, 82, 3); t.boite(REFLET, 1055, y-17, 36, 1)
-    haut = [(1050, y-48), (1060, y-59), (1094, y-56), (1132, y-60), (1142, y-48)]; m = t.masque([*haut, (1142, y-43), (1050, y-43)]); gx, _ = t.grille()
-    t.a[m] = ROUGE_O; t.a[m & ((gx-1050)//9 % 2 == 0)] = OMBRE; toit(t, haut, 2, 62)
+    planches(t, 1058, y-14, 76, 14, 61, 'gris', 'vert'); t.boite(CREUX, 1055, y-17, 82, 3); t.boite(REFLET, 1055, y-17, 36, 1)
+    haut = [(1050, y-48), (1060, y-59), (1094, y-56), (1132, y-60), (1142, y-48)]; bache(t, haut, 13, 'rouge', 62, 'vert', 5); toit(t, [(1060, y-60), (1078, y-58)], 1, 63); toit(t, [(1104, y-58), (1132, y-61)], 1, 64)
     lanterne(t, 1076, y-43, 5, 26, .8); lanterne(t, 1114, y-43, 7, 24, .7)
     for x, v, w, k in ((1139, y, 14, 12), (1142, y-12, 9, 7), (1040, y, 9, 11)):
         t.boite(CREUX, x, v-k, w, k); t.boite(OMBRE, x+1, v-k+2, w-2, k-3); t.boite(REFLET, x, v-k, w//2, 1)
@@ -896,13 +992,15 @@ def habitants():
     gens(t, -180, 84, 31, -1, ROUGE_O, 'chignon', ECRU, 1); t.trait(CREUX, [(-187, 62), (-198, 80)], 2)                     # la tenancière et son tisonnier
     gens(t, -313, 84, 28, 1, v, 'capuche', FEU_O); gens(t, -297, 84, 20, 1, ROUGE_O, 'court', ECRU); gens(t, -150, 75, 27, 1, ECRU_O, 'chapeau', ROUGE)
     gens(t, 30, 0, 31, -1, o, 'court', ECRU, 2); gens(t, 148, 0, 29, 1, b, 'chapeau', ROUGE); gens(t, 160, 0, 27, -1, ROUGE_O, 'chignon', ECRU)
-    gens(t, 304, 0, 27, -1, v, 'capuche', ROUGE); gens(t, 652, -28, 30, -1, o, 'chignon', ECRU, 1); gens(t, 676, -28, 28, -1, b, 'capuche', None); gens(t, 826, -28, 32, -1, ROUGE_O, 'court', None, 2)
-    gens(t, 962, -28, 30, -1, ROUGE_O, 'chignon', ECRU); gens(t, 1096, -28, 29, -1, v, 'chapeau', FEU_O, 1); gens(t, 1220, -56, 21, 1, b, 'capuche', ROUGE); gens(t, 1312, -56, 28, 1, o, 'chapeau', ECRU)
+    gens(t, 304, 0, 27, -1, v, 'capuche', ROUGE); gens(t, 652, -34, 30, -1, o, 'chignon', ECRU, 1); gens(t, 678, -28, 28, -1, b, 'capuche', None); gens(t, 826, -28, 32, -1, ROUGE_O, 'court', None, 2)
+    gens(t, 962, -28, 30, -1, ROUGE_O, 'chignon', ECRU); gens(t, 1096, -38, 29, -1, v, 'chapeau', FEU_O, 1); gens(t, 1220, -56, 21, 1, b, 'capuche', ROUGE); gens(t, 1312, -56, 28, 1, o, 'chapeau', ECRU)
     # Ceux qui marchent : peints à l'écart, le jeu les promène et leur prête des jambes.
     n = len(GENS)
     for i, (h, m, tete, a, l, x0, x1, y, vit) in enumerate(((30, ROUGE_O, 'chignon', ECRU, 1, -20, 260, 0, 13), (29, b, 'chapeau', FEU_O, 0, 540, 1010, -28, 15), (19, o, 'capuche', ROUGE, 0, -330, -130, 84, 24), (31, v, 'court', ECRU, 1, 1190, 1480, -56, 12))):
         x = -780+i*40; gens(t, x, -440, h, 1, m, tete, a, l); PASSANTS.append([x-14, -440-h-3, 28, h+3, x0, x1, y, vit])
     del GENS[n:]
+    for x, y in ((652, -46), (1096, -46), (-150, 69)):                            # derrière un comptoir, on ne voit que le buste
+        t.a[y-t.t:y-t.t+40, x-14-t.l:x+(8 if x == 652 else 14)-t.l] = VIDE
     return t
 
 
@@ -933,6 +1031,10 @@ def cave(t, x, y, w, h, genre, g):
     if genre == 'mousse':                                                       # champignons sous lampe
         for i in range(w//5-1):
             u = x+3+i*5; k = int(r.integers(3, 9)); t.boite(ECRU, u+1, y-k, 1, k-1); t.boite([ECRU, MAT['ocre'][2], ROUGE][i % 3], u-1, y-k-1, 5, 2)
+    if genre == 'charbon':
+        for i in range(26):
+            u = int(r.integers(4, w-9)); k = int(r.integers(0, max(1, 13-abs(u-w//2)//2))); t.boite([CREUX, CREUX, MAT['bleu'][0]][int(r.integers(0, 3))], x+u, y-3-k, 5, 4)
+        t.trait(MAT['bois'][2], [(x+w-9, y-2), (x+w-13, y-15)], 1)
     if genre == 'bete':                                                         # une bête de bât, couchée dans la paille
         t.boite(MAT['ocre'][1], x+4, y-3, w-8, 2); t.forme(CREUX, [(x+8, y-3), (x+10, y-12), (x+24, y-13), (x+29, y-8), (x+29, y-3)]); t.forme(MAT['bois'][1], [(x+10, y-4), (x+12, y-11), (x+22, y-12), (x+22, y-4)]); t.boite(CREUX, x+26, y-15, 8, 6); t.boite(CREUX, x+27, y-18, 2, 4); t.boite(MAT['bois'][1], x+27, y-14, 4, 3)
     lanterne(t, round(c), y-h+1, 2, 26, .8)
@@ -969,18 +1071,32 @@ def sol():
         while x < b:
             w = min(int(r.integers(7, 14)), b-x); t.boite(CREUX, x, h, w, 7); t.boite(MAT['pierre'][0], x, h+1, w-1, 5); t.boite(MAT['pierre'][1], x, h+1, max(1, w-4), 3); x += w
     # Le cuivre chauffe la rue : la conduite principale, et une descente vers chaque cave.
-    tuyau(t, [(-30, 15), (512, 15), (512, -13), (1172, -13), (1172, -41), (1870, -41), (1870, -69), (2000, -69)], 4); tuyau(t, [(-235, 88), (-235, 110), (-600, 110)], 4)
-    for x, y, w, h, q in ((40, 64, 46, 27, 'tonneaux'), (100, 64, 40, 27, 'bocaux'), (236, 60, 44, 24, 'mousse'), (352, 66, 50, 28, 'cabine'), (560, 34, 42, 26, 'bete'), (640, 40, 52, 28, 'tonneaux'), (706, 40, 34, 26, 'bocaux'), (880, 36, 42, 26, 'lit'), (936, 36, 40, 26, 'bocaux'),
-                          (1062, 40, 54, 28, 'bocaux'), (1204, 6, 44, 26, 'lit'), (1310, 10, 46, 26, 'mousse'), (1424, 8, 52, 28, 'cabine'), (-572, 142, 44, 26, 'tonneaux'), (-452, 146, 50, 28, 'cabine'), (-330, 144, 44, 26, 'bocaux'), (-206, 146, 42, 26, 'mousse'), (-664, 62, 46, 28, 'lit'), (-664, 146, 46, 26, 'bete'), (-22, 124, 46, 27, 'lit'), (56, 146, 44, 26, 'mousse'), (128, 150, 40, 26, 'bocaux')):
+    tuyau(t, [(-235, 88), (-235, 101), (-14, 101), (-14, 15), (512, 15), (512, -13), (1172, -13), (1172, -41), (1870, -41), (1870, -69), (2000, -69)], 4); tuyau(t, [(-235, 101), (-600, 101)], 4)
+    # Les anciens murs, enfouis : le village est bâti dessus.
+    for x0, y0, w, h, g in ((-66, 104, 104, 60, 501), (-690, 104, 74, 60, 502), (398, 44, 92, 56, 503), (560, 40, 62, 60, 504), (862, 42, 60, 54, 505), (1290, 8, 120, 60, 506), (1500, 10, 90, 60, 507), (1730, 12, 110, 60, 508), (186, 56, 96, 50, 509), (-480, 132, 86, 40, 510)):
+        z = alea(g); trou = x0+w*.5
+        for v in range(0, h, 9):
+            u = x0+int(z.integers(-8, 1))
+            while u < x0+w:
+                l = int(z.integers(11, 22)); y = y0+v; arc_ = np.hypot(u+l/2-trou, (y-y0-h*.75)*1.1) < 19
+                if not arc_ and z.random() < .74-.4*(v == 0) and m[min(y-t.t+8, t.h-1), min(u-t.l, n-1)]:
+                    t.boite(CREUX, u-1, y-1, l+1, 9); t.boite(MAT['pierre'][0], u, y, l-1, 7); t.boite(OMBRE, u, y+4, l-1, 3)
+                    if z.random() < .4:
+                        t.boite(MAT['pierre'][1], u, y, l//2, 1)
+                u += l
+    for x, y, w, h, q in ((36, 66, 46, 27, 'tonneaux'), (110, 66, 40, 27, 'bocaux'), (308, 62, 44, 25, 'mousse'), (634, 40, 52, 28, 'tonneaux'), (788, 40, 44, 26, 'charbon'), (938, 40, 44, 26, 'lit'),
+                          (1070, 42, 54, 28, 'bocaux'), (1201, 10, 44, 26, 'lit'), (-560, 144, 44, 26, 'tonneaux'), (-338, 146, 46, 27, 'charbon'), (-166, 146, 42, 26, 'bocaux'), (-664, 64, 46, 27, 'bocaux')):
         s_ = haut[x-t.l] if not -600 <= x < -350 else 84
-        if x > -20 and y < 100:
+        if x > -20:
             tuyau(t, [(x+w-7, s_+15), (x+w-7, y-h-1)], 2)
-        cave(t, x, y, w, h, q, x+900)
+        t.boite(CREUX, x+4, s_+6, 11, y-h//2-s_-6)
+        cave(t, x, y, w, h, q, x+900); t.boite(CREUX, x+5, y-h+2, 9, h//2); echelle(t, x+6, s_+8, y-1)
+        t.boite(CREUX, x+2, s_+2, 15, 5); t.boite(MAT['bois'][1], x+3, s_+3, 13, 2)      # la trappe
     # Restes des anciens, pris dans la terre : une roue, une poutre, une main courante.
-    for x, y, R in ((172, 76, 17), (816, 56, 20), (1540, 44, 22), (-120, 150, 18)):
+    for x, y, R in ((1660, 50, 20), (-262, 150, 17)):
         d = np.hypot(gx+.5-x, gy+.5-y); a = np.degrees(np.arctan2(gy-y, gx-x)) % 360
         t.a[m & (d < R) & (d > R-4) & ~((a > 200) & (a < 250))] = MAT['bleu'][0]; t.a[m & (d < R) & (d > R-1.6) & (a > 250)] = MAT['bleu'][1]; t.a[m & (d < R-3) & ((a % 60) < 9)] = MAT['bleu'][0]; t.a[m & (d < 4)] = MAT['bleu'][1]
-    for a, b, h in ((300, 344, 40), (470, 550, 58), (980, 1050, 34), (1240, 1300, 30)):
+    for a, b, h in ((1000, 1050, 46),):
         treillis(t, a, h, b, h+9, 7, 10, MAT['bleu'][0], (2,))
     for x0 in (449, 446, 452, 444, 455):                                          # les racines de l'arbre
         x, y, a = x0, 6., 1.57+(x0-449)*.13; pts = [(x, y)]
@@ -1017,8 +1133,8 @@ def sol():
 
 
 def devant():
-    """Contre l'objectif : des sapins chargés, une corniche, quelques buissons. Aux bords seulement."""
-    t, v = Toile(-1100, -170, 2560, 190), Toile(-1100, -300, 2560, 0); r = alea(10)
+    """Contre l'objectif : des branches de sapin, en haut du cadre. Rien devant la terre : un buisson n'y pousse pas."""
+    v = Toile(-1100, -300, 2560, 0)
 
     def rameau(x, y, l, s, g):
         q = alea(g)
@@ -1032,24 +1148,14 @@ def devant():
                 v.trait(REFLET, [(L[i][0], L[i][1]-2), (L[i+1][0], L[i+1][1]-2)], 1)
         v.boite(CREUX, x-(8 if s > 0 else 0), y-160, 8, 240)
 
-    def buisson(x0, x1, h, g):
-        for x in range(x0, x1):
-            k = (x-x0)/(x1-x0); e = h*math.sin(math.pi*k)**.8+4*bruit(x/9, 0, g)+2*bruit(x/3, 0, g+1); y = 112-round(e)
-            if e > 0:
-                t.boite(CREUX, x, y, 1, 200)
-                if bruit(x/8, 0, g+2) > .1:
-                    t.boite(REFLET, x, y, 1, 1)
-                if r.random() < .16:
-                    t.trait(CREUX, [(x, y+2), (x+int(r.integers(-5, 6)), y-int(r.integers(4, 15)))], 1)
     rameau(-930, -238, 92, 1, 3); rameau(300, -244, 84, -1, 5); rameau(860, -246, 78, 1, 7); rameau(1710, -240, 96, -1, 9); rameau(2130, -236, 90, 1, 11)
-    buisson(-930, -800, 22, 3); buisson(330, 470, 18, 5); buisson(1010, 1130, 16, 7); buisson(1640, 1780, 20, 9); buisson(2150, 2420, 26, 11)
-    return t, v
+    return v
 
 
 # ---- Écriture ------------------------------------------------------------------------------
 # Glissement horizontal, vertical ; hauteurs entre lesquelles le pied du plan se fond dans l'air.
 PLANS = {'couronne': (.06, .02, None, 0), 'colosses': (.06, .02, (-10, 70), .0), 'cite': (.13, .05, (-30, 78), .0), 'ruines': (.27, .13, (-24, 96), .0), 'arriere': (.52, .4, (10, 120), .0),
-         'tour': (1, 1, None, .0), 'village': (1, 1, None, 0), 'gens': (1, 1, None, 0), 'sol': (1, 1, None, 0), 'devant': (1.35, 1.2, None, 0), 'voute': (1.35, .1, None, 0)}
+         'tour': (1, 1, None, .0), 'village': (1, 1, None, 0), 'gens': (1, 1, None, 0), 'sol': (1, 1, None, 0), 'voute': (1.35, .1, None, 0)}
 
 
 def eclairer(c, t, feu, nom):
@@ -1065,7 +1171,7 @@ def eclairer(c, t, feu, nom):
         haut = np.array([next((h for p, q, h in NIVEAUX if p <= x < q), 0) for x in range(t.l, t.l+t.w)]); haut[(gx[0] >= -600) & (gx[0] < -350)] = 84
         haut = np.convolve(np.pad(haut, 20, 'edge'), np.ones(41)/41, 'valid')           # sans couture au droit des marches
         n = np.clip((gy-haut[None]-34)/70, 0, 1)[..., None]*.55; c = c+(rvb('#1f1519')-c)*np.where(feu[..., None], 0, n)
-    return np.clip(c*(1+L*np.array([.62, .34, .08]))+L*np.array([34, 15, 2]), 0, 255)
+    return np.clip(c*(1+L*np.array([.46, .27, .09]))+L*np.array([24, 11, 2]), 0, 255)
 
 
 def ecrire(nom, t):
@@ -1098,7 +1204,7 @@ def brume(nom, h, g, tailles):
         q = W//lx; T = r.uniform(-1, 1, (h//ly+3, q)); i, j = x//lx, y//ly; a, b = f(x/lx-i), f(y/ly-j)
         n += p*((T[j, i % q]*(1-a)+T[j, (i+1) % q]*a)*(1-b)+(T[j+1, i % q]*(1-a)+T[j+1, (i+1) % q]*a)*b)
     v = np.linspace(0, 1, h)[:, None]; k = np.clip(v*2.6-.55+.9*n, 0, 1); k = f(k)*np.clip((1-v)*4, 0, 1)
-    im = np.zeros((h, W, 4), np.uint8); im[..., :3] = rvb('#f6e8d6'); im[..., 3] = np.round(255*k)
+    im = np.zeros((h, W, 4), np.uint8); im[..., :3] = rvb('#efe6da'); im[..., 3] = np.round(255*k)
     Image.fromarray(im).save(SORTIE/f'{nom}.webp', quality=90, alpha_quality=95, exact=True)
 
 
@@ -1123,19 +1229,18 @@ def poser(v, f, matiere=None, dx=0):
 
 def fils(t):
     """Les guirlandes, posées en dernier : elles cousent les maisons ensemble."""
-    guirlande(t, (-536, -107), (-246, -108), 26, 13); guirlande(t, (-224, -108), (30, -138), 24, 13); guirlande(t, (186, -124), (345, -76), 18, 12)
-    guirlande(t, (349, -76), (612, -100), 26, 13); guirlande(t, (706, -104), (756, -80), 8, 9); guirlande(t, (1008, -110), (1050, -80), 9, 9); guirlande(t, (1142, -78), (1223, -144), 14, 11); guirlande(t, (1244, -120), (1342, -146), 14, 12); guirlande(t, (1424, -148), (1490, -140), 9, 10)
+    guirlande(t, (-536, -107), (-246, -108), 26, 15); guirlande(t, (-224, -108), (28, -133), 24, 14); guirlande(t, (349, -80), (612, -99), 26, 15); guirlande(t, (1268, -124), (1342, -150), 10, 12)
 
 
 def main():
     SORTIE.mkdir(exist_ok=True)
     P = {'couronne': couronne(), 'colosses': colosses(), 'cite': cite(), 'ruines': ruines(), 'arriere': arriere(), 'tour': tour_relais()}
     v = Toile(-800, -500, 2000, 260)
-    for f, m, dx in ((fond_place, None, 0), (bains, None, 0), (serre, None, 0), (hutte, 'bois', -700), (poele, None, 0), (passerelle, 'bois', 0), (auberge, 'brique', 0), (arbre, None, 0), (conduit, 'cuivre', 0), (halle, 'bois', 0), (forge, 'brique', 0),
-                     (etoffes, 'bleu', 0), (etal, 'vert', 0), (maison_quai, 'ocre', 0), (quai, 'vert', 0), (arc, None, 0), (fils, None, 0)):
+    for f, m, dx in ((fond_place, None, 0), (bains, None, 0), (serre, None, 0), (hutte, 'bois', -700), (poele, None, 0), (passerelle, 'bois', 0), (auberge, 'bois', 0), (arbre, None, 0), (conduit, 'cuivre', 0), (halle, 'bois', 0), (forge, 'brique', 0),
+                     (etoffes, 'gris', 0), (etal, 'bois', 0), (maison_quai, 'gris', 0), (quai, 'vert', 0), (arc, None, 0), (fils, None, 0)):
         poser(v, f, m, dx)
     P['village'], P['gens'], P['sol'] = v, habitants(), sol()
-    P['devant'], P['voute'] = devant()
+    P['voute'] = devant()
     places = {n: ecrire(n, t) for n, t in P.items()}
     for n, h, g in (('brume1', 72, 3), ('brume2', 72, 8)):
         brume(n, h, g, ((64, 18, .5), (32, 9, .3), (16, 5, .18)))
