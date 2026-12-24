@@ -45,6 +45,9 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
+- **Taille de l'héroïne** : Raph la veut un peu plus petite « en gardant ses formes au max ». Le jeu sait la dessiner en 35, 31 et 28 px
+  (`brutChoisirTaille` dans `brut.js`, repos dans `heroine_petite.py`), sans changer ni son corps ni ses mouvements. **31 px conseillée**
+  (hauteur des villageois). Le jeu reste à 35 px jusqu'à son choix.
 - **Menu en 384 × 216**, demandé par Raph « en gardant tout à l'identique » : le dessin d'origine n'a pas bougé, l'image continue autour. À juger par lui.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
