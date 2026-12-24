@@ -53,11 +53,13 @@ function chTailler(dw,dh){
  if(!zoom)return {zoom:0,l:CH_FORMAT.l,h:CH_FORMAT.h}
  return {zoom,l:Math.min(Math.ceil(dw/zoom),CH_FORMAT.max[0]),h:Math.min(Math.ceil(dh/zoom),CH_FORMAT.max[1])}
 }
+// Part de l'image ajoutée à gauche et au-dessus du cadre de 320 × 180.
+const chMarge=(l,h)=>[(l-320)/2,Math.round((h-180)*.594)]
 function chFormat(){
  const r=devicePixelRatio||1,f=chTailler(Math.round(innerWidth*r),Math.round(innerHeight*r))
  vZoom=f.zoom;brutL=f.l;brutH=f.h;VUES.E=[f.l,f.h]
  // Les pieds restent à la même hauteur relative ; tout ce que montrait le cadre de 320 × 180 reste visible.
- brutDX=(f.l-320)/2;brutDY=Math.round((f.h-180)*.594)
+ ;[brutDX,brutDY]=chMarge(f.l,f.h)
 }
 // ---- Caméra ----
 // Horizontalement, elle suit l'héroïne sans retard. Verticalement, elle ne suit que ce qui

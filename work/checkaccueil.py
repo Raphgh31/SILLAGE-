@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     assert bouton('Jouer').is_visible()
     # Le décor vit (oiseaux, brume, cape), mais la pierre ne tremble pas.
     vie = p.evaluate("""()=>{
-        const toile=document.createElement('canvas'), peindre=aubeMenu(toile,true), c=toile.getContext('2d')
+        const toile=document.createElement('canvas'), peindre=aubeMenu(toile,{k:3}), c=toile.getContext('2d')
         const zones={brume:[165,112,60,16],cape:[104,121,18,12],oiseaux:[140,20,150,40],roche:[4,164,70,14],immeuble:[298,96,20,40]}
         const lire=()=>Object.fromEntries(Object.entries(zones).map(([n,[x,y,l,h]])=>[n,c.getImageData(x*3,y*3,l*3,h*3).data]))
         const change=(a,b,seuil)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>seuil)n++;return n/(a.length/4)}
@@ -47,11 +47,25 @@ with sync_playwright() as pw:
             const mot=document.createRange();mot.selectNodeContents(document.querySelector('#titreJeu .choix:not(.part)'))
             return [r(g),r(mot),r(d)]}""")
         places.add((round(a[0]),round(b[1])))
-        assert m[0]-a[1]>3.5*4 and b[0]-m[1]>3.5*4, ('losange trop serré', nom, a, m, b)
+        u = p.evaluate("parseFloat(document.querySelector('#titreJeu').style.getPropertyValue('--u'))")
+        assert m[0]-a[1]>3.5*u and b[0]-m[1]>3.5*u, ('losange trop serré', nom, a, m, b)
         touche('ArrowRight')
         p.wait_for_timeout(500)
     assert len(places)==1, places
-    assert a[0]>9*4 and b[1]<98*4, ('losange trop près du bord ou du vide', a, b)
+    # Positions en pixels du jeu, dans le cadre d'origine de 320 × 180.
+    ox, u = p.evaluate("(q=>[parseFloat(q.getPropertyValue('--ox')),parseFloat(q.getPropertyValue('--u'))])(document.querySelector('#titreJeu').style)")
+    assert (a[0]-ox)/u>9 and (b[1]-ox)/u<98, ('losange trop près du bord ou du vide', a, b)
+    # Format : l'image remplit l'écran en pixels entiers, et le dessin d'origine n'y change pas selon l'écran.
+    for (l, h), attendu in {(1920, 1080): (5, 384, 216), (1366, 768): (4, 342, 192), (1280, 720): (3, 427, 240)}.items():
+        p.set_viewport_size({'width': l, 'height': h})
+        p.wait_for_function('([k,l,h])=>{const c=document.querySelector("#titreJeu canvas");return c.width===k*l&&c.height===k*h}', arg=list(attendu))
+        r = p.evaluate('(q=>[q.left,q.top,q.right,q.bottom])(document.querySelector("#titreJeu canvas").getBoundingClientRect())')
+        assert r[0]<=0 and r[1]<=0 and r[2]>=l and r[3]>=h, ('bandes autour du menu', l, h, r)
+    ecart = p.evaluate("""()=>{
+        const lire=(l,h,mx,my)=>{const t=document.createElement('canvas');aubeMenu(t,{k:2,l,h,mx,my})(47.3);return t.getContext('2d').getImageData(mx*2,my*2,640,360).data}
+        const a=lire(320,180,0,0),b=lire(480,270,80,53);let n=0
+        for(let i=0;i<a.length;i++)n=Math.max(n,Math.abs(a[i]-b[i]));return n}""")
+    assert ecart<=3, ('le décor change avec le format', ecart)
     assert bouton('Jouer').is_visible()
     for k in ['g','t','h','r','1','i']:
         touche(k)

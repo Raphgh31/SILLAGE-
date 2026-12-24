@@ -22,6 +22,8 @@ import voyageuse
 from trame import Toile, VIDE, bruit
 
 L, H, E = 320, 180, 6
+# Autour du cadre d'origine, ce que montre le plus grand écran (480 × 270) : gauche, haut, droite, bas.
+MARGE = (80, 54, 80, 38)
 # air : couleur du vide de haut en bas. proche : couleur du premier plan. astre : lumière.
 AMBIANCES = {
     'nuit-claire': dict(air=[(0, '#4f7694'), (.32, '#86acc0'), (.62, '#b9d3db'), (1, '#8fb2c4')], proche='#070d1a', astre='#e9f5f4', halo='#d3e8ea', bord='#cfeaf0', brume='#c3dae0'),
@@ -34,13 +36,16 @@ def rvb(c):
 
 
 class Scene:
-    def __init__(self, nom):
+    def __init__(self, nom, marge=(0, 0, 0, 0)):
         self.a = AMBIANCES[nom]
-        ys = (np.arange(H*E)+.5)/(H*E)
+        self.g, self.h = marge[:2]
+        self.l, self.b = L+marge[0]+marge[2], H+marge[1]+marge[3]       # largeur et hauteur peintes
+        ys = ((np.arange(self.b*E)+.5)/E-self.h)/H
         pts = self.a['air']
         self.air = np.stack([np.interp(ys, [p for p, _ in pts], [rvb(c)[i] for _, c in pts]) for i in range(3)], 1)[:, None]
-        self.im = np.repeat(self.air, L*E, 1).copy()
-        self.y, self.x = (np.mgrid[0:H*E, 0:L*E]+.5)/E
+        self.air += np.minimum(ys, 0)[:, None, None]*(rvb(pts[1][1])-rvb(pts[0][1]))/pts[1][0]*.7     # au-dessus, le ciel se ferme encore
+        self.im = np.repeat(self.air, self.l*E, 1).copy()
+        self.y, self.x = (np.mgrid[0:self.b*E, 0:self.l*E]+.5)/E-np.array([self.h, self.g])[:, None, None]
         self.feux = []
 
     def lumiere(self, x, y, r, force, couleur):
@@ -51,7 +56,8 @@ class Scene:
     def poser(self, t, k, delta=15, fondu=None, astre=None):
         """Un plan : k = part d'air entre lui et nous. L'air mange sa couleur et ses détails.
         fondu : hauteurs entre lesquelles son pied se dissout, pour ne jamais se poser sur le plan de devant."""
-        a = np.kron(t.a[-t.t:H-t.t, -t.l:L-t.l], np.ones((E, E), int))
+        vu = np.s_[-self.h-t.t:self.b-self.h-t.t, -self.g-t.l:self.l-self.g-t.l]
+        a = np.kron(t.a[vu], np.ones((E, E), int))
         c = rvb(self.a['proche'])*(1-k)+self.air*k+((a-3)*delta*(1-k*.72))[..., None]
         m = a != VIDE
         if astre:                                                       # liseré : les bords tournés vers le soleil
@@ -61,7 +67,7 @@ class Scene:
             gros = np.roll(M, 1, 1) & np.roll(M, 2, 1) | np.roll(M, -1, 1) & np.roll(M, -2, 1)       # les fils restent sombres
             bord = M & gros & (np.where(xx < astre[0], ~np.roll(M, -1, 1), ~g) | (~ha & (yy > astre[1])))
             f = bord*np.exp(-np.hypot(xx-astre[0], yy-astre[1])/95)*1.05
-            f = np.kron(f[-t.t:H-t.t, -t.l:L-t.l], np.ones((E, E)))
+            f = np.kron(f[vu], np.ones((E, E)))
             c = c+(rvb(self.a['bord'])-c)*np.clip(f, 0, .75)[..., None]
         o = m*1.
         if fondu:
@@ -91,7 +97,7 @@ class Scene:
 
 
 def plan():
-    return Toile(-70, -60, L+70, H+40)
+    return Toile(-90, -70, L+90, H+50)
 
 
 def tour(t, x, w, haut, bas, g, penche=0., grain=1.):
@@ -123,19 +129,19 @@ def tour(t, x, w, haut, bas, g, penche=0., grain=1.):
 def colosse(t):
     """La tour que le cadre ne contient pas. Calme au milieu ; conduites et passerelles sur les bords."""
     r = np.random.default_rng(5)
-    t.forme(3, [(66, -20), (113, -20), (113, 30), (117, 34), (117, 84), (123, 90), (125, 180), (42, 180), (44, 118), (49, 102), (60, 92), (66, 76)])
-    for a, b, w, h, c in ((70, -20, 13, 38, 4), (88, 4, 18, 25, 4), (76, 40, 24, 30, 2), (104, 36, 10, 40, 4), (62, 96, 20, 30, 4), (92, 84, 22, 34, 2), (52, 122, 26, 26, 2), (84, 126, 30, 30, 4)):
+    t.forme(3, [(66, -70), (113, -70), (113, 30), (117, 34), (117, 84), (123, 90), (125, 180), (42, 180), (44, 118), (49, 102), (60, 92), (66, 76)])
+    for a, b, w, h, c in ((70, -70, 13, 88, 4), (87, -50, 20, 28, 2), (88, 4, 18, 25, 4), (76, 40, 24, 30, 2), (104, 36, 10, 40, 4), (62, 96, 20, 30, 4), (92, 84, 22, 34, 2), (52, 122, 26, 26, 2), (84, 126, 30, 30, 4)):
         t.boite(c, a, b, w, h)
     # Arrachement sous l'épaulement : le dessous est rongé.
     for x in range(42, 67):
         n = int(3+3*abs(bruit(x/4, 0, 3))+2*abs(bruit(x/1.7, 0, 5)))
         t.boite(1, x, 118 if x < 50 else 120, 1, n)
-    for pts in (((69, -20), (69, 60), (62, 67), (62, 94)), ((86, -20), (86, 70), (90, 74), (90, 124)), ((108, -20), (108, 24), (103, 29), (103, 82)), ((98, 88), (98, 140))):
+    for pts in (((69, -70), (69, 60), (62, 67), (62, 94)), ((86, -70), (86, 70), (90, 74), (90, 124)), ((108, -70), (108, 24), (103, 29), (103, 82)), ((98, 88), (98, 140))):
         t.trait(1, pts)
         t.trait(4, [(x+1, y) for x, y in pts])
-    for pts in (((61, -20), (61, 52), (66, 56)), ((117, -20), (117, 22), (113, 26)), ((121, 34), (121, 76), (117, 80)), ((57, 12), (57, 40), (61, 40))):
+    for pts in (((61, -70), (61, 52), (66, 56)), ((117, -70), (117, 22), (113, 26)), ((121, 34), (121, 76), (117, 80)), ((57, 12), (57, 40), (61, 40))):
         t.trait(3, pts)
-    for y in (-2, 12, 26, 41):
+    for y in (-46, -31, -17, -2, 12, 26, 41):
         t.boite(3, 61, y, 6, 1)
     for x, y, l in ((40, 58, 30), (100, 50, 30), (112, 104, 26), (31, 100, 26), (54, 84, 40), (72, 34, 30)):
         t.boite(1, x, y, l, 1)
@@ -202,6 +208,7 @@ def cadre(t, cables=True):
         t.boite(VIDE, x, max(146, d), 1, 80)
         if r.random() < .16:
             t.boite(3, x, max(147, d), 1, int(r.integers(2, 11)))
+    autour(t)
     for x, h, p in ((14, 13, 3), (23, 8, -2), (292, 17, -5), (306, 25, 4), (276, 8, 3)):
         y = 139 if x < 60 else 170
         t.trait(3, [(x, y+4), (x+p, y-h)])
@@ -212,6 +219,39 @@ def cadre(t, cables=True):
     for x in (84, 92, 100):
         t.boite(3, x, 137, 1, 5)
     t.boite(3, 84, 137, 11, 1)
+
+
+def autour(t):
+    """Le premier plan au-delà du cadre d'origine : il continue ce qui en sortait, sans rien y changer."""
+    r = np.random.default_rng(32)
+    a = t.a[-t.t:H-t.t, -t.l:L-t.l].copy()
+    for x in range(t.l, L+90):
+        if x < 0:                                                       # la voûte descend, la corniche remonte : on est au fond d'un abri
+            n = 58-x*.42+5*abs(bruit(x/9, 0, 7))+3*abs(bruit(x/3, 0, 8))
+            t.boite(3, x, t.t, 1, int(n)-t.t)
+            if r.random() < .13:
+                t.boite(3, x, int(n), 1, int(r.integers(3, 14)))
+            t.boite(3, x, int(137+x*.12+1.6*bruit(x/9, 0, 9)), 1, 100)
+        elif (plein := np.nonzero(t.a[-10-t.t:-t.t, x-t.l] != VIDE)[0]).size and x < 118:
+            t.boite(3, x, t.t, 1, -10-t.t+plein[0])
+        if 108 <= x <= 170:                                             # elle remonte et sort de l'image, en biais
+            n = int((108-x)*1.15-4*abs(bruit(x/8, 0, 7))-3*abs(bruit(x/2.5, 0, 8)))
+            t.boite(VIDE, x, t.t, 1, -t.t)
+            t.boite(3, x, t.t, 1, n-t.t)
+            if r.random() < .16:
+                t.boite(3, x, n, 1, int(r.integers(2, 9)))
+        # Sous la corniche, le vide continue de manger la roche ; à droite, le sol part de plus bas encore.
+        if x < 143:
+            d = 146+int((143-x)*.52+5*bruit(x/6, 0, 15)+3*bruit(x/2.3, 0, 16))
+            t.boite(VIDE, x, max(H, d), 1, 100)
+        elif x < 200:
+            t.boite(VIDE, x, H, 1, 100)
+            t.boite(3, x, int(181+(200-x)*.62-6*abs(bruit(x/8, 0, 13))), 1, 100)
+        elif x < L:
+            t.boite(3, x, H-2 if t.a[H-1-t.t, x-t.l] != VIDE else H, 1, 100)
+        else:
+            t.boite(3, x, int(147-(x-L)*.34-6*abs(bruit(x/8, 0, 13))), 1, 160)
+    t.a[-t.t:H-t.t, -t.l:L-t.l] = a
 
 
 def ecoute(t, x, y, R, angle, casse=0):

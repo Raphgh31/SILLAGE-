@@ -4,18 +4,18 @@ function accueilInit(){
  if(!VALLEE||['jeu','capture','volumes'].some(k=>VQ.has(k)))return
  document.title='S1LLAGE • La ligne muette'
  const css=document.createElement('style')
- // --u : un pixel du décor. --m : la même unité pour le menu, plus grande sur un téléphone tenu droit.
+ // --u : un pixel du décor. --ox, --oy : où commence à l'écran le cadre d'origine de 320 × 180, sur lequel tout se cale (voir cadrer). --m : la même unité pour le menu, plus grande sur un téléphone tenu droit.
  css.textContent=`
  @font-face{font-family:Fil;src:url(${VDATA.aube.police})}
  body.titreOuvert :is(header,footer,#touch,#vueLabel){visibility:hidden!important}
  #titreJeu{position:fixed;inset:0;background:#0d1020;z-index:20;overflow:hidden;color:#ffe9bd;touch-action:none;user-select:none;-webkit-user-select:none;
-  --u:min(100vw / 320,100dvh / 180);--m:var(--u);font-family:Fil,system-ui,sans-serif}
+  --u:3px;--ox:0px;--oy:0px;--m:var(--u);font-family:Fil,system-ui,sans-serif}
  #titreJeu[hidden]{display:none}
- #titreJeu .vue{position:absolute;inset:0;margin:auto;width:calc(320 * var(--u));height:calc(180 * var(--u));overflow:hidden}
+ #titreJeu .vue{position:absolute;left:var(--x);top:var(--y);width:calc(var(--l) * var(--u));height:calc(var(--h) * var(--u));overflow:hidden}
  #titreJeu canvas{position:absolute;inset:0;width:100%;height:100%;animation:aubeLever 1.6s ease-out both}
  @keyframes aubeLever{from{opacity:0}}
  #titreJeu h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
- #titreJeu nav{position:absolute;left:calc(50vw - 107 * var(--u));top:calc(50dvh + 67 * var(--u));width:0;height:0}
+ #titreJeu nav{position:absolute;left:calc(var(--ox) + 53 * var(--u));top:calc(var(--oy) + 157 * var(--u));width:0;height:0}
  #titreJeu button{box-shadow:none;background:none;border:0;border-radius:0;padding:0;margin:0;color:inherit;font:inherit;outline:none;cursor:pointer;position:absolute;top:0;left:0;transform:translate(-50%,-50%)}
  #titreJeu .choix{white-space:nowrap;letter-spacing:0;line-height:1.2;font-size:calc(12.86 * var(--taille,1) * var(--m));padding:0 calc(2 * var(--m));
   text-shadow:0 0 calc(1.5 * var(--m)) #ff9d4599,0 0 calc(4 * var(--m)) #ff9d4566}
@@ -34,15 +34,15 @@ function accueilInit(){
  #titreJeu .losange:is(.pousse,:focus-visible) .coeur,#titreJeu .regle .losange .coeur{opacity:.6;transition-duration:.06s}
  #titreJeu .losange.pousse svg{translate:calc(var(--cote) * 1.7 * var(--m)) 0;transition-duration:.06s}
  @media(hover:hover){#titreJeu .losange:hover .halo{opacity:.8}}
- #titreJeu .credits{position:absolute;margin:0;left:calc(50vw + 57 * var(--u));top:calc(50dvh + 56 * var(--u));transform:translate(-50%,-50%);
+ #titreJeu .credits{position:absolute;margin:0;left:calc(var(--ox) + 217 * var(--u));top:calc(var(--oy) + 146 * var(--u));transform:translate(-50%,-50%);
   font-size:calc(5 * var(--u));line-height:1.45;text-align:center;white-space:nowrap;color:#0f4a59;transition:opacity .6s}
  #titreJeu .credits[hidden]{display:block;opacity:0;pointer-events:none}
  #titreJeu.ferme{pointer-events:none;animation:disparition .45s ease both}
  @keyframes disparition{to{opacity:0}}
  /* Téléphone tenu droit : le décor en haut, resserré ; la roche noire continue dessous et porte le menu. */
  @media(max-aspect-ratio:1/1){
- #titreJeu{--u:.5vw;--m:min(.86vw,.62dvh)}
- #titreJeu .vue{width:100vw;margin:0;inset:0 0 auto;mask-image:linear-gradient(#000 91%,transparent)}
+ #titreJeu{--u:.5vw!important;--m:min(.86vw,.62dvh)}
+ #titreJeu .vue{width:100vw;height:90vw;inset:0 0 auto;mask-image:linear-gradient(#000 91%,transparent)}
  #titreJeu canvas{width:160vw;left:-50vw}
  #titreJeu nav{left:50vw;top:max(66dvh,calc(90vw + 16 * var(--m)))}
  #titreJeu .credits{left:50vw;top:calc(max(66dvh,90vw + 16 * var(--m)) + 27 * var(--m));color:#d8a878;font-size:min(3.4vw,2dvh)}
@@ -70,6 +70,21 @@ function accueilInit(){
  let mouvement=memoire('animation',reduit?'0':'1')==='1'
  const cadrage=memoire('cadre320','E')
  if(!VQ.has('vue')&&Object.hasOwn(VUES,cadrage))valleeVue(cadrage)
+ // Le menu suit le format du jeu (chTailler) : pixels entiers, écran rempli. Téléphone tenu droit : le cadre d'origine.
+ let format={k:6}
+ function cadrer(){
+  const r=devicePixelRatio||1,dw=Math.round(innerWidth*r),dh=Math.round(innerHeight*r)
+  if(droit.matches)format={k:Math.max(innerWidth,innerHeight*1.6)*r<=1000?3:6}
+  else{
+   const f=chTailler(dw,dh),z=f.zoom||Math.min(dw/f.l,dh/f.h),[mx,my]=chMarge(f.l,f.h)
+   const x=Math.round((dw-f.l*z)/2),y=Math.round((dh-f.h*z)/2),s=(n,v)=>panneau.style.setProperty('--'+n,v)
+   format={k:!f.zoom?3:z<=7||z%2?z:z/2,l:f.l,h:f.h,mx,my}
+   s('l',f.l);s('h',f.h);s('u',z/r+'px');s('x',x/r+'px');s('y',y/r+'px');s('ox',(x+mx*z)/r+'px');s('oy',(y+my*z)/r+'px')
+  }
+  dessin=null;refaire=true
+ }
+ let tarde
+ window.addEventListener('resize',()=>{clearTimeout(tarde);tarde=setTimeout(cadrer,120)})
  // Les losanges se calent sur le mot le plus long de la page : ils ne bougent pas quand on défile.
  const regleMot=document.createElement('canvas').getContext('2d')
  function caler(){
@@ -204,7 +219,8 @@ function accueilInit(){
   doigt=null
   if(Math.abs(d)>45&&!attente)tourner(d<0?1:-1)
  }
- droit.onchange=()=>{refaire=true}
+ droit.onchange=cadrer
+ cadrer()
  const bouton=document.createElement('button')
  bouton.textContent='Ⅱ';bouton.className='icon';bouton.title='Pause (Échap)'
  bouton.setAttribute('aria-label','Pause')
@@ -234,7 +250,7 @@ function accueilInit(){
     const top=performance.now(),q=top-avant
     avant=top
     if(mouvement&&!leger&&q<400&&(lenteur=lenteur*.97+q*.03)>30){leger=true;dessin=null}
-    dessin??=aubeMenu(el('canvas'),leger||Math.max(innerWidth,innerHeight*1.6)*devicePixelRatio<=1000)
+    dessin??=aubeMenu(el('canvas'),{...format,k:leger?Math.min(3,format.k):format.k})
     dessin(temps,titre*titre*(3-2*titre));refaire=false
    }
   }

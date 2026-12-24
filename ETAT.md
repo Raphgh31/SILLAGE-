@@ -1,6 +1,6 @@
 # État de Sillage
 
-Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
+Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
 
 ## Où on en est
 
@@ -19,8 +19,8 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 ## Validé par Raph
 
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
-- Format **384 × 216** pour la suite (héroïne trop grosse à son goût en 320 × 180), adapté à chaque écran. En place dans le chapitre seulement ;
-  la Vallée peinte et le menu sont encore en 320 × 180. Rendu « brut, centré sur le pixel ».
+- Format **384 × 216** pour la suite (héroïne trop grosse à son goût en 320 × 180), adapté à chaque écran. En place dans le chapitre et le menu ;
+  la Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
 - Héroïne à 35 px. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
@@ -45,6 +45,7 @@ Dernière mise à jour : 23 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
+- **Menu en 384 × 216**, demandé par Raph « en gardant tout à l'identique » : le dessin d'origine n'a pas bougé, l'image continue autour. À juger par lui.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;

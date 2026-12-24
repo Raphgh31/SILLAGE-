@@ -1,10 +1,12 @@
 // Le décor du menu : les plans peints par vallee/calques.py, et tout ce qui vit entre eux.
 // Un seul vent (de droite à gauche, avec des rafales lentes) pousse la cape, la neige, les brumes et les câbles.
-// Unités : pixels du jeu (320 × 180). Les formes gardent leur gros pixel, mais glissent au pixel de l'écran : rien ne saute.
-function aubeMenu(canvas,etroit){
- const A=VDATA.aube,L=320,H=180,k=etroit?3:6,{sin,cos,floor,round,max,min,PI}=Math
- canvas.width=L*k;canvas.height=H*k
+// Unités : pixels du jeu, comptés depuis le cadre d'origine (320 × 180), autour duquel l'image s'étend. Les formes gardent leur gros pixel, mais glissent au pixel de l'écran : rien ne saute.
+// k : points par pixel. l, h : taille de l'image. mx, my : ce qu'elle montre à gauche et au-dessus du cadre d'origine.
+function aubeMenu(canvas,{k=6,l=320,h=180,mx=0,my=0}={}){
+ const A=VDATA.aube,L=320,H=180,MX=80,MY=54,{sin,cos,floor,round,max,min,PI}=Math
+ canvas.width=l*k;canvas.height=h*k
  const c=canvas.getContext('2d',{alpha:false})
+ c.translate(mx*k,my*k)
  const toile=(w,h)=>{const t=document.createElement('canvas');t.width=w;t.height=h;return [t,t.getContext('2d')]}
  const doux=q=>(q=min(1,max(0,q)),q*q*(3-2*q))
  const rafale=t=>.5+.3*sin(t*.23)+.2*sin(t*.57+1.3)
@@ -39,17 +41,18 @@ function aubeMenu(canvas,etroit){
  // Brumes : transparentes et lisses, une case pour deux pixels, étirée en douceur.
  const TOUR=320,VENT={antennes:.7,souffle:-.5,tours:1.2,colosse:1.7,sol:2.6,epave:4.2}
  const brumes=Object.fromEntries(Object.entries(A.brumes).map(([nom,[haut,bas,force,g]])=>{
-  const y0=floor(haut-.3*(bas-haut)),h=Math.ceil((H-y0)/2)+3,w=TOUR+L/2+2,[t,q]=toile(w,h)
-  const n=bruit(TOUR,h,[[40,8,.32],[16,4,.22],[8,2,.12]],g),d=q.createImageData(w,h)
-  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
+  const y0=floor(haut-.3*(bas-haut)),h=Math.ceil((H-y0)/2)+3,w=TOUR+L/2+MX+2,fond=h+20,[t,q]=toile(w,fond)
+  const n=bruit(TOUR,h,[[40,8,.32],[16,4,.22],[8,2,.12]],g),d=q.createImageData(w,fond)
+  // Au-delà du cadre d'origine, la brume se prolonge en miroir : au-dedans, rien ne change.
+  for(let y=0,i=0;y<fond;y++)for(let x=0;x<w;x++,i+=4){
    d.data[i]=230;d.data[i+1]=205;d.data[i+2]=187
-   d.data[i+3]=255*force*doux((y0+y*2-haut)/(bas-haut)-.6*(.2-n[y*TOUR+x%TOUR]))
+   d.data[i+3]=255*force*doux((y0+y*2-haut)/(bas-haut)-.6*(.2-n[(y<h?y:2*h-2-y)*TOUR+(x+TOUR-MX/2)%TOUR]))
   }
   q.putImageData(d,0,0)
   return [nom,temps=>{
    const x=(((souffle(temps)*2*VENT[nom])%640)+640)%640
    c.imageSmoothingEnabled=true
-   c.drawImage(t,-x*k,(y0+.9*sin(temps*.17+g)-.9)*k,w*2*k,h*2*k)
+   c.drawImage(t,-(x+MX)*k,(y0+.9*sin(temps*.17+g)-.9)*k,w*2*k,fond*2*k)
    c.imageSmoothingEnabled=false
   }]
  }))
@@ -82,17 +85,16 @@ function aubeMenu(canvas,etroit){
  AILES[3][1]=AILES[3][4]=AILES[3][3]
  const formes=Object.fromEntries(Object.entries(AILES).map(([n,f])=>[n,f.map(s=>s.split('/').flatMap((l,y)=>[...l].flatMap((q,x)=>q==='#'?[[x-(l.length>>1),y]]:[])))]))
  function oiseau(t,x,y,taille,g){
-  if(x<-12||x>L+12)return
+  if(x<-12-mx||x>l-mx+12)return
   const cycle=(t+g*3.7)%(5+g%3),bat=cycle<2.6
   for(const [i,j] of formes[taille][bat?floor(cycle*(taille===3?6:8))%4:4])px(x+i,y+j)
  }
  function volee(t,{n,duree,pause,depart,y,pente,sens,taille,ecart,couleur}){
   t*=VOL
-  const q=((t+depart)%(duree+pause))/duree
-  if(q>1)return
-  const large=n*ecart,x=sens>0?-10+q*(L+large+20):L+10-q*(L+large+20)
+  const large=n*ecart,trajet=L+large+20,plus=(MX+12)/trajet,q0=(t+depart)%(duree+pause)
   c.fillStyle=couleur
-  for(let i=0;i<n;i++){
+  // Même route et même heure qu'à l'origine, commencée plus tôt et finie plus tard.
+  for(const j of [-1,0,1])for(let i=0,q=(q0+j*(duree+pause))/duree,x=sens>0?-10+q*trajet:L+10-q*trajet;i<n&&q>-plus&&q<1+plus;i++){
    const r=i+1>>1,cote=i%2?1:-.55                                       // un V inégal, comme un vrai vol
    oiseau(t,x-sens*r*ecart+1.2*sin(t*.4+i*2),y+pente*q+r*cote*ecart*.42+1.1*sin(t*.55+i*1.7),taille,i)
   }
@@ -115,7 +117,10 @@ function aubeMenu(canvas,etroit){
  function neige(t,i){
   const {a,vy,vx,f}=flocons[i],s=souffle(t)*vx
   c.fillStyle='#ffffff';c.globalAlpha=a
-  for(const [x,y,g,v] of f)px((((x-s*v+1.6*sin(t*.7+g))%330)+330)%330-5,(y+t*vy*v)%190-5)
+  for(const [x,y,g,v] of f){
+   const X=(((x-s*v+1.6*sin(t*.7+g))%330)+330)%330-5,Y=(y+t*vy*v)%190-5
+   for(const u of [X-330,X,X+330])if(u>-mx-1&&u<l-mx)for(const w of [Y-190,Y,Y+190])if(w>-my-1&&w<h-my)px(u,w)
+  }
   c.globalAlpha=1
  }
 
@@ -143,9 +148,9 @@ function aubeMenu(canvas,etroit){
  }
  function cables(t){
   c.fillStyle='#0d1020'
-  A.cables.forEach(([a,b,creux],i)=>{
+  A.cables.forEach(([a,b,creux,de,ab],i)=>{                               // de, ab : la même courbe, prolongée hors du cadre d'origine
    const s=creux+(.4+rafale(t))*.9*sin(t*.8+i*1.9),n=round(2.2*Math.hypot(b[0]-a[0],b[1]-a[1]))
-   for(let j=0;j<=n;j++){const q=j/n;px(round(a[0]+(b[0]-a[0])*q),round(a[1]+(b[1]-a[1])*q+4*s*q*(1-q)))}
+   for(let j=Math.ceil(n*de);j<=n*ab;j++){const q=j/n;px(round(a[0]+(b[0]-a[0])*q),round(a[1]+(b[1]-a[1])*q+4*s*q*(1-q)))}
   })
  }
 
@@ -173,11 +178,11 @@ function aubeMenu(canvas,etroit){
  const LAMPE=53
  function lanterne(t){
   const v=1+.07*sin(t*3.1)+.05*sin(t*7.3+1)-.06*rafale(t)
-  c.save();c.beginPath();c.rect(0,144*k,133*k,40*k);c.clip()           // elle éclaire la pierre, sous elle
+  c.save();c.beginPath();c.rect(-MX*k,144*k,(133+MX)*k,80*k);c.clip()           // elle éclaire la pierre, sous elle
   c.translate(LAMPE*k,143*k);c.scale(2.4,1)
   const g=c.createRadialGradient(0,0,0,0,0,19*k)
   for(let i=0;i<=5;i++)g.addColorStop(i/5,'#a8582c'+round(255*.42*v*(1-doux(i/5))).toString(16).padStart(2,'0'))
-  c.fillStyle=g;c.fillRect(-30*k,0,60*k,40*k);c.restore()
+  c.fillStyle=g;c.fillRect(-60*k,0,120*k,40*k);c.restore()
   c.fillStyle='#0b1322';px(LAMPE,128,1,15)
   lueur(LAMPE+.5,127.5,9.5,'#ffb161',.78*v)
   c.fillStyle='#fff0c4';px(LAMPE,127)
