@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parent.parent.parent
 FIL = RACINE/'work/vallee/aube/fil.ttf'
-G, H, D, B = -160, -5560, 11460, 620        # bord gauche, haut, droite et bas, en unités
+G, H, D, B = -1560, -5560, 11460, 620        # bord gauche, haut, droite et bas, en unités
 
 
 class Muet(SimpleHTTPRequestHandler):
@@ -49,7 +49,7 @@ def relever():
 
 ENCRE, ORANGE, SARCELLE, BLANC, ROUGE = '#1c222b', '#c4541a', '#1f6f7c', '#ffffff', '#a02c2c'
 # Où poser le titre de chaque lieu : (x, y) en unités, largeur du texte en pixels.
-TITRES = {'village': (60, -760, 360), 'arche': (3260, -1130, 330), 'lagon': (6240, -1000, 330), 'pont': (8330, -1160, 330),
+TITRES = {'village': (-1300, -1000, 360), 'arche': (3260, -1130, 330), 'lagon': (6240, -1000, 330), 'pont': (8330, -1160, 330),
           'puits': (9240, -2830, 330), 'balcon': (7960, -3300, 330), 'atelier': (6480, -3300, 330), 'conduit': (5900, -1560, 240),
           'col': (3560, -3210, 330), 'tour': (250, -3420, 330), 'station': (2560, -4720, 330), 'seuil': (4060, -5040, 330)}
 

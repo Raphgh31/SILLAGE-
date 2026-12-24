@@ -1,7 +1,19 @@
 # Direction des décors
 
-Tirée des sept références données par Raph le 24 décembre 2026. Elle vaut pour tout le premier monde.
-Premier lieu peint selon ces règles : le Village, en attente de son avis.
+Tirée des sept références données par Raph le 24 décembre 2026. **Elles valent surtout pour les ruines et le reste du monde**, a-t-il précisé
+le même jour. Le Village a donc ses propres règles, juste en dessous.
+
+## Le Village : le chaud contre le froid
+
+Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujours original, et **posé au sol, pas sur pilotis**.
+
+- **Un cœur** : le Grand Poêle, une chambre de pression des anciens remplie de braises. Ses tuyaux de cuivre relient toutes les maisons et guident l'œil.
+- **La terre est pleine**, coupée devant nous : pavés, pierres, racines, et des caves éclairées où l'on vit.
+- **Chaque maison a sa matière** (`MATIERES`) : bois, brique, ocre, vert, cuivre, bleu. Les ombres sont brunes, jamais noires.
+- **La lumière est peinte dans la matière**, en quatre paliers francs autour de chaque foyer (`eclairer`).
+- **La neige fond près du poêle.** Un trait de pierre tiède y remplace le trait de neige sur l'appui.
+- **La vie** : passants, baigneurs, chat, vapeur, linge, guirlandes.
+- Le lointain reste pâle et froid : c'est lui qui fait paraître le village chaud. En passant la porte, on quitte cette chaleur.
 
 ## Ce que montrent les références
 
@@ -14,15 +26,15 @@ Premier lieu peint selon ces règles : le Village, en attente de son avis.
 - **Le sol est une lame noire**, avec du vide et des étais dessous, jamais un bloc plein.
 - **Presque rien ne bouge** : oiseaux, poussière, un rayon pâle.
 
-## Les règles pour peindre
+## Les règles pour peindre le reste du monde
 
 1. Dix plans au plus, du ciel au premier plan noir. Leurs tons sont dans `TONS`, leur glissement dans `PLANS` (`work/chapitre/peindre_village.py`).
-2. Accents du Village : ambre pour le feu et les fenêtres habitées, rouge éteint pour les étoffes. Rien d'autre.
+2. Hors du Village, un seul accent, minuscule. L'ambre y signale une présence, il doit rester rare.
 3. Le trait clair est réservé à ce qui porte l'héroïne, exactement sur l'appui. Un décor qui ne porte pas ne le reçoit pas.
 4. Les formes gardent le pixel net. Seuls l'air, les lueurs et les rayons sont lisses.
 5. Un seul vent, vers la gauche, pour la neige, les fumées et les étoffes.
 6. Chaque lieu garde un grand repère, visible de loin (la Couronne au Village).
-7. Peindre pour 480 × 270, juger en 384 × 216, puis en mouvement.
+7. Au Village aussi : règles 1, 3 à 6, et la suite. Peindre pour 480 × 270, juger en 384 × 216, puis en mouvement.
 8. Les blocs gris décident des appuis. La peinture ne déplace rien.
 
 ## Comment c'est fait
@@ -38,4 +50,4 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 
 - Seul le Village est peint : la promenade s'arrête après la porte.
 - Les habitants sont des silhouettes provisoires, sans rôle.
-- Sans carte graphique, une image en 1080p demande environ 34 ms, contre 10 en blocs gris. Jamais mesuré sur le PC de Raph.
+- Sans carte graphique, une image en 1080p demande environ 36 ms, contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.

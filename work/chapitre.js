@@ -6,6 +6,7 @@ const CHAPITRE=VALLEE&&VQ.has('chapitre')
 // CH_ACCROC : vivacité du cadre. CH_PIEDS : hauteur des pieds à l'écran, en unités. CH_MOU : écart de sol toléré sans bouger.
 // CH_ELAN : accélération maximale. Entre deux murs : CH_HAUT, avance prise vers le haut ; CH_REBOND, retard permis ; CH_VIF, vivacité ajoutée.
 const CH_PIEDS=214,CH_MOU=20,CH_ACCROC=8,CH_ELAN=3000,CH_REBOND=20,CH_HAUT=60,CH_VIF=4
+const CH_OUEST=-1480 // bord gauche du monde
 const ch={lieux:[],sols:[],portes:[],decors:[],elements:[],ennemis:[],vides:[],cadrages:[],combats:[],
  ouvertes:new Set(),vus:new Set(),station:false,reprise:null,voyage:null,noms:false,plan:false,t:0,
  ref:0,haut:0,vit:0,montre:0,bas:false}
@@ -84,7 +85,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,brutL,11460-brutL);look=0
+ cam=clamp(px,CH_OUEST+brutL,11460-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true
