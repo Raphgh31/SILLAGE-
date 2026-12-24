@@ -28,7 +28,8 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
   marches. Les piles ont une maçonnerie à quatre tons, une ligne de glace et un socle noyé.
 - **Rendu** : `work/brut.js` (lumières en disques pleins, lagon, neige, fanions).
 - **Héroïne** : 31 px, choix de Raph. Repos dessiné à la main (`heroine_petite.py`, quatre temps). **Toutes les autres poses sont réduites par vote**
-  (`brutVote`) : Raph les trouve lisibles, ne les reprendre que sur un défaut constaté.
+  (`brutVote`) : lisibles pour Raph. Après son retour sur les pixels parasites et les mains, `brutMains` garantit les mains, `brutNettoyer` retire
+  miettes et trous, `BRUT_MENTON` sépare le visage du bras levé. Le repos a son propre dessin (`REPOS_31`). Protégé par `checkvallee320.py`.
 - **Stabilité (à ne plus casser)** : le canvas a la finesse de l'écran, les plans sont dessinés en gros pixels dans un repère
   posé au point d'écran près (`brutCadre`). Ne jamais arrondir un plan au gros pixel, ne jamais calculer une position
   à partir d'un autre plan que celui qui porte le dessin. La caméra a deux hauteurs fixes (`AVAL`, `AMONT` dans

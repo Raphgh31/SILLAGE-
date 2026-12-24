@@ -30,7 +30,7 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
   - *le village* (`arriere`, `hameau`) : vivant, fini, original. Barques retournées, fonds de cuve, voitures de la ligne posées sur un mur, linge, fenêtres allumées.
     La neige naît du toit : `chape`, `versant`, `fleche`, `bombe`. Rien ne flotte au-dessus.
   - *les anciens* (`ruines`, `cite`) : imposants, complexes, enneigés, muets. Une seule langue (`vestige`) : étages plus larges en haut, vides en losange, anneaux, arcades.
-- **Le géant** (`geant`), tout au fond : une seule masse bleu d'air, presque sans détail, d'après `references/village/brume-geants.jpg`. Le cadre lui coupe la tête,
+- **Le géant** (`geant`), tout au fond : une seule masse bleu d'air, presque sans détail, sauf quatre reliefs très fouillés et éloignés (arcades, escalier, roue, veilleurs) qui donnent l'échelle, et des câbles d'un point à peine visibles ; pas de traits verticaux isolés, d'après `references/village/brume-geants.jpg`. Le cadre lui coupe la tête,
   la brume lui mange les pieds. Son vide a la forme du signe gravé sur l'arche. Une seule lueur y vit.
 - **Pas de saturation** : mesurée sur la place, elle ne venait pas des couleurs (26 % de saturation, contre plus de 50 % dans les références de marchés)
   mais du **détail au même contraste à toutes les profondeurs**. Donc : seul le plan où l'on marche a le plein contraste ; les façades derrière gardent
@@ -72,5 +72,5 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 ## Limites
 
 - Seul le Village est peint : la promenade s'arrête après la porte.
-- Les habitants sont des silhouettes provisoires, sans rôle.
+- Les habitants sont des silhouettes sobres, sans rôle ; chacun a deux ou trois détails à lui (`gens`).
 - Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version ; la sixième n'est pas plus lente), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.

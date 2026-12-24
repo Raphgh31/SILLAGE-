@@ -42,7 +42,7 @@ TONS = {
     'colosses': ['#b5b3b9', '#bcb9bd', '#c9c2c1', '#dfd3c9', '#ecdfd0', '#d2c8c3'],
     'cite':     ['#a39ea6', '#aea6ab', '#bcb0b0', '#d3c2b6', '#eee4da', '#cfc1bb'],
     'ruines':   ['#857b85', '#91858c', '#a2938f', '#c3ada0', '#ebddd0', '#c4b2a8'],
-    'geant':    ['#7f8da1', '#8896a9', '#92a0b2', '#a9b4c1', '#c3cad1', '#a9b4c1'],
+    'geant':    ['#7f8da1', '#8896a9', '#92a0b2', '#a9b4c1', '#c3cad1', '#cccdca'],
     'hameau':   ['#6b6470', '#767079', '#878087', '#a1979a', '#ddd3cb', '#bfb4b2'],
     'arriere':  ['#584a52', '#68575c', '#80706d', '#ae9785', '#e9dfd4', '#b9aaa5'],
     'bourg':    ['#251a20', '#3a2c30', '#54413f', '#9c7d64', '#eee8df', '#b8aaa8'],
@@ -227,8 +227,6 @@ def colosses():
     for a, w, bas, g in ((-52, 26, -46, 21), (506, 30, -30, 24), (560, 11, -86, 25)):
         t.forme(JOUR, [(a-w, -190), (a+w, -190), (a+w, bas-w*.5), (a+w*.6, bas), (a-w*.6, bas), (a-w, bas-w*.5)])
         t.forme(OMBRE, [(a+w*.2, -190), (a+w, -190), (a+w, bas-w*.5), (a+w*.6, bas), (a+w*.3, bas)])
-        for q in (-w-3, w+2, w+5):
-            t.boite(OMBRE, a+q, -190, 1, 190+bas-int(alea(g+q).integers(14, 60)))
         for q in range(3):
             t.boite(OMBRE, a-w*.4+q*w*.4, bas, 1, int(alea(g+q).integers(4, 18)))
     t.l -= 143                                                          # la Couronne tombe entre la halle et la forge, puis à gauche de la tour
@@ -375,8 +373,70 @@ def geant():
     for x, y in ((68, -96), (72, -80), (96, -90), (194, -96), (206, -78), (212, -92), (113, -150), (166, -140), (170, -58), (112, -48)):   # quelques rangs d'ouvertures, si loin qu'elles font des tirets
         for q in range(int(r.integers(2, 5))):
             k = np.zeros_like(m); u = x+int(r.integers(0, 5)); k[y+3*q-t.t, u-t.l:u-t.l+int(r.integers(4, 13))] = True; t.a[k & m] = REFLET if q % 2 else OMBRE
-    for x, y, h in ((61, -118, 88), (55, -96, 40), (70, -160, 30), (92, -152, 46), (107, -142, 44), (187, -146, 52), (224, -142, 36), (241, -92, 46), (236, -80, 62), (84, -50, 60), (209, -50, 48)):   # les longs fers nus, le long des flancs
-        t.boite(JOUR, x, y, 1, h)
+    # Quatre morceaux seulement sont vraiment fouillés, loin les uns des autres : c'est leur petitesse qui dit la taille du reste.
+    def pose(ton, x, y, w=1, h=1):
+        k = np.zeros_like(m); k[y-t.t:y+h-t.t, x-t.l:x+w-t.l] = True; t.a[k & m] = ton
+
+    def calme(x, y, w, h):
+        pose(JOUR, x, y, w, h)
+    # 1. L'épaule gauche : deux étages d'arcades en retrait, une corniche à corbeaux, des travées effondrées.
+    calme(66, -105, 37, 29); pose(REFLET, 66, -105, 36); pose(OMBRE, 66, -104, 36)
+    for q in range(18):
+        if q % 2:
+            pose(OMBRE, 66+2*q, -103)
+    for y, morts in ((-100, (5,)), (-88, (1, 2))):
+        for q in range(7):
+            x = 67+5*q
+            if q in morts:
+                pose(CREUX, x, y+4, 4, 4); pose(OMBRE, x, y+2, 2, 2); pose(OMBRE, x+1, y+8, 3)
+            else:
+                pose(OMBRE, x+1, y, 2); pose(OMBRE, x, y+1, 4, 7); pose(CREUX, x+2, y+2, 2, 6); pose(REFLET, x, y+1, 1, 7)
+        pose(REFLET, 66, y+8, 36); pose(OMBRE, 66, y+9, 36)
+    for q in range(12):
+        pose(CREUX if q in (3, 7, 8) else OMBRE, 67+3*q, -77, 1, 2)
+    # 2. Le haut du fût : des contreforts qui montent en se retirant, et entre eux un escalier qui n'en finit pas.
+    calme(112, -166, 19, 42)
+    for x, y in ((112, -146), (118, -154), (124, -162)):
+        pose(REFLET, x, y, 1, -124-y); pose(OMBRE, x+2, y+1, 2, -125-y); pose(REFLET, x, y, 3)
+    for q in range(38):
+        z = q % 12; x = 114+(z if z < 6 else 11-z); pose(CREUX if z in (0, 6) else OMBRE, x+q//14*2, -126-q)
+    # 3. À droite du vide : une roue de la taille d'un quartier, prise dans le mur, et la fosse où elle tournait.
+    U, V, R = 190, -80, 13; d = np.hypot(gx-U, gy-V); an = np.arctan2(gy-V, gx-U); k = m & (d < R+3.5); t.a[k] = JOUR
+    t.a[m & (d < R+3.5) & (d >= R+2.4) & (gy > V-9)] = OMBRE; t.a[m & (d < R+.5) & (d >= R-2.5)] = OMBRE
+    t.a[m & (d < R+.5) & (d >= R-.6) & (gy < V-2)] = REFLET; t.a[m & (d < R+1.6) & (d >= R+.5) & (np.floor(an*R/2.6) % 2 == 0) & (gy < V+8)] = OMBRE
+    t.a[m & (d < R-2.5)] = CREUX
+    for q in range(6):
+        c_, s_ = np.cos(q*np.pi/3+.26), np.sin(q*np.pi/3+.26); u, v = (gx-U)*c_+(gy-V)*s_, abs(-(gx-U)*s_+(gy-V)*c_)
+        if q != 1:                                                                                          # un rayon manque
+            t.a[m & (u > 0) & (u < R-2) & (v < .75)] = JOUR
+    t.a[m & (d < 3.2)] = OMBRE; t.a[m & (d < 1.5)] = REFLET
+    t.a[m & (gy > V+7) & (gy < V+19) & (abs(gx-U) < 17)] = JOUR; pose(REFLET, U-17, V+7, 34); pose(OMBRE, U-17, V+8, 34)            # la passerelle qui la barre
+    for q in range(9):
+        pose(OMBRE, U-16+4*q, V+9, 1, 2 if q % 3 else 7)
+    # 4. L'épaule droite : trois veilleurs debout dans leurs niches. Un quatrième est tombé.
+    calme(209, -108, 22, 21); pose(REFLET, 209, -108, 13)
+    for q in range(4):
+        x = 210+5*q; pose(CREUX, x, -103, 4, 13); pose(OMBRE, x+1, -104, 2); pose(REFLET, x-1, -103, 1, 13)
+        if q != 2:
+            pose(JOUR, x+1, -101, 2, 2); pose(OMBRE, x, -99, 4, 4); pose(JOUR, x+1, -98, 2, 8)
+        else:
+            pose(OMBRE, x, -92, 4, 2)
+    pose(REFLET, 209, -90, 22); pose(OMBRE, 209, -89, 22)
+    # Des câbles d'un point, à peine plus denses que l'air : ils vont d'un appui à un autre, et pendent de leur poids.
+    def cable(x0, y0, x1, y1, creux, ton=NEIGE_O, sur=OMBRE):
+        avant = None
+        for x in range(x0, x1+1):
+            k = (x-x0)/(x1-x0); y = int(round(y0+(y1-y0)*k+creux*4*k*(1-k))); a = y if avant is None else avant
+            for v in range(min(a+(y > a), y), max(a-(y < a), y)+1):
+                if t.t <= v < t.t+t.h and t.l <= x < t.l+t.w:
+                    t.a[v-t.t, x-t.l] = sur if m[v-t.t, x-t.l] else ton
+            avant = y
+    cable(81, -146, 110, -158, 6); cable(90, -140, 110, -150, 5)                                             # de la tour gauche au fût
+    cable(184, -156, 207, -133, 5); cable(184, -148, 207, -129, 7)                                           # du fût à la tour droite
+    cable(132, -87, 144, -82, 2, REFLET); cable(150, -82, 162, -87, 2, REFLET)                               # ceux qui tiennent la lampe au milieu du vide
+    cable(237, -80, 290, -104, 13); cable(220, -133, 290, -150, 12)                                          # vers un appui que la brume cache
+    cable(102, -105, 134, -95, 9); cable(102, -96, 131, -86, 8); cable(163, -91, 178, -86, 3)                # en travers des murs, de l'arcade au vide, du vide à la roue
+    cable(74, -52, 90, -24, -2); cable(206, -40, 222, -54, 4)                                                # deux haubans, sous les épaules
     t.boite(OMBRE, X, C-39, 1, 31); t.forme(OMBRE, [(X, C-9), (X+3, C-3), (X, C+4), (X-3, C-3)]); t.boite(FEU_C, X, C-5, 1, 4)      # au milieu du vide, quelque chose est suspendu
     return t
 
@@ -1808,22 +1868,43 @@ def foule(t):
 
 # ---- Les gens ------------------------------------------------------------------------------
 def gens(t, x, y, h, sens, manteau, tete='court', accent=None, large=0):
-    """Des silhouettes, comme dans les références : une masse, un reflet, une touche de couleur."""
-    q, w, s = y-h, 5+large, sens
+    """Des silhouettes, comme dans les références : une masse, un reflet, une touche de couleur.
+    Chacun porte ensuite deux ou trois choses à lui, tirées de son numéro : ceinture, tablier, besace, pièce cousue, couleur de cheveux."""
+    q, w, s, n = y-h, 5+large, sens, len(GENS)*5+h; petit = h < 24; poil = (CREUX, MAT['bois'][1], MAT['ocre'][0], NEIGE_O)[n % 4]
+    clair = {f[0]: f[1] for f in MAT.values()}.get(manteau, manteau); sombre = {f[1]: f[0] for f in MAT.values()}.get(manteau, CREUX); cx = lambda a, l=1: x+a if s > 0 else x-a-l+1
     t.boite(CREUX, x-3, y-6, 2, 6); t.boite(CREUX, x+1, y-6, 2, 6); t.boite(CREUX, x-3-(s < 0), y-1, 3, 1); t.boite(CREUX, x+1-(s < 0), y-1, 3, 1)
     t.forme(CREUX, [(x-w+2, q+7), (x+w-2, q+7), (x+w-1, q+13), (x+w, y-5), (x-w, y-5), (x-w+1, q+13)])
     t.forme(manteau, [(x-w+3, q+8), (x+w-4, q+8), (x+w-3, y-7), (x-w+2, y-7)])
     t.trait(REFLET, [(x-w+2, q+9), (x-w+1, y-8)], 1)
-    t.trait(CREUX, [(x+s*2, q+11), (x+s*(w-1), q+17), (x+s*(w+1), q+19)], 2); t.boite(PEAU, x+s*(w+1), q+18, 2, 2)
-    t.boite(CREUX, x-3, q, 7, 7); t.boite(PEAU, x-1+(s > 0), q+3, 3, 4)
+    if not petit:                                                       # l'étoffe tombe : un pli, un ourlet, une ceinture ou un tablier
+        t.boite(clair if clair != manteau else sombre, cx(-1), q+19, 1, y-8-q-19); t.boite(sombre if sombre != manteau else clair, x-w+2, y-7, 2*w-4, 1)
+        if n % 3 == 0:
+            t.boite(MAT['tissu' if 'tissu' in MAT else 'chaux'][0], cx(0, 4), q+15, 4, y-9-q-15); t.boite(CREUX, x-w+2, q+15, 2*w-4, 1)
+        else:
+            t.boite(CREUX, x-w+2, q+16, 2*w-4, 1); t.boite(FEU_O, cx(1), q+16, 1, 1)
+        if n % 5 == 1:                                                  # une besace, sa bride en travers du dos
+            t.trait(CREUX, [(cx(2), q+9), (cx(-3), q+17)], 1); t.boite(MAT['bois'][0], cx(-5, 4), q+17, 4, 4); t.boite(MAT['bois'][1], cx(-5, 4), q+17, 4, 1)
+        if n % 5 == 3:                                                  # une pièce cousue, plus claire
+            t.boite(clair, cx(-3, 2), y-12, 2, 3)
+    if petit:                                                           # un enfant : le bras court, à sa taille
+        t.trait(CREUX, [(x+s*2, q+9), (x+s*(w-1), q+12)], 2); t.boite(PEAU, x+s*w, q+12, 1, 1)
+    else:
+        t.trait(CREUX, [(x+s*2, q+11), (x+s*(w-1), q+17), (x+s*(w+1), q+19)], 2); t.boite(PEAU, x+s*(w+1), q+18, 2, 2)
+    if not petit:
+        t.trait(clair if clair != manteau else sombre, [(x+s*2, q+11), (x+s*(w-1), q+16)], 1)                      # le dessus de la manche
+    t.boite(poil if tete in ('court', 'chignon') else CREUX, x-3, q, 7, 7); t.boite(PEAU, x-1+(s > 0), q+3, 3, 4)
     if tete == 'capuche':
         t.forme(CREUX, [(x-4, q+9), (x-4, q+2), (x, q-2), (x+4, q+2), (x+4, q+9)]); t.boite(PEAU, x+(s > 0)*1-(s < 0)*2, q+3, 2, 3)
+        t.trait(manteau, [(cx(-3), q+7), (cx(-3), q+2), (cx(-1), q)], 1)
     if tete == 'chapeau':
         t.boite(CREUX, x-6, q+2, 13, 1); t.boite(CREUX, x-3, q-2, 7, 4)
+        t.boite(accent if accent is not None else manteau, x-3, q+1, 7, 1)
     if tete == 'chignon':
-        t.boite(CREUX, x-s*3-1, q-2, 4, 4)
+        t.boite(poil, x-s*3-1, q-2, 4, 4)
+    if tete == 'court' and n % 2:
+        t.boite(poil, cx(2, 2), q+6, 2, 2)                               # une barbe
     if accent is not None:
-        t.boite(accent, x-3, q+7, 7, 2); t.boite(accent, x-s*3, q+9, 2, 7)
+        t.boite(accent, x-3, q+7, 7, 2); t.boite(accent, x-s*3, q+9, 2, 4 if petit else 7)
     GENS.append([x-14, q-3, 28, h+3, len(GENS)*1.3])
 
 
