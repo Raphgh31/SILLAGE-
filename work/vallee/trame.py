@@ -4,6 +4,8 @@ Une toile ne contient que des numéros de couleur. La brume, la neige et la
 distance déplacent ces numéros le long d'une même rampe : aucun mélange ne peut
 créer de teinte hors palette, et tous les ouvrages restent accordés.
 """
+from functools import lru_cache
+
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -17,9 +19,14 @@ TEINTES = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for c in FROIDS + CHA
 VIDE = -1
 
 
+@lru_cache(maxsize=512)
+def _table(graine):
+    return np.random.default_rng(graine).uniform(-1, 1, (256, 256))
+
+
 def bruit(x, y, graine):
     """Bruit de valeur continu."""
-    table = np.random.default_rng(graine).uniform(-1, 1, (256, 256))
+    table = _table(int(graine))
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
     i, j = np.floor(x).astype(int), np.floor(y).astype(int)
     a, b = x-i, y-j

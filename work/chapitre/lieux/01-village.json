@@ -68,6 +68,7 @@
 "ennemis": [],
 "cadrages": [
  {"nom": "Vue du guetteur", "x": [2800, 2960], "y": [-360, -300], "dy": -40, "pour": "donne sa place à la Couronne"},
+ {"nom": "La porte, en entier", "x": [3700, 4160], "y": [-150, -100], "dy": -86, "pour": "l'arche se voit du socle à la clef"},
  {"nom": "Vue de l'auberge", "x": [60, 380], "y": [-300, -250], "dy": -10, "pour": "montre la place et le poêle"}
 ],
 "aller": [[-900, 0], [-750, 56], [-640, 168], [-300, 168], [-100, 56], [0, 0], [640, 0], [1000, 0], [1160, -56], [3260, -56], [3440, -112], [4160, -112]],

@@ -10,16 +10,16 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 
 - **Un cœur** : le Grand Poêle, une chambre de pression des anciens remplie de braises. Ses tuyaux de cuivre relient toutes les maisons et guident l'œil.
 - **La terre est pleine**, coupée devant nous : pavés, pierres, racines, et des caves éclairées où l'on vit.
-- **Chaque matière a sa raison** (`MATIERES`) : la pierre porte, les planches montent, la tôle et les cabines viennent des ruines, la brique est réservée au feu.
+- **Chaque matière a sa raison** (`MATIERES`) : la pierre porte, les planches montent, la tôle et les voitures viennent des ruines, la brique est réservée au feu.
   Rien n'est neuf : planches inégales, peinture écaillée, réparations clouées, toiles trouées et recousues (`planches`, `rapiecer`, `bache`).
-- **Tout se tient** : une conduite part du poêle, un potelet la porte ; une cave est sous sa maison, avec trappe et échelle ; une cabine garde le vert et la bande rouge de la ligne ;
+- **Tout se tient** : une conduite part du poêle, un potelet la porte ; une cave est sous sa maison, avec trappe et échelle ; une voiture garde le vert et la bande rouge de la ligne ;
   un marchand est derrière son comptoir ; rien ne verdit dehors.
 - **Rien n'est coupé net** : partout où la terre s'arrête, un mur de pierre la retient, face droite côté jour, pierres engagées dans le sol (`culee`).
   Les couches de terre suivent la distance au jour le plus proche (`distance`), donc sans couture d'une marche à l'autre.
-- **Ce qui porte et ce qui est du fond ne se confondent pas** : les ruines derrière la place sont un plan à part (`muraille`), pâle, percé,
+- **Ce qui porte et ce qui est du fond ne se confondent pas** : l'aqueduc derrière la place est un plan à part (`muraille`), pâle, percé,
   qui glisse moins vite, sans rebord plat ni trait clair. `checkpeint.py` le vérifie.
 - **Un seul modèle par chose** : `cabine`, `cheminee`, `tole`, `solin`, `voussoirs`, `chevalet`. Une cheminée part de dessous le toit et reçoit sa feuille de plomb ;
-  une cabine repose sur ses patins ou pend à son chariot ; une conduite finit sur une platine.
+  une voiture repose sur ses patins ; une conduite finit sur une platine.
 - **Une grande place dense** : cinq métiers serrés autour d'une halle et d'un feu, des façades derrière sur leur propre plan (`bourg`), un beffroi pour repère.
   Règles tirées des deux planches de marchés de Raph (`/mnt/project-files/references/village/`) : une silhouette et une couleur de toit par bâtiment,
   murs clairs à pans de bois, grandes toiles qui pèsent, étals pleins. La foule est faite des silhouettes provisoires.
@@ -27,6 +27,13 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 - **La lumière est peinte dans la matière**, en quatre paliers francs autour de chaque foyer (`eclairer`).
 - **La neige fond près du poêle.** Un trait de pierre tiède y remplace le trait de neige sur l'appui.
 - **La vie** : passants, baigneurs, chat, vapeur, linge, guirlandes.
+- **Deux mondes derrière la rue**, à ne pas confondre (Raph, 24 décembre 2026) :
+  - *le village* (`arriere`, `hameau`) : vivant, fini, original. Barques retournées, fonds de cuve, voitures de la ligne posées sur un mur, linge, fenêtres allumées.
+    La neige naît du toit : `chape`, `versant`, `fleche`, `bombe`. Rien ne flotte au-dessus.
+  - *les anciens* (`ruines`, `cite`) : imposants, complexes, enneigés, muets. Une seule langue (`vestige`) : étages plus larges en haut, vides en losange, anneaux, arcades.
+- **Le géant** (`geant`), tout au fond : son vide a la forme du signe gravé sur l'arche. Rien n'explique ce que c'est. Une seule lueur y vit.
+- **Une ruine casse entre deux pierres** : on la bâtit pierre à pierre, du bas vers le haut, et une pierre ne tient que sur une autre (`muraille`).
+- **L'arche est le monument du village** : vue en entier (cadrage « La porte, en entier »), elle encadre le géant. La draisine à voile du quai a remplacé la télécabine.
 - Le lointain reste pâle et froid : c'est lui qui fait paraître le village chaud. En passant la porte, on quitte cette chaleur.
 
 ## Ce que montrent les références
@@ -42,7 +49,7 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 
 ## Les règles pour peindre le reste du monde
 
-1. Dix plans au plus, du ciel au premier plan noir. Leurs tons sont dans `TONS`, leur glissement dans `PLANS` (`work/chapitre/peindre_village.py`).
+1. Douze plans au plus, du ciel au premier plan noir. Leurs tons sont dans `TONS`, leur glissement dans `PLANS` (`work/chapitre/peindre_village.py`).
 2. Hors du Village, un seul accent, minuscule. L'ambre y signale une présence, il doit rester rare.
 3. Le trait clair est réservé à ce qui porte l'héroïne, exactement sur l'appui. Un décor qui ne porte pas ne le reçoit pas.
 4. Les formes gardent le pixel net. Seuls l'air, les lueurs et les rayons sont lisses.
@@ -64,4 +71,4 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 
 - Seul le Village est peint : la promenade s'arrête après la porte.
 - Les habitants sont des silhouettes provisoires, sans rôle.
-- Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.
+- Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version ; la sixième n'est pas plus lente), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.
