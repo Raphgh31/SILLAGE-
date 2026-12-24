@@ -91,12 +91,13 @@ with sync_playwright() as pw:
        for(let k=0;k<d.length;k+=4){if(d[k+3]&&d[k+3]<255)return null;if(d[k+3])s.add(d[k]<<16|d[k+1]<<8|d[k+2])}return s}
       const a=brutFigure(i,false),b=lire(a),ok=new Set(everydayPalette.values())
       return a.width===80&&a.height===56&&b&&[...b].every(c=>ok.has(c))})''')
-    # 3 quinquies. La réduction ne laisse ni miette détachée ni trou d'un pixel, et les mains de la course restent visibles.
-    restes = p.evaluate('''()=>{const l=[]
+    # 3 quinquies. La réduction ne laisse ni miette détachée ni trou d'un pixel (hors chevelure, gardée telle quelle), et les mains de la course restent visibles.
+    restes = p.evaluate('''()=>{const l=[],h=[0xfdced1,0xd38e92,0xfafafa].map(k=>everydayPalette.get(k))
+      const cheveu=(d,j)=>[-1,1,-80,80,-81,-79,79,81].some(k=>h.includes(d[(j+k)*4]<<16|d[(j+k)*4+1]<<8|d[(j+k)*4+2]))
       for(let i=0;i<CAT_FIRST+56;i++){
        const d=brutFigure(i,false).getContext('2d').getImageData(0,0,80,56).data,o=j=>d[j*4+3]>0,vus=new Set()
        for(let j=81;j<80*55-1;j++){
-        if(!o(j)){if([-1,1,-80,80].every(k=>o(j+k)))l.push([i,'trou']);continue}
+        if(!o(j)){if([-1,1,-80,80].every(k=>o(j+k))&&!cheveu(d,j))l.push([i,'trou']);continue}
         if(vus.has(j))continue
         const t=[j];vus.add(j)
         for(let k=0;k<t.length;k++)for(const q of [-1,1,-80,80,-81,-79,79,81]){const n=t[k]+q;if(o(n)&&!vus.has(n)){vus.add(n);t.push(n)}}
@@ -105,11 +106,11 @@ with sync_playwright() as pw:
       }
       return l}''')
     assert not restes, restes[:20]
-    assert p.evaluate('''()=>[[30,43],[31,45],[34,42],[63,38]].every(([i,x])=>{
-      const d=brutFigure(i,false).getContext('2d').getImageData(x-2,24,8,14).data,peau=[everydayPalette.get(0xfbe4db),everydayPalette.get(0xd5afa1)]
+    assert p.evaluate('''()=>[[30,44],[31,44],[34,42]].every(([i,x])=>{
+      const d=brutFigure(i,false).getContext('2d').getImageData(x,29,8,7).data,peau=[everydayPalette.get(0xfbe4db),everydayPalette.get(0xd5afa1)]
       let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]&&peau.includes(d[k]<<16|d[k+1]<<8|d[k+2]))n++
       return n>=1})'''), 'une main a disparu'
-    print('zoom entier de 720p à 4K, héroïne au même grain, sans pixel parasite')
+    print('zoom entier de 720p à 4K, héroïne au même grain, mains visibles')
     # 4. Traversée dans les deux sens : corps entier dans le cadre, caméra sans à-coup.
     p.evaluate("""()=>{
       window.cadre={haut:1e9,bas:-1e9,pas:0}

@@ -4519,8 +4519,7 @@ function brutVote(cell,taille=35,[ax,ay]=[66,94]){
   let n=0
   for(const [c,k] of voix)if(k>n){n=k;out[y*80+x]=c}
  }
- brutMains(s,out,r,ax,ay)
- return brutNettoyer(out,fins)
+ return brutNettoyer(out,fins,brutMains(s,out,r,ax,ay))
 }
 const BRUT_AUTOUR=[-1,1,-80,80,-81,-79,79,81]
 // Les mains sont trop petites pour gagner un vote : elles disparaissaient une image sur deux.
@@ -4529,7 +4528,7 @@ function brutMains(s,out,r,ax,ay){
  const peau=everydayPalette.get(0xfbe4db),ombre=everydayPalette.get(0xd5afa1)
  const gants=new Set([0x03010a,0x242427,0x46474b].map(k=>everydayPalette.get(k)))
  const lire=j=>s[j*4+3]<128?-1:s[j*4]<<16|s[j*4+1]<<8|s[j*4+2]
- const vus=new Uint8Array(160*112)
+ const vus=new Uint8Array(160*112),mains=new Set()
  for(let j=0;j<vus.length;j++){
   if(vus[j]||(lire(j)!==peau&&lire(j)!==ombre))continue
   const ilot=[j];let gant=0,autre=0,vide=0,clair=0
@@ -4555,11 +4554,22 @@ function brutMains(s,out,r,ax,ay){
    poids.set(y*80+x,(poids.get(y*80+x)||0)+1)
   }
   const n=clamp(Math.round(ilot.length/(r*r)),2,5),c=(clair*2>=ilot.length?peau:ombre)+16777216
-  for(const [q] of [...poids].sort((a,b)=>b[1]-a[1]).slice(0,n))out[q]=c
+  for(const [q] of [...poids].sort((a,b)=>b[1]-a[1]).slice(0,n)){out[q]=c;mains.add(q)}
  }
+ return mains
 }
 // Ce que la réduction laisse derrière elle : miettes détachées, trous d'épingle, pixels seuls de leur couleur.
-function brutNettoyer(out,fins){
+// La tête et la chevelure gardent leur dessin (choix de Raph) : on n'y retire que les pixels vraiment isolés.
+function brutNettoyer(brut,fins,mains){
+ const cheveux=new Set(palettes.flatMap(p=>[0xfdced1,0xd38e92,0xfafafa].map(k=>p.get(k)+16777216)))
+ const tete=j=>cheveux.has(out[j])||BRUT_AUTOUR.some(d=>cheveux.has(out[j+d]))
+ const out=brut.slice()
+ for(let y=1;y<55;y++)for(let x=1;x<79;x++){
+  const j=y*80+x,c=brut[j]
+  if(!tete(j)||mains.has(j)||BRUT_AUTOUR.some(d=>brut[j+d]===c))continue
+  const v=BRUT_AUTOUR.slice(0,4).map(d=>brut[j+d]),a=v.find((q,k)=>v.indexOf(q)!==k)
+  if(a!==undefined)out[j]=a
+ }
  const taches=meme=>{
   const vus=new Uint8Array(out.length),l=[]
   for(let j=0;j<out.length;j++){
@@ -4581,37 +4591,23 @@ function brutNettoyer(out,fins){
   return [...n].sort((a,b)=>b[1]-a[1])[0]
  }
  for(const t of taches(false))if(t.length<4)for(const j of t)out[j]=0
- for(let j=81;j<out.length-81;j++)if(!out[j]&&BRUT_AUTOUR.slice(0,4).every(d=>out[j+d]))out[j]=voisine(j,0)[0]
- const cheveu=everydayPalette.get(0xfdced1)+16777216
+ for(let j=81;j<out.length-81;j++)if(!out[j]&&!tete(j)&&BRUT_AUTOUR.slice(0,4).every(d=>out[j+d]))out[j]=voisine(j,0)[0]
  for(const t of taches(true)){
   const max=fins.has(out[t[0]])?1:2
   if(t.length>max)continue
-  // Un cheveu tombé loin des autres : il prend la couleur de son support, ou disparaît.
-  if(t.length===1&&out[t[0]]===cheveu){
-   const v=BRUT_AUTOUR.slice(0,4).map(d=>out[t[0]+d]).filter(Boolean)
-   out[t[0]]=v.find((c,k)=>v.indexOf(c)!==k)||0
-   continue
-  }
   // Une pointe qui dépasse (dague, mèche, bout de cape) se garde ; un éclat noyé dans la masse part.
   for(const j of t){
-   if(BRUT_AUTOUR.slice(0,4).filter(d=>out[j+d]).length<3)continue
+   if(mains.has(j)||tete(j)||BRUT_AUTOUR.slice(0,4).filter(d=>out[j+d]).length<3)continue
    const v=voisine(j,out[j])
    if(v&&v[1]>=5)out[j]=v[0]
   }
  }
  return out
 }
-// Là où le bras levé passe contre le menton, l'original les sépare d'une mèche d'un point, perdue à 31 px :
-// visage et bras ne faisaient plus qu'une tache. Une ombre sous le menton les distingue. [x, y] de chaque pose.
-const BRUT_MENTON=new Map([
- [30,[[40,30],[41,30]]],[31,[[39,30],[40,30]]],[32,[[40,30],[41,30]]],[33,[[39,30],[40,30]]],[34,[[38,30],[39,30]]],
- ...[0,1,2,3,97,98,99,100,101].map(i=>[i,[[39,27],[40,27]]])
-])
 function brutFigure(i,hot){
  const cle=dashStyle+i,cache=brutPoses[+hot]
  if(cache.has(cle))return cache.get(cle)
  const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot),brutTaille,brutAncre(i)):new Uint32Array(80*56)
- if(repos<0&&brutTaille===31)for(const [x,y] of BRUT_MENTON.get(i)||[])pixels[y*80+x]=everydayPalette.get(0xd5afa1)+16777216
  if(repos>=0){
   // Point d'ancrage unique : pied à la ligne 47, colonne fixe. La lévitation est
   // ajoutée au moment du dessin, elle n'est jamais cuite dans l'image.

@@ -11,7 +11,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
-  puis agrandi, réchauffé et posé au sol à sa demande. **Huitième version, pas encore jugée** : géant (câbles, quatre reliefs fouillés, traits verticaux retirés), héroïne nettoyée, habitants un peu plus détaillés. Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
+  puis agrandi, réchauffé et posé au sol à sa demande. **Huitième version acceptée, sauf la tête de l'héroïne**, remise dans son ancien dessin à deux pixels près (neuvième, pas encore jugée). Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -26,7 +26,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   cabines mal calées, cheminées, télécabine, arches. La neige est « plutôt bien réalisée ».
   Après la quatrième : deux planches de marchés en référence, une place dense, des bâtiments plus clairs et distincts, des contours moins noirs.
   Cinquième : « c'est beaucoup mieux ». L'arche a « un très beau design ». Télécabine supprimée à sa demande.
-  Sixième : « c'est bien ». Pont effrité à supprimer, brume au fond, place trop saturée. Septième : « c'est très bien ».
+  Sixième : « c'est bien ». Pont effrité à supprimer, brume au fond, place trop saturée. Septième : « c'est très bien ». Huitième (géant, corps de l'héroïne, habitants) : « c'est bien pour tout sauf » la tête et la chevelure de l'héroïne.
   Ses sept références valent surtout pour le reste du monde (ruines, etc.).
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
@@ -51,11 +51,11 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
 - **Ennemis au thème du feu** (les quatre actuels) : pas en accord avec l'univers. Ne pas les faire entrer dans la Vallée tels quels.
-- Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
+- Tête et chevelure de l'héroïne redessinées, surtout le front : garder l'ancien dessin. Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
 
 ## En attente
 
-- **Avis de Raph sur le Village peint, huitième version, et sur l'héroïne nettoyée**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
+- **Avis de Raph sur le Village peint, neuvième version : tête de l'héroïne remise comme avant**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
