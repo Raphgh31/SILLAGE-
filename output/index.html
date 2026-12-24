@@ -5048,19 +5048,18 @@ function chBlocs(){
 const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.lieux.reduce((a,l)=>{
  const d=Math.hypot(Math.max(l.l-x,0,x-l.r),Math.max(l.t-y,0,y-l.b));return d<a.d?{d,l}:a},{d:1e9}).l
 // ---- Format de l'image ----
-// Chaque pixel du jeu vaut un nombre entier de points de l'écran ; l'image s'étend ensuite un peu plus
-// ou un peu moins pour le remplir, sans jamais montrer moins que `min`. Le menu et le chapitre visent
-// 384 × 216. `?format=320` les montre en 320 × 180, pour comparer.
-const CH_FORMATS={384:{l:384,h:216,min:[320,190],max:[480,270]},320:{l:320,h:180,min:[320,180],max:[480,270]}}
-let CH_FORMAT=CH_FORMATS[VQ.get('format')]||CH_FORMATS[384]
-function chChoisirFormat(n){CH_FORMAT=CH_FORMATS[n];dispatchEvent(new Event('resize'))}
-function chTailler(dw,dh){
+// Choix de Raph : le jeu vise 384 × 216, le menu 320 × 180. Chaque pixel du jeu vaut un nombre entier de
+// points de l'écran ; l'image s'étend ensuite un peu plus ou un peu moins pour le remplir, sans jamais
+// montrer moins que `min`.
+const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+const CH_MENU={l:320,h:180,min:[320,180],max:[480,270]}
+function chTailler(dw,dh,format=CH_FORMAT){
  let zoom=0
- for(let k=1;dw/k>=CH_FORMAT.min[0]&&dh/k>=CH_FORMAT.min[1];k++)
-  if(!zoom||Math.abs(Math.log(dh/k/CH_FORMAT.h))<Math.abs(Math.log(dh/zoom/CH_FORMAT.h)))zoom=k
+ for(let k=1;dw/k>=format.min[0]&&dh/k>=format.min[1];k++)
+  if(!zoom||Math.abs(Math.log(dh/k/format.h))<Math.abs(Math.log(dh/zoom/format.h)))zoom=k
  // Écran trop petit pour un facteur entier : l'image de référence, réduite.
- if(!zoom)return {zoom:0,l:CH_FORMAT.l,h:CH_FORMAT.h}
- return {zoom,l:Math.min(Math.ceil(dw/zoom),CH_FORMAT.max[0]),h:Math.min(Math.ceil(dh/zoom),CH_FORMAT.max[1])}
+ if(!zoom)return {zoom:0,l:format.l,h:format.h}
+ return {zoom,l:Math.min(Math.ceil(dw/zoom),format.max[0]),h:Math.min(Math.ceil(dh/zoom),format.max[1])}
 }
 // Part de l'image ajoutée à gauche et au-dessus du cadre de 320 × 180.
 const chMarge=(l,h)=>[(l-320)/2,Math.round((h-180)*.594)]
@@ -6199,13 +6198,13 @@ function accueilInit(){
  let mouvement=memoire('animation',reduit?'0':'1')==='1'
  const cadrage=memoire('cadre320','E')
  if(!VQ.has('vue')&&Object.hasOwn(VUES,cadrage))valleeVue(cadrage)
- // Le menu suit le format du jeu (chTailler) : pixels entiers, écran rempli. Téléphone tenu droit : le cadre d'origine.
+ // Le menu vise 320 × 180 (CH_MENU), le cadre d'origine : pixels entiers, écran rempli. Téléphone tenu droit : le cadre d'origine.
  let format={k:6}
  function cadrer(){
   const r=devicePixelRatio||1,dw=Math.round(innerWidth*r),dh=Math.round(innerHeight*r)
   if(droit.matches)format={k:Math.max(innerWidth,innerHeight*1.6)*r<=1000?3:6}
   else{
-   const f=chTailler(dw,dh),z=f.zoom||Math.min(dw/f.l,dh/f.h),[mx,my]=chMarge(f.l,f.h)
+   const f=chTailler(dw,dh,CH_MENU),z=f.zoom||Math.min(dw/f.l,dh/f.h),[mx,my]=chMarge(f.l,f.h)
    const x=Math.round((dw-f.l*z)/2),y=Math.round((dh-f.h*z)/2),s=(n,v)=>panneau.style.setProperty('--'+n,v)
    format={k:!f.zoom?3:z<=7||z%2?z:z/2,l:f.l,h:f.h,mx,my}
    s('l',f.l);s('h',f.h);s('u',z/r+'px');s('x',x/r+'px');s('y',y/r+'px');s('ox',(x+mx*z)/r+'px');s('oy',(y+my*z)/r+'px')

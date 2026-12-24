@@ -14,7 +14,7 @@ V pour les repères de conception ; R pour reprendre au dernier relais. Les autr
 Aucune taille fixe entre 320 × 180 et 640 × 360 ne tombe juste sur tous les écrans. L'image s'adapte donc : pixels toujours entiers, écran rempli,
 et un peu plus ou un peu moins de décor sur les bords (384 × 216 en 1080p et 4K, 366 × 206 en 1440p, 427 × 240 en 720p).
 Elle ne montre jamais moins que 320 × 190 ni plus que 480 × 270 : **peindre les décors pour 480 × 270**, juger la lisibilité en 320 × 190.
-Règle dans `chTailler` (`work/chapitre.js`). Le menu suit la même règle. La Vallée peinte reste en 320 × 180 pour l'instant.
+Règle dans `chTailler` (`work/chapitre.js`). Le menu suit la même règle en visant 320 × 180 (`CH_MENU`), choix de Raph. La Vallée peinte reste en 320 × 180 pour l'instant.
 
 ## Le parcours
 

@@ -44,7 +44,7 @@ Chaque étape se termine par quelque chose que Raph peut essayer.
 2. **Un lien de jeu fixe**, toujours à jour, pour juger sans télécharger de fichier.
 3. **Ranger le code** : des modules séparés à la place des remplacements de texte, jeu identique.
    Puis sortir les anciennes versions du dépôt de travail, sans rien perdre.
-4. **Règles d'image écrites.** 320 × 180, palette, taille de l'héroïne et des ennemis, stabilité du défilement.
+4. **Règles d'image écrites.** 384 × 216 en jeu, 320 × 180 au menu, palette, taille de l'héroïne et des ennemis, stabilité du défilement.
 5. **Héroïne et ennemis au nouveau format.** Corriger les défauts constatés en jeu, un par un.
 6. **Éditeur et boîte de pièces** (décision 2), éprouvés en refaisant la Vallée avec.
 7. **Tranche verticale : 10 à 15 minutes au niveau final.** Deux zones reliées, un ennemi, un boss, sauvegarde, menu, sons.

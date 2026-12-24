@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     ox, u = p.evaluate("(q=>[parseFloat(q.getPropertyValue('--ox')),parseFloat(q.getPropertyValue('--u'))])(document.querySelector('#titreJeu').style)")
     assert (a[0]-ox)/u>9 and (b[1]-ox)/u<98, ('losange trop près du bord ou du vide', a, b)
     # Format : l'image remplit l'écran en pixels entiers, et le dessin d'origine n'y change pas selon l'écran.
-    for (l, h), attendu in {(1920, 1080): (5, 384, 216), (1366, 768): (4, 342, 192), (1280, 720): (3, 427, 240)}.items():
+    for (l, h), attendu in {(1920, 1080): (6, 320, 180), (1366, 768): (4, 342, 192), (1280, 800): (4, 320, 200)}.items():
         p.set_viewport_size({'width': l, 'height': h})
         p.wait_for_function('([k,l,h])=>{const c=document.querySelector("#titreJeu canvas");return c.width===k*l&&c.height===k*h}', arg=list(attendu))
         r = p.evaluate('(q=>[q.left,q.top,q.right,q.bottom])(document.querySelector("#titreJeu canvas").getBoundingClientRect())')

@@ -10,7 +10,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   Image de 320 × 180, décor peint au pixel, défilement stable.
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et treize butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
-- **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. Détail dans `work/vallee/RELAIS.md`.
+- **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
 - **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
@@ -19,9 +19,10 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 ## Validé par Raph
 
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
-- Format **384 × 216** pour la suite (héroïne trop grosse à son goût en 320 × 180), adapté à chaque écran. En place dans le chapitre et le menu ;
-  la Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
-- **Héroïne à 31 px : « parfait »** (24 décembre 2026), hauteur des villageois. Seul le dessin a changé, pas le corps ni les mouvements. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
+- **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
+  La Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
+- **Héroïne à 31 px : « parfait »** (24 décembre 2026), hauteur des villageois. Seul le dessin a changé,
+  pas le corps ni les mouvements. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
 - Dormeur de la V18 : front réduit, nez naturel, tête plus humaine et un peu féminine. **Ne plus le redessiner.**
 - **Menu « aube », provisoirement terminé : « vraiment pas mal ». Ne plus y toucher sans demande.** Soleil « auréole », voyageuse de dos,
@@ -45,9 +46,6 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Format** : Raph veut revoir le menu et le chapitre en 320 × 180, « pour voir » : `?format=320`. Le jeu reste en 384 × 216 jusqu'à son choix.
-  À 31 px, l'héroïne occupe 17 % de la hauteur en 320 × 180 et 14 % en 384 × 216.
-- **Menu en 384 × 216**, demandé par Raph « en gardant tout à l'identique » : le dessin d'origine n'a pas bougé, l'image continue autour. À juger par lui.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -63,6 +61,8 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
+0. **Prochain fil : continuer ce premier monde**, demandé par Raph le 24 décembre 2026. Partir de `main`, lire `docs/chapitre-1.md`,
+   puis lui demander par quel lieu commencer. Les blocs gris sont faits : rien n'est à reconstruire.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.

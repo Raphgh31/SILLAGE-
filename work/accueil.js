@@ -70,13 +70,13 @@ function accueilInit(){
  let mouvement=memoire('animation',reduit?'0':'1')==='1'
  const cadrage=memoire('cadre320','E')
  if(!VQ.has('vue')&&Object.hasOwn(VUES,cadrage))valleeVue(cadrage)
- // Le menu suit le format du jeu (chTailler) : pixels entiers, écran rempli. Téléphone tenu droit : le cadre d'origine.
+ // Le menu vise 320 × 180 (CH_MENU), le cadre d'origine : pixels entiers, écran rempli. Téléphone tenu droit : le cadre d'origine.
  let format={k:6}
  function cadrer(){
   const r=devicePixelRatio||1,dw=Math.round(innerWidth*r),dh=Math.round(innerHeight*r)
   if(droit.matches)format={k:Math.max(innerWidth,innerHeight*1.6)*r<=1000?3:6}
   else{
-   const f=chTailler(dw,dh),z=f.zoom||Math.min(dw/f.l,dh/f.h),[mx,my]=chMarge(f.l,f.h)
+   const f=chTailler(dw,dh,CH_MENU),z=f.zoom||Math.min(dw/f.l,dh/f.h),[mx,my]=chMarge(f.l,f.h)
    const x=Math.round((dw-f.l*z)/2),y=Math.round((dh-f.h*z)/2),s=(n,v)=>panneau.style.setProperty('--'+n,v)
    format={k:!f.zoom?3:z<=7||z%2?z:z/2,l:f.l,h:f.h,mx,my}
    s('l',f.l);s('h',f.h);s('u',z/r+'px');s('x',x/r+'px');s('y',y/r+'px');s('ox',(x+mx*z)/r+'px');s('oy',(y+my*z)/r+'px')

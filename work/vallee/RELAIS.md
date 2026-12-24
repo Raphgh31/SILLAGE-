@@ -136,7 +136,7 @@ git -C ../pages push origin HEAD:gh-pages && git worktree remove ../pages
 - `work/aube.js` anime entre ces plans : brumes, trois vols d'oiseaux et une ronde autour de la tour, neige, cape, cheveux, câbles,
   lanterne, nuages du soleil, balises, fenêtres, miettes de roche. Un seul vent (`rafale`, `souffle`). Le décor lui-même ne bouge pas.
 - `work/accueil.js` : un mot à la fois entre deux losanges. Haut et bas changent une valeur ; valider prend le volume en main.
-- **Format du chapitre** : 384 × 216, adapté à chaque écran (`chTailler`, `cadrer`). Le dessin d'origine de 320 × 180 est au centre, inchangé ;
+- **Format** : 320 × 180 (`CH_MENU`), adapté à chaque écran (`chTailler`, `cadrer`). Le dessin d'origine de 320 × 180 est au centre, inchangé ;
   `MARGE` et `autour` (`immensite.py`) peignent ce qui l'entoure, jusqu'à 480 × 270. Tout se compte depuis le coin du cadre d'origine.
 - Un point peint par point d'écran, 3 par pixel sur machine lente (plus de 30 ms par image). Téléphone tenu droit : le cadre d'origine seul.
 - Repeindre, depuis `work/vallee` : `python police.py && python calques.py`, puis `python reconstruire.py` à la racine. Contrôle : `checkaccueil.py`.
