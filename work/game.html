@@ -4465,9 +4465,36 @@ function brutPlan(nom){
 // ---- Héroïne à demi-grain ----
 // La pose de repos est dessinée à la main (heroine_petite.py). Les autres sont
 // réduites par vote en attendant d'être reprises une à une.
+// Trois tailles existent (35, 31 et 28 px) : seul le dessin change, jamais le corps ni les mouvements.
 const brutPoses=[new Map(),new Map()]
 let brutTeintes=null
-function brutVote(cell){
+// Hauteur de l'héroïne au repos, en pixels. L'original en a 69 ; chaque taille est réduite directement depuis lui.
+let brutTaille=35
+function brutChoisirTaille(n){
+ if(!B().repos[n])return
+ brutTaille=n
+ for(const c of [...brutPoses,echoCache])c.clear()
+}
+// Le point qui ne bouge pas quand elle rapetisse : les pieds en général, la paume sur un rebord,
+// le flanc contre un mur. En points de la planche d'origine (160 × 112, pieds en 66, 94).
+function brutAncre(i){
+ const {mur,suspension,voltige,ascension}=meta.clips
+ if(mur.includes(i)||meta.return_clip.includes(i)||ascension.includes(i))return [83,94]
+ for(const [clip,suivi,a,b] of [[suspension,meta.mantle.track,0,23],[voltige,meta.vault.track,5,14]]){
+  const n=clip.indexOf(i)
+  if(n<0)continue
+  const [dx,dy]=suivi[clamp(n,a,b)],k=Math.min(1,n<a?n/a:n>b?1-(n-b)/(clip.length-b):1)
+  return [66-dx*k,94-dy*k]
+ }
+ if(i>=331&&i<AIR_FIRST){
+  // Course vers la paroi puis appui : du pied au sol jusqu'au flanc contre le mur.
+  const [hx,hy]=meta.approach[i-331]
+  return [66+17*clamp((97+hx)/80,0,1),Math.min(94,57-hy)]
+ }
+ return [66,94]
+}
+const brutPart=(c,r,i)=>Math.max(0,Math.min(i+1,c+r)-Math.max(i,c-r))
+function brutVote(cell,taille=35,[ax,ay]=[66,94]){
  const s=cell.getContext('2d').getImageData(0,0,160,112).data,out=new Uint32Array(80*56)
  const lire=(x,y)=>{
   if(x<0||y<0||x>159||y>111)return 0
@@ -4476,15 +4503,19 @@ function brutVote(cell){
  }
  // La peau et la ceinture sont fines : elles comptent un peu plus que l'étoffe.
  const fins=new Set([0xfbe4db,0xd5afa1].map(k=>everydayPalette.get(k)+16777216))
+ // r : points d'origine par pixel. Le centre du pixel compte quatre fois plus que son pourtour.
+ const r=70/taille
  for(let y=0;y<56;y++)for(let x=0;x<80;x++){
-  const voix=new Map()
+  const voix=new Map(),cx=ax+(x+.5-ax/2)*r,cy=ay+(y+.5-ay/2)*r
   let plein=0
-  for(let v=-1;v<3;v++)for(let u=-1;u<3;u++){
-   const centre=(u===0||u===1)&&(v===0||v===1),c=lire(x*2+u,y*2+v),k=centre?4:1
-   if(centre&&c)plein++
-   if(c)voix.set(c,(voix.get(c)||0)+k*(fins.has(c)?1.35:1))
+  for(let v=Math.floor(cy-r);v<cy+r;v++)for(let u=Math.floor(cx-r);u<cx+r;u++){
+   const c=lire(u,v)
+   if(!c)continue
+   const centre=brutPart(cx,r/2,u)*brutPart(cy,r/2,v),k=brutPart(cx,r,u)*brutPart(cy,r,v)+3*centre
+   plein+=centre
+   voix.set(c,(voix.get(c)||0)+k*(fins.has(c)?1.35:1))
   }
-  if(plein<2)continue
+  if(plein<r*r/2-1e-6)continue
   let n=0
   for(const [c,k] of voix)if(k>n){n=k;out[y*80+x]=c}
  }
@@ -4501,16 +4532,16 @@ function brutVote(cell){
 function brutFigure(i,hot){
  const cle=dashStyle+i,cache=brutPoses[+hot]
  if(cache.has(cle))return cache.get(cle)
- const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot)):new Uint32Array(80*56)
+ const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot),brutTaille,brutAncre(i)):new Uint32Array(80*56)
  if(repos>=0){
   // Point d'ancrage unique : pied à la ligne 47, colonne fixe. La lévitation est
   // ajoutée au moment du dessin, elle n'est jamais cuite dans l'image.
-  const bas=46,gauche=20
+  const bas=46,{gauche,temps}=B().repos[brutTaille]
   if(!brutTeintes){
    const origine=colorsFor(1)
    brutTeintes=palettes.map(p=>new Map([...origine].map(([k,c])=>[c,p.get(k)])))
   }
-  const lignes=B().repos[Math.floor(repos*4/meta.clips.repos.length)]
+  const lignes=temps[Math.floor(repos*4/meta.clips.repos.length)]
   lignes.forEach((l,y)=>[...l].forEach((a,x)=>{
    const c=parseInt(B().couleurs[a]?.slice(1),16)
    if(c>=0)pixels[(bas-lignes.length+1+y)*80+gauche+x]=(brutTeintes[+hot].get(c)??c)+16777216
@@ -4700,7 +4731,7 @@ function brutHeroine(){
  if(ground&&px>=1660&&px<2080)sols.unshift({l:px-10,r:px+10,t:py})
  const sol=sols.sort((a,b)=>a.t-b.t)[0]
  if(sol){
-  const h=sol.t-py+brutFlotte(),large=mode==='slide'||mode==='low'?15:clamp(10-h*.06,3,10)
+  const h=sol.t-py+brutFlotte(),large=(mode==='slide'||mode==='low'?15:clamp(10-h*.06,3,10))*brutTaille/35
   brutPoser(x,cy+Math.floor(sol.t/2))
   const a=Math.max(Math.round((sol.l-px)/2),-Math.round(large)),b=Math.min(Math.round((sol.r-px)/2),Math.round(large))
   g.globalAlpha=clamp(.55-h*.003,.1,.55);brutRect(a,0,b-a,1,p.ombre);g.globalAlpha=1
