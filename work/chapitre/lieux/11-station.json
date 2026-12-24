@@ -1,5 +1,5 @@
 {
-"id": "station", "nom": "La première station", "origine": [2400, -3616], "cadre": [0, 1600, -640, 160],
+"id": "station", "nom": "La première station", "origine": [3360, -3616], "cadre": [0, 1600, -640, 160],
 "idee": "Le but du chapitre. Une grande gare froide, qu'on rallume seule.",
 "gestes": "marcher, rallumer", "danger": "aucun", "recompense": "la chaleur, la reprise, le retour au village", "prepare": "la Ville en gradins, visible au bout du quai",
 "sols": [

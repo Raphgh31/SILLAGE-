@@ -20,6 +20,10 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
   qui glisse moins vite, sans rebord plat ni trait clair. `checkpeint.py` le vérifie.
 - **Un seul modèle par chose** : `cabine`, `cheminee`, `tole`, `solin`, `voussoirs`, `chevalet`. Une cheminée part de dessous le toit et reçoit sa feuille de plomb ;
   une cabine repose sur ses patins ou pend à son chariot ; une conduite finit sur une platine.
+- **Une grande place dense** : cinq métiers serrés autour d'une halle et d'un feu, des façades derrière sur leur propre plan (`bourg`), un beffroi pour repère.
+  Règles tirées des deux planches de marchés de Raph (`/mnt/project-files/references/village/`) : une silhouette et une couleur de toit par bâtiment,
+  murs clairs à pans de bois, grandes toiles qui pèsent, étals pleins. La foule est faite des silhouettes provisoires.
+- **Pas de trait noir** : un contour est la matière qu'il borde, en plus sombre, et plus clair encore contre le ciel (`adoucir`). Demande de Raph, vérifiée par `checkpeint.py`.
 - **La lumière est peinte dans la matière**, en quatre paliers francs autour de chaque foyer (`eclairer`).
 - **La neige fond près du poêle.** Un trait de pierre tiède y remplace le trait de neige sur l'appui.
 - **La vie** : passants, baigneurs, chat, vapeur, linge, guirlandes.
@@ -60,4 +64,4 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 
 - Seul le Village est peint : la promenade s'arrête après la porte.
 - Les habitants sont des silhouettes provisoires, sans rôle.
-- Sans carte graphique, une image en 1080p demande environ 33 ms, contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.
+- Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.

@@ -1,5 +1,5 @@
 {
-"id": "conduit", "nom": "Le Conduit", "origine": [5400, -224], "cadre": [-200, 320, -1760, 0],
+"id": "conduit", "nom": "Le Conduit", "origine": [6360, -224], "cadre": [-200, 320, -1760, 0],
 "idee": "Le raccourci. Fermé vu d'en bas, ouvert depuis l'Atelier, il relie le haut et le bas pour de bon.",
 "gestes": "se laisser tomber de rebord en rebord, ou remonter sans rebond",
 "danger": "aucun", "recompense": "une cabine de guet à mi-hauteur", "prepare": "les allers-retours : vendre puis revenir vite",

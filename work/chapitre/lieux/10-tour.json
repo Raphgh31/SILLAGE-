@@ -1,5 +1,5 @@
 {
-"id": "tour", "nom": "La Tour-relais", "origine": [2400, -2416], "cadre": [-720, 0, -1500, 200],
+"id": "tour", "nom": "La Tour-relais", "origine": [3360, -2416], "cadre": [-720, 0, -1500, 200],
 "idee": "L'épreuve : tout ce qu'on a appris, à la verticale, dans la tour vue depuis le premier jour.",
 "gestes": "glisser pour entrer, rebondir, s'accrocher, rebondir encore",
 "danger": "retomber d'un étage", "recompense": "une bobine intacte, et le sommet", "prepare": "la gaine de service : redescendre sans refaire l'épreuve",

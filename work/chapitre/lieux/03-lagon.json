@@ -1,5 +1,5 @@
 {
-"id": "lagon", "nom": "Le Lagon", "origine": [5840, -224], "cadre": [0, 2320, -520, 160],
+"id": "lagon", "nom": "Le Lagon", "origine": [6800, -224], "cadre": [0, 2320, -520, 160],
 "idee": "Trois piles, un îlot, une grande eau calme. Le joueur choisit le rythme de ses sauts.",
 "gestes": "sauter au-dessus du vide, de plus en plus loin",
 "danger": "l'eau : on revient au dernier appui sûr", "recompense": "la nacelle vue en passant, atteinte depuis l'îlot", "prepare": "les piles du viaduc, qu'on empruntera tout en haut ; une vanne noyée",

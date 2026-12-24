@@ -11,7 +11,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
-  puis agrandi, réchauffé et posé au sol à sa demande. **Quatrième version, pas encore jugée** (détails : murs, arches, cheminées, cabines, télécabine). Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
+  puis agrandi, réchauffé et posé au sol à sa demande. **Cinquième version, pas encore jugée** : grande place du marché, façades claires, toits de couleur, contours adoucis. Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -24,6 +24,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   Deuxième version : « c'est beaucoup mieux », un tout petit peu trop chaleureuse ; il a demandé des planches, des tissus abîmés et de la cohérence.
   Troisième version : « c'est très bien, l'ensemble y est » ; place aux petits détails : coupes nettes, mur du fond confondu avec un appui,
   cabines mal calées, cheminées, télécabine, arches. La neige est « plutôt bien réalisée ».
+  Après la quatrième : deux planches de marchés en référence, une place dense, des bâtiments plus clairs et distincts, des contours moins noirs.
   Ses sept références valent surtout pour le reste du monde (ruines, etc.).
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
@@ -54,7 +55,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Avis de Raph sur le Village peint, quatrième version**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
+- **Avis de Raph sur le Village peint, cinquième version**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -82,7 +83,7 @@ Détail dans `docs/feuille-de-route.md`.
 ## Défauts connus
 
 - Chapitre 1 : parcouru par un joueur automatique seulement. Durée humaine, manette et téléphone non vérifiés. Machines sans combat, butins non ramassables.
-- Village peint : trois fois plus lourd à dessiner que les blocs gris sans carte graphique. Habitants provisoires.
+- Village peint : trois fois plus lourd à dessiner que les blocs gris sans carte graphique. Habitants provisoires : leur visuel viendra plus tard, a dit Raph.
 - Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
 - Hors repos, les poses de l'héroïne sont réduites automatiquement depuis l'ancien sprite.
 - Taille des ennemis pas encore adaptée au nouveau format.

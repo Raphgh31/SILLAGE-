@@ -1,5 +1,5 @@
 {
-"id": "col", "nom": "Le Col des câbles", "origine": [5400, -2304], "cadre": [-3000, 0, -620, 320],
+"id": "col", "nom": "Le Col des câbles", "origine": [6360, -2304], "cadre": [-3000, 0, -620, 320],
 "idee": "Le vide des deux côtés, des pylônes espacés, du vent. On apprend à voler un peu.",
 "gestes": "sauter puis dasher, d'abord au-dessus de la neige, puis du vide",
 "danger": "le grand vide, deux machines", "recompense": "la cabine haute, d'où l'on retombe sur le chemin", "prepare": "la tour-relais, enfin entière devant soi",

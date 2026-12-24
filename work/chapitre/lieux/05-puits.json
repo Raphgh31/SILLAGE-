@@ -1,5 +1,5 @@
 {
-"id": "puits", "nom": "Le Puits", "origine": [10500, -504], "cadre": [0, 800, -1700, 200],
+"id": "puits", "nom": "Le Puits", "origine": [11460, -504], "cadre": [0, 800, -1700, 200],
 "idee": "Un puits d'ascenseur aux cabines coincées. On monte entre deux murs, d'un palier à l'autre.",
 "gestes": "rebondir entre deux murs, d'abord au-dessus du sol, puis de plus en plus haut",
 "danger": "retomber d'un palier", "recompense": "une niche derrière la cabine haute", "prepare": "la porte des Galeries, scellée dans la roche",

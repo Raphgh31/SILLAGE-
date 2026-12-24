@@ -8,8 +8,8 @@ Carte : [chapitre-1-carte.png](chapitre-1-carte.png), dessinée à partir des do
 Touches propres au mode : ↓ ou S pour agir (levier, station) et, maintenue, pour regarder en bas ; N pour les noms ;
 V pour les repères de conception ; R pour reprendre au dernier relais. Les autres touches sont celles de la Vallée.
 
-**Village agrandi le 24 décembre 2026**, à la demande de Raph (« un peu plus grand et complexe ») : 1 400 unités de plus vers l'ouest, soit 44 %.
-Les autres lieux n'ont pas bougé. Le réveil se fait maintenant dans la hutte, tout à l'ouest.
+**Village agrandi le 24 décembre 2026**, à la demande de Raph (« un peu plus grand et complexe ») : 1 400 unités de plus vers l'ouest,
+puis 960 au milieu pour la grande place du marché, entre l'arbre et la pesée. Les autres lieux sont les mêmes, décalés d'autant. Le réveil se fait maintenant dans la hutte, tout à l'ouest.
 
 ## Le format de l'image
 

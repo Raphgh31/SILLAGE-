@@ -85,7 +85,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,CH_OUEST+brutL,11460-brutL);look=0
+ cam=clamp(px,CH_OUEST+brutL,12420-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true

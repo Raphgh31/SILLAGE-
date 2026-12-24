@@ -1,5 +1,5 @@
 {
-"id": "arche", "nom": "L'Arche", "origine": [3200, -112], "cadre": [0, 2640, -560, 200],
+"id": "arche", "nom": "L'Arche", "origine": [4160, -112], "cadre": [0, 2640, -560, 200],
 "idee": "Les premières ruines. Chaque geste s'essaie au-dessus d'un sol sûr, sous une arche trop grande.",
 "gestes": "sauter un fossé, s'accrocher à un rebord, glisser sous une pierre (ou passer dessus)",
 "danger": "une machine de rang I, aucun vide", "recompense": "une chambre sous la rive", "prepare": "la grille du Conduit, fermée, au-dessus de la tête",
