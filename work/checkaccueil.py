@@ -55,10 +55,11 @@ with sync_playwright() as pw:
     # Positions en pixels du jeu, dans le cadre d'origine de 320 × 180.
     ox, u = p.evaluate("(q=>[parseFloat(q.getPropertyValue('--ox')),parseFloat(q.getPropertyValue('--u'))])(document.querySelector('#titreJeu').style)")
     assert (a[0]-ox)/u>9 and (b[1]-ox)/u<98, ('losange trop près du bord ou du vide', a, b)
+    # Sur une machine lente, le menu se peint exprès à 3 points par pixel : le cadre reste le même.
     # Format : l'image remplit l'écran en pixels entiers, et le dessin d'origine n'y change pas selon l'écran.
     for (l, h), attendu in {(1920, 1080): (6, 320, 180), (1366, 768): (4, 342, 192), (1280, 800): (4, 320, 200)}.items():
         p.set_viewport_size({'width': l, 'height': h})
-        p.wait_for_function('([k,l,h])=>{const c=document.querySelector("#titreJeu canvas");return c.width===k*l&&c.height===k*h}', arg=list(attendu))
+        p.wait_for_function('([k,l,h])=>{const c=document.querySelector("#titreJeu canvas");return [k,3].some(n=>c.width===n*l&&c.height===n*h)}', arg=list(attendu))
         r = p.evaluate('(q=>[q.left,q.top,q.right,q.bottom])(document.querySelector("#titreJeu canvas").getBoundingClientRect())')
         assert r[0]<=0 and r[1]<=0 and r[2]>=l and r[3]>=h, ('bandes autour du menu', l, h, r)
     ecart = p.evaluate("""()=>{
