@@ -5666,7 +5666,7 @@ function chapitrePeint(){
   A.feuxBourg.forEach(([x,y,r,k],i)=>lueur(x,y,r*.8,'#ffb468',k*.2*(1+.05*sin(t*2.7+i)),'screen'))
  }
  // La seule lueur du géant : elle vient, elle s'en va, sans rythme sûr.
- function veille(){repere(.03,.02);const f=doux(sin(t*.31)*.8+.5*sin(t*.83+1)-.1);lueur(147.5,-77,17,'#ffcf8f',.2+.5*f,'screen')}
+ function veille(){repere(.03,.02);const f=doux(sin(t*.31)*.8+.5*sin(t*.83+1)-.1);lueur(147.5,-85,17,'#ffcf8f',.2+.5*f,'screen')}
  // Neige : trois profondeurs, chacune glisse avec les plans qu'elle traverse.
  let graine=77
  const hasard=()=>(graine=Math.imul(graine,1664525)+1013904223>>>0)/4294967296
@@ -5694,14 +5694,14 @@ function chapitrePeint(){
  chRender=()=>{}
  render=()=>{
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
-  fond();plan('geant');veille();plan('couronne');plan('colosses');rayons(.17)
-  brume(1,.09,.04,-20,150,2,.7);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
-  plan('cite');brume(2,.2,.1,-22,150,-3,.6);neige(0)
-  plan('ruines');brume(1,.4,.26,-14,150,4,.6);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
+  fond();plan('geant');veille();brume(2,.05,.03,-78,120,1.2,.75);plan('couronne');plan('colosses');rayons(.17)
+  brume(1,.09,.04,-52,150,2,.8);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
+  plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0)
+  plan('ruines');brume(1,.4,.26,-34,150,4,.7);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
   plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42)
   plan('arriere');fumees('arriere',.52,.4,'#d6c3b6',.5)
   brume(2,.75,.7,-30,150,-5,.34)
-  plan('muraille');plan('bourg');bourg();plan('tour')
+  plan('bourg');bourg();plan('tour')
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
   plan('sol');repere(1,1);passants();vapeurs();lumieres();butins()
   brutHeroine();repere(1,1);brutEclaboussure();neige(1)

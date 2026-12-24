@@ -16,8 +16,7 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
   un marchand est derrière son comptoir ; rien ne verdit dehors.
 - **Rien n'est coupé net** : partout où la terre s'arrête, un mur de pierre la retient, face droite côté jour, pierres engagées dans le sol (`culee`).
   Les couches de terre suivent la distance au jour le plus proche (`distance`), donc sans couture d'une marche à l'autre.
-- **Ce qui porte et ce qui est du fond ne se confondent pas** : l'aqueduc derrière la place est un plan à part (`muraille`), pâle, percé,
-  qui glisse moins vite, sans rebord plat ni trait clair. `checkpeint.py` le vérifie.
+- **Ce qui porte et ce qui est du fond ne se confondent pas** : aucun rebord plat ni trait clair sur un décor où l'on ne marche pas.
 - **Un seul modèle par chose** : `cabine`, `cheminee`, `tole`, `solin`, `voussoirs`, `chevalet`. Une cheminée part de dessous le toit et reçoit sa feuille de plomb ;
   une voiture repose sur ses patins ; une conduite finit sur une platine.
 - **Une grande place dense** : cinq métiers serrés autour d'une halle et d'un feu, des façades derrière sur leur propre plan (`bourg`), un beffroi pour repère.
@@ -31,8 +30,11 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
   - *le village* (`arriere`, `hameau`) : vivant, fini, original. Barques retournées, fonds de cuve, voitures de la ligne posées sur un mur, linge, fenêtres allumées.
     La neige naît du toit : `chape`, `versant`, `fleche`, `bombe`. Rien ne flotte au-dessus.
   - *les anciens* (`ruines`, `cite`) : imposants, complexes, enneigés, muets. Une seule langue (`vestige`) : étages plus larges en haut, vides en losange, anneaux, arcades.
-- **Le géant** (`geant`), tout au fond : son vide a la forme du signe gravé sur l'arche. Rien n'explique ce que c'est. Une seule lueur y vit.
-- **Une ruine casse entre deux pierres** : on la bâtit pierre à pierre, du bas vers le haut, et une pierre ne tient que sur une autre (`muraille`).
+- **Le géant** (`geant`), tout au fond : une seule masse bleu d'air, presque sans détail, d'après `references/village/brume-geants.jpg`. Le cadre lui coupe la tête,
+  la brume lui mange les pieds. Son vide a la forme du signe gravé sur l'arche. Une seule lueur y vit.
+- **Pas de saturation** : mesurée sur la place, elle ne venait pas des couleurs (26 % de saturation, contre plus de 50 % dans les références de marchés)
+  mais du **détail au même contraste à toutes les profondeurs**. Donc : seul le plan où l'on marche a le plein contraste ; les façades derrière gardent
+  environ la moitié de leurs écarts (`bourg` dans `ecrire`) ; du ciel entre elles ; la foule par petits groupes ; la terre peu éclairée.
 - **L'arche est le monument du village** : vue en entier (cadrage « La porte, en entier »), elle encadre le géant. La draisine à voile du quai a remplacé la télécabine.
 - Le lointain reste pâle et froid : c'est lui qui fait paraître le village chaud. En passant la porte, on quitte cette chaleur.
 

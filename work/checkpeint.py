@@ -1,5 +1,4 @@
 """Contrôle du Village peint (?peint) : inerte sans son mot, trait clair exactement sur chaque appui, promenade sans erreur."""
-import itertools
 import json
 import os
 from pathlib import Path
@@ -22,13 +21,6 @@ for s in lieu['sols'][1:]:
         if not any(p[3] == 255 and min(p[:3]) > 140 for p in vus):
             faux.append((s['nom'], x))
 assert not faux, ('appui sans trait clair', faux[:5], len(faux))
-
-# Le mur derrière la place ne ressemble pas à un appui : ni rebord plat, ni trait clair sur sa crête.
-mur = Image.open(ICI/'peint'/'muraille.webp').convert('RGBA')
-crete = [next((y for y in range(mur.height) if mur.getpixel((x, y))[3]), mur.height) for x in range(mur.width)]
-plat = max(len(list(g)) for _, g in itertools.groupby(crete[:-80]))
-clairs = max((len(list(g)) for k, g in itertools.groupby(min(mur.getpixel((x, y))[:3]) > 165 for x, y in enumerate(crete[:-80])) if k), default=0)
-assert plat <= 14 and clairs <= 8 and places['muraille'][2] < 1, ('mur du fond trop proche d’un appui', plat, clairs)
 
 # Les contours ne sont pas noirs : ils prennent la teinte de ce qu'ils bordent (76 % de noir avant la correction).
 for nom in ('village', 'bourg'):
@@ -64,4 +56,4 @@ with sync_playwright() as pw:
     assert r['a'] == r['b'] == 'ok' and r['c'] == ['ok', 'ok'] and r['butins'] == 3 and r['bout'][1] <= 2480, r
     assert not erreurs, erreurs
     n.close()
-print('appuis tracés au pixel, mur du fond distinct, contours adoucis, promenade aller et retour, inerte sans son mot')
+print('appuis tracés au pixel, contours adoucis, promenade aller et retour, inerte sans son mot')
