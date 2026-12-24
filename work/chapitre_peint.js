@@ -202,7 +202,7 @@ function chapitrePeint(){
   plan('ruines');brume(1,.4,.26,-14,150,4,.6);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
   plan('arriere');fumees('arriere',.52,.4,'#d6c3b6',.5)
   brume(2,.75,.7,-30,150,-5,.34)
-  plan('tour')
+  plan('muraille');plan('tour')
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
   plan('sol');repere(1,1);passants();vapeurs();lumieres();butins()
   brutHeroine();repere(1,1);brutEclaboussure();neige(1)

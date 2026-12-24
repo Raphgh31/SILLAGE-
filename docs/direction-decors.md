@@ -14,6 +14,12 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
   Rien n'est neuf : planches inégales, peinture écaillée, réparations clouées, toiles trouées et recousues (`planches`, `rapiecer`, `bache`).
 - **Tout se tient** : une conduite part du poêle, un potelet la porte ; une cave est sous sa maison, avec trappe et échelle ; une cabine garde le vert et la bande rouge de la ligne ;
   un marchand est derrière son comptoir ; rien ne verdit dehors.
+- **Rien n'est coupé net** : partout où la terre s'arrête, un mur de pierre la retient, face droite côté jour, pierres engagées dans le sol (`culee`).
+  Les couches de terre suivent la distance au jour le plus proche (`distance`), donc sans couture d'une marche à l'autre.
+- **Ce qui porte et ce qui est du fond ne se confondent pas** : les ruines derrière la place sont un plan à part (`muraille`), pâle, percé,
+  qui glisse moins vite, sans rebord plat ni trait clair. `checkpeint.py` le vérifie.
+- **Un seul modèle par chose** : `cabine`, `cheminee`, `tole`, `solin`, `voussoirs`, `chevalet`. Une cheminée part de dessous le toit et reçoit sa feuille de plomb ;
+  une cabine repose sur ses patins ou pend à son chariot ; une conduite finit sur une platine.
 - **La lumière est peinte dans la matière**, en quatre paliers francs autour de chaque foyer (`eclairer`).
 - **La neige fond près du poêle.** Un trait de pierre tiède y remplace le trait de neige sur l'appui.
 - **La vie** : passants, baigneurs, chat, vapeur, linge, guirlandes.
