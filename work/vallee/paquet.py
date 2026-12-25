@@ -7,7 +7,6 @@ ICI = Path(__file__).resolve().parent
 
 
 def paquet():
-    import vallee.heroine_bras as heroine_bras
     import vallee.heroine_petite as heroine_petite
     import vallee.lieu as lieu
     plans = ICI / 'plans' / 'plans.json'
@@ -26,7 +25,6 @@ def paquet():
     e = ICI / 'plans320'
     data['brut'] = json.loads((e / 'plans.json').read_text())
     data['brut']['repos'] = heroine_petite.tailles()
-    data['brut']['bras'] = heroine_bras.bras()
     for nom in data['brut']['plans']:
         data['images']['e:' + nom] = 'data:image/png;base64,' + base64.b64encode((e / f'{nom}.png').read_bytes()).decode()
     # Premier chapitre en blocs gris : un fichier par lieu, dans l'ordre du chemin.

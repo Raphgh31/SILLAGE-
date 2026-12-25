@@ -51,11 +51,11 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
 - **Ennemis au thème du feu** (les quatre actuels) : pas en accord avec l'univers. Ne pas les faire entrer dans la Vallée tels quels.
-- Tête et chevelure de l'héroïne redessinées, surtout le front : garder l'ancien dessin. Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
+- Tête et chevelure de l'héroïne redessinées, surtout le front : garder l'ancien dessin. Bras simplifiés (manches, nus, gants unis). Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
 
 ## En attente
 
-- **Choix de Raph pour les bras de l'héroïne** : manches (conseillé, par défaut), bras nus ou gants unis, touche B dans l'artefact. Toutes ses poses ont des couleurs unies depuis le 25 décembre 2026, il trouvait ses animations brouillées et clignotantes. Puis son accord pour peindre le Lagon, et pour fusionner dans `main`.
+- **Avis de Raph sur l'héroïne nettoyée** : ancien dessin gardé à sa demande, sans le fourreau noir, vide comblé entre jambe arrière et fesses. Puis son accord pour peindre le Lagon, et pour fusionner dans `main`.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -71,7 +71,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : fixer les bras de l'héroïne, puis peindre le Lagon,
+0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : finir l'héroïne, puis peindre le Lagon,
    un lieu à la fois, selon `docs/direction-decors.md`.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
