@@ -104,7 +104,7 @@ function scenePeinteArche(o){
  return {
   loin:()=>milieu()>=MILIEU,oubli:i=>voile(perdre(...oublis[i])),perdues(){plan('a_perdues')},pres,la:()=>milieu()>1900,lointains,nuage,
   derriere(){plan('a_ruine');lueurs('a_ruine');brume(4,1,1,-190,130,7,.34)},
-  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();machine()},
+  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();if(!liMachine(lueur))machine()},
   voute(){plan('a_voute')},
  }
 }

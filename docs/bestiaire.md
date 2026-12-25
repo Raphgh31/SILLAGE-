@@ -219,6 +219,21 @@ Fichiers :
 - `work/filmbastion.py` : films ;
 - `work/echelles.py bastion` : planche de tailles.
 
+### Le Bastion « Tôle de la ligne » · premier monde, à l'essai
+
+*Le Bastion ci-dessus, adapté à l'univers à la demande de Raph (25 décembre 2026) : tôle émaillée verte et bande rouge des voitures de la ligne, isolateurs,
+trappe ouverte à la place du noyau de feu, câbles arrachés. Trop gros et trop travaillé pour une machine de passage, a jugé Raph : c'est un adversaire à part.
+Il fait 32 px de haut, comme l'héroïne. Page : `/?vallee&jeu&chapitre&peint&ligne&lieu=rive`.*
+
+**Barème de Raph, à l'essai** : l'héroïne a 7 points de vie et retire 1 par coup. Lui en a 13 ; sa charge retire 2, ses autres coups 1.
+
+Ajouté autour de ce barème :
+- la garde arrête tout ; cinq blocages la brisent ; la trappe allumée signale une ouverture, sans dégât doublé ;
+- il flanche une fois, puis tient quatre secondes sans broncher : sinon, taper sans s'arrêter l'empêchait de jouer ;
+- une poussée qui porte est suivie d'une charge, annoncée 0,76 s.
+
+Gestes, durées et préavis : ceux du Bastion. Poses : `work/chapitre/peindre_bastion.py`. Combat et câbles : `work/bastion_ligne.js`. Contrôle : `work/checkligne.py`.
+
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 
 *Ennemi de base du monde du feu, prototype V61, redessiné plus petit et plus net en V62. Planche du joueur (`references/scarabraise.png`) remise sur une grille de 4,2 points : corps de 29 × 19 pixels, affiché à ×1,5 (44 × 29 px), sous la hanche de l'héroïne (43 % de sa hauteur, contre 53 × 35 px en V61). Palette de 11 couleurs, teintes stabilisées d'une image à l'autre pour qu'aucun pixel ne clignote. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*
