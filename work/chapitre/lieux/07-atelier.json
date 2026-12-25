@@ -1,5 +1,5 @@
 {
-"id": "atelier", "nom": "L'Atelier", "origine": [9060, -1840], "cadre": [-2700, 0, -720, 240],
+"id": "atelier", "nom": "L'Atelier", "origine": [11420, -1840], "cadre": [-2700, 0, -720, 240],
 "idee": "Le seul lieu couvert. Une halle, un laminoir où l'on se faufile, une salle où tout se décide.",
 "gestes": "se battre avec des corniches, enchaîner glissade et saut",
 "danger": "une machine de rang II, une fosse sans vide", "recompense": "le pont roulant et la cave du laminoir", "prepare": "le levier du Conduit : redescendre vendre, ou continuer chargée",

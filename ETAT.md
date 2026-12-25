@@ -11,10 +11,11 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
-  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche est peinte à son tour, première version, pas encore jugée.** Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
+  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : première version « plutôt très bien » ; deuxième (pont de 9 s dans la brume, vrai vide) pas encore jugée. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
+- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont), refait avec `artefact.py`.
 - **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
@@ -30,7 +31,6 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
   Ses sept références valent surtout pour le reste du monde (ruines, etc.).
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
-  La Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
 - **Héroïne à 31 px : « parfait »** (24 décembre 2026), hauteur des villageois. Seul le dessin a changé,
   pas le corps ni les mouvements. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
@@ -46,7 +46,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Refusé par Raph
 
-- Village sur pilotis : il doit être au sol. Pont effrité derrière le Grand Poêle ; télécabine.
+- Sols de secours sous les sauts ; passage trop rapide d'un lieu à l'autre. Village sur pilotis : il doit être au sol. Pont effrité derrière le Grand Poêle ; télécabine.
 - Brume dessinée au gros pixel : trop lourde. Elle doit être légère, douce et transparente. Bâtiments trop chargés en relief et en ombres.
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
@@ -55,7 +55,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Avis de Raph sur l'Arche peinte, première version**, en mouvement, avant de peindre le Lagon. Son accord aussi pour fusionner le Village et l'Arche dans `main`.
+- **Avis de Raph sur l'Arche peinte, deuxième version**, en mouvement, avant de peindre le Lagon. Son accord aussi pour fusionner le Village et l'Arche dans `main`.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;

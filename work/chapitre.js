@@ -6,7 +6,7 @@ const CHAPITRE=VALLEE&&VQ.has('chapitre')
 // CH_ACCROC : vivacité du cadre. CH_PIEDS : hauteur des pieds à l'écran, en unités. CH_MOU : écart de sol toléré sans bouger.
 // CH_ELAN : accélération maximale. Entre deux murs : CH_HAUT, avance prise vers le haut ; CH_REBOND, retard permis ; CH_VIF, vivacité ajoutée.
 const CH_PIEDS=214,CH_MOU=20,CH_ACCROC=8,CH_ELAN=3000,CH_REBOND=20,CH_HAUT=60,CH_VIF=4
-const CH_OUEST=-1480 // bord gauche du monde
+const CH_OUEST=-1480,CH_EST=14780 // bords du monde
 const ch={lieux:[],sols:[],portes:[],decors:[],elements:[],ennemis:[],vides:[],cadrages:[],combats:[],
  ouvertes:new Set(),vus:new Set(),station:false,reprise:null,voyage:null,noms:false,plan:false,t:0,
  ref:0,haut:0,vit:0,montre:0,bas:false}
@@ -46,7 +46,8 @@ const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.
 // Choix de Raph : le jeu vise 384 × 216, le menu 320 × 180. Chaque pixel du jeu vaut un nombre entier de
 // points de l'écran ; l'image s'étend ensuite un peu plus ou un peu moins pour le remplir, sans jamais
 // montrer moins que `min`.
-const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+// « ample » (l'artefact) : fenêtre presque carrée ou très large, on montre plus de monde plutôt que des bandes vides.
+const CH_FORMAT={l:384,h:216,min:[320,190],max:VQ.has('ample')?[520,480]:[480,270]}
 const CH_MENU={l:320,h:180,min:[320,180],max:[480,270]}
 function chTailler(dw,dh,format=CH_FORMAT){
  let zoom=0
@@ -85,7 +86,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,CH_OUEST+brutL,12420-brutL);look=0
+ cam=clamp(px,CH_OUEST+brutL,CH_EST-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true

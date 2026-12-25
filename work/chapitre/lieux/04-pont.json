@@ -1,5 +1,5 @@
 {
-"id": "pont", "nom": "Le Pont couché", "origine": [9120, -224], "cadre": [0, 2340, -640, 240],
+"id": "pont", "nom": "Le Pont couché", "origine": [11480, -224], "cadre": [0, 2340, -640, 240],
 "idee": "Un tablier tombé de travers. On le monte par-dessus, ou on se faufile dessous.",
 "gestes": "sauter en montant, première glissade obligatoire, enchaîner les deux",
 "danger": "le gouffre, et une machine qui charge près du bord", "recompense": "la passerelle de service, sous le tablier", "prepare": "le Puits, dont la masse ferme l'horizon",

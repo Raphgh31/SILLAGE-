@@ -21,7 +21,7 @@ from trame import Toile, VIDE
 AMBRE_O, AMBRE, AMBRE_C, HERBE_O, HERBE, ROUILLE = range(6, 12)
 EXTRAS = ['#7a5a3c', '#e8a552', '#ffe3a6', '#1c2a2b', '#46585a', '#4d4744']
 AIR = '#d9e2e0'
-OX, OY = 2080, -56                                                       # l'origine du lieu, en pixels
+OX, OY = 3260, -56                                                       # l'origine du lieu, en pixels
 AXE = 705                                                                # où les arches s'alignent : devant la terrasse, encore sous l'Arche
 MILIEU = 792                                                             # le milieu de l'Arche elle-même
 #          creux, ombre, jour, reflet, neige, neige à l'ombre
@@ -38,8 +38,9 @@ TONS = {
     'a_bete':   ['#1b272f', '#2f414c', '#435863', '#8aa2a9', '#e2eae8', '#9db1b6'],
     'a_voute':  ['#0b1217', '#0b1217', '#121c23', '#1f2e36', '#6f858c', '#33454d'],
 }
+V.PLANS['a_perdues'], V.TONS['a_perdues'] = V.PLANS['arriere'], V.TONS['arriere']
 # Glissement, et hauteurs d'écran entre lesquelles le pied du plan se fond dans la brume.
-PLANS = {'a_couronne': (.06, .02, (118, 176)), 'a_loin': (.1, .04, (70, 150)), 'a_cite': (.2, .08, (96, 168)), 'a_trois': (.17, .07, (92, 176)), 'a_deux': (.3, .13, (104, 198)),
+PLANS = {'a_perdues': V.PLANS['arriere'][:3], 'a_couronne': (.06, .02, (118, 176)), 'a_loin': (.1, .04, (70, 150)), 'a_cite': (.2, .08, (96, 168)), 'a_trois': (.17, .07, (92, 176)), 'a_deux': (.3, .13, (104, 198)),
          'a_une': (.5, .28, (120, 226)), 'a_proche': (.75, .6, (138, 236)), 'a_ruine': (1, 1, (190, 290)), 'a_sol': (1, 1, (190, 290)), 'a_voute': (1.35, .12, None), 'a_bete': (1, 1, None)}
 FEUX, HERBES, FILS = [], [], []
 
@@ -157,6 +158,22 @@ def grande(t, cx, yc, ri, ep, g, casse, tours, fin=0, detail=1, bas=300):
     t.coller(s)
 
 
+def a_perdues():
+    """Les dernières maisons du Village, chacune seule sur la pente, de plus en plus loin l'une de l'autre."""
+    t = Toile(1500, -260, 2040, 210); r = alea(240); xs = np.arange(t.l, t.l+t.w); H = V.colline; sol_ = np.rint(H(xs)+1.2*bruit(xs/6, 0*xs, 8)).astype(int)
+    for x in (1508, 1532, 1546, 1622, 1640, 1712, 1790, 1806, 1880, 1960):
+        V.sapin(t, x, int(H(x))+2, int(r.integers(20, 44)), OMBRE if r.random() < .5 else JOUR, x+900)
+    for i, (x, w, h, genre, m, q) in enumerate(((1578, 24, 28, 'versant', 'mur_a', 'tui_l'), (1674, 19, 24, 'pignon', 'mur_d', 'ard_l'), (1752, 22, 22, 'coque', 'mur_b', 'cha_l'))):
+        V.logis(t, x, int(H(x))+5, w, h, genre, m, q, 1300+11*i, .8)
+    V.pente(t, xs, sol_)
+    for x in (1500, 1531, 1562, 1624, 1655, 1717):
+        z = int(H(x))+34
+        for u in (0, 10, 20):
+            t.boite(OMBRE, x+u, z-6, 1, 8)
+        t.trait(OMBRE, [(x-3, z-4), (x+23, z-4)], 1); t.boite(NEIGE, x-1, z-7, 3, 1)
+    return t
+
+
 def a_couronne():
     """La même Couronne qu'au village, et son mont : c'est elle que toutes les arches regardent."""
     t = vue('a_couronne', -240, 240); gx, gy = t.grille(); cx, cy = 0, 66
@@ -244,36 +261,39 @@ def a_proche():
 
 
 # ---- La chaussée ---------------------------------------------------------------------------------
-HAUTS = ((40, 280, 0), (280, 380, -28), (380, 580, 36), (580, 820, -28), (820, 1000, -108), (1000, 1460, -56))
-BORDS = HAUTS+((452, 580, -28),)
-PILES = ((60, 26), (150, 26), (330, 34), (466, 28), (616, 52), (742, 26), (850, 30), (968, 52), (1096, 26), (1222, 28), (1346, 26), (1470, 28))
-TABLIER = (26, 26, 26, 62, 62, 4, 4, -60, -24, -22, -24, -24)              # dessous du tablier, après chaque pile
+DEBUT = -1140                                                             # le pont commence où finit le Village (peindre_village.FIN)
+HAUTS = ((DEBUT, 280, 0), (280, 380, -28), (452, 580, 44), (580, 820, -28), (820, 1000, -108), (1000, 1460, -56))
+BORDS = HAUTS+((460, 580, -28),)
+# Les travées ne sont pas toutes pareilles : piles larges ou minces, tablier épais ou presque rompu.
+PILES = ((-1118, 44), (-1000, 26), (-882, 30), (-750, 26), (-640, 48), (-508, 26), (-392, 58), (-262, 28), (-150, 26), (-34, 34), (60, 26), (166, 30),
+         (342, 70), (488, 66), (616, 52), (742, 26), (850, 30), (968, 52), (1096, 26), (1222, 28), (1346, 26), (1470, 28))
+TABLIER = (26, 24, 26, 28, 26, 15, 30, 26, 24, 26, 26, 24, 26, 72, 62, 4, 4, -60, -24, -22, -24, -24)   # dessous du tablier, après chaque pile
 
 
 def haut_en(x):
-    return next((h for a, b, h in HAUTS if a <= x < b), 0)
+    return next((h for a, b, h in HAUTS if a <= x < b), 400)
 
 
 def a_sol():
     """Ce qui porte. Une chaussée épaisse sur de courtes arcades : dessous, la brume, et des piles qui n'en finissent pas."""
-    t = Toile(-4, -140, 1464, 300); gx, gy = t.grille(); r = alea(90); m = np.zeros(gx.shape, bool)
+    t = Toile(DEBUT-44, -140, 1464, 300); gx, gy = t.grille(); r = alea(90); m = np.zeros(gx.shape, bool)
     for a, b, h in HAUTS:
         m |= (gx >= a) & (gx < b) & (gy >= h)
     sous = np.full(t.w, 300.)
     for (p, w), (q, v), y in zip(PILES, PILES[1:], TABLIER):               # le ciel sous chaque travée, en anse de panier
         a, b = p+w/2, q-v/2; c, R = (a+b)/2, (b-a)/2; k = np.clip(1-((gx+.5-c)/R)**2, 0, 1)**.5
-        m &= ~((gx >= a) & (gx < b) & (gy > y+R*.55*(1-k)+1.6*bruit(gx/5., 0*gx, 91+p)))
-    m &= ~((gx >= 452) & (gx < 500) & (gy >= 12) & (gy < 36)); m &= ~((gx >= 500) & (gx < 580) & (gy >= -12) & (gy < 36))
-    m |= (gx >= 40) & (gx < 46) & (gy >= 0)
+        m &= ~((gx >= a) & (gx < b) & (gy > y+R*.55*(1-k)+1.6*bruit(gx/5., 0*gx, 3000+p)))
+    m &= ~((gx >= 452) & (gx < 580) & (gy >= -12) & (gy < 44))
+    m |= (gx >= DEBUT) & (gx < DEBUT+6) & (gy >= 0)
     for i, y in enumerate(range(9, 300, 13)):                               # la culée mord dans la terre du Village, bloc par bloc
-        m |= (gx >= 40-(9, 0, 14, 4, 0, 11, 6)[i % 7]) & (gx < 46) & (gy >= y) & (gy < y+13)
-    m |= (gx >= 452) & (gx < 500) & (gy >= -28) & (gy < 12); m |= (gx >= 500) & (gx < 580) & (gy >= -28) & (gy < -12)
+        m |= (gx >= DEBUT-(9, 0, 14, 4, 0, 11, 6)[i % 7]) & (gx < DEBUT+6) & (gy >= y) & (gy < y+13)
+    m |= (gx >= 460) & (gx < 580) & (gy >= -28) & (gy < -12)
     t.a[m] = OMBRE; pan(t, m, 92, 34, 15, .3, (OMBRE, OMBRE)); r2 = alea(94)
     # Le jour ne touche la pierre que par les bords : quelques blocs, puis plus rien.
     prof = V.distance(~m, 40); n = 5*bruit(gx/15., gy/8., 93); haut = gy-np.array([haut_en(int(x)) for x in gx[0]])[None]
     pan(t, m & (prof < 13+n) & (haut < 26+n), 95, 24, 12, .7, (OMBRE, JOUR))
     for i, (p, w) in enumerate(PILES):                                      # les piles : le côté de la Couronne prend un peu de jour
-        d = 1 if p < AXE else -1; u = (gx-p)*d/(w/2); c = m & (np.abs(u) < 1) & (gy > max(TABLIER[max(0, i-1)], TABLIER[min(i, len(TABLIER)-1)])+10*bruit(gx/6., 0*gx, p+2)+8); pan(t, c & (u > .1+.35*bruit(gy/11., 0*gx, p)), int(p), 13, 10, .75, (JOUR, OMBRE)); pan(t, c & (w < 40) & (u < -.35+.3*bruit(gy/9., 0*gx, p+1)), int(p)+1, 14, 12, .5, (OMBRE, CREUX))
+        d = 1 if p < AXE else -1; u = (gx-p)*d/(w/2); c = m & (np.abs(u) < 1) & (gy > max(TABLIER[max(0, i-1)], TABLIER[min(i, len(TABLIER)-1)])+10*bruit(gx/6., 0*gx, 3002+p)+8); pan(t, c & (u > .1+.35*bruit(gy/11., 0*gx, 3000+p)), 3000+int(p), 13, 10, .75, (JOUR, OMBRE)); pan(t, c & (w < 40) & (u < -.35+.3*bruit(gy/9., 0*gx, 3001+p)), 3001+int(p), 14, 12, .5, (OMBRE, CREUX))
         for y in (haut_en(int(p))+int(w*1.6), haut_en(int(p))+int(w*1.6)+58):          # une bague, là où la pile reprend
             if m[min(y-t.t, t.h-1), int(p-w/2)-2-t.l] == False or w > 40:
                 t.boite(CREUX, p-w/2-2, y+3, w+4, 2); t.boite(OMBRE, p-w/2-3, y-2, w+6, 5); t.boite(JOUR, p-w/2-3 if d < 0 else p-w*.1, y-1, w*.6+3, 3); t.boite(REFLET, p-w/2-3 if d < 0 else p+w*.1, y-2, w*.4+3, 1)
@@ -296,17 +316,17 @@ def a_sol():
         while x < b:
             w = min(int(r.integers(15, 34)), b-x); t.boite(CREUX, x, h, w, 9); t.boite(JOUR, x, h+1, w-1, 6); t.boite(OMBRE, x+int(w*.55), h+3, w-1-int(w*.55), 4); t.boite(REFLET, x, h+2, max(2, int(w*r.uniform(.2, .6))), 1); x += w
         for x in range(a+6, b-6, 13):
-            if r.random() < .8 and m[h+14-t.t, x-t.l] and (a, h) != (452, -28):
+            if r.random() < .8 and m[h+14-t.t, x-t.l] and (a, h) != (460, -28):
                 t.boite(CREUX, x, h+10, 6, 4); t.boite(JOUR, x, h+10, 5, 2)
     # Les faces qu'on longe : le fossé, la terrasse, les marches.
-    for x, y0, y1, d in ((280, -28, 0, 1), (379, -28, 36, -1), (452, -28, 12, 1), (580, -12, 36, 1), (820, -108, -28, 1), (999, -108, -56, -1)):
+    for x, y0, y1, d in ((280, -28, 0, 1), (379, -28, 150, -1), (452, 44, 170, 1), (580, -12, 44, 1), (820, -108, -28, 1), (999, -108, -56, -1)):
         L = 26; f = m & (gy >= y0+8) & (gy < y1) & ((gx >= x) & (gx < x+L) if d > 0 else (gx <= x) & (gx > x-L)); pan(t, f, 95+x, 15, 9, .8, (OMBRE, JOUR), x+L*.4 if d > 0 else x-L*.6)
         for v in range(y0+4, y1-3, 1):
-            if bruit(v/5., x, 96) > -.35:
+            if bruit(v/5., x, 96) > -.35 and m[v-t.t, x-t.l]:
                 t.boite(REFLET, x, v, 1, 1)
     # Dessous : racines, fers, glaçons.
-    P = t.a != VIDE; dessous = P & ~np.roll(P, -1, 0); js, is_ = np.nonzero(dessous[:-2]); pts = [(i+t.l, j+t.t+1) for j, i in zip(js, is_) if not 452 <= i+t.l < 580 or j+t.t > 40]
-    for i in range(120):
+    P = t.a != VIDE; dessous = P & ~np.roll(P, -1, 0); js, is_ = np.nonzero(dessous[:-2]); pts = [(i+t.l, j+t.t+1) for j, i in zip(js, is_) if not 452 <= i+t.l < 580 or j+t.t > 48]
+    for i in range(210):
         x, y = pts[int(r.integers(0, len(pts)))]
         if r.random() < .6:
             pendre(t, x, y, int(r.integers(4, 34)), 400+i, OMBRE if r.random() < .6 else CREUX)
@@ -314,15 +334,15 @@ def a_sol():
             t.boite(NEIGE_O, x, y, 1, int(r.integers(2, 8)))
     # La neige, exactement sur l'appui, un peu plus épaisse aux angles.
     for a, b, h in BORDS:
-        V.neige_plate(t, a, b, h, 800+a)
-    V.neige_plate(t, -2, 40, 0, 799)                                         # la neige recoud le Village et la chaussée
+        V.neige_plate(t, a, b, h, 3800+a)
+    V.neige_plate(t, DEBUT-42, DEBUT, 0, 799)                                         # la neige recoud le Village et la chaussée
     for x, h, k in ((279, 0, 13), (819, -28, 22), (1000, -56, 17)):                 # une congère recoud chaque marche
         d = 1 if x == 1000 else -1
         for u in range(k+6):
             v = round(k*(1-u/(k+6))**1.9); t.boite(NEIGE, x+d*u, h-v, 1, v); t.boite(NEIGE_O, x+d*u, h-round(v*.35), 1, round(v*.35))
     # Herbes gelées, par touffes, là où personne ne marche plus : le jeu les couche sous le vent.
-    for _ in range(64):
-        x = int(r.integers(70, 1440)); h = haut_en(x)
+    for _ in range(118):
+        x = int(r.integers(DEBUT+20, 1440)); h = haut_en(x)
         if all(haut_en(x+e) == h for e in (-6, 6)) and not 450 < x < 590:
             for q in range(int(r.integers(2, 6))):
                 HERBES.append([x+q*2-4+int(r.integers(0, 2)), h, int(r.integers(3, 9)), int(r.integers(0, 2))])
@@ -356,6 +376,63 @@ def pile(t, x, w, bas, haut, d, g):
         v = t.a == VIDE; t.trait(CREUX, pts, 1); t.a[v] = VIDE
 
 
+def borne(t, x, h=27, p=0):
+    """Une borne de la ligne, au signe. p : de combien elle penche."""
+    q = lambda u, v: (x+u-p*v, v); t.forme(CREUX, [q(-9, 1), q(-8, 6-h), q(0, -h), q(8, 6-h), q(9, 1)]); t.forme(JOUR, [q(-8, 0), q(-7, 7-h), q(0, 1-h), q(1, 0)]); t.forme(OMBRE, [q(1, 0), q(0, 1-h), q(7, 7-h), q(8, 0)])
+    if not p:
+        signes(t, x, -h*.45, 4, 8)
+
+
+def mat(t, x, h, p, bras=((10, 12), (21, 8)), casse=False):
+    """Un poteau de la ligne muette ; rend ses attaches, à gauche et à droite."""
+    X = x+p*h; t.trait(CREUX, [(x, 2), (X, -h)], 3); t.trait(JOUR, [(x-1, 0), (x-1+p*h*.6, -h*.6)], 1); bouts = []
+    for v, l in bras if not casse else ():
+        c = X-p*v; t.trait(CREUX, [(c-l, v-h+l*p), (c+l, v-h-l*p)], 2); bouts += [(round(c-l), round(v-h+l*p-4)), (round(c+l), round(v-h-l*p-4))]
+        for bx, by in bouts[-2:]:
+            t.boite(CREUX, bx, by, 2, 4)
+    if casse:
+        t.trait(CREUX, [(X, -h), (X+2, -h-4)], 1); t.trait(CREUX, [(X-1, -h), (X-2, -h-3)], 1)
+    return bouts
+
+
+def pont(t):
+    """Neuf secondes de course. D'abord la ligne et la dernière lanterne du Village ; au milieu, deux stèles et rien d'autre ; puis la ligne, rompue."""
+    r = alea(230)
+    a = mat(t, -1086, 68, .1); b = mat(t, -940, 74, -.03); c = mat(t, -778, 70, .06); d = mat(t, -618, 62, -.09); mat(t, -196, 38, .16, casse=True); e = mat(t, -70, 72, .07); f = mat(t, 97, 66, .1)
+    for (u, v), k in (((a, b), 17), ((b, c), 20), ((c, d), 19), ((e, f), 18)):
+        corde(t, CREUX, u[1], v[0], k); corde(t, OMBRE, u[3], v[2], k+4)
+    corde(t, CREUX, d[1], (-548, 0), 6); corde(t, OMBRE, d[3], (-566, 0), 3); corde(t, CREUX, (-134, 0), e[0], 9); corde(t, CREUX, f[1], (212, -70), 16)      # au milieu, les fils sont tombés
+    # La dernière lanterne : après elle, plus personne n'allume.
+    x, y = c[2][0]+1, c[2][1]+6; t.boite(CREUX, x, y-3, 1, 5); t.boite(CREUX, x-2, y+2, 5, 7); t.boite(AMBRE, x-1, y+3, 3, 5); t.boite(AMBRE_C, x, y+4, 1, 3); FEUX.append(['a_ruine', x+.5, y+5, 30, 1.])
+    borne(t, -1010); borne(t, -700, 24, .16); borne(t, -262, 25, -.2); borne(t, 28)
+    # Une rambarde de fer, par morceaux, couchée par endroits.
+    for x0, x1 in ((-990, -902), (-868, -806), (-586, -520), (-330, -286), (-40, 8), (120, 178)):
+        n = 0; der = None
+        for x in range(x0, x1, 11):
+            h = 13-int(3*max(0, bruit(x/19., 0, 231))); p = int(np.rint(2.4*bruit(x/31., 5, 232)))
+            if r.random() < .88:
+                t.trait(CREUX, [(x, 1), (x+p, -h)], 1)
+                if der:
+                    t.trait(CREUX, [der, (x+p, -h)], 1); t.trait(OMBRE, [(der[0], der[1]+5), (x+p, 5-h)], 1)
+                der = (x+p, -h)
+            else:
+                der = None
+    # Le seuil : deux stèles hautes, percées du signe. L'une a perdu sa tête.
+    gx, gy = t.grille()
+    for x, h, g in ((-428, 104, 1), (-372, 61, 2)):
+        w = 10+np.clip(gy+h, 0, 200)*.045; n = 1.3*bruit(gy/5., 0*gx, 233+g); haut = -h+(np.abs(gx-x)*.9 if g == 1 else 5*bruit(gx/3., 0*gx, 236)+(gx-x)*.5); m = (np.abs(gx+.5-x) < w+np.minimum(0, n)) & (gy < 1) & (gy > haut)
+        t.a[m] = OMBRE; pan(t, m, 237+g, 15, 14, .55, (OMBRE, JOUR), x+3); t.a[m & (gx+.5-x > w*.55+n)] = CREUX; t.a[m & (gx+.5-x < 1.2-w)] = REFLET
+        for e, y, k in ((5, -7, 7), (2, -13, 6)):
+            t.boite(CREUX, x-15-e, y, 30+2*e, k); t.boite(JOUR, x-15-e, y+1, 17+e, k-2); t.boite(REFLET, x-15-e, y, 24+e, 1)
+        if g == 1:
+            q = signe(gx, gy, x+.5, -78, 6, 14); t.a[q] = VIDE; t.a[np.roll(q, -1, 1) & ~q & m] = REFLET
+            for y in (-50, -44, -38, -32):
+                t.boite(CREUX, x-6, y, int(r.integers(6, 13)), 1)
+        else:
+            t.a[signe(gx, gy, x+.5, -36, 5, 11) & m] = CREUX
+    t.forme(CREUX, [(-346, 1), (-343, -13), (-331, -20), (-322, -9), (-318, 1)]); t.forme(JOUR, [(-344, 0), (-341, -12), (-331, -18), (-333, 0)])     # sa tête, à côté
+
+
 def arbre(t):
     """L'arbre penché : mort debout, tout tiré par le vent. Un bout de fil de la ligne y est resté pris."""
     r = alea(210)
@@ -378,17 +455,16 @@ def arbre(t):
 
 def a_ruine():
     """Le plan où l'on marche, derrière elle : l'arbre, les piles de l'Arche, le linteau pendu, le Conduit fermé."""
-    t = Toile(20, -420, 1500, 120); gx, gy = t.grille(); r = alea(100)
+    t = Toile(DEBUT-20, -420, 1500, 120); gx, gy = t.grille(); r = alea(100)
     # La chambre creusée, sous la rive.
-    f = (gx >= 454+3*bruit(gy/5., 0*gx, 102)) & (gx < 584) & (gy >= -14) & (gy < 38); t.a[f] = CREUX; pan(t, f & (gx > 500), 101, 20, 9, .7, (CREUX, OMBRE), 556)
+    f = (gx >= 463+3*bruit(gy/5., 0*gx, 102)) & (gx < 584) & (gy >= -14) & (gy < 46); t.a[f] = CREUX; pan(t, f & (gx > 480), 101, 20, 9, .7, (CREUX, OMBRE), 556)
     for x in (512, 531, 550, 569):                                             # des niches vides, une par veilleur
-        t.boite(CREUX, x-5, 4, 10, 32); t.boite(CREUX, x-3, 1, 6, 3); t.boite(JOUR, x-6, 3, 1, 33); t.boite(OMBRE, x-4, 30, 8, 6)
+        t.boite(CREUX, x-5, 7, 10, 37); t.boite(CREUX, x-3, 4, 6, 3); t.boite(JOUR, x-6, 6, 1, 38); t.boite(OMBRE, x-4, 38, 8, 6)
         if x != 550:
-            t.forme(OMBRE, [(x-3, 30), (x-3, 16), (x-1, 13), (x-1, 9), (x+1, 9), (x+1, 13), (x+3, 16), (x+3, 30)]); t.boite(JOUR, x-3, 16, 1, 13); t.boite(JOUR, x-1, 9, 1, 3)
-    t.boite(OMBRE, 500, -3, 80, 3); t.boite(JOUR, 500, -4, 80, 1); FEUX.append(['a_ruine', 550, 30, 40, .6])
+            t.forme(OMBRE, [(x-3, 38), (x-3, 22), (x-1, 19), (x-1, 15), (x+1, 15), (x+1, 19), (x+3, 22), (x+3, 38)]); t.boite(JOUR, x-3, 22, 1, 15); t.boite(JOUR, x-1, 15, 1, 3)
+    t.boite(OMBRE, 484, -3, 96, 3); t.boite(JOUR, 484, -4, 96, 1); FEUX.append(['a_ruine', 550, 38, 40, .6])
     arbre(t)
-    t.trait(CREUX, [(94, 2), (98, -40), (101, -68)], 3); t.trait(JOUR, [(93, 0), (97, -40)], 1); t.trait(CREUX, [(90, -58), (110, -62)], 2); t.boite(CREUX, 90, -62, 2, 4); t.boite(CREUX, 108, -66, 2, 4); corde(t, CREUX, (108, -66), (212, -70), 16)
-    t.forme(CREUX, [(149, 1), (150, -21), (158, -27), (166, -21), (167, 1)]); t.forme(JOUR, [(150, 0), (151, -20), (158, -26), (159, 0)]); t.forme(OMBRE, [(159, 0), (158, -26), (165, -20), (166, 0)]); signes(t, 158, -12, 4, 8)
+    pont(t)
     # Les piles de l'Arche, et la naissance du cintre très haut.
     cx, ri, ep = MILIEU, 150, 52; yc = -176
     for x, bas, d, g in ((cx-ri-ep/2, -28, 1, 110), (cx+ri+ep/2, -108, -1, 120)):
@@ -429,7 +505,7 @@ def a_ruine():
         pendre(t, x, -113, l, 160+g, CREUX)
     glacons(t, 1112, 1250, -109, 166, .2, 7)
     # Restes au sol, bas et sombres : ils ne portent pas, donc pas de trait clair.
-    for x, y, k, g in ((392, 36, 1., 1), (424, 36, .7, 2), (700, -28, .8, 3), (792, -28, 1.1, 4), (862, -108, .7, 5), (1056, -56, .7, 6), (1300, -56, 1., 7), (110, 0, .7, 8), (52, 0, 1.1, 9)):
+    for x, y, k, g in ((484, 44, .7, 2), (700, -28, .8, 3), (792, -28, 1.1, 4), (862, -108, .7, 5), (1056, -56, .7, 6), (1300, -56, 1., 7), (110, 0, .7, 8), (DEBUT+12, 0, 1.1, 9), (-812, 0, .7, 10), (-600, 0, .8, 11), (-462, 0, .7, 12), (-352, 0, 1.3, 13), (-120, 0, .8, 14)):
         q = alea(170+g)
         for _ in range(3):
             u, w, h = x+q.integers(-12, 12)*k, q.integers(8, 17)*k, q.integers(5, 12)*k; t.forme(CREUX, [(u-w/2, y), (u-w*.4, y-h*.7), (u, y-h), (u+w*.45, y-h*.5), (u+w/2, y)]); t.forme(OMBRE, [(u-w*.35, y-1), (u-w*.3, y-h*.62), (u, y-h+1.5), (u+w*.1, y-1)])
@@ -489,14 +565,14 @@ def main(noms):
     f = V.SORTIE/'arche.json'; vieux = json.loads(f.read_text()) if f.exists() else {}
     plans, feux = dict(vieux.get('plans', {})), [q for q in vieux.get('feux', []) if noms and q[0] not in noms]
     for nom in noms or PLANS:
-        n = len(FEUX); t = globals()[nom](); l, h = t.l, t.t; plans[nom] = ecrire(nom, t)
+        n = len(FEUX); t = globals()[nom](); l, h = t.l, t.t; plans[nom] = V.ecrire(nom, t) if nom == 'a_perdues' else ecrire(nom, t)
         for q in FEUX[n:]:                                                   # une lueur suit son plan
             q[1] += t.l-l; q[2] += t.t-h
     feux += FEUX
     for n, g in (('brume3', 3), ('brume4', 8)):
         V.brume(n, 72, g, ((64, 18, .5), (32, 9, .3), (16, 5, .18)), '#e3ebe8')
     herbes = [[x+OX, y+OY, h, c] for x, y, h, c in HERBES] or vieux.get('herbes', [])
-    f.write_text(json.dumps(dict(plans=plans, feux=feux, herbes=herbes, niveaux=[[a+OX, b+OX, h+OY] for a, b, h in ((40, 280, 0), (280, 380, -28), (380, 452, 36), (452, 820, -28), (820, 1000, -108), (1000, 1500, -56))], air=AIR, brumes=['brume3', 'brume4']), separators=(',', ':'), default=lambda o: o.item()))
+    f.write_text(json.dumps(dict(plans=plans, feux=feux, herbes=herbes, niveaux=[[a+OX, b+OX, h+OY] for a, b, h in ((DEBUT, 280, 0), (280, 380, -28), (380, 452, 400), (452, 820, -28), (820, 1000, -108), (1000, 1500, -56))], air=AIR, brumes=['brume3', 'brume4']), separators=(',', ':'), default=lambda o: o.item()))
 
 
 if __name__ == '__main__':

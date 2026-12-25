@@ -4,7 +4,7 @@
 // lueurs et les rayons sont lisses. Un seul vent, vers la gauche, pousse la neige, les fumées et les étoffes.
 // La place est à l'abri : la vapeur y monte droit et la neige y fond.
 const PEINT=CHAPITRE&&VQ.has('peint')
-const CP_FIN=6800 // la suite n'est pas encore peinte : on s'arrête ici
+const CP_FIN=9160 // la suite n'est pas encore peinte : on s'arrête ici
 function chapitrePeint(){
  if(!PEINT)return
  const A=VDATA.peint,{sin,cos,floor,round,max,min,abs,PI}=Math
@@ -38,8 +38,15 @@ function chapitrePeint(){
   g.drawImage(rond(c),x-r,y-r,2*r,2*r)
   g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.globalAlpha=1
  }
+ const COUPES=new Set(['geant','colosses','tour','a_loin','a_ruine'])
  function plan(nom){
-  const [u,v,fx,fy]=A.plans[nom],im=vImages['p:'+nom];repere(fx,fy)
+  let [u,v,fx,fy]=A.plans[nom];const im=vImages['p:'+nom];repere(fx,fy)
+  // Fenêtre très haute : une masse coupée par le cadre continue vers le haut ; le premier plan, fait pour déborder, s'efface.
+  const jour=v+brutY
+  if(jour>0){
+   if(nom.endsWith('voute'))return
+   else if(COUPES.has(nom)){const a=max(0,floor(-brutX-u)),l=min(im.width-a,brutL+2);if(l>0)g.drawImage(im,a,0,l,1,u+a,v-Math.ceil(jour),l,Math.ceil(jour))}
+  }
   const sx=max(0,floor(-brutX-u)),sy=max(0,floor(-brutY-v)),w=min(im.width-sx,brutL+2),h=min(im.height-sy,brutH+2)
   if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,u+sx,v+sy,w,h)
  }
@@ -47,7 +54,7 @@ function chapitrePeint(){
  // Elle est lissée une seule fois, à la taille de l'écran, puis posée point pour point : trois fois moins cher.
  const nappes=new Map()
  function nappe(n,h){
-  const cle=n+'/'+h,L=round(512*brutK)+1,H=round(h*brutK)
+  const cle=n+'/'+h,L=round(512*brutK),H=round(h*brutK)
   let c=nappes.get(cle)
   if(!c||c.width!==L||c.height!==H){c=chToile(L,H);const m=c.getContext('2d');m.imageSmoothingEnabled=true;m.drawImage(vImages['p:brume'+n],0,0,L,H);nappes.set(cle,c)}
   return c
@@ -218,21 +225,29 @@ function chapitrePeint(){
  function lointains(){
  fond();plan('geant');veille();brume(2,.05,.03,-78,120,1.2,.75);plan('couronne');plan('colosses');rayons(.17)
  brume(1,.09,.04,-52,150,2,.8);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
- plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0)
+ plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0);arche.oubli(0)
  plan('ruines');brume(1,.4,.26,-34,150,4,.7);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
- plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42)
- plan('arriere');fumees('arriere',.52,.4,'#d6c3b6',.5)
- brume(2,.75,.7,-30,150,-5,.34)
+ plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42);arche.oubli(1)
+ plan('arriere');arche.perdues();fumees('arriere',.52,.4,'#d6c3b6',.5)
+ brume(2,.75,.7,-30,150,-5,.34);arche.oubli(2)
  plan('bourg');bourg();plan('tour')
  }
  chRender=()=>{}
+ // Si la machine ne suit pas, on peint avec moins de points, une fois pour toutes. Le jeu garde sa vitesse et son cadre.
+ let avant=0,moy=16,vues=0
+ const rythme=()=>{
+  const m=performance.now(),d=m-avant;avant=m
+  if(vAllege||d>250){vues=0;moy=16;return}
+  moy+=.03*(d-moy);if(++vues>120&&moy>25){vAllege=true;valleeResize();nappes.clear()}
+ }
  render=()=>{
+  if(!vCapture)rythme()
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
   if(arche.loin())arche.lointains();else lointains()
   arche.nuage();if(arche.la())arche.derriere()
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
   plan('sol');if(arche.la())arche.devant();repere(1,1);passants();vapeurs();lumieres();butins()
-  brutHeroine();repere(1,1);brutEclaboussure();neige(1)
+  brutHeroine();repere(1,1);brutEclaboussure();neige(1);if(arche.la())arche.pres()
   if(arche.loin())arche.voute();else plan('voute')
   neige(2)
   if(ch.noms){repere(1,1);chNoms()}

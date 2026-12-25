@@ -193,7 +193,7 @@ with sync_playwright() as pw:
       chRecommencer();let b=base,x=cam,v=0;const m={haut:1e9,bas:-1e9,acc:0,vit:0,x:0}
       const t=tick;let ay=null
       tick=dt=>{t(dt);const w=base-b,sy=202+py-base
-       if(ay!==null&&Math.abs(px-ax)<20&&Math.abs(py-ay)<20){m.acc=Math.max(m.acc,Math.abs(w-v));m.vit=Math.max(m.vit,Math.abs(w));m.x=Math.max(m.x,Math.abs(cam-clamp(px,CH_OUEST+brutL,12420-brutL)))}
+       if(ay!==null&&Math.abs(px-ax)<20&&Math.abs(py-ay)<20){m.acc=Math.max(m.acc,Math.abs(w-v));m.vit=Math.max(m.vit,Math.abs(w));m.x=Math.max(m.x,Math.abs(cam-clamp(px,CH_OUEST+brutL,CH_EST-brutL)))}
        m.haut=Math.min(m.haut,sy);m.bas=Math.max(m.bas,sy);v=w;b=base;ay=py;ax=px}
       let ax=px
       const r=joueur.suivre(joueur.route());tick=t;return {...m,echec:r.echec}}''')

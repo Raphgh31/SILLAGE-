@@ -685,6 +685,16 @@ def hameau():
     return t
 
 
+def pente(t, xs, sol_):
+    """La pente enneigée du quartier de derrière : elle couvre tous les pieds. Partagée avec les dernières maisons (peindre_arche.py)."""
+    for i, x in enumerate(xs):
+        t.boite(NEIGE_O, x, sol_[i]+3, 1, 230)
+        for q in range(3):                                                 # de longues congères, l'une sous l'autre
+            z = sol_[i]+24+q*19+round(7*float(bruit(x/47.+q*9, 0, 23))); t.boite(NEIGE, x, z, 1, max(1, round(6+5*float(bruit(x/33., q*3., 24)))))
+        k = bruit(x/26, 0, 21); t.boite(NEIGE, x, sol_[i]+3, 1, max(3, round(9+5*k)))
+        t.boite(NEIGE_O, x, sol_[i]+3+max(3, round(9+5*k)), 1, max(1, round(4+3*bruit(x/9, 0, 22))))
+
+
 def arriere():
     """Derrière la rue : des maisons finies, chargées de neige, serrées par trois ou quatre, et entre elles la pente nue et les sapins."""
     t = Toile(-560, -260, 1500, 210); r = alea(6)
@@ -704,12 +714,7 @@ def arriere():
         logis(t, x, int(colline(x))+5, w, h, genre, m, q, 760+11*i, .62)
     for x, h in ((-410, 26), (-296, 20), (-20, 24), (134, 28), (252, 22), (402, 26), (526, 20), (676, 30), (812, 24), (926, 28), (1056, 24), (1172, 26)):      # quelques sapins devant les murs
         sapin(t, x, int(colline(x))+6, h, OMBRE, x+77); sapin(t, x+9, int(colline(x+9))+7, h-9, OMBRE, x+78)
-    for i, x in enumerate(xs):                                             # la pente couvre tous les pieds
-        t.boite(NEIGE_O, x, sol_[i]+3, 1, 230)
-        for q in range(3):                                                 # de longues congères, l'une sous l'autre
-            z = sol_[i]+24+q*19+round(7*float(bruit(x/47.+q*9, 0, 23))); t.boite(NEIGE, x, z, 1, max(1, round(6+5*float(bruit(x/33., q*3., 24)))))
-        k = bruit(x/26, 0, 21); t.boite(NEIGE, x, sol_[i]+3, 1, max(3, round(9+5*k)))
-        t.boite(NEIGE_O, x, sol_[i]+3+max(3, round(9+5*k)), 1, max(1, round(4+3*bruit(x/9, 0, 22))))
+    pente(t, xs, sol_)
     for _ in range(420):
         x = int(r.integers(-556, 1480)); y = int(colline(x)+r.integers(22, 120)); t.boite(NEIGE_O if r.random() < .8 else REFLET, x, y, int(r.integers(4, 22)), 1)
     for x in range(-540, 1480, 31):                                        # une clôture à demi enfouie, et quelques sapins devant
@@ -2178,7 +2183,7 @@ def ecrire(nom, t):
         k = np.clip((ys-fondu[0])/(fondu[1]-fondu[0]), 0, 1)**1.25*.96
     if nom == 'bourg':                                                    # un pas derrière les étals : un voile, plus épais au pied
         k = .5+k*.22
-    if nom == 'arriere':                                                  # même les maisons proches restent derrière la rue
+    if nom in ('arriere', 'a_perdues'):                                   # même les maisons proches restent derrière la rue
         k = .13+k*.87
     if nom == 'tour':
         k = np.maximum(k, np.clip((-90-ys)/330, 0, .62))

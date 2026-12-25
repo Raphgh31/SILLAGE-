@@ -40,7 +40,7 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 
 ## L'Arche : les premières ruines
 
-Première version, 25 décembre 2026, pas encore jugée par Raph. Demande : retrouver devant ces ruines la sensation des sept références, avec un rendu réfléchi, travaillé et cohérent.
+Première version, 25 décembre 2026 : « plutôt très bien ». Deuxième version le même jour, pas encore jugée : long pont, vrai vide. Demande : retrouver devant ces ruines la sensation des sept références, avec un rendu réfléchi, travaillé et cohérent.
 
 - **Une idée** : une enfilade d'arches, chacune plus grande que la précédente, toutes tournées vers la Couronne. Elles glissent les unes sur les autres pendant la marche
   et **s'emboîtent à un seul endroit**, devant la terrasse (`AXE`). Là, le jour s'ouvre un peu.
@@ -48,7 +48,9 @@ Première version, 25 décembre 2026, pas encore jugée par Raph. Demande : retr
 - **Une seule famille**, gris bleuté. Le presque noir est sous les pieds et au bord du cadre. L'ambre ne signale que ce que les anciens ont laissé allumé.
 - **Tout se tient** : la clef de l'Arche est tombée et pend à sa chaîne, c'est le linteau où l'on grimpe ; les claveaux du lointain pendent à leurs fers ; le Conduit est fretté et grillé.
 - **Un signe commun** : le losange de l'arche du Village revient sur les clefs, les piles, la frise de la terrasse et la lanterne de la machine.
-- **Le passage** : la chaleur s'éteint dans la pierre, on traverse un nuage, et les lointains changent quand il est au plus épais. On ne voit jamais deux soleils.
+- **Le pont** (voulu par Raph) : 8 à 10 s en courant. Le Village et ses trois dernières maisons se perdent dans la brume, du plus loin au plus proche ; au milieu, tout est blanc,
+  avec deux stèles pour seul repère ; vers les trois quarts, les ruines naissent, les plus proches d'abord (`MILIEU`, `NAIT`). On ne voit jamais les deux mondes à la fois.
+- **Rien ne rattrape une chute** : la brèche est un vrai vide, court et lisible. Pas de sol de secours, il gâchait l'ambiance.
 - **Presque rien ne bouge** : herbes couchées, neige arrachée au bord, grains qui tombent encore de l'Arche, oiseaux, la ronde de la machine.
 
 ## Ce que montrent les références

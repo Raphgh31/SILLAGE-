@@ -53,6 +53,7 @@ python -m pip install -r requirements.txt playwright     # une fois
 (cd work/vallee && python peindre320.py)                 # seulement si le décor de la Vallée change
 python reconstruire.py                                   # produit output/index.html
 python -m http.server 3000 --directory output            # pour jouer
+python artefact.py                                       # la page de l'artefact que Raph ouvre pour juger
 python verifier.py                                       # tous les contrôles
 ```
 

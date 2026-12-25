@@ -19,7 +19,7 @@ const V_ANCRE=.56,V_PORTEE=2
 const V_PAS=8
 // vZoom : facteur imposé, quand l'image est taillée pour l'écran (premier chapitre).
 let vZoom=0
-let vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
+let vAllege=false,vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
 const V_PAD=[]
@@ -98,6 +98,8 @@ function valleeResize(){
  if(vue==='E'){
   brutK=Math.max(1,Math.ceil(k-1e-6))
   if(brutK>6)brutK=brutK%2?brutK:brutK/2
+  if(vAllege)brutK=brutK%2?Math.ceil(brutK/2):brutK/2 // machine lente : même image, quatre fois moins de points
+  W.style.imageRendering=vAllege&&k%brutK?'auto':''
   W.width=vw*brutK;W.height=vh*brutK;g.imageSmoothingEnabled=false
  }
  // Appliquer la mise à l'échelle en une fois. À 125 % ou 150 %, arrondir
