@@ -11,7 +11,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
-  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
+  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Finitions demandées ensuite : chaussée continue, Conduit, clef pendue, tour-relais et beffroi refaits, **pas encore jugées**. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Bastion « Tôle de la ligne »** (`/?vallee&jeu&chapitre&peint&ligne&lieu=rive`) : à l'essai sur la rive de l'Arche, treize gestes, câbles animés, vrai combat.
   Raph l'a choisi parmi six palettes. Barème à juger par lui : elle 7 points de vie, lui 13, charge 2, autres coups 1. À sa demande : charge dès qu'on s'éloigne trop, garde après deux coups, puis coup de bouclier vers le haut. Détail dans `docs/bestiaire.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
@@ -48,7 +48,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Refusé par Raph
 
-- Sols de secours sous les sauts ; passage trop rapide d'un lieu à l'autre. Village sur pilotis : il doit être au sol. Pont effrité derrière le Grand Poêle ; télécabine.
+- Dalle mince sans support à la fin de l'Arche ; gros bloc gris du Conduit et tour du village trop simples. Sols de secours sous les sauts ; passage trop rapide d'un lieu à l'autre. Village sur pilotis : il doit être au sol. Pont effrité derrière le Grand Poêle ; télécabine.
 - Brume dessinée au gros pixel : trop lourde. Elle doit être légère, douce et transparente. Bâtiments trop chargés en relief et en ombres.
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
@@ -57,7 +57,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Avis de Raph sur l'héroïne nettoyée** : ancien dessin gardé à sa demande, sans le fourreau noir, vide comblé entre jambe arrière et fesses. Puis son accord pour peindre le Lagon, et pour fusionner dans `main`.
+- **Avis de Raph sur les finitions du 25 décembre** (tour, Conduit, pont) **et sur l'héroïne nettoyée** : ancien dessin gardé à sa demande, sans le fourreau noir, vide comblé entre jambe arrière et fesses. Puis son accord pour peindre le Lagon, et pour fusionner dans `main`.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
