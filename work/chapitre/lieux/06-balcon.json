@@ -1,5 +1,5 @@
 {
-"id": "balcon", "nom": "Le Balcon du Dormeur", "origine": [10500, -1864], "cadre": [-2400, 0, -760, 280],
+"id": "balcon", "nom": "Le Balcon du Dormeur", "origine": [13820, -1864], "cadre": [-2400, 0, -760, 280],
 "idee": "On sort à l'air libre devant un visage immense. On marche. On regarde.",
 "gestes": "marcher ; rien à réussir sur le chemin",
 "danger": "aucun, puis une machine devant l'Atelier", "recompense": "monter à hauteur de paupière", "prepare": "les Dormeurs ; une trappe à la nuque",

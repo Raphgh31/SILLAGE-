@@ -1,6 +1,6 @@
 # État de Sillage
 
-Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
+Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
 
 ## Où on en est
 
@@ -9,18 +9,28 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Vallée des Dormeurs (V18)** : première zone, une traversée d'environ 20 secondes, sans ennemi. Pause et réglages.
   Image de 320 × 180, décor peint au pixel, défilement stable.
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
-  avec retour, raccourcis et treize butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
+  avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
+- **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
+  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Finitions demandées ensuite : chaussée continue, Conduit, clef pendue, tour-relais et beffroi refaits, **pas encore jugées**. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
+- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont), refait avec `artefact.py`.
 - **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
 ## Validé par Raph
 
+- **Première version du Village peint : « c'est très bien »** (24 décembre 2026), mais à rendre un peu plus grand, plus complexe, plus chaleureux et posé au sol.
+  Deuxième version : « c'est beaucoup mieux », un tout petit peu trop chaleureuse ; il a demandé des planches, des tissus abîmés et de la cohérence.
+  Troisième version : « c'est très bien, l'ensemble y est » ; place aux petits détails : coupes nettes, mur du fond confondu avec un appui,
+  cabines mal calées, cheminées, télécabine, arches. La neige est « plutôt bien réalisée ».
+  Après la quatrième : deux planches de marchés en référence, une place dense, des bâtiments plus clairs et distincts, des contours moins noirs.
+  Cinquième : « c'est beaucoup mieux ». L'arche a « un très beau design ». Télécabine supprimée à sa demande.
+  Sixième : « c'est bien ». Pont effrité à supprimer, brume au fond, place trop saturée. Septième : « c'est très bien ». Huitième (géant, corps de l'héroïne, habitants) : « c'est bien pour tout sauf » la tête et la chevelure de l'héroïne, remises comme avant : « parfait ».
+  Ses sept références valent surtout pour le reste du monde (ruines, etc.).
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
-  La Vallée peinte est encore en 320 × 180. Rendu « brut, centré sur le pixel ».
 - **Héroïne à 31 px : « parfait »** (24 décembre 2026), hauteur des villageois. Seul le dessin a changé,
   pas le corps ni les mouvements. Les animations se lisent bien : **ne pas redessiner la course** sans défaut constaté.
 - Bâtiments de la V16, surtout la tour-relais et le dernier de la planche. Certains lui paraissaient un peu incohérents.
@@ -30,22 +40,22 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   Cape **« même forme, unie »**, « parfaite », choisie parmi six (`work/vallee/etudes320/capes.png`), 30 % plus rapide.
   Titre **« S1LLAGE »**, version E choisie sur image : 1 intermédiaire, mot réduit de 5 %, plus loin de la roche. Publié à sa demande.
   Vitesses jugées sur une vidéo exacte ; oiseaux 30 % plus vite ensuite (`VOL` dans `aube.js`), pas encore revus par lui.
-- Principes tirés de ses références : vide très clair et premier plan noir, repère minuscule, masses coupées par le cadre,
-  détails sur les contours seulement, composition penchée, sol absent.
-- Une seule référence, `main`, et des documents courts.
-- Lien de jeu fixe à l'adresse racine du site, pour essayer le jeu en général et non la seule Vallée.
+- Principes de ses références : vide très clair, premier plan noir, repère minuscule, masses coupées par le cadre, détails sur les contours.
+- Une seule référence, `main`, et des documents courts. Lien de jeu fixe à l'adresse racine du site, pour tout le jeu.
 - Dépôt laissé public : le passer en privé couperait le lien de jeu. À revoir si des vues apparaissent.
 
 ## Refusé par Raph
 
+- Dalle mince sans support à la fin de l'Arche ; gros bloc gris du Conduit et tour du village trop simples. Sols de secours sous les sauts ; passage trop rapide d'un lieu à l'autre. Village sur pilotis : il doit être au sol. Pont effrité derrière le Grand Poêle ; télécabine.
 - Brume dessinée au gros pixel : trop lourde. Elle doit être légère, douce et transparente. Bâtiments trop chargés en relief et en ombres.
 - Dessin trop net qui ne fait pas pixel ; roche en motifs coupés à chaque marche ; piliers d'un seul ton.
 - Décor ou lévitation qui tremble : défaut revenu souvent, protégé par `checkvallee320.py`.
 - **Ennemis au thème du feu** (les quatre actuels) : pas en accord avec l'univers. Ne pas les faire entrer dans la Vallée tels quels.
-- Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
+- Tête et chevelure de l'héroïne redessinées, surtout le front : garder l'ancien dessin. Bras simplifiés (manches, nus, gants unis). Mains géantes, Bretteur. Dans le fond du menu : Dormeur et ligne électrique.
 
 ## En attente
 
+- **Avis de Raph sur les finitions du 25 décembre** (tour, Conduit, pont) **et sur l'héroïne nettoyée** : ancien dessin gardé à sa demande, sans le fourreau noir, vide comblé entre jambe arrière et fesses. Puis son accord pour peindre le Lagon, et pour fusionner dans `main`.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -61,19 +71,20 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-0. **Prochain fil : continuer ce premier monde**, demandé par Raph le 24 décembre 2026. Partir de `main`, lire `docs/chapitre-1.md`,
-   puis lui demander par quel lieu commencer. Les blocs gris sont faits : rien n'est à reconstruire.
+0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : finir l'héroïne, puis peindre le Lagon,
+   un lieu à la fois, selon `docs/direction-decors.md`.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
-4. Éditeur de niveaux et décor.
+4. Éditeur de niveaux.
 
 Détail dans `docs/feuille-de-route.md`.
 
 ## Défauts connus
 
 - Chapitre 1 : parcouru par un joueur automatique seulement. Durée humaine, manette et téléphone non vérifiés. Machines sans combat, butins non ramassables.
+- Village peint : trois fois plus lourd à dessiner que les blocs gris sans carte graphique. Habitants encore sans rôle.
 - Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
-- Hors repos, les poses de l'héroïne sont réduites automatiquement depuis l'ancien sprite.
+- Hors repos, les poses de l'héroïne sont réduites puis nettoyées automatiquement depuis l'ancien sprite, pas redessinées une à une.
 - Taille des ennemis pas encore adaptée au nouveau format.
 - Performances mesurées sans carte graphique seulement, jamais sur le PC de Raph.

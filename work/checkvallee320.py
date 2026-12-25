@@ -91,7 +91,39 @@ with sync_playwright() as pw:
        for(let k=0;k<d.length;k+=4){if(d[k+3]&&d[k+3]<255)return null;if(d[k+3])s.add(d[k]<<16|d[k+1]<<8|d[k+2])}return s}
       const a=brutFigure(i,false),b=lire(a),ok=new Set(everydayPalette.values())
       return a.width===80&&a.height===56&&b&&[...b].every(c=>ok.has(c))})''')
-    print('zoom entier de 720p à 4K, héroïne au même grain')
+    # 3 quinquies. La réduction ne laisse ni miette détachée ni trou d'un pixel (hors chevelure, gardée telle quelle), et les mains de la course restent visibles.
+    restes = p.evaluate('''()=>{const l=[],h=[0xfdced1,0xd38e92,0xfafafa].map(k=>everydayPalette.get(k))
+      const cheveu=(d,j)=>[-1,1,-80,80,-81,-79,79,81].some(k=>h.includes(d[(j+k)*4]<<16|d[(j+k)*4+1]<<8|d[(j+k)*4+2]))
+      for(let i=0;i<CAT_FIRST+56;i++){
+       const d=brutFigure(i,false).getContext('2d').getImageData(0,0,80,56).data,o=j=>d[j*4+3]>0,vus=new Set()
+       for(let j=81;j<80*55-1;j++){
+        if(!o(j)){if([-1,1,-80,80].every(k=>o(j+k))&&!cheveu(d,j))l.push([i,'trou']);continue}
+        if(vus.has(j))continue
+        const t=[j];vus.add(j)
+        for(let k=0;k<t.length;k++)for(const q of [-1,1,-80,80,-81,-79,79,81]){const n=t[k]+q;if(o(n)&&!vus.has(n)){vus.add(n);t.push(n)}}
+        if(t.length<4)l.push([i,'miette'])
+       }
+      }
+      return l}''')
+    assert not restes, restes[:20]
+    assert p.evaluate('''()=>[[30,44],[31,44],[34,42]].every(([i,x])=>{
+      const d=brutFigure(i,false).getContext('2d').getImageData(x,29,8,7).data,peau=[everydayPalette.get(0xfbe4db),everydayPalette.get(0xd5afa1)]
+      let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]&&peau.includes(d[k]<<16|d[k+1]<<8|d[k+2]))n++
+      return n>=1})'''), 'une main a disparu'
+    # 3 sexies. Le fourreau noir est retiré, et aucun jour ne sépare la jambe arrière des fesses en course (demandes de Raph, 25 décembre 2026).
+    defauts = p.evaluate('''()=>{const l=[],noir=everydayPalette.get(0x03010a),corps=[0xfbe4db,0xd5afa1,0xaed0ee].map(k=>everydayPalette.get(k))
+      for(const i of [...Array(12).keys()].flatMap(k=>[26+k,AIR_FIRST+k])){
+       const d=brutFigure(i,false).getContext('2d').getImageData(0,0,80,56).data,c=j=>d[j*4+3]?d[j*4]<<16|d[j*4+1]<<8|d[j*4+2]:-1
+       for(let j=81;j<80*55-1;j++){
+        if(c(j)===noir)l.push([i,'fourreau'])
+        // Entre la culotte et une cuisse, sous la cape : ni un point ni deux de vide.
+        const y=j/80|0
+        if(y>30&&y<34&&c(j)<0&&corps.includes(c(j-1))&&(corps.includes(c(j+1))||c(j+1)<0&&corps.includes(c(j+2))))l.push([i,'jour',j%80,y])
+       }
+      }
+      return l}''')
+    assert not defauts, defauts[:20]
+    print('zoom entier de 720p à 4K, héroïne au même grain, mains visibles, sans fourreau ni jour sous les fesses')
     # 4. Traversée dans les deux sens : corps entier dans le cadre, caméra sans à-coup.
     p.evaluate("""()=>{
       window.cadre={haut:1e9,bas:-1e9,pas:0}

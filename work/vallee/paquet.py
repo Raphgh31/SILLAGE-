@@ -29,6 +29,14 @@ def paquet():
         data['images']['e:' + nom] = 'data:image/png;base64,' + base64.b64encode((e / f'{nom}.png').read_bytes()).decode()
     # Premier chapitre en blocs gris : un fichier par lieu, dans l'ordre du chemin.
     data['chapitre'] = {'lieux': [json.loads(f.read_text(encoding='utf-8')) for f in sorted((ICI.parent / 'chapitre' / 'lieux').glob('*.json'))]}
+    # Le Village peint (?peint), en attendant l'accord de Raph.
+    v = ICI.parent / 'chapitre' / 'peint'
+    data['peint'] = json.loads((v / 'peint.json').read_text())
+    for nom in [*data['peint']['plans'], *data['peint']['brumes']]:
+        data['images']['p:' + nom] = 'data:image/webp;base64,' + base64.b64encode((v / f'{nom}.webp').read_bytes()).decode()
+    data['peint']['arche'] = json.loads((v / 'arche.json').read_text())
+    for nom in [*data['peint']['arche']['plans'], *data['peint']['arche']['brumes']]:
+        data['images']['p:' + nom] = 'data:image/webp;base64,' + base64.b64encode((v / f'{nom}.webp').read_bytes()).decode()
     # Menu : les plans de l'aube, animés par aube.js, et la police Fil.
     a = ICI / 'aube'
     data['aube'] = json.loads((a / 'aube.json').read_text())

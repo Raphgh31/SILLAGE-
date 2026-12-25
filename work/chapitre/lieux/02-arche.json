@@ -1,34 +1,34 @@
 {
-"id": "arche", "nom": "L'Arche", "origine": [3200, -112], "cadre": [0, 2640, -560, 200],
-"idee": "Les premières ruines. Chaque geste s'essaie au-dessus d'un sol sûr, sous une arche trop grande.",
-"gestes": "sauter un fossé, s'accrocher à un rebord, glisser sous une pierre (ou passer dessus)",
-"danger": "une machine de rang I, aucun vide", "recompense": "une chambre sous la rive", "prepare": "la grille du Conduit, fermée, au-dessus de la tête",
+"id": "arche", "nom": "L'Arche", "origine": [6520, -112], "cadre": [-2360, 2640, -560, 200],
+"idee": "Un long pont dans la brume, puis les premières ruines, sous une arche trop grande.",
+"gestes": "sauter une brèche, s'accrocher à un rebord, glisser sous une pierre (ou passer dessus)",
+"danger": "une machine de rang I, un premier vide, court et bien visible", "recompense": "une chambre sous la rive", "prepare": "la grille du Conduit, fermée, au-dessus de la tête",
 "sols": [
- {"nom": "Chemin d'entrée", "x": [0, 560], "y": [0, 480], "pour": "élan et vue sur l'Arche"},
+ {"nom": "Pont des anciens", "x": [-2360, 560], "y": [0, 480], "pour": "neuf secondes de course : le village se perd dans la brume, puis les ruines en sortent"},
  {"nom": "Première marche", "x": [560, 760], "y": [-56, 480], "pour": "le franchissement automatique, hors du village"},
- {"nom": "Fond du fossé", "x": [760, 1160], "y": [72, 480], "pour": "rattrape le premier saut manqué et ouvre la chambre"},
- {"nom": "Rive creuse", "x": [904, 1000], "y": [-56, 24], "pour": "plafond du passage bas : il faut glisser"},
- {"nom": "Voûte de la chambre", "x": [1000, 1160], "y": [-56, -24], "pour": "plafond de la chambre, où l'on se relève"},
+ {"nom": "Sol de la chambre", "x": [904, 1160], "y": [88, 480], "pour": "sous la rive : on y entre en se laissant tomber de la première marche"},
+ {"nom": "Voûte de la chambre", "x": [920, 1160], "y": [-56, -24], "pour": "l'autre bord du vide, et le plafond de la chambre"},
  {"nom": "Rive de l'Arche", "x": [1160, 1640], "y": [-56, 480], "pour": "terrain dégagé pour la première machine"},
  {"nom": "Terrasse", "x": [1640, 2000], "y": [-216, 480], "pour": "premier rebord obligatoire, 160 de haut, sans vide dessous"},
  {"nom": "Linteau couché", "x": [1780, 1860], "y": [-360, -264], "pour": "première glissade ; on peut aussi passer dessus"},
  {"nom": "Sol de l'Arche", "x": [2000, 2640], "y": [-112, 480], "pour": "passe sous le Conduit fermé, puis vers l'eau"}
 ],
 "decors": [
- {"forme": "salle", "nom": "Chambre creusée", "x": [904, 1160], "y": [-24, 72], "pour": "fond de la chambre : on est dessous, pas dehors"},
+ {"forme": "salle", "nom": "Chambre creusée", "x": [904, 1160], "y": [-24, 88], "pour": "fond de la chambre : on est dessous, pas dehors"},
  {"forme": "borne", "nom": "Borne de la ligne", "x": [300, 332], "y": [-72, 0], "pour": "premier signe de la ligne muette"},
  {"forme": "arche", "nom": "Grande Arche", "x": [1100, 1980], "y": [-640, -56], "pour": "la silhouette du lieu ; elle porte le linteau", "tient": true},
  {"forme": "chaine", "nom": "Attache du linteau", "x": [1812, 1828], "y": [-600, -360], "pour": "le linteau pend de l'Arche"},
  {"forme": "arbre", "nom": "Arbre penché", "x": [420, 540], "y": [-192, 0], "pour": "marque la lisière"}
 ],
 "elements": [
- {"type": "butin", "nom": "Bobine de cuivre", "x": 1100, "y": 72, "pour": "récompense la première glissade facultative"},
+ {"type": "butin", "nom": "Bobine de cuivre", "x": 1100, "y": 88, "pour": "récompense celui qui regarde sous la rive"},
  {"type": "repere", "nom": "Relais de l'Arche", "x": 2080, "y": -112, "pour": "reprise avant le Lagon, au pied du Conduit"}
 ],
 "ennemis": [{"nom": "Machine de la rive", "rang": 1, "x": [1220, 1580], "y": -56, "pour": "un seul danger, sur 736 de large ; on peut le fuir par le fossé ou la terrasse"}],
 "combats": [{"nom": "La rive", "rang": 1, "x": [904, 1640], "y": [-360, -56]}],
 "cadrages": [],
-"aller": [[500, 0], [700, -56], [1040, -56], [1560, -56], [1700, -216], [1920, -216], [2080, -112], [2640, -112]],
-"retour": [[2080, -112], [1920, -216], [1700, -216], [1560, -56], [1040, -56], [700, -56], [500, 0], [0, 0]],
-"detours": [{"nom": "La chambre sous la rive", "butin": "Bobine de cuivre", "risque": "nul", "depuis": [700, -56], "pas": [[832, 72], [1100, 72], [832, 72], [730, -56], [1040, -56]]}]
+"vides": [{"nom": "Brèche du pont", "genre": "gouffre", "x": [760, 904], "y": [260, 900]}],
+"aller": [[-2300, 0], [-1100, 0], [100, 0], [500, 0], [700, -56], [1040, -56], [1560, -56], [1700, -216], [1920, -216], [2080, -112], [2640, -112]],
+"retour": [[2080, -112], [1920, -216], [1700, -216], [1560, -56], [1040, -56], [700, -56], [500, 0], [-1100, 0], [-2360, 0]],
+"detours": [{"nom": "La chambre sous la rive", "butin": "Bobine de cuivre", "risque": "la brèche", "depuis": [700, -56], "pas": [[950, 88, "tombe"], [1100, 88], [920, 88], [730, -56], [1040, -56]]}]
 }

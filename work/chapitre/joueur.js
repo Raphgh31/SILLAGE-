@@ -77,5 +77,5 @@ window.joueur=(()=>{
   }
   lacher();return {t:horloge-t0,px,py,sauts}
  }
- return {suivre,route,retour,monde,lieu,vers,pas,lacher,set image(f){image=f},get t(){return horloge}}
+ return {suivre,route,retour,monde,lieu,vers,pas,tenir,lacher,set image(f){image=f},get t(){return horloge}}
 })()

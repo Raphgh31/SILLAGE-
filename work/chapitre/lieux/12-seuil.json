@@ -1,5 +1,5 @@
 {
-"id": "seuil", "nom": "Le seuil de la Ville", "origine": [4000, -3672], "cadre": [0, 2240, -760, 160],
+"id": "seuil", "nom": "Le seuil de la Ville", "origine": [4960, -3672], "cadre": [0, 2240, -760, 160],
 "idee": "La Ville monte par gradins derrière une grille. On voit la suite, on n'y entre pas.",
 "gestes": "monter les gradins, regarder", "danger": "le froid, plus tard", "recompense": "un dernier recoin avant la grille", "prepare": "la Ville en gradins, ses toits et ses étages",
 "sols": [

@@ -8,6 +8,12 @@ Carte : [chapitre-1-carte.png](chapitre-1-carte.png), dessinée à partir des do
 Touches propres au mode : ↓ ou S pour agir (levier, station) et, maintenue, pour regarder en bas ; N pour les noms ;
 V pour les repères de conception ; R pour reprendre au dernier relais. Les autres touches sont celles de la Vallée.
 
+**Village agrandi le 24 décembre 2026**, à la demande de Raph (« un peu plus grand et complexe ») : 1 400 unités de plus vers l'ouest,
+puis 960 au milieu pour la grande place du marché, entre l'arbre et la pesée. Les autres lieux sont les mêmes, décalés d'autant. Le réveil se fait maintenant dans la hutte, tout à l'ouest.
+
+**Pont allongé le 25 décembre 2026**, à la demande de Raph : 2 360 unités de plus entre le Village et l'Arche, 8 à 10 secondes de course. Tout ce qui suit est décalé d'autant ;
+en haut, une « voie haute » en trois tronçons relie le Col à la tour. Le fond du fossé de l'Arche est retiré : c'est un vide, la chambre se rejoint en s'y laissant tomber.
+
 ## Le format de l'image
 
 **384 × 216, choisi par Raph** le 23 décembre 2026 : l'héroïne lui paraissait grosse en 320 × 180. On voit plus de monde. Elle mesure 31 pixels depuis le 24 décembre.
@@ -33,8 +39,8 @@ Village ────────────────────────
 
 | Lieu (`&lieu=`) | L'idée | Gestes | Danger | Récompense | Ce qu'il prépare |
 |---|---|---|---|---|---|
-| Village (`village`) | trois terrasses vers la sortie | courir, premiers sauts sur les toits | aucun | le banc du toit, d'où l'on voit la Couronne | la tour qu'on gravira |
-| Arche (`arche`) | essayer chaque geste au-dessus d'un sol sûr | fossé, rebord, glissade facultative | une machine de rang I | une chambre sous la rive | la grille du Conduit, au-dessus de la tête |
+| Village (`village`) | une place creusée autour du Grand Poêle, puis trois terrasses vers la sortie | courir, descendre, premiers sauts sur les toits | aucun | le banc du toit, d'où l'on voit la Couronne ; les bains ; le toit de l'auberge | la tour qu'on gravira |
+| Arche (`arche`) | un long pont dans la brume, puis les premières ruines | brèche, rebord, glissade facultative | une machine de rang I, un vide court | une chambre sous la rive | la grille du Conduit, au-dessus de la tête |
 | Lagon (`lagon`) | choisir le rythme de ses sauts | sauter au-dessus de l'eau | l'eau | la nacelle, vue en passant | les piles du viaduc, une vanne noyée |
 | Pont couché (`pont`) | un tablier tombé, dessus ou dessous | sauter en montant, glisser | le gouffre, une machine | la passerelle de service | le Puits à l'horizon |
 | Puits (`puits`) | un ascenseur aux cabines coincées | rebondir entre deux murs | retomber d'un palier | la niche de la cabine haute | la porte des Galeries |
@@ -47,7 +53,7 @@ Village ────────────────────────
 | Seuil (`seuil`) | voir la suite sans y entrer | monter les gradins | le froid, plus tard | un dernier recoin | la Ville en gradins |
 
 Chaque geste est d'abord appris sans risque, puis repris au-dessus du vide, puis mêlé aux autres dans la Tour.
-Treize butins, un ou deux par lieu, tous hors du chemin principal.
+Quinze butins, un à trois par lieu, tous hors du chemin principal.
 
 ## Liens et raccourcis
 
@@ -62,7 +68,7 @@ Treize butins, un ou deux par lieu, tous hors du chemin principal.
 - **Butin, marchands, retour au village** : les emplacements sont là, avec leurs trajets. Ramasser, vendre et payer ne marchent pas encore.
 - **Parts (40 % exploration, 30 % voltige, 30 % combat)** : l'exploration et la voltige se jugent déjà. Les machines sont des silhouettes sans combat ;
   leurs arènes ont la place et les corniches prévues.
-- **Durée (1 h 15 visée pour la Vallée)** : le joueur automatique court d'un bout à l'autre en 1 min 50, sans détour ni hésitation, et revient en 1 min 25.
+- **Durée (1 h 15 visée pour la Vallée)** : le joueur automatique court d'un bout à l'autre en 2 min 15, sans détour ni hésitation, et revient en 1 min 50.
   Estimation, non mesurée : 10 à 20 minutes pour une première découverte des blocs gris. Le reste devra venir des combats, des allers-retours et de la fouille.
   Si cela ne suffit pas, il faudra agrandir ou ajouter des lieux.
 - **Mort** : une chute ramène au dernier appui sûr. Le médecin et le prix de la mort restent à définir par Raph.

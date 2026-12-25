@@ -3755,7 +3755,7 @@ const V_ANCRE=.56,V_PORTEE=2
 const V_PAS=8
 // vZoom : facteur imposé, quand l'image est taillée pour l'écran (premier chapitre).
 let vZoom=0
-let vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
+let vAllege=false,vue='E',vEntier=!VQ.has('plein'),vGel=false,vPas=0,vRalenti=1,vCapture=VQ.has('capture')
 let vSortie=0,vEclabousse=null,vTemps=0,vFacteur=1,vImages={},vTous=[],vSols=[],vVides=[]
 let vSur=null
 const V_PAD=[]
@@ -3834,6 +3834,8 @@ function valleeResize(){
  if(vue==='E'){
   brutK=Math.max(1,Math.ceil(k-1e-6))
   if(brutK>6)brutK=brutK%2?brutK:brutK/2
+  if(vAllege)brutK=brutK%2?Math.ceil(brutK/2):brutK/2 // machine lente : même image, quatre fois moins de points
+  W.style.imageRendering=vAllege&&k%brutK?'auto':''
   W.width=vw*brutK;W.height=vh*brutK;g.imageSmoothingEnabled=false
  }
  // Appliquer la mise à l'échelle en une fois. À 125 % ou 150 %, arrondir
@@ -4464,7 +4466,7 @@ function brutPlan(nom){
 }
 // ---- Héroïne à demi-grain ----
 // La pose de repos est dessinée à la main (heroine_petite.py). Les autres sont
-// réduites par vote en attendant d'être reprises une à une.
+// réduites par vote, puis nettoyées : mains garanties, miettes retirées.
 // Trois tailles existent (35, 31 et 28 px) : seul le dessin change, jamais le corps ni les mouvements.
 const brutPoses=[new Map(),new Map()]
 let brutTeintes=null
@@ -4494,8 +4496,41 @@ function brutAncre(i){
  return [66,94]
 }
 const brutPart=(c,r,i)=>Math.max(0,Math.min(i+1,c+r)-Math.max(i,c-r))
-function brutVote(cell,taille=35,[ax,ay]=[66,94]){
+// Le fourreau : une barre noire au dos, deux pixels une fois réduite, qui paraissait et disparaissait en pleine course.
+// Raph l'a fait retirer partout. On l'efface de la pose d'origine, et ce qui l'entoure (cape, cheveux ou vide) prend sa place.
+function brutSansFourreau(s,i){
+ const [noir,...reste]=[0x03010a,0x6e5385,0xb396ce,0xd38e92,0xfdced1,0xaed0ee].map(k=>everydayPalette.get(k))
+ const lire=j=>s[j*4+3]<128?-1:s[j*4]<<16|s[j*4+1]<<8|s[j*4+2]
+ const vus=new Set(),permis=new Set([-1,...reste])
+ for(let j=0;j<160*112;j++){
+  if(vus.has(j)||lire(j)!==noir)continue
+  let t=[j],x=0,y=0
+  vus.add(j)
+  for(let k=0;k<t.length;k++){
+   x+=t[k]%160;y+=t[k]/160|0
+   for(const d of [-1,1,-160,160])if(!vus.has(t[k]+d)&&lire(t[k]+d)===noir){vus.add(t[k]+d);t.push(t[k]+d)}
+  }
+  x/=t.length;y/=t.length
+  // La dague et la main du fond sont noires aussi, mais devant elle. Pendant les coups, le fourreau est à la taille.
+  if(!(i>=319?i<331||x<66:i>=12&&i<=18||i===138?y>=52&&x>60:x<66))continue
+  const libre=new Set(t)
+  while(t.length){
+   const mis=[]
+   for(const q of t){
+    const n=new Map()
+    for(const d of [-1,1,-160,160,-161,-159,159,161]){const c=lire(q+d);if(!libre.has(q+d)&&permis.has(c))n.set(c,(n.get(c)||0)+1)}
+    if(n.size)mis.push([q,[...n].sort((a,b)=>b[1]-a[1])[0][0]])
+   }
+   if(!mis.length)for(const q of t)mis.push([q,-1])
+   for(const [q,c] of mis){libre.delete(q);s.set(c<0?[0,0,0,0]:[c>>16,c>>8&255,c&255,255],q*4)}
+   t=t.filter(q=>libre.has(q))
+  }
+ }
+}
+const BRUT_FOURREAU=i=>i<130||i===138||i>138&&i<143||i>=319&&i<331||i>=AIR_FIRST&&i<CAT_FIRST
+function brutVote(cell,taille=35,[ax,ay]=[66,94],pose=-1){
  const s=cell.getContext('2d').getImageData(0,0,160,112).data,out=new Uint32Array(80*56)
+ if(pose>=0&&BRUT_FOURREAU(pose))brutSansFourreau(s,pose)
  const lire=(x,y)=>{
   if(x<0||y<0||x>159||y>111)return 0
   const i=(y*160+x)*4
@@ -4519,20 +4554,116 @@ function brutVote(cell,taille=35,[ax,ay]=[66,94]){
   let n=0
   for(const [c,k] of voix)if(k>n){n=k;out[y*80+x]=c}
  }
- // Un pixel seul de sa couleur, entouré d'une autre, n'est que du bruit.
- const net=out.slice()
- for(let y=1;y<55;y++)for(let x=1;x<79;x++){
-  const i=y*80+x,c=out[i],v=[out[i-1],out[i+1],out[i-80],out[i+80]]
-  if(v.includes(c)||[out[i-81],out[i-79],out[i+79],out[i+81]].includes(c))continue
-  const [a]=v.filter(q=>v.filter(z=>z===q).length>1)
-  if(a!==undefined)net[i]=a
+ return brutNettoyer(out,fins,brutMains(s,out,r,ax,ay))
+}
+const BRUT_AUTOUR=[-1,1,-80,80,-81,-79,79,81]
+// Les mains sont trop petites pour gagner un vote : elles disparaissaient une image sur deux.
+// On les retrouve dans l'original (un îlot de peau qui touche un gant) et on leur garantit leur place.
+function brutMains(s,out,r,ax,ay){
+ const peau=everydayPalette.get(0xfbe4db),ombre=everydayPalette.get(0xd5afa1)
+ const gants=new Set([0x03010a,0x242427,0x46474b].map(k=>everydayPalette.get(k)))
+ const lire=j=>s[j*4+3]<128?-1:s[j*4]<<16|s[j*4+1]<<8|s[j*4+2]
+ const vus=new Uint8Array(160*112),mains=new Set()
+ for(let j=0;j<vus.length;j++){
+  if(vus[j]||(lire(j)!==peau&&lire(j)!==ombre))continue
+  const ilot=[j];let gant=0,autre=0,vide=0,clair=0
+  vus[j]=1
+  for(let k=0;k<ilot.length;k++){
+   const q=ilot[k],x=q%160,y=q/160|0
+   if(lire(q)===peau)clair++
+   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    if(x+u<0||x+u>159||y+v<0||y+v>111)continue
+    const n=q+u+v*160,c=lire(n)
+    if(c===peau||c===ombre){if(!vus[n]){vus[n]=1;ilot.push(n)}}
+    else if(c<0)vide++
+    else if(gants.has(c))gant++
+    else autre++
+   }
+  }
+  // Une main : petite, tenue par un gant, au bout de quelque chose.
+  if(ilot.length<8||ilot.length>42||gant<3||vide<3||autre>gant)continue
+  const poids=new Map()
+  for(const q of ilot){
+   const x=Math.floor((q%160+.5-ax)/r+ax/2),y=Math.floor(((q/160|0)+.5-ay)/r+ay/2)
+   if(x<0||y<0||x>79||y>55)continue
+   poids.set(y*80+x,(poids.get(y*80+x)||0)+1)
+  }
+  const n=clamp(Math.round(ilot.length/(r*r)),2,5),c=(clair*2>=ilot.length?peau:ombre)+16777216
+  for(const [q] of [...poids].sort((a,b)=>b[1]-a[1]).slice(0,n)){out[q]=c;mains.add(q)}
  }
- return net
+ return mains
+}
+// Ce que la réduction laisse derrière elle : miettes détachées, trous d'épingle, pixels seuls de leur couleur.
+// La tête et la chevelure gardent leur dessin (choix de Raph) : on n'y retire que les pixels vraiment isolés.
+function brutNettoyer(brut,fins,mains){
+ const cheveux=new Set(palettes.flatMap(p=>[0xfdced1,0xd38e92,0xfafafa].map(k=>p.get(k)+16777216)))
+ const tete=j=>cheveux.has(out[j])||BRUT_AUTOUR.some(d=>cheveux.has(out[j+d]))
+ const out=brut.slice()
+ for(let y=1;y<55;y++)for(let x=1;x<79;x++){
+  const j=y*80+x,c=brut[j]
+  if(!tete(j)||mains.has(j)||BRUT_AUTOUR.some(d=>brut[j+d]===c))continue
+  const v=BRUT_AUTOUR.slice(0,4).map(d=>brut[j+d]),a=v.find((q,k)=>v.indexOf(q)!==k)
+  if(a!==undefined)out[j]=a
+ }
+ const taches=meme=>{
+  const vus=new Uint8Array(out.length),l=[]
+  for(let j=0;j<out.length;j++){
+   if(vus[j]||!out[j])continue
+   const t=[j];vus[j]=1
+   for(let k=0;k<t.length;k++)for(const d of BRUT_AUTOUR){
+    const n=t[k]+d
+    if(vus[n]||!out[n]||(meme&&out[n]!==out[j]))continue
+    vus[n]=1;t.push(n)
+   }
+   l.push(t)
+  }
+  return l
+ }
+ // La couleur la plus présente autour, si elle domine.
+ const voisine=(j,sauf)=>{
+  const n=new Map()
+  for(const [k,d] of BRUT_AUTOUR.entries()){const c=out[j+d];if(c&&c!==sauf)n.set(c,(n.get(c)||0)+(k<4?2:1))}
+  return [...n].sort((a,b)=>b[1]-a[1])[0]
+ }
+ for(const t of taches(false))if(t.length<4)for(const j of t)out[j]=0
+ for(let j=81;j<out.length-81;j++)if(!out[j]&&!tete(j)&&BRUT_AUTOUR.slice(0,4).every(d=>out[j+d]))out[j]=voisine(j,0)[0]
+ for(const t of taches(true)){
+  const max=fins.has(out[t[0]])?1:2
+  if(t.length>max)continue
+  // Une pointe qui dépasse (dague, mèche, bout de cape) se garde ; un éclat noyé dans la masse part.
+  for(const j of t){
+   if(mains.has(j)||tete(j)||BRUT_AUTOUR.slice(0,4).filter(d=>out[j+d]).length<3)continue
+   const v=voisine(j,out[j])
+   if(v&&v[1]>=5)out[j]=v[0]
+  }
+ }
+ return out
+}
+// Dernières retouches, à la main : la jambe arrière rejoint les fesses, sans jour entre les deux (demande de Raph).
+// Par pose de course, des pixels [ligne, colonne, couleurs]. I : cuisse du fond ; F : cuisse proche ; J : culotte.
+const BRUT_CUISSES=[
+ [],[[33,30,'II']],[[33,31,'I'],[34,30,'II'],[35,29,'III']],[[33,33,'J'],[34,33,'JJ'],[35,33,'F']],
+ [[32,34,'J'],[33,33,'JJ']],[[31,34,'J'],[32,33,'JJ'],[33,33,'J']],[[31,33,'J'],[32,33,'J'],[33,33,'JJ']],[],
+ [[34,30,'F'],[35,29,'FF'],[36,30,'F']],[[33,31,'I']],[[32,31,'J'],[33,30,'II'],[34,31,'IJ']],[[32,31,'J'],[33,31,'IJ'],[34,32,'IJ']]
+]
+function brutRetoucher(out,i,p){
+ const ton=k=>p.get(k)+16777216,c={I:ton(0xd5afa1),F:ton(0xfbe4db),J:ton(0xaed0ee)}
+ const course=i>=26&&i<50,dash=i>=AIR_FIRST&&i<AIR_FIRST+24
+ for(const [y,x,l] of course?BRUT_CUISSES[(i-26)%12]:i===95?BRUT_CUISSES[3]:dash?[[34,32,'J']]:[])
+  for(let k=0;k<l.length;k++)if(!out[y*80+x+k])out[y*80+x+k]=c[l[k]]
+ // Un seul point de jour au milieu de la culotte.
+ for(let j=81;j<out.length-81;j++)if(!out[j]&&out[j-1]===c.J&&out[j+1]===c.J)out[j]=c.J
+ // Un trou d'un seul point, fermé par une retouche : il prend la couleur du dessus (la chevelure, elle, garde les siens).
+ const cheveux=new Set([0xfdced1,0xd38e92,0xfafafa].map(ton))
+ for(let j=81;j<out.length-81;j++)if(!out[j]&&[-1,1,-80,80].every(d=>out[j+d])&&!BRUT_AUTOUR.some(d=>cheveux.has(out[j+d])))out[j]=out[j-80]
+ // Un carré noir près de l'épaule, vu une image sur quatre.
+ if(course||dash)for(let y=27;y<31;y++)for(let x=33;x<37;x++)if(out[y*80+x]===ton(0x242427))out[y*80+x]=ton(0xb396ce)
+ return out
 }
 function brutFigure(i,hot){
  const cle=dashStyle+i,cache=brutPoses[+hot]
  if(cache.has(cle))return cache.get(cle)
- const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot),brutTaille,brutAncre(i)):new Uint32Array(80*56)
+ const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutRetoucher(brutVote(tintedCell(i,hot),brutTaille,brutAncre(i),i),i,palettes[+hot]):new Uint32Array(80*56)
  if(repos>=0){
   // Point d'ancrage unique : pied à la ligne 47, colonne fixe. La lévitation est
   // ajoutée au moment du dessin, elle n'est jamais cuite dans l'image.
@@ -4926,6 +5057,7 @@ const CHAPITRE=VALLEE&&VQ.has('chapitre')
 // CH_ACCROC : vivacité du cadre. CH_PIEDS : hauteur des pieds à l'écran, en unités. CH_MOU : écart de sol toléré sans bouger.
 // CH_ELAN : accélération maximale. Entre deux murs : CH_HAUT, avance prise vers le haut ; CH_REBOND, retard permis ; CH_VIF, vivacité ajoutée.
 const CH_PIEDS=214,CH_MOU=20,CH_ACCROC=8,CH_ELAN=3000,CH_REBOND=20,CH_HAUT=60,CH_VIF=4
+const CH_OUEST=-1480,CH_EST=14780 // bords du monde
 const ch={lieux:[],sols:[],portes:[],decors:[],elements:[],ennemis:[],vides:[],cadrages:[],combats:[],
  ouvertes:new Set(),vus:new Set(),station:false,reprise:null,voyage:null,noms:false,plan:false,t:0,
  ref:0,haut:0,vit:0,montre:0,bas:false}
@@ -4965,7 +5097,8 @@ const chLieu=(x=px,y=py)=>ch.lieux.find(l=>x>=l.l&&x<l.r&&y>l.t-60&&y<=l.b)||ch.
 // Choix de Raph : le jeu vise 384 × 216, le menu 320 × 180. Chaque pixel du jeu vaut un nombre entier de
 // points de l'écran ; l'image s'étend ensuite un peu plus ou un peu moins pour le remplir, sans jamais
 // montrer moins que `min`.
-const CH_FORMAT={l:384,h:216,min:[320,190],max:[480,270]}
+// « ample » (l'artefact) : fenêtre presque carrée ou très large, on montre plus de monde plutôt que des bandes vides.
+const CH_FORMAT={l:384,h:216,min:[320,190],max:VQ.has('ample')?[520,480]:[480,270]}
 const CH_MENU={l:320,h:180,min:[320,180],max:[480,270]}
 function chTailler(dw,dh,format=CH_FORMAT){
  let zoom=0
@@ -5004,7 +5137,7 @@ function chRegard(){
  return creux>250?0:clamp(creux-125,0,120)
 }
 function chCamera(dt){
- cam=clamp(px,brutL,11460-brutL);look=0
+ cam=clamp(px,CH_OUEST+brutL,CH_EST-brutL);look=0
  const pose_=ground&&mode!=='vault'
  if(pose_)ch.rebond=false
  else if(wall)ch.rebond=true
@@ -5475,6 +5608,374 @@ function chRender(){
  if(ch.voyage){g.globalAlpha=clamp(Math.ceil((1-Math.abs(ch.voyage.t-.45)/.45)*6)/6,0,1);brutRect(0,0,brutL,brutH,'#eef0f2');g.globalAlpha=1}
  g.setTransform(1,0,0,1,0,0)
  renderHints()
+}
+// ---- L'Arche peinte · suite du Village (?vallee&jeu&chapitre&peint) ------------------
+// Les plans viennent de chapitre/peindre_arche.py. « o » apporte les outils de chapitre_peint.js : même gros pixel,
+// même vent, même brume. Ici tout est froid et vaste ; l'ambre est rare et signale ce que les anciens ont laissé allumé.
+function scenePeinteArche(o){
+ const {A,plan,brume,lueur,repere,ecran,doux,rafale,souffle,rond,rayons,vol,neige}=o,B=A.arche,{sin,cos,floor,round,max,min,abs,PI}=Math
+ const AXE=3965,temps=()=>window.peint.t,milieu=()=>cam/2
+ // Dans l'axe, les arches s'emboîtent : le jour s'ouvre un peu, puis se referme.
+ const axe=()=>Math.exp(-(((milieu()-AXE)/85)**2))
+ let ciel=null
+ function fond(){
+  if(!ciel||ciel.width!==brutL||ciel.height!==brutH)ciel=chToile(brutL,brutH)
+  const m=ciel.getContext('2d'),d=m.createLinearGradient(0,0,0,brutH),[ox,oy]=brutOrigine({fx:.06,fy:.02}),x=ox+round(.06*AXE),y=oy-119-2+66,k=axe()
+  d.addColorStop(0,'#93a9b2');d.addColorStop(.34,'#b9c8ca');d.addColorStop(.68,'#dbe2de');d.addColorStop(1,'#dfe6e3')
+  m.globalAlpha=1;m.fillStyle=d;m.fillRect(0,0,brutL,brutH)
+  for(const [r,c,a] of [[210,'#e9ebe0',.62+.14*k],[96,'#f6f3e4',.6+.25*k]]){m.globalAlpha=a;m.drawImage(rond(c),x-r,y-r,2*r,2*r)}
+  m.globalAlpha=1;ecran();g.imageSmoothingEnabled=true;g.drawImage(ciel,0,0,brutL,brutH);g.imageSmoothingEnabled=false
+ }
+ function lointains(){
+  const k=axe()
+  if(milieu()<NAIT)return // tout est blanc : rien à peindre derrière
+  fond();plan('a_couronne');brume(3,.08,.03,-96,120,1.2,.7);plan('a_loin');brume(4,.12,.05,-92,130,-1.6,.55)
+  plan('a_trois');rayons(.12+.12*k,'#fbf6e2');vol(.17,.07,-120,9,83,30,-1,true,'#8197a0');brume(3,.18,.08,-66,130,2,.72)
+  plan('a_cite');brume(4,.24,.1,-60,130,2.6,.6);neige(0);voile(naitre(130,480))
+  plan('a_deux');brume(3,.36,.18,-44,130,-3,.62);vol(.42,.22,-112,5,59,12,1,false,'#5d747f');voile(naitre(60,410))
+  plan('a_une');lueurs('a_une');brume(4,.58,.36,-26,130,4,.6)
+  plan('a_proche');brume(3,.84,.7,2,130,-5,.5);voile(naitre(0,360))
+ }
+ function lueurs(nom){
+  const [,,fx,fy]=B.plans[nom],t=temps();repere(fx,fy)
+  B.feux.forEach(([n,x,y,r,k],i)=>{
+   if(n!==nom||x+brutX<-r*2||x+brutX>brutL+r*2)return
+   const v=.8+.2*sin(t*.9+i*1.9)+.05*sin(t*5.3+i);lueur(x,y,r*1.5,'#e8963f',k*.16*v,'screen');lueur(x,y,r*.6,'#ffcf8a',k*.34*v,'screen')
+  })
+ }
+ function herbes(){
+  const t=temps(),c=['#1c2a2b','#46585a']
+  for(const [x,y,h,q] of B.herbes){
+   if(x+brutX<-12||x+brutX>brutL+12)continue
+   const v=rafale(t+x*.012)
+   for(let j=0;j<h;j++){const a=j/h;brutRect(x-round(a*a*(1.5+4.5*v)*h/7+a*.8*sin(t*3.1+x)),y-1-j,1,1,j>h-2&&q?'#c3d0cf':c[q])}
+  }
+ }
+ // Le vent arrache la neige du bord de la chaussée : de longs filets bas, qui s'effacent.
+ function poudrerie(){
+  const t=temps(),v=rafale(t)
+  for(let i=0;i<40;i++){
+   const n=(t*.21+i/40)%1,q=floor(t*.21+i/40)*40+i,x0=((q*197.3)%2560)+2140,x=round(x0-n*(50+60*v)),s=B.niveaux.find(p=>x0<p[1]);if(!s||x<s[0]||x+brutX<-30||x+brutX>brutL+30)continue
+   g.globalAlpha=.6*v*min(1,n*6)*(1-n);const l=8+q%15;for(let u=0;u<l;u+=1)if((u*7+q)%4)brutRect(x+u,s[2]-1-round(5*n+1.4*sin(u*.3+q+t*2)),1,1,'#eef3f0')
+  }
+  g.globalAlpha=1
+ }
+ // Des grains se détachent de l'Arche, longtemps après : elle tombe encore.
+ function poussiere(){
+  const t=temps()
+  for(const [x,y,d,p] of [[3916,-262,11,0],[4085,-300,17,6],[4172,-240,14,3]]){
+   const a=(t+p)%d;if(a>2.6)continue
+   for(let i=0;i<9;i++){const b=a-i*.09;if(b<0||b>1.6)continue;g.globalAlpha=.7*(1-b/1.6);brutRect(x+(i*5)%7-3-2*b,y+46*b*b+(i*3)%5,1,1,'#7d949b')}
+  }
+  g.globalAlpha=1
+ }
+ // La machine de la rive : elle fait encore sa ronde, une lanterne basse, de la neige sur le dos.
+ function machine(){
+  const t=temps(),[u0,v0]=B.plans.a_bete,im=vImages['p:a_bete']
+  for(const e of ch.ennemis){
+   if(e.lieu!=='arche')continue
+   const large=e.r-e.l,T=2*large/34,u=((ch.t+e.l)%T)/T,k=u<.5?2*u:2-2*u,sens=u<.5?1:-1,x=(e.l+large*k)/2,y=e.y/2
+   if(!brutVu(x,50))continue
+   const [bx,by]=[brutX,brutY],pas=large*k/2/9,saut=sin(pas*2*PI)>.4?1:0
+   brutPoser(bx+round(x),by+y);g.scale(sens,1)
+   for(const [px,d,c] of [[-13,.5,'#1b272f'],[-3,.0,'#1b272f'],[8,.5,'#1b272f'],[-10,0,'#2f414c'],[1,.5,'#2f414c'],[11,0,'#2f414c']]){ // six pattes à deux segments
+    const q=(((pas*sens+d)%1)+1)%1,av=q<.6?3-q*10:-3+(q-.6)*15,lv=q<.6?0:round(3*sin((q-.6)/.4*PI)),fx=round(px+av),gy=-9-saut
+    for(let j=0;j<5;j++)brutRect(round(px+(px>0?1:-1)*j*.6),gy+j,2,1,c)
+    const gx=round(px+(px>0?3:-3)),n=max(2,4-lv);for(let j=0;j<=n;j++)brutRect(round(gx+(fx-gx)*j/n),-4+j,j===n?2:1,1,c)
+   }
+   g.drawImage(im,u0,v0-saut)
+   g.globalAlpha=1;brutPoser(bx,by)
+   const oy=y-19-saut,f=.75+.25*sin(t*2.1);lueur(x+sens*21,oy+2,20,'#e8a552',.34*f,'screen');lueur(x+sens*25,y-2,15,'#ffcf8a',.2*f,'screen')
+  }
+ }
+ // Le pont, de 2124 à 3540 : le Village s'efface du plus loin au plus proche, le milieu est blanc, et vers les trois quarts
+ // les ruines naissent, les plus proches d'abord. On ne voit jamais les deux mondes à la fois.
+ const MILIEU=2832,NAIT=3050
+ const perdre=(a,b)=>doux((milieu()-a)/(b-a)),naitre=(a,b)=>1-doux((milieu()-NAIT-a)/(b-a))
+ function voile(k){
+  if(k<.004)return
+  const q=doux((milieu()-2250)/480),t=(a,b)=>round(a+(b-a)*q);ecran();g.globalAlpha=min(1,k)
+  g.fillStyle=`rgb(${t(233,226)},${t(226,233)},${t(216,231)})`;g.fillRect(0,0,brutL,brutH);g.globalAlpha=1
+ }
+ const oublis=[[2130,2560],[2200,2700],[2330,MILIEU]]
+ // Dans le blanc, l'air garde du mouvement : de grandes nappes lentes, derrière elle puis, plus fines, devant.
+ const blanc=()=>perdre(2350,2780)*(1-doux((milieu()-NAIT-60)/330))
+ function nuage(){
+  const k=blanc();if(k<.004)return
+  if(milieu()>=MILIEU&&milieu()<NAIT)voile(1)
+  brume(3,.35,.3,-150,150,5,.7*k);brume(4,.6,.5,-70,150,-6,.75*k);brume(3,.9,.8,-10,150,8,.8*k)
+ }
+ // Devant : la brume monte du vide et avale les piles. Le tablier, lui, reste net.
+ function pres(){
+  const k=blanc();if(k<.004)return
+  ecran();const y=brutOrigine({fx:1,fy:1})[1]-32,d=g.createLinearGradient(0,y,0,y+74);d.addColorStop(0,'#e2e9e700');d.addColorStop(.45,'#e2e9e7a8');d.addColorStop(1,'#e2e9e7')
+  g.globalAlpha=k;g.fillStyle=d;g.fillRect(0,y,brutL,max(0,brutH-y));g.globalAlpha=1
+  brume(4,1.1,1,-46,110,-14,.55*k)
+ }
+ return {
+  loin:()=>milieu()>=MILIEU,oubli:i=>voile(perdre(...oublis[i])),perdues(){plan('a_perdues')},pres,la:()=>milieu()>1900,lointains,nuage,
+  derriere(){plan('a_ruine');lueurs('a_ruine');brume(4,1,1,-190,130,7,.34)},
+  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();machine()},
+  voute(){plan('a_voute')},
+ }
+}
+// ---- Le Village et l'Arche peints · ?vallee&jeu&chapitre&peint ---------------------------------
+// Inerte sans « peint ». Les plans viennent de chapitre/peindre_village.py et peindre_arche.py ; ici, on les empile et on fait
+// vivre l'air entre eux. Les formes gardent leur gros pixel et glissent au point d'écran ; seuls la brume, les
+// lueurs et les rayons sont lisses. Un seul vent, vers la gauche, pousse la neige, les fumées et les étoffes.
+// La place est à l'abri : la vapeur y monte droit et la neige y fond.
+const PEINT=CHAPITRE&&VQ.has('peint')
+const CP_FIN=9160 // la suite n'est pas encore peinte : on s'arrête ici
+function chapitrePeint(){
+ if(!PEINT)return
+ const A=VDATA.peint,{sin,cos,floor,round,max,min,abs,PI}=Math
+ document.title='S1LLAGE • Le premier monde, peint'
+ Object.assign(A.plans,A.arche.plans);A.niveaux.splice(-2,2,[1660,2120,-56],...A.arche.niveaux)
+ ch.sols.push({l:CP_FIN,r:CP_FIN+80,t:-1400,b:-224,nom:'Fin de la peinture',lieu:'arche',pour:'arrête la promenade où la peinture s’arrête',m:'roc'})
+ chBlocs()
+ const camera=chCamera
+ chCamera=dt=>{camera(dt);cam=min(cam,CP_FIN+200-brutL)}
+ let t=0
+ const agir=chTick
+ chTick=(dt,suite)=>{t+=dt;agir(dt,suite)}
+ const rafale=t=>.5+.3*sin(t*.23)+.2*sin(t*.57+1.3)
+ const souffle=t=>.5*t-1.3*cos(t*.23)-.35*cos(t*.57+1.3)
+ const doux=q=>(q=min(1,max(0,q)),q*q*(3-2*q))
+ const ecran=()=>brutPoser(0,0)
+ const repere=(fx,fy)=>brutPoser(...brutOrigine({fx,fy}))
+ // Lueur ronde et lisse, préparée une fois par couleur.
+ const ronds=new Map()
+ function rond(c){
+  if(!ronds.has(c)){
+   const a=chToile(128,128),m=a.getContext('2d'),d=m.createRadialGradient(64,64,0,64,64,64)
+   for(let i=0;i<=8;i++)d.addColorStop(i/8,c+round(255*(1-doux(i/8))**1.4).toString(16).padStart(2,'0'))
+   m.fillStyle=d;m.fillRect(0,0,128,128);ronds.set(c,a)
+  }
+  return ronds.get(c)
+ }
+ function lueur(x,y,r,c,k,mode='source-over'){
+  if(k<=.004||x+brutX<-r||x+brutX>brutL+r||y+brutY<-r||y+brutY>brutH+r)return
+  g.globalAlpha=min(1,k);g.globalCompositeOperation=mode;g.imageSmoothingEnabled=true
+  g.drawImage(rond(c),x-r,y-r,2*r,2*r)
+  g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.globalAlpha=1
+ }
+ const COUPES=new Set(['geant','colosses','tour','a_loin','a_ruine'])
+ function plan(nom){
+  let [u,v,fx,fy]=A.plans[nom];const im=vImages['p:'+nom];repere(fx,fy)
+  // Fenêtre très haute : une masse coupée par le cadre continue vers le haut ; le premier plan, fait pour déborder, s'efface.
+  const jour=v+brutY
+  if(jour>0){
+   if(nom.endsWith('voute'))return
+   else if(COUPES.has(nom)){const a=max(0,floor(-brutX-u)),l=min(im.width-a,brutL+2);if(l>0)g.drawImage(im,a,0,l,1,u+a,v-Math.ceil(jour),l,Math.ceil(jour))}
+  }
+  const sx=max(0,floor(-brutX-u)),sy=max(0,floor(-brutY-v)),w=min(im.width-sx,brutL+2),h=min(im.height-sy,brutH+2)
+  if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,u+sx,v+sy,w,h)
+ }
+ // Brume : une nappe entre deux plans, accrochée à leur glissement. y : hauteur dans le monde.
+ // Elle est lissée une seule fois, à la taille de l'écran, puis posée point pour point : trois fois moins cher.
+ const nappes=new Map()
+ function nappe(n,h){
+  const cle=n+'/'+h,L=round(512*brutK),H=round(h*brutK)
+  let c=nappes.get(cle)
+  if(!c||c.width!==L||c.height!==H){c=chToile(L,H);const m=c.getContext('2d');m.imageSmoothingEnabled=true;m.drawImage(vImages['p:brume'+n],0,0,L,H);nappes.set(cle,c)}
+  return c
+ }
+ function brume(n,fx,fy,y,h,vent,k){
+  const im=nappe(n,h);ecran()
+  const [ox,oy]=brutOrigine({fx,fy}),x=(((ox-souffle(t)*vent)%512)+512)%512
+  g.globalAlpha=k
+  const Y=round((oy+y+.8*sin(t*.17+n+fx*9))*brutK)/brutK
+  for(let i=-1;i*512+x<brutL;i++)g.drawImage(im,round((i*512+x)*brutK)/brutK,Y,im.width/brutK,im.height/brutK)
+  g.globalAlpha=1
+ }
+ // Ciel et halo : composés en petit, puis agrandis d'un seul geste.
+ let ciel=null
+ function fond(){
+  if(!ciel||ciel.width!==brutL||ciel.height!==brutH)ciel=chToile(brutL,brutH)
+  const m=ciel.getContext('2d'),d=m.createLinearGradient(0,0,0,brutH),[ox,oy]=brutOrigine({fx:.06,fy:.02})
+  d.addColorStop(0,A.ciel[0]);d.addColorStop(.3,'#c9cbcc');d.addColorStop(.6,A.ciel[1]);d.addColorStop(1,'#e2d6ca')
+  m.fillStyle=d;m.fillRect(0,0,brutL,brutH)
+  for(const [r,c,k] of [[180,'#fbecd0',.66],[74,'#fdf5e0',.78]]){m.globalAlpha=k;m.drawImage(rond(c),ox+15-r,oy-80-r,2*r,2*r)}
+  m.globalAlpha=1
+  ecran();g.imageSmoothingEnabled=true;g.drawImage(ciel,0,0,brutL,brutH);g.imageSmoothingEnabled=false
+ }
+ // Rayons : quelques colonnes de jour, presque rien, qui naissent et s'éteignent.
+ const RAYONS=[[40,14,11,0],[118,26,17,4],[196,9,13,8],[262,34,23,2],[338,16,15,11],[430,24,19,6]]
+ function rayons(k,c='#fff0cf'){
+  ecran()
+  for(const [x,w,duree,g0] of RAYONS){
+   const f=max(0,sin((t+g0)/duree*2*PI))**2*k;if(f<.004)continue
+   const X=(((x-cam*.1)%520)+520)%520-60,d=g.createLinearGradient(0,0,0,brutH)
+   d.addColorStop(0,c);d.addColorStop(.55,c+'c0');d.addColorStop(1,c+'00')
+   g.globalAlpha=f;g.fillStyle=d;g.beginPath();g.moveTo(X,0);g.lineTo(X+w,0);g.lineTo(X+w-46,brutH);g.lineTo(X-46,brutH);g.fill()
+  }
+  g.globalAlpha=1
+ }
+ const AILES=[['#...#','.#.#.','..#..'],['##.##','..#..'],['..#..','.#.#.','#...#'],['##.##','..#..']]
+ function vol(fx,fy,y,n,duree,depart,sens,petit,c){
+  repere(fx,fy);const q=((t+depart)%duree)/duree,large=brutL+160
+  g.fillStyle=c
+  for(let i=0;i<n;i++){
+   const r=i+1>>1,x=round(-brutX+(sens>0?-60+q*large:brutL+60-q*large)-sens*r*(petit?6:11)+1.5*sin(t*.4+i*2)),Y=round(y-22*q+r*(i%2?3:-2)+1.2*sin(t*.5+i*1.7))
+   const cyc=(t+i*.9)%5
+   if(petit){const h=cyc<2.4&&floor(t*7+i)%2;g.fillRect(x-1,Y-h,1,1);g.fillRect(x,Y,1,1);g.fillRect(x+1,Y-h,1,1);continue}
+   AILES[cyc<2.4?floor(t*8+i)%4:1].forEach((l,j)=>[...l].forEach((a,u)=>{if(a==='#')g.fillRect(x+u-2,Y+j,1,1)}))
+  }
+ }
+ function fumees(nom,fx,fy,c,k0){
+  repere(fx,fy)
+  A.fumees.forEach(([p,x,y,k],i)=>{
+   if(p!==nom||x+brutX<-70||x+brutX>brutL+90)return
+   for(let j=0;j<9;j++){
+    const a=((t*.11+i*.37+j/9)%1),d=(6+20*rafale(t-a*3))*a**1.4
+    lueur(x-d+2.4*sin(a*7+j*2+i),y-a*58,3+15*a,c,k*k0*min(1,a*9)*(1-a)**1.3)
+   }
+  })
+ }
+ // Vapeur : elle naît chaude, monte sans vent et se défait. x, y, hauteur, force, largeur.
+ function vapeurs(){
+  A.vapeurs.forEach(([x,y,h,k,l],i)=>{
+   if(x+brutX<-40||x+brutX>brutL+40)return
+   for(let j=0;j<5;j++){const a=(t*.2+i*.31+j/5)%1;lueur(x+3*sin(a*5+j*2.4+i)*l,y-a*h,(3+9*a)*l*.8,'#fff0dc',k*min(1,a*6)*(1-a)**1.2)}
+  })
+ }
+ // Passants : le buste est peint, les jambes sont prêtées ici. Ils s'arrêtent un instant au bout.
+ function passants(){
+  const [u,v]=A.plans.gens,im=vImages['p:gens']
+  A.passants.forEach(([x,y,w,h,x0,x1,sol,vit],i)=>{
+   const L=x1-x0,T=L/vit,P=3,c=(t+i*9.7)%(2*(T+P)),va=c<T+P,q=va?c:c-T-P,marche=q<T,X=round(va?x0+min(q,T)*vit:x1-min(q,T)*vit)
+   if(X+brutX<-30||X+brutX>brutL+30)return
+   const f=floor(q*vit/4.5)%4,saut=marche&&f%2?1:0,H=h-5,[a,b]=marche?[[-3,2],[-1,0],[2,-3],[0,-1]][f]:[-3,1]
+   for(const [d,leve] of [[a,marche&&f===1],[b,marche&&f===3]]){brutRect(X+d,sol-6,2,leve?5:6,'#251a20');brutRect(X+d-(va?0:1),sol-(leve?2:1),3,1,'#251a20')}
+   g.save();if(!va){g.translate(2*X+1,0);g.scale(-1,1)}
+   g.drawImage(im,x-u,y-v,w,H,X-14,sol-h-saut,w,H);g.restore()
+  })
+ }
+ // Le chat de l'auberge : sur le rebord, il bat de la queue et cligne.
+ function chat(x,y){
+  if(x+brutX<-20||x+brutX>brutL+20)return
+  const c='#251a20',q=sin(t*1.3)>.2?1:0
+  brutRect(x,y-5,6,5,c);brutRect(x+5,y-8,4,5,c);brutRect(x+5,y-9,1,1,c);brutRect(x+8,y-9,1,1,c)
+  brutRect(x-2,y-1,3,1,c);brutRect(x-3,y-2-q,1,2,c);if(t%4.3>.18)brutRect(x+7,y-7,1,1,'#f7a851')
+ }
+ function etoffes(){
+  for(const [x,y,w,h,c] of A.tissus){
+   if(x+brutX<-40||x+brutX>brutL+40)continue
+   const v=rafale(t+x*.01)
+   // Usés : le bas s'effiloche, un accroc laisse voir le jour, une pièce cousue tient encore.
+   const n=((x*37+y*11)%97+97)%97,ty=3+n%max(1,h-9),tx=1+n%max(1,w-3),py_=2+n*5%max(1,h-8),px_=n*3%max(1,w-3)
+   for(let j=0;j<h+1;j++){
+    const q=j/h,dx=round(-q*q*(1.5+5*v)+q*1.4*sin(t*2.6-j*.33+x))
+    if(j<h-2&&!(w>5&&h>11&&j>=ty&&j<ty+2)){brutRect(x+dx,y+j,w,1,c)}
+    else for(let i=0;i<w;i++){if(j<h-2?i<tx||i>tx+1:(i*i*3+i*5+n)%5>j-h+2)brutRect(x+dx+i,y+j,1,1,c)}
+    if(w>6&&n%3&&j>=py_&&j<py_+4)brutRect(x+dx+px_,y+j,3,1,n%2?'#9b8d80':'#576477')
+    if(w>4&&j<h-2){g.globalAlpha=.34;for(let i=1+(x&1);i<w-1;i+=3)brutRect(x+dx+i,y+j,1,1,'#251a20');g.globalAlpha=1}
+   }
+  }
+ }
+ function habitants(){
+  const [u,v]=A.plans.gens,im=vImages['p:gens']
+  for(const [x,y,w,h,q,sx,sy] of A.gens){
+   if(sx!==undefined){ // peint à l'écart : le buste respire, les pieds ne bougent pas
+    if(x+brutX<-w||x+brutX>brutL)continue
+    const d=sin(t*1.7+q)>.35?1:0,b=h>20?9:0
+    if(b)g.drawImage(im,sx-u,sy-v+h-b,w,b,x,y+h-b,w,b)
+    g.drawImage(im,sx-u,sy-v,w,h-b-(b?0:d),x,y+d,w,h-b-(b?0:d));continue
+   }
+   if(x+brutX<-w||x+brutX>brutL)continue
+   const bas=9,haut=h-bas,d=sin(t*1.7+q)>.35?1:0 // une respiration : le buste descend d'un pixel
+   const X=max(x,u),W=min(w-(X-x),im.width-(X-u)),Y=max(y,v),H=haut-(Y-y)
+   g.drawImage(im,X-u,Y-v+H,W,bas,X,Y+H,W,bas)
+   g.drawImage(im,X-u,Y-v,W,H,X,Y+d,W,H)
+  }
+ }
+ function lumieres(){
+  A.feux.forEach(([x,y,r,k],i)=>{
+   if(x+brutX<-r*1.3||x+brutX>brutL+r*1.3)return
+   const v=r>50?1+.10*sin(t*9.1)+.08*sin(t*14.3+1):1+.05*sin(t*3.1+i)+.04*sin(t*7.3+i*2)
+   if(r>12)lueur(x,y,r*1.1,'#ff9a4c',k*.18*v,'screen');lueur(x,y,r*.5,'#ffc27a',k*.26*v,'screen')
+  })
+  for(const [x,y,q] of A.balises){
+   const f=doux(sin(t*1.1+q)*2-.6);brutRect(x,y,1,2,f>.3?'#e06a58':'#7a3f42');lueur(x+.5,y+1,9,'#e0604e',f*.5)
+  }
+  // Étincelles de la forge.
+  for(let i=0;i<7;i++){const a=(t*.55+i*.143)%1;g.globalAlpha=1-a;brutRect(1272+9*sin(i*5.1+floor(t*.55+i*.143)*3)*a-8*a*a,-44-34*a,1,1,'#ffb765')}
+  // Le feu de la grande place : des flammes qui bougent, quelques étincelles.
+  if(!(804+brutX<-60||804+brutX>brutL+60)){
+   for(let i=0;i<5;i++){const h=round(5+3*sin(t*(7+i)+i*2)+(i===2?4:0)-abs(i-2));brutRect(799+i*2,-34-h,2,h,'#e07a38');brutRect(799+i*2,-34-round(h*.6),2,round(h*.6),'#ffd58a')}
+   for(let i=0;i<8;i++){const n=t*.4+i/8,a=n%1,q=floor(n)*5+i;g.globalAlpha=(1-a)*min(1,a*8);brutRect(804+8*sin(q*4.3)*a-7*a*a,-42-40*a,1,1,i%3?'#ffb765':'#ffe7a8')}
+   g.globalAlpha=1
+  }
+  // Braises du Grand Poêle : elles montent à travers la passerelle.
+  for(let i=0;i<12;i++){const n=t*.27+i/12,a=n%1,q=floor(n)*7+i;g.globalAlpha=(1-a)*min(1,a*8);brutRect(-235+11*sin(q*5.1)+5*sin(a*9+q),44-84*a,1,1,i%3?'#ffb765':'#ffe7a8')}
+  g.globalAlpha=1
+ }
+ // Fenêtres des façades de la place, sur leur propre plan.
+ function bourg(){
+  const [,,fx,fy]=A.plans.bourg;repere(fx,fy)
+  A.feuxBourg.forEach(([x,y,r,k],i)=>lueur(x,y,r*.8,'#ffb468',k*.2*(1+.05*sin(t*2.7+i)),'screen'))
+ }
+ // La seule lueur du géant : elle vient, elle s'en va, sans rythme sûr.
+ function veille(){repere(.03,.02);const f=doux(sin(t*.31)*.8+.5*sin(t*.83+1)-.1);lueur(147.5,-85,17,'#ffcf8f',.2+.5*f,'screen')}
+ // Neige : trois profondeurs, chacune glisse avec les plans qu'elle traverse.
+ let graine=77
+ const hasard=()=>(graine=Math.imul(graine,1664525)+1013904223>>>0)/4294967296
+ const flocons=[[90,.55,3,4,.2],[60,.8,5.5,8,.7],[22,1,9,15,1.35]].map(([n,a,vy,vx,f])=>({a,vy,vx,f,p:Array.from({length:n},()=>[hasard()*500,hasard()*290,hasard()*6.3,.8+hasard()*.4])}))
+ // La neige s'arrête au sol, et fond avant de toucher la place.
+ const sousAbri=(x,y)=>{if(x<-350)return y>0;const n=A.niveaux.find(q=>x<q[1]);return !!n&&y>(n[2]===84?-30-14*sin(x*.05):n[2])}
+ function neige(i){
+  const {a,vy,vx,f,p}=flocons[i];ecran();const [ox,oy]=brutOrigine({fx:f,fy:f})
+  g.fillStyle=i?'#fffaf0':'#fbeedd';g.globalAlpha=a
+  const [mx,my]=brutOrigine({fx:1,fy:1})
+  for(const [x,y,q,v] of p){
+   const X=(((x+ox-souffle(t)*vx*v+1.6*sin(t*.7+q))%500)+500)%500-8,Y=(((y+oy+t*vy*v)%290)+290)%290-8
+   if(i&&sousAbri(X-mx,Y-my))continue
+   if(X<brutL&&Y<brutH)g.fillRect(round(X*brutK)/brutK,round(Y*brutK)/brutK,1,1)
+  }
+  g.globalAlpha=1
+ }
+ function butins(){
+  for(const e of ch.elements){
+   if(e.type!=='butin'||!['village','arche'].includes(e.lieu)||ch.vus.has(e.id))continue
+   const x=round(e.x/2),y=round(e.y/2)
+   lueur(x+.5,y-5,13,'#ffc27a',.55+.15*sin(t*2));brutRect(x-2,y-5,5,3,'#251a20');brutRect(x-1,y-6,3,5,'#251a20');brutRect(x-1,y-5,2,1,'#ffe2a0');brutRect(x,y-4,1,1,'#f0a457')
+  }
+ }
+ const arche=scenePeinteArche({A,plan,brume,lueur,repere,ecran,doux,rafale,souffle,rond,rayons,vol,neige})
+ // Les lointains du Village, du plus loin au plus proche.
+ function lointains(){
+ fond();plan('geant');veille();brume(2,.05,.03,-78,120,1.2,.75);plan('couronne');plan('colosses');rayons(.17)
+ brume(1,.09,.04,-52,150,2,.8);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
+ plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0);arche.oubli(0)
+ plan('ruines');brume(1,.4,.26,-34,150,4,.7);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
+ plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42);arche.oubli(1)
+ plan('arriere');arche.perdues();fumees('arriere',.52,.4,'#d6c3b6',.5)
+ brume(2,.75,.7,-30,150,-5,.34);arche.oubli(2)
+ plan('bourg');bourg();plan('tour')
+ }
+ chRender=()=>{}
+ // Si la machine ne suit pas, on peint avec moins de points, une fois pour toutes. Le jeu garde sa vitesse et son cadre.
+ let avant=0,moy=16,vues=0
+ const rythme=()=>{
+  const m=performance.now(),d=m-avant;avant=m
+  if(vAllege||d>250){vues=0;moy=16;return}
+  moy+=.03*(d-moy);if(++vues>120&&moy>25){vAllege=true;valleeResize();nappes.clear()}
+ }
+ render=()=>{
+  if(!vCapture)rythme()
+  renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
+  if(arche.loin())arche.lointains();else lointains()
+  arche.nuage();if(arche.la())arche.derriere()
+  plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
+  plan('sol');if(arche.la())arche.devant();repere(1,1);passants();vapeurs();lumieres();butins()
+  brutHeroine();repere(1,1);brutEclaboussure();neige(1);if(arche.la())arche.pres()
+  if(arche.loin())arche.voute();else plan('voute')
+  neige(2)
+  if(ch.noms){repere(1,1);chNoms()}
+  ecran();if(ch.voyage){g.globalAlpha=max(0,1-Math.abs(ch.voyage.t-.45)/.45);brutRect(0,0,brutL,brutH,'#f6e8d6');g.globalAlpha=1}
+  g.setTransform(1,0,0,1,0,0);renderHints()
+ }
+ window.peint={set t(v){t=v},get t(){return t}}
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]
 const detail=$('detail'),dc=detail.getContext('2d',{willReadFrequently:true}),tiles=$('tiles'),seek=$('seek'),tabs=[...$('tabs').children].filter(b=>b.id!=='solo')
@@ -6303,6 +6804,7 @@ function accueilInit(){
 valleeInit()
 essaiCombat()
 chapitreInit()
+chapitrePeint()
 vAccueil=accueilInit()
 Promise.all(Object.entries(assets).map(async([k,v])=>{let im=imgs[k]=new Image();im.src=v;await im.decode()})).then(()=>paletteQuery.has('dash')?dashLab():paletteQuery.has('nuancier')||paletteQuery.has('furies')?showLooks():requestAnimationFrame(loop))
 </script></body></html>
