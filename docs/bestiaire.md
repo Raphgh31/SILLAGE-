@@ -228,10 +228,13 @@ Il fait 32 px de haut, comme l'héroïne. Page : `/?vallee&jeu&chapitre&peint&li
 **Barème de Raph, à l'essai** : l'héroïne a 7 points de vie et retire 1 par coup. Lui en a 13 ; sa charge retire 2, ses autres coups 1.
 
 Règles, d'après ses retours en jouant :
-- **la charge** ouvre le combat et revient toutes les 4,5 à 7,5 s, même si on reste collé à lui : il recule d'abord pour prendre son élan. Elle s'annonce 0,76 s et se saute ;
+- **la charge** ouvre le combat, part dès qu'on s'éloigne de plus des deux tiers de la zone (un peu moins des trois quarts, demande de Raph), et revient de toute façon après 5 à 8 s,
+  même si on reste collé à lui : il recule d'abord pour prendre son élan. Elle s'annonce 0,76 s et se saute ;
 - **on ne l'enchaîne pas** : après deux coups reçus, il lève sa garde. Encore deux coups dessus, et il soulève l'héroïne d'un coup de bouclier vers le haut (1 dégât, annoncé 0,47 s) ;
 - ce coup évité, sa garde s'ouvre : trois coups possibles avant qu'il se referme ;
 - son bouclier arrête aussi les coups de face pendant l'annonce de la charge et pendant sa course ; il ne flanche qu'une fois toutes les quatre secondes.
+- **un coup reçu se comprend sans regarder les cœurs** : arrêt de l'image (0,13 s, 0,2 s pour la charge), décor assombri, héroïne rouge, secousse, bords rouges, cœurs qui tombent ;
+- **sa vie** : un trait d'un pixel, sans cadre, qui paraît quand on le touche et s'efface après trois secondes.
 
 Autres gestes, durées et préavis : ceux du Bastion. Poses : `work/chapitre/peindre_bastion.py`. Combat et câbles : `work/bastion_ligne.js`. Contrôle : `work/checkligne.py`.
 

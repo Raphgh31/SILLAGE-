@@ -42,6 +42,17 @@ with sync_playwright() as pw:
       ev(0,'ArrowRight',false);ev(0,'ArrowLeft',false);return {charges,revers,haut,pire}}''')
     print('collée à lui, 20 s', r)
     assert r['charges'] >= 3 and r['revers'] >= 2 and r['haut'] > 45 and r['pire'] <= 4, r
+    # 2 ter. Raph : la charge part dès qu'on prend trop ses distances, à un peu moins des trois quarts de la zone, plusieurs fois par combat.
+    r = p.evaluate('''()=>{const essai=part=>{resetRoom();for(let i=0;i<240*2;i++)tick(1/240);li.x=LI.zone.r-60;li.face=-1;px=li.x-(LI.zone.r-LI.zone.l)*part;li.recharge={charge:li.horloge-2};li.rappel=99;liObserver(5)
+        for(let i=0;i<24;i++)tick(1/240);return li.geste}
+      const pres=essai(.5),loin=essai(.7);resetRoom();li.alerte=1;let n=0,av='';for(let t=0;t<40;t+=1/240){invuln=9;px=li.x>7792?LI.zone.l+10:LI.zone.r-10;py=LI.sol;vx=vy=0;tick(1/240);if(li.geste==='ruee'&&av!=='ruee')n++;av=li.geste}
+      return {pres,loin,n}}''')
+    print('à distance', r)
+    assert r['pres'] != 'charge' and r['loin'] == 'charge' and r['n'] >= 5, r
+    # Un coup reçu arrête l'image, plus longtemps pour la charge, et la coloration ne laisse aucune trace ensuite.
+    r = p.evaluate('''()=>{const R=[];for(const nom of ['poussee','charge']){resetRoom();for(let i=0;i<60;i++)tick(1/240);px=li.x-(nom==='charge'?200:60);li.face=-1;li.etat='observe';liAttaquer(nom)
+        for(let i=0;i<700&&!li.mal;i++)tick(1/240);render();R.push(li.mal?.n,+hits.stop.toFixed(2));for(let i=0;i<240;i++)tick(1/240);render();R.push(liMal(.45))}return R}''')
+    assert r == [1, .13, 0, 2, .2, 0], r
     # 3. Vaincue, elle reprend sur la rive avec toute sa vie, et lui aussi.
     r = p.evaluate('''()=>{resetRoom();hearts=1;li.vie=4;hurtPlayer(li.x,'Bastion','blessure');for(let i=0;i<240*1.3;i++)tick(1/240);return [hearts,li.vie,downTime<=0]}''')
     assert r == [7, 13, True], r
