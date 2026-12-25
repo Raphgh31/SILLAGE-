@@ -1,15 +1,16 @@
-// ---- Le Village peint · ?vallee&jeu&chapitre&peint ---------------------------------
-// Inerte sans « peint ». Les plans viennent de chapitre/peindre_village.py ; ici, on les empile et on fait
+// ---- Le Village et l'Arche peints · ?vallee&jeu&chapitre&peint ---------------------------------
+// Inerte sans « peint ». Les plans viennent de chapitre/peindre_village.py et peindre_arche.py ; ici, on les empile et on fait
 // vivre l'air entre eux. Les formes gardent leur gros pixel et glissent au point d'écran ; seuls la brume, les
 // lueurs et les rayons sont lisses. Un seul vent, vers la gauche, pousse la neige, les fumées et les étoffes.
 // La place est à l'abri : la vapeur y monte droit et la neige y fond.
 const PEINT=CHAPITRE&&VQ.has('peint')
-const CP_FIN=4520 // la suite n'est pas encore peinte : on s'arrête ici
+const CP_FIN=6800 // la suite n'est pas encore peinte : on s'arrête ici
 function chapitrePeint(){
  if(!PEINT)return
  const A=VDATA.peint,{sin,cos,floor,round,max,min,abs,PI}=Math
- document.title='S1LLAGE • Le Village, peint'
- ch.sols.push({l:CP_FIN,r:CP_FIN+80,t:-1400,b:-112,nom:'Fin de la peinture',lieu:'village',pour:'arrête la promenade où la peinture s’arrête',m:'roc'})
+ document.title='S1LLAGE • Le premier monde, peint'
+ Object.assign(A.plans,A.arche.plans);A.niveaux.splice(-2,2,[1660,2120,-56],...A.arche.niveaux)
+ ch.sols.push({l:CP_FIN,r:CP_FIN+80,t:-1400,b:-224,nom:'Fin de la peinture',lieu:'arche',pour:'arrête la promenade où la peinture s’arrête',m:'roc'})
  chBlocs()
  const camera=chCamera
  chCamera=dt=>{camera(dt);cam=min(cam,CP_FIN+200-brutL)}
@@ -72,12 +73,12 @@ function chapitrePeint(){
  }
  // Rayons : quelques colonnes de jour, presque rien, qui naissent et s'éteignent.
  const RAYONS=[[40,14,11,0],[118,26,17,4],[196,9,13,8],[262,34,23,2],[338,16,15,11],[430,24,19,6]]
- function rayons(k){
+ function rayons(k,c='#fff0cf'){
   ecran()
   for(const [x,w,duree,g0] of RAYONS){
    const f=max(0,sin((t+g0)/duree*2*PI))**2*k;if(f<.004)continue
    const X=(((x-cam*.1)%520)+520)%520-60,d=g.createLinearGradient(0,0,0,brutH)
-   d.addColorStop(0,'#fff0cf');d.addColorStop(.55,'#fff0cfc0');d.addColorStop(1,'#fff0cf00')
+   d.addColorStop(0,c);d.addColorStop(.55,c+'c0');d.addColorStop(1,c+'00')
    g.globalAlpha=f;g.fillStyle=d;g.beginPath();g.moveTo(X,0);g.lineTo(X+w,0);g.lineTo(X+w-46,brutH);g.lineTo(X-46,brutH);g.fill()
   }
   g.globalAlpha=1
@@ -207,26 +208,33 @@ function chapitrePeint(){
  }
  function butins(){
   for(const e of ch.elements){
-   if(e.type!=='butin'||e.lieu!=='village'||ch.vus.has(e.id))continue
+   if(e.type!=='butin'||!['village','arche'].includes(e.lieu)||ch.vus.has(e.id))continue
    const x=round(e.x/2),y=round(e.y/2)
    lueur(x+.5,y-5,13,'#ffc27a',.55+.15*sin(t*2));brutRect(x-2,y-5,5,3,'#251a20');brutRect(x-1,y-6,3,5,'#251a20');brutRect(x-1,y-5,2,1,'#ffe2a0');brutRect(x,y-4,1,1,'#f0a457')
   }
  }
+ const arche=scenePeinteArche({A,plan,brume,lueur,repere,ecran,doux,rafale,souffle,rond,rayons,vol,neige})
+ // Les lointains du Village, du plus loin au plus proche.
+ function lointains(){
+ fond();plan('geant');veille();brume(2,.05,.03,-78,120,1.2,.75);plan('couronne');plan('colosses');rayons(.17)
+ brume(1,.09,.04,-52,150,2,.8);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
+ plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0)
+ plan('ruines');brume(1,.4,.26,-34,150,4,.7);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
+ plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42)
+ plan('arriere');fumees('arriere',.52,.4,'#d6c3b6',.5)
+ brume(2,.75,.7,-30,150,-5,.34)
+ plan('bourg');bourg();plan('tour')
+ }
  chRender=()=>{}
  render=()=>{
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
-  fond();plan('geant');veille();brume(2,.05,.03,-78,120,1.2,.75);plan('couronne');plan('colosses');rayons(.17)
-  brume(1,.09,.04,-52,150,2,.8);vol(.1,.05,-62,7,71,20,1,true,'#a8979a')
-  plan('cite');brume(2,.2,.1,-44,150,-3,.75);neige(0)
-  plan('ruines');brume(1,.4,.26,-34,150,4,.7);vol(.3,.2,-86,5,47,8,-1,false,'#75646a');rayons(.10)
-  plan('hameau');fumees('hameau',.4,.3,'#d6ccc6',.4);brume(1,.46,.33,-34,120,3,.42)
-  plan('arriere');fumees('arriere',.52,.4,'#d6c3b6',.5)
-  brume(2,.75,.7,-30,150,-5,.34)
-  plan('bourg');bourg();plan('tour')
+  if(arche.loin())arche.lointains();else lointains()
+  arche.nuage();if(arche.la())arche.derriere()
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
-  plan('sol');repere(1,1);passants();vapeurs();lumieres();butins()
+  plan('sol');if(arche.la())arche.devant();repere(1,1);passants();vapeurs();lumieres();butins()
   brutHeroine();repere(1,1);brutEclaboussure();neige(1)
-  plan('voute');neige(2)
+  if(arche.loin())arche.voute();else plan('voute')
+  neige(2)
   if(ch.noms){repere(1,1);chNoms()}
   ecran();if(ch.voyage){g.globalAlpha=max(0,1-Math.abs(ch.voyage.t-.45)/.45);brutRect(0,0,brutL,brutH,'#f6e8d6');g.globalAlpha=1}
   g.setTransform(1,0,0,1,0,0);renderHints()

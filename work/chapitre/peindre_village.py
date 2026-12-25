@@ -1933,6 +1933,7 @@ def habitants():
 # ---- Le sol --------------------------------------------------------------------------------
 # Une vraie terre, coupée devant nous : pavés, racines, tuyaux de cuivre, et les caves où le village garde sa chaleur.
 NIVEAUX = ((-700, -400, 0), (-400, -350, 28), (-350, -110, 84), (-110, -70, 56), (-70, -30, 28), (-30, 520, 0), (520, 1660, -28), (1660, 2360, -56), (2360, 2480, -84))
+FIN = 2124                                                               # ici commence la chaussée des anciens : peindre_arche.py
 CHAUDS = ('Place du Grand Poêle',)                                          # ici la neige ne tient pas
 
 
@@ -2187,20 +2188,23 @@ def ecrire(nom, t):
     c = c+(rvb(AIR)-c)*k[..., None]
     if nom in ('village', 'sol', 'gens'):
         c = eclairer(c, t, feu, nom)
+    if nom in ('village', 'sol'):                                         # vers l'Arche, la chaleur s'en va, puis la chaussée des anciens prend le relais
+        xs = np.arange(t.l, t.l+t.w); q = np.clip((xs-1960)/(FIN-1960), 0, 1)[None, :, None]; g = c@np.array([.3, .59, .11]); froid = np.stack([g*.86-3, g*.99, g*1.05+3], -1).clip(0, 255)
+        c = c+(froid-c)*q*q*(3-2*q); plein = plein & (xs < FIN)[None]
     im = np.dstack([c, plein*255.]).round().astype(np.uint8); im[~plein] = 0
     js, is_ = np.nonzero(plein); j0, j1, i0, i1 = js.min(), js.max()+1, is_.min(), is_.max()+1
     Image.fromarray(im[j0:j1, i0:i1]).save(SORTIE/f'{nom}.webp', lossless=True, quality=60, method=4)
     return [int(t.l+i0), int(t.t+j0), *PLANS[nom][:2]]
 
 
-def brume(nom, h, g, tailles):
+def brume(nom, h, g, tailles, teinte='#efe6da'):
     """Un voile qui boucle : 512 de large, lisse, à étirer en douceur par le jeu."""
     r = alea(g); W = 256; n = np.zeros((h, W)); x, y = np.meshgrid(np.arange(W), np.arange(h)); f = lambda q: q*q*(3-2*q)
     for lx, ly, p in tailles:
         q = W//lx; T = r.uniform(-1, 1, (h//ly+3, q)); i, j = x//lx, y//ly; a, b = f(x/lx-i), f(y/ly-j)
         n += p*((T[j, i % q]*(1-a)+T[j, (i+1) % q]*a)*(1-b)+(T[j+1, i % q]*(1-a)+T[j+1, (i+1) % q]*a)*b)
     v = np.linspace(0, 1, h)[:, None]; k = np.clip(v*2.6-.55+.9*n, 0, 1); k = f(k)*np.clip((1-v)*4, 0, 1)
-    im = np.zeros((h, W, 4), np.uint8); im[..., :3] = rvb('#efe6da'); im[..., 3] = np.round(255*k)
+    im = np.zeros((h, W, 4), np.uint8); im[..., :3] = rvb(teinte); im[..., 3] = np.round(255*k)
     Image.fromarray(im).save(SORTIE/f'{nom}.webp', quality=90, alpha_quality=95, exact=True)
 
 

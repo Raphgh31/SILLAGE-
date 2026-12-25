@@ -34,6 +34,9 @@ def paquet():
     data['peint'] = json.loads((v / 'peint.json').read_text())
     for nom in [*data['peint']['plans'], *data['peint']['brumes']]:
         data['images']['p:' + nom] = 'data:image/webp;base64,' + base64.b64encode((v / f'{nom}.webp').read_bytes()).decode()
+    data['peint']['arche'] = json.loads((v / 'arche.json').read_text())
+    for nom in [*data['peint']['arche']['plans'], *data['peint']['arche']['brumes']]:
+        data['images']['p:' + nom] = 'data:image/webp;base64,' + base64.b64encode((v / f'{nom}.webp').read_bytes()).decode()
     # Menu : les plans de l'aube, animés par aube.js, et la police Fil.
     a = ICI / 'aube'
     data['aube'] = json.loads((a / 'aube.json').read_text())

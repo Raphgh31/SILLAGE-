@@ -38,6 +38,19 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 - **L'arche est le monument du village** : vue en entier (cadrage « La porte, en entier »), elle encadre le géant. La draisine à voile du quai a remplacé la télécabine.
 - Le lointain reste pâle et froid : c'est lui qui fait paraître le village chaud. En passant la porte, on quitte cette chaleur.
 
+## L'Arche : les premières ruines
+
+Première version, 25 décembre 2026, pas encore jugée par Raph. Demande : retrouver devant ces ruines la sensation des sept références, avec un rendu réfléchi, travaillé et cohérent.
+
+- **Une idée** : une enfilade d'arches, chacune plus grande que la précédente, toutes tournées vers la Couronne. Elles glissent les unes sur les autres pendant la marche
+  et **s'emboîtent à un seul endroit**, devant la terrasse (`AXE`). Là, le jour s'ouvre un peu.
+- **Une chaussée au-dessus de la brume** : lame sombre, courtes arcades, piles qui se perdent. On voit le vide sous les pieds (références 3 et 5).
+- **Une seule famille**, gris bleuté. Le presque noir est sous les pieds et au bord du cadre. L'ambre ne signale que ce que les anciens ont laissé allumé.
+- **Tout se tient** : la clef de l'Arche est tombée et pend à sa chaîne, c'est le linteau où l'on grimpe ; les claveaux du lointain pendent à leurs fers ; le Conduit est fretté et grillé.
+- **Un signe commun** : le losange de l'arche du Village revient sur les clefs, les piles, la frise de la terrasse et la lanterne de la machine.
+- **Le passage** : la chaleur s'éteint dans la pierre, on traverse un nuage, et les lointains changent quand il est au plus épais. On ne voit jamais deux soleils.
+- **Presque rien ne bouge** : herbes couchées, neige arrachée au bord, grains qui tombent encore de l'Arche, oiseaux, la ronde de la machine.
+
 ## Ce que montrent les références
 
 - **Une seule famille de teinte**, et un accent minuscule. Le reste est affaire de clair et de sombre.
@@ -62,15 +75,15 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 
 ## Comment c'est fait
 
-`peindre_village.py` peint les plans dans `work/chapitre/peint/`. `work/chapitre_peint.js` les empile et anime l'air entre eux.
+`peindre_village.py` et `peindre_arche.py` peignent les plans dans `work/chapitre/peint/`. `work/chapitre_peint.js` les empile et anime l'air entre eux ; `work/chapitre_arche.js` fait de même pour l'Arche.
 Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en blocs gris. `work/checkpeint.py` le contrôle.
 
 ```sh
-(cd work && python chapitre/peindre_village.py) && python reconstruire.py
+(cd work && python chapitre/peindre_village.py && python chapitre/peindre_arche.py) && python reconstruire.py
 ```
 
 ## Limites
 
-- Seul le Village est peint : la promenade s'arrête après la porte.
+- Le Village et l'Arche sont peints : la promenade s'arrête sous le Conduit, avant le Lagon. La machine de l'Arche fait sa ronde, sans combat.
 - Les habitants sont des silhouettes sobres, sans rôle ; chacun a deux ou trois détails à lui (`gens`).
 - Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version ; la sixième n'est pas plus lente), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.

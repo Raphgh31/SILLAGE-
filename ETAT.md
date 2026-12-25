@@ -1,6 +1,6 @@
 # État de Sillage
 
-Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
+Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
 
 ## Où on en est
 
@@ -11,7 +11,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 - **Premier chapitre en blocs gris** (`/?vallee&jeu&chapitre`) : construit en entier, douze lieux du village à la première station et au seuil de la Ville,
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
-  puis agrandi, réchauffé et posé au sol à sa demande. **Huitième version acceptée, sauf la tête de l'héroïne**, remise dans son ancien dessin à deux pixels près (neuvième, pas encore jugée). Les onze autres lieux restent gris. Règles : `docs/direction-decors.md`.
+  puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche est peinte à son tour, première version, pas encore jugée.** Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
@@ -26,7 +26,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
   cabines mal calées, cheminées, télécabine, arches. La neige est « plutôt bien réalisée ».
   Après la quatrième : deux planches de marchés en référence, une place dense, des bâtiments plus clairs et distincts, des contours moins noirs.
   Cinquième : « c'est beaucoup mieux ». L'arche a « un très beau design ». Télécabine supprimée à sa demande.
-  Sixième : « c'est bien ». Pont effrité à supprimer, brume au fond, place trop saturée. Septième : « c'est très bien ». Huitième (géant, corps de l'héroïne, habitants) : « c'est bien pour tout sauf » la tête et la chevelure de l'héroïne.
+  Sixième : « c'est bien ». Pont effrité à supprimer, brume au fond, place trop saturée. Septième : « c'est très bien ». Huitième (géant, corps de l'héroïne, habitants) : « c'est bien pour tout sauf » la tête et la chevelure de l'héroïne, remises comme avant : « parfait ».
   Ses sept références valent surtout pour le reste du monde (ruines, etc.).
 - **Premier chapitre en blocs gris : « Ton squelette de début de monde est très bon. »**
 - **Jeu en 384 × 216, menu en 320 × 180** (24 décembre 2026, comparés sur écran), adaptés à chaque écran en pixels entiers.
@@ -55,7 +55,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## En attente
 
-- **Avis de Raph sur le Village peint, neuvième version : tête de l'héroïne remise comme avant**, en mouvement, avant de peindre le lieu suivant et avant toute fusion.
+- **Avis de Raph sur l'Arche peinte, première version**, en mouvement, avant de peindre le Lagon. Son accord aussi pour fusionner le Village et l'Arche dans `main`.
 - **Essai de combat** (`/?vallee&jeu&combat`, `work/essai_combat.js`) : blocs gris, machine neutre aux règles du Scarabraise. Mis de côté :
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
@@ -71,7 +71,7 @@ Dernière mise à jour : 24 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : corriger le Village selon son avis, puis peindre l'Arche,
+0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : corriger l'Arche selon son avis, puis peindre le Lagon,
    un lieu à la fois, selon `docs/direction-decors.md`.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
