@@ -34,6 +34,12 @@ def page(jeu):
     jeu = re.sub(rf'<a class="dl" href="{IMAGE}"[^>]*>[^<]*</a>', '', jeu)
     habit = ('<style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe6e4}header,footer,#vueLabel{display:none!important}</style>\n'
              "<script>{const prendre=()=>window.focus();addEventListener('load',prendre);addEventListener('pointerover',prendre);addEventListener('pointerdown',prendre)}</script>\n</body>")
+    # Pour comparer en jouant : la touche B change les bras de l'héroïne. À retirer quand Raph aura choisi.
+    habit = habit.replace('\n</body>', '''
+<div id="bras" style="position:fixed;left:16px;top:14px;font:15px system-ui;color:#1d2a3f;background:#eef2f1;padding:6px 10px;opacity:0;transition:opacity .3s;pointer-events:none"></div>
+<script>{const noms={manches:'Manches',nus:'Bras nus',gants:'Gants unis'},liste=Object.keys(noms),e=document.getElementById('bras');let n=0,t
+addEventListener('keydown',k=>{if(k.code!=='KeyB'||k.repeat)return;n=(n+1)%3;brutChoisirBras(liste[n]);e.textContent=noms[liste[n]];e.style.opacity=1;clearTimeout(t);t=setTimeout(()=>e.style.opacity=0,1500)})}</script>
+</body>''')
     assert jeu.count('</body>') >= 1
     i = jeu.rindex('</body>')
     return jeu[:i]+habit+jeu[i+7:]

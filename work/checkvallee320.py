@@ -110,7 +110,23 @@ with sync_playwright() as pw:
       const d=brutFigure(i,false).getContext('2d').getImageData(x,29,8,7).data,peau=[everydayPalette.get(0xfbe4db),everydayPalette.get(0xd5afa1)]
       let n=0;for(let k=0;k<d.length;k+=4)if(d[k+3]&&peau.includes(d[k]<<16|d[k+1]<<8|d[k+2]))n++
       return n>=1})'''), 'une main a disparu'
-    print('zoom entier de 720p à 4K, héroïne au même grain, mains visibles')
+    # 3 sexies. Couleurs unies : rien ne doit clignoter d'une pose à l'autre (retour de Raph, 25 décembre 2026).
+    # En course et en dash, ni fourreau noir, ni tache perdue, et peu de taches de couleur (17 par pose avant, 13 depuis).
+    unies = p.evaluate('''()=>{const noir=everydayPalette.get(0x03010a),autour=[-1,1,-80,80,-81,-79,79,81]
+      return Object.keys(BRUT_BRAS).map(b=>{brutChoisirBras(b);let taches=0,noirs=0;const poses=[...Array(12).keys()].flatMap(k=>[26+k,AIR_FIRST+k])
+       for(const i of poses){
+        const d=brutFigure(i,false).getContext('2d').getImageData(0,0,80,56).data,c=j=>d[j*4+3]?(d[j*4]<<16|d[j*4+1]<<8|d[j*4+2])+1:0,vus=new Set()
+        for(let j=81;j<80*55-1;j++){
+         if(!c(j)||vus.has(j))continue
+         if(c(j)-1===noir)noirs++
+         const t=[j];vus.add(j);taches++
+         for(let k=0;k<t.length;k++)for(const q of autour){const n=t[k]+q;if(!vus.has(n)&&c(n)===c(j)){vus.add(n);t.push(n)}}
+        }
+       }
+       return [b,taches/poses.length,noirs]})}''')
+    p.evaluate("brutChoisirBras('manches')")
+    assert all(t < 14.5 and not n for _, t, n in unies), unies
+    print('zoom entier de 720p à 4K, héroïne au même grain, mains visibles, couleurs unies')
     # 4. Traversée dans les deux sens : corps entier dans le cadre, caméra sans à-coup.
     p.evaluate("""()=>{
       window.cadre={haut:1e9,bas:-1e9,pas:0}

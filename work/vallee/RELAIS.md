@@ -30,6 +30,9 @@ Pour la liste des plans effectivement embarqués, voir `plans/plans.json`.
 - **Héroïne** : 31 px, choix de Raph. Repos dessiné à la main (`heroine_petite.py`, quatre temps). **Toutes les autres poses sont réduites par vote**
   (`brutVote`) : lisibles pour Raph. Après son retour sur les pixels parasites et les mains, `brutMains` garantit les mains, `brutNettoyer` retire
   miettes et trous, **sans toucher à la tête ni à la chevelure**, que Raph préfère dans leur premier dessin. Le repos a son propre dessin (`REPOS_31`). Protégé par `checkvallee320.py`.
+- **Couleurs unies de l'héroïne** : avant la réduction, `brutUnir` simplifie la pose d'origine (une couleur par jambe, par bras et pour la cape,
+  fourreau noir retiré), pour que rien ne clignote d'une pose à l'autre. Bras relevés dans `heroine_bras.py`, trois habillements : `BRUT_BRAS`
+  (`manches`, `nus`, `gants`), `brutChoisirBras(nom)` pour comparer.
 - **Stabilité (à ne plus casser)** : le canvas a la finesse de l'écran, les plans sont dessinés en gros pixels dans un repère
   posé au point d'écran près (`brutCadre`). Ne jamais arrondir un plan au gros pixel, ne jamais calculer une position
   à partir d'un autre plan que celui qui porte le dessin. La caméra a deux hauteurs fixes (`AVAL`, `AMONT` dans

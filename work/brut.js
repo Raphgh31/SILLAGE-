@@ -63,9 +63,137 @@ function brutAncre(i){
  }
  return [66,94]
 }
+// ---- Couleurs unies ----
+// L'original a trois fois plus de détails que l'image n'a de pixels : à la réduction, chaque détail gagnait
+// ou perdait son vote d'une pose à l'autre, et clignotait. On simplifie donc l'original avant de le réduire :
+// une seule couleur par membre et par étoffe. La tête et la chevelure ne sont pas touchées.
+// Trois habillements des bras. Chaque lettre : bras proche, avant-bras proche, bras du fond, avant-bras du fond.
+const BRUT_BRAS={manches:'EEBB',nus:'FFII',gants:'FCIB'}
+let brutBras='manches'
+function brutChoisirBras(n){
+ if(!BRUT_BRAS[n])return
+ brutBras=n
+ for(const c of [...brutPoses,echoCache])c.clear()
+}
+const BRUT_LETTRES=new Map([0x03010a,0x242427,0x46474b,0x6e5385,0xb396ce,0xd38e92,0xfdced1,0xfbe4db,0xd5afa1,0xaed0ee,0xfafafa].map((k,i)=>[k,'GBCEDHAFIJK'[i]]))
+function brutUnir(s,i,palette){
+ const L=160,N=160*112,o=new Array(N).fill(''),ton={},lettre=new Map()
+ for(const [k,l] of BRUT_LETTRES){ton[l]=palette.get(k);lettre.set(ton[l],l)}
+ // Les plis de la cape contre un mur : quatre tons de trop.
+ for(const k of [0x6d5081,0x85649a,0x9971ac,0xa67dbd,0x906aa3])lettre.set(palette.get(k),'D')
+ for(let j=0;j<N;j++)if(s[j*4+3]>127)o[j]=lettre.get(s[j*4]<<16|s[j*4+1]<<8|s[j*4+2])||'?'
+ const cote=[-1,1,-L,L],autour=[...cote,-L-1,-L+1,L-1,L+1]
+ const taches=dans=>{
+  const vus=new Uint8Array(N),l=[]
+  for(let j=0;j<N;j++){
+   if(vus[j]||!dans(o[j]))continue
+   const t=[j];vus[j]=1
+   for(let k=0;k<t.length;k++)for(const d of cote){const n=t[k]+d;if(n>=0&&n<N&&!vus[n]&&dans(o[n])){vus[n]=1;t.push(n)}}
+   l.push(t)
+  }
+  return l
+ }
+ // Remplace une tache par ce qui l'entoure, de proche en proche.
+ const fondre=(t,permis)=>{
+  let reste=t
+  for(const j of t)o[j]='!'
+  while(reste.length){
+   const mis=[]
+   for(const j of reste){
+    const n={}
+    for(const d of autour){const c=o[j+d]||' ';if(c!=='!'&&permis.includes(c))n[c]=(n[c]||0)+1}
+    const v=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]
+    if(v)mis.push([j,v[0]])
+   }
+   if(!mis.length){for(const j of reste)o[j]='';break}
+   for(const [j,c] of mis)o[j]=c===' '?'':c
+   reste=reste.filter(j=>o[j]==='!')
+  }
+ }
+ // Les bras. Ceux des premières poses sont relevés à la main (heroine_bras.py) : bout du gant, coude, épaule,
+ // puis 1 pour le bras du fond, 2 pour un bout de bras illisible à retirer. Les poses récentes ont un poignet noir
+ // qui ne sert qu'aux bras : on part de lui et on remonte l'avant-bras, puis le bras.
+ const peindre=(j,haut,fond)=>{o[j]=BRUT_BRAS[brutBras][(fond?2:0)+(haut?0:1)].toLowerCase()}
+ const dedans=(j,x0,y0,x1,y1,r)=>{
+  const x=j%L+.5,y=(j/L|0)+.5,k=clamp(((x-x0)*(x1-x0)+(y-y0)*(y1-y0))/((x1-x0)**2+(y1-y0)**2||1),0,1)
+  return Math.hypot(x-x0-k*(x1-x0),y-y0-k*(y1-y0))<=r
+ }
+ const suivre=(depart,permis,pas)=>{
+  const vus=new Set(depart),l=[]
+  let bord=[...depart]
+  for(let k=0;k<pas&&bord.length;k++){
+   const suite=[]
+   for(const j of bord)for(const d of cote){const n=j+d;if(!vus.has(n)&&o[n]&&permis.includes(o[n])){vus.add(n);suite.push(n);l.push(n)}}
+   bord=suite
+  }
+  return l
+ }
+ const releves=B().bras?.[i]
+ if(releves)for(const [mx,my,cx,cy,ex,ey,fond] of releves){
+  const perdu=[]
+  for(let j=0;j<N;j++){
+   const gant='GBC'.includes(o[j]||'.')&&dedans(j,mx,my,cx,cy,5.6)
+   if(fond===2){if(gant||(o[j]==='I'&&dedans(j,mx,my,cx,cy,5.6)))perdu.push(j);continue}
+   if(gant||(o[j]===(fond?'I':'F')&&dedans(j,cx,cy,ex,ey,4.6)))peindre(j,!gant,fond)
+  }
+  if(perdu.length)fondre(perdu,'DEJ ')
+ }else if(i>=154){
+  const membres=[],mains=new Set()
+  // Une main : un petit îlot de peau tenu par le poignet, loin de l'étoffe et des cheveux. Elle reste nue.
+  for(const t of taches(c=>c==='F'||c==='I')){
+   const bord=t.flatMap(j=>cote.map(d=>o[j+d]))
+   if(t.length<46&&bord.filter(c=>c==='G').length>2&&bord.filter(c=>c&&'DEAHJ'.includes(c)).length<3)for(const j of t)mains.add(j)
+  }
+  for(const t of taches(c=>c==='G')){
+   if(t.length<10)continue
+   let clair=0,sombre=0
+   for(const j of t)for(const d of cote){if(o[j+d]==='F')clair++;if(o[j+d]==='I')sombre++}
+   const fond=sombre>clair,manche=suivre(t,fond?'B':'C',8)
+   const haut=suivre(fond?[...t,...manche]:manche,fond?'I':'F',10)
+   membres.push([t,0,fond],[manche,0,fond],[haut.filter(j=>!mains.has(j)),1,fond])
+  }
+  for(const [t,haut,fond] of membres)for(const j of t)peindre(j,haut,fond)
+ }
+ // Fourreau : une barre noire de deux pixels qui paraissait et disparaissait pendant la course.
+ if(i<104||i>115&&i<119||i>=319&&i<331||i>=443&&i<467)for(const t of taches(c=>c==='G'))if(t.length<130)fondre(t,'DEJA ')
+ if(i<130||i>=139&&i<143)for(const t of taches(c=>c==='G'))if(t.reduce((n,j)=>n+j%L,0)/t.length<66)fondre(t,'DEJA ')
+ // Trous de la culotte, éclats blancs hors de la chevelure, taches perdues.
+ for(const t of taches(c=>c==='')){
+  const bord=t.length<60?t.flatMap(j=>cote.map(d=>o[j+d])).filter(Boolean):[]
+  if(bord.length&&bord.every(c=>'JFICB'.includes(c))&&bord.filter(c=>c==='J').length*3>bord.length)fondre(t,'J')
+ }
+ for(const t of taches(c=>c==='K'))if(t.length<8&&!t.some(j=>autour.some(d=>'AH'.includes(o[j+d]||'.'))))fondre(t,'JFICBDE')
+ for(const t of taches(c=>c==='B'||c==='C'))if(t.length<30)fondre(t,'DEJ')
+ // Une jambe, un ton : celui qui domine autour. La jambe du fond, sombre, garde l'avantage sur ses reflets.
+ const penche=i<6||i>10&&i<104||i>=443&&i<467?1.3:1
+ // Debout, les deux jambes se touchent : les genoux clairs les séparent, on les garde.
+ const debout=i>5&&i<11||i>103&&i<107||i>112&&i<130||i>138&&i<143
+ for(let tour=0;tour<2&&!debout;tour++){
+  const avant=o.slice()
+  for(let j=0;j<N;j++){
+   if(avant[j]!=='B'&&avant[j]!=='C')continue
+   let k=0
+   for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++)if(u*u+v*v<=26){const c=avant[j+v*L+u];k+=c==='B'?penche:c==='C'?-1:0}
+   o[j]=k>0?'B':'C'
+  }
+ }
+ if(!debout)for(const t of taches(c=>c==='C'))if(t.length<70&&t.flatMap(j=>cote.filter(d=>o[j+d]==='B')).length>5)fondre(t,'B')
+ // La cape et le haut : un seul ton. Le bras, plus sombre, s'y détache.
+ for(let j=0;j<N;j++)if(o[j]==='E')o[j]='D'
+ for(const t of taches(c=>c==='D'))if(t.length<16)fondre(t,'JFI ')
+ const fin={f:'F',i:'I',c:'C',b:'B',e:'E'}
+ for(let j=0;j<N;j++){
+  const c=fin[o[j]]||o[j]
+  if(c==='?')continue
+  if(!c){s[j*4+3]=0;continue}
+  const v=ton[c];s[j*4]=v>>16;s[j*4+1]=v>>8&255;s[j*4+2]=v&255;s[j*4+3]=255
+ }
+ return s
+}
 const brutPart=(c,r,i)=>Math.max(0,Math.min(i+1,c+r)-Math.max(i,c-r))
-function brutVote(cell,taille=35,[ax,ay]=[66,94]){
+function brutVote(cell,taille=35,[ax,ay]=[66,94],pose=-1,palette=palettes[0]){
  const s=cell.getContext('2d').getImageData(0,0,160,112).data,out=new Uint32Array(80*56)
+ if(pose>=0)brutUnir(s,pose,palette)
  const lire=(x,y)=>{
   if(x<0||y<0||x>159||y>111)return 0
   const i=(y*160+x)*4
@@ -96,7 +224,7 @@ const BRUT_AUTOUR=[-1,1,-80,80,-81,-79,79,81]
 // On les retrouve dans l'original (un îlot de peau qui touche un gant) et on leur garantit leur place.
 function brutMains(s,out,r,ax,ay){
  const peau=everydayPalette.get(0xfbe4db),ombre=everydayPalette.get(0xd5afa1)
- const gants=new Set([0x03010a,0x242427,0x46474b].map(k=>everydayPalette.get(k)))
+ const gants=new Set([0x03010a,0x242427,0x46474b,...(brutBras==='manches'?[0x6e5385]:[])].map(k=>everydayPalette.get(k)))
  const lire=j=>s[j*4+3]<128?-1:s[j*4]<<16|s[j*4+1]<<8|s[j*4+2]
  const vus=new Uint8Array(160*112),mains=new Set()
  for(let j=0;j<vus.length;j++){
@@ -161,7 +289,7 @@ function brutNettoyer(brut,fins,mains){
   return [...n].sort((a,b)=>b[1]-a[1])[0]
  }
  for(const t of taches(false))if(t.length<4)for(const j of t)out[j]=0
- for(let j=81;j<out.length-81;j++)if(!out[j]&&!tete(j)&&BRUT_AUTOUR.slice(0,4).every(d=>out[j+d]))out[j]=voisine(j,0)[0]
+ for(let j=81;j<out.length-81;j++)if(!out[j]&&BRUT_AUTOUR.slice(0,4).every(d=>out[j+d]))out[j]=voisine(j,0)[0]
  for(const t of taches(true)){
   const max=fins.has(out[t[0]])?1:2
   if(t.length>max)continue
@@ -177,7 +305,7 @@ function brutNettoyer(brut,fins,mains){
 function brutFigure(i,hot){
  const cle=dashStyle+i,cache=brutPoses[+hot]
  if(cache.has(cle))return cache.get(cle)
- const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot),brutTaille,brutAncre(i)):new Uint32Array(80*56)
+ const repos=meta.clips.repos.indexOf(i),pixels=repos<0?brutVote(tintedCell(i,hot),brutTaille,brutAncre(i),i,palettes[+hot]):new Uint32Array(80*56)
  if(repos>=0){
   // Point d'ancrage unique : pied à la ligne 47, colonne fixe. La lévitation est
   // ajoutée au moment du dessin, elle n'est jamais cuite dans l'image.
@@ -188,7 +316,8 @@ function brutFigure(i,hot){
   }
   const lignes=temps[Math.floor(repos*4/meta.clips.repos.length)]
   lignes.forEach((l,y)=>[...l].forEach((a,x)=>{
-   const c=parseInt(B().couleurs[a]?.slice(1),16)
+   // En minuscules, les bras : e et c pour le proche, b pour celui du fond.
+   const c=parseInt(B().couleurs[{e:BRUT_BRAS[brutBras][0],c:BRUT_BRAS[brutBras][1],b:BRUT_BRAS[brutBras][3]}[a]||a]?.slice(1),16)
    if(c>=0)pixels[(bas-lignes.length+1+y)*80+gauche+x]=(brutTeintes[+hot].get(c)??c)+16777216
   }))
  }
@@ -198,6 +327,20 @@ function brutFigure(i,hot){
  m.putImageData(d,0,0)
  cache.set(cle,a)
  return a
+}
+// Préparer une pose prend quelques millisecondes. Course, saut et demi-tour sont prêts dès la première image, le reste
+// dans les temps morts, pour ne rien saccader en jeu.
+let brutAvance=0
+function brutPreparer(){
+ if(brutAvance)return
+ brutAvance=1
+ for(const i of [...meta.clips.course,...meta.clips.saut,...meta.clips.virage])brutFigure(i,false)
+ if(!window.requestIdleCallback)return
+ const suite=t=>{
+  while(brutAvance<=SPIN_FIRST&&t.timeRemaining()>8)brutFigure(brutAvance++-1,false)
+  if(brutAvance<=SPIN_FIRST)requestIdleCallback(suite)
+ }
+ requestIdleCallback(suite)
 }
 // ---- Lumières : disques pleins à trois tons, sans dégradé ----
 function brutHalo(x,y,rx,ry,c,k){
@@ -370,6 +513,7 @@ function brutHeroine(){
  const p=B().plans.jeu,[cx,cy]=brutOrigine(p)
  const x=cx+px/2,y=cy+(py-brutFlotte())/2,nx=Math.round(x),ny=Math.round(y)
  const u=2*nx-px,v=2*ny-py
+ brutPreparer()
  const active=blocks.filter(b=>b.r+u>-40&&b.l+u<wide+40&&b.t+v<VIEW+40&&b.b+v>-40)
  // Ombre portée, posée sur le sol et non sur elle.
  const sols=vSols.filter(b=>px>=b.l&&px<=b.r&&b.t>=py-.01)
