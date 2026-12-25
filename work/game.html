@@ -5984,13 +5984,14 @@ function chapitrePeint(){
 // ce sont des chaînes de points qui pèsent, frottent dans la neige, se tendent, fouettent et prennent le vent.
 const LIGNE=PEINT&&VQ.has('ligne')
 // Barème de Raph (25 décembre 2026, à l'essai) : elle a 7 points de vie et retire 1 par coup ; il en a 13, retire 2 avec sa charge et 1 sinon.
-const LI={vie:13,aplomb:4,coeurs:7,degats:{charge:2},marche:92,ronde:40,ruee:460,course:430,pas:1.14,zone:null,sol:0,depart:0}
+const LI={vie:13,aplomb:4,coeurs:7,degats:{charge:2},marche:92,ronde:40,ruee:460,course:470,elan:170,rappel:[4.5,7.5],pas:1.14,zone:null,sol:0,depart:0}
 const LI_REPOS={pilon:3.2,poussee:2.4,charge:4.8,balayage:2.8}
 // Zones qui blessent : centre, rayon, épaisseur, angles, tracé et effacement (ms). Celles de bastion.js, à l'échelle.
 const LI_ARCS={
  pilon:{cx:30,cy:-48,R:71,w:25,a0:-118,a1:74,trace:60,fin:170},
  poussee:{cx:39,cy:-30,R:34,w:14,a0:-75,a1:75,trace:60,fin:130},
- balayage:{cx:11,cy:-73,R:91,w:18,a0:130,a1:36,trace:90,fin:160}
+ balayage:{cx:11,cy:-73,R:91,w:18,a0:130,a1:36,trace:90,fin:160},
+ revers:{cx:26,cy:-46,R:64,w:20,a0:62,a1:-104,trace:80,fin:170}
 }
 const li={etat:'non'}
 let liCables=[],liGrains=[],liArcs=[],liData=null
@@ -6063,11 +6064,11 @@ const liVers=()=>Math.sign(px-li.x)||li.face
 function liJouer(nom,k=0){li.geste=nom;li.k=k;li.t=0}
 function liBoite(q){const [a,b,c,d]=q.map(v=>v*2),y=LI.sol;return li.face>0?{l:li.x+a,r:li.x+c,t:y+b,b:y+d}:{l:li.x-c,r:li.x-a,t:y+b,b:y+d}}
 const liExpose=()=>li.etat==='bris'?liRole()==='down':li.etat==='agit'&&liRole()==='open'
-const liGarde=()=>li.etat==='blocage'||li.etat==='garde'&&(li.geste==='gardeTiens'||li.geste==='gardeIn'&&li.k>=7||li.geste==='gardeOut'&&li.k<4)
+const liGarde=()=>li.etat==='blocage'||li.etat==='agit'&&(li.geste==='ruee'||['revers','charge'].includes(li.geste)&&liRole()==='tell')||li.etat==='garde'&&(li.geste==='gardeTiens'||li.geste==='gardeIn'&&li.k>=3||li.geste==='gardeOut'&&li.k<4)
 const liBorner=x=>clamp(x,LI.zone.l+50,LI.zone.r-50)
 function liRecommencer(){
  Object.assign(li,{etat:'ronde',x:LI.depart,face:-1,vie:LI.vie,reste:LI.vie,barre:0,retard:0,touche:-1,attente:1.2,pression:[],coups:[],vus:new Set(),
-  horloge:0,recharge:{},dernier:'',gardeA:-99,aplomb:0,gardeFin:0,blocs:0,phase:0,marche:0,v:0,parcouru:0,glisse:0,tourne:0,apres:null,suite:null,loin:0,frappe:false,eclat:3,allume:0})
+  horloge:0,recharge:{},dernier:'',gardeA:-99,aplomb:0,gardeFin:0,blocs:0,phase:0,marche:0,v:0,parcouru:0,glisse:0,tourne:0,apres:null,suite:null,rappel:0,loin:0,frappe:false,eclat:3,allume:0})
  liJouer('repos');liArcs=[];liGrains=[]
  const a=liInfo();for(const c of liCables)c.poser(li.x/2+li.face*a[c.ou][0],LI.sol/2+a[c.ou][1],li.face,LI.sol/2)
  for(let i=0;i<360;i++)liTirer(LI_H)
@@ -6080,15 +6081,21 @@ function liTourner(apres){li.etat='tour';liJouer('tour');li.moitie=0;li.apres=ap
 function liAttaquer(nom){
  if(liVers()!==li.face)return liTourner(()=>liAttaquer(nom))
  li.etat='agit';liJouer(nom);li.dernier=nom;li.recharge[nom]=li.horloge;li.frappe=false
- if(nom==='charge'){li.parcouru=0;li.v=0;bossSound('growl',.5)}
+ if(nom==='charge'){li.rappel=liHasard(...LI.rappel);li.parcouru=0;li.v=0;bossSound('growl',.5)}
  else bossSound(nom==='pilon'?'rumble':'glint',.36)
 }
 function liObserver(pause){li.etat='observe';liJouer('repos');li.attente=pause??liHasard(.6,1.1)}
 function liEnGarde(){li.etat='garde';liJouer('gardeIn');li.blocs=0;li.gardeA=li.horloge;li.gardeFin=li.horloge+liHasard(1.3,2.1)}
 function liDecider(){
- if(li.suite){const n=li.suite;li.suite=null;return liAttaquer(n)}
- const d=Math.abs(px-li.x),pret=n=>li.horloge-(li.recharge[n]??-99)>LI_REPOS[n]
- const choix=d<105?[['poussee',d<70?3.2:1.6],['balayage',2.6],['pilon',.6]]:d<225?[['pilon',3],['marche',1.2],['charge',d>140?2:0],['balayage',d<136?.8:0]]:[['marche',2],['charge',2.4]]
+ const d=Math.abs(px-li.x)
+ // La charge ouvre le combat et revient toujours, même face à une joueuse qui reste collée : il recule d'abord pour prendre son élan.
+ if(li.suite||li.horloge-(li.recharge.charge??-99)>li.rappel){
+  li.suite=null
+  if(d<LI.elan&&liVers()===li.face&&liBorner(li.x-li.face*50)===li.x-li.face*50){li.etat='recul';li.recul=.45;liJouer('marche',li.k);return}
+  return liAttaquer('charge')
+ }
+ const pret=n=>li.horloge-(li.recharge[n]??-99)>LI_REPOS[n],
+  choix=d<105?[['poussee',d<70?3.2:1.6],['balayage',2.6],['pilon',.6]]:d<225?[['pilon',3],['marche',1.2],['charge',d>140?2:0],['balayage',d<136?.8:0]]:[['marche',2],['charge',2.4]]
  const poids=([n,v])=>n==='marche'?v:!pret(n)?0:n===li.dernier?v*.3:v,total=choix.reduce((a,c)=>a+poids(c),0)
  let x=Math.random()*total
  if(total>0)for(const c of choix)if((x-=poids(c))<0){
@@ -6096,6 +6103,13 @@ function liDecider(){
   li.etat='marche';li.marche=liHasard(.7,1.5);liJouer('marche',li.k);return
  }
  liObserver(.3)
+}
+// Reculer sans quitter l'héroïne des yeux : la même marche, déroulée à l'envers.
+function liReculer(v,dt){
+ const x=li.x;li.x=liBorner(li.x-li.face*v*dt);const f=Math.abs(li.x-x)
+ li.phase=(li.phase-f/2/16.67+1)%1;li.geste='marche';li.t=0;li.k=Math.floor(li.phase*16)
+ if(Math.random()<dt*9)liNeige(li.x+li.face*20,1,li.face,.5)
+ return f>.01
 }
 // Avancer d'un pas : l'image vient de la distance parcourue, le pied posé ne glisse pas.
 function liMarcher(v,dt){
@@ -6140,18 +6154,20 @@ function liTic(dt){
   if(liVers()!==li.face){if((li.tourne+=dt)>.24){li.tourne=0;const r=li.attente;liTourner(()=>liObserver(Math.max(.15,r-.4)))}}
   else{
    li.tourne=0
-   if((li.pression.length>=2||li.coups.length>=2)&&d<148&&li.horloge-li.gardeA>5)liEnGarde()
+   if((li.pression.length>=2||li.coups.length>=2)&&d<148&&li.horloge-li.gardeA>3)liEnGarde()
    else if((li.attente-=dt)<=0)pres_?liDecider():li.attente=.2
   }
  }else if(li.etat==='marche'){
   const bouge=liMarcher(LI.marche,dt)
   if((li.marche-=dt)<=0||d<125||!bouge||liVers()!==li.face)liObserver(.25)
+ }else if(li.etat==='recul'){
+  if(!liReculer(200,dt)||(li.recul-=dt)<=0)liAttaquer('charge')
  }else if(li.etat==='garde'){
   if(li.geste==='gardeIn'&&fini)liJouer('gardeTiens')
   else if(li.geste==='gardeTiens'&&li.horloge>li.gardeFin)liJouer('gardeOut')
   else if(li.geste==='gardeOut'&&fini)d<91&&li.horloge-(li.recharge.poussee??-99)>1?liAttaquer('poussee'):liObserver(.35)
  }else if(li.etat==='blocage'){if(fini){li.etat='garde';liJouer('gardeTiens')}}
- else if(li.etat==='degats'){li.x=liBorner(li.x-li.face*28*dt);if(fini)li.coups.length>=2&&li.horloge-li.gardeA>5?liEnGarde():liObserver(.15)}
+ else if(li.etat==='degats'){li.x=liBorner(li.x-li.face*28*dt);if(fini)liObserver(.15)}
  else if(li.etat==='bris'){if(fini)liObserver(.3)}
  else if(li.etat==='agit')liAgir(dt,role,passe,fini)
  else if(li.etat==='mort'){
@@ -6165,17 +6181,21 @@ function liTic(dt){
  if(li.etat==='agit'&&!li.frappe){
   const b=playerBox();let bon=liArcs.some(a=>a.t*1000<a.trace+a.fin*.5&&liArcTouche(a,b))
   if(li.geste==='ruee'||li.geste==='frein'&&liRole()==='brake'&&li.glisse>150)bon=bon||overlap(liBoite(liInfo().corps),b)
+  // De tout près, c'est le bouclier lui-même qui la cueille, pas l'arc devant lui.
+  if(li.geste==='revers'&&liRole()==='hit')bon=bon||overlap(liBoite(liInfo().bouclier),b)||overlap(liBoite(liInfo().corps),b)&&(px-li.x)*li.face>0
   if(bon){
-   li.frappe=true;const h=hearts,g_=li.dernier;hurtPlayer(li.x,'Bastion · '+g_,g_==='charge'?'charge':g_==='poussee'?'poussée':'blessure')
+   li.frappe=true;const h=hearts,g_=li.dernier;hurtPlayer(li.x,'Bastion · '+g_,g_==='charge'?'charge':g_==='poussee'||g_==='revers'?'poussée':'blessure')
    if(hearts<h){hearts=Math.max(0,h-(LI.degats[g_]||1));if(!hearts)downTime=1.1}
    if(hearts<h&&(g_==='poussee'||g_==='charge'))vx=Math.sign(px-li.x||li.face)*(g_==='charge'?380:340)
+   // Le revers la soulève : elle retombe à distance.
+   if(hearts<h&&g_==='revers'){vx=(Math.sign(px-li.x)||li.face)*210;vy=-560;ground=false}
   }
  }
  liRecevoir()
 }
 function liAgir(dt,role,passe,fini){
  // Le corps suit son coup : un court élan pendant l'impact.
- if(role==='hit')li.x=liBorner(li.x+li.face*{pilon:12/45,poussee:22/170,balayage:18/175}[li.geste]*dt*1000)
+ if(role==='hit')li.x=liBorner(li.x+li.face*{pilon:12/45,poussee:22/170,balayage:18/175,revers:16/200}[li.geste]*dt*1000)
  if(li.geste==='charge'){
   if(Math.random()<dt*10)liNeige(li.x-li.face*40,1,-li.face,.8)
   if(fini){liJouer('ruee');li.devant=(px-li.x)*li.face>0;bossSound('rush',.7);liNeige(li.x-li.face*30,9,-li.face,1.3);return}
@@ -6183,7 +6203,7 @@ function liAgir(dt,role,passe,fini){
   li.v=Math.min(LI.ruee,li.v+1600*dt);const x=li.x;li.x=liBorner(x+li.face*li.v*dt);const f=Math.abs(li.x-x)
   li.parcouru+=f;li.phase=(li.phase+f/2/26.7)%1;li.k=Math.floor(li.phase*8);li.t=0
   if(Math.random()<dt*34)liNeige(li.x-li.face*34,1,-li.face,1.2)
-  if(li.parcouru>LI.course||li.devant&&(li.x-px)*li.face>80||f<.01){liJouer('frein');li.glisse=li.v*.6;liNeige(li.x+li.face*36,10,li.face,1.2);bossSound('wave',.4)}
+  if(li.parcouru>LI.course||li.devant&&(li.x-px)*li.face>LI.elan||f<.01){liJouer('frein');li.glisse=li.v*.6;liNeige(li.x+li.face*36,10,li.face,1.2);bossSound('wave',.4)}
   return
  }else if(li.geste==='frein'&&role==='brake'){
   li.glisse*=Math.exp(-dt*7);li.x=liBorner(li.x+li.face*li.glisse*dt)
@@ -6197,8 +6217,10 @@ function liAgir(dt,role,passe,fini){
   }else{bossSound(li.geste==='balayage'?'spin':'swish',.7);liNeige(li.x+li.face*30,5,li.face)}
  }
  if(role==='open'&&passe!=='open')bossSound('glint',.22)
+ // Revers évité : emporté par son élan, il s'ouvre. C'est la récompense d'avoir lâché l'attaque à temps.
  // Une poussée qui porte lui ouvre du champ : il enchaîne par sa charge, toujours annoncée.
- if(fini&&li.geste==='poussee'&&li.frappe&&li.horloge-(li.recharge.charge??-99)>LI_REPOS.charge){liObserver(.5);li.suite='charge';return}
+ if(li.geste==='revers'&&role==='open'&&!li.frappe){li.etat='bris';liJouer('bris');li.coups=[];bossSound('wave',.6);return}
+ if(fini&&['poussee','revers'].includes(li.geste)&&li.frappe&&li.horloge-(li.recharge.charge??-99)>LI_REPOS.charge){liObserver(.5);li.suite='charge';return}
  if(fini)liObserver(li.vie<=LI.vie/2?.45:.75)
 }
 function liRecevoir(){
@@ -6208,21 +6230,25 @@ function liRecevoir(){
  li.vus.add(cle);if(li.vus.size>30)li.vus=new Set([cle])
  const garde=liGarde()&&Math.sign(px-li.x)===li.face,coeur=!garde&&liExpose(),perdu=garde?0:1
  li.vie-=perdu;li.retard=.45;li.touche=0
- feedback(!li.vie?'mort':garde?(li.blocs>=4?'bris':'bloc'):coeur?'noyau':'armure',...pt,garde?-dir:dir,'sabre','Bastion',perdu,li.etat,garde?'pince':coeur?'cristal':'carapace',cle)
+ feedback(!li.vie?'mort':garde?'bloc':coeur?'noyau':'armure',...pt,garde?-dir:dir,'sabre','Bastion',perdu,li.etat,garde?'pince':coeur?'cristal':'carapace',cle)
  liEtincelles(...pt,garde?6:coeur?8:4)
  // Le choc court jusque dans les câbles.
  for(const c of liCables)for(let i=1;i<c.p.length;i++)if(c.p[i].y<LI.sol/2-1){c.p[i].u-=dir*liHasard(.1,.35);c.p[i].v+=liHasard(0,.2)}
  if(!li.vie){li.etat='mort';liJouer('mort');liArcs=[];bossSound('boom',.5);return}
  if(garde){
   li.blocs++;moveX(-dir*14,BODY)
-  if(li.blocs>=5){li.etat='bris';liJouer('bris');li.blocs=0;bossSound('wave',.6)}
-  else if(li.blocs>=2&&Math.random()<.35&&li.horloge-(li.recharge.poussee??-99)>1)liAttaquer('poussee')
+  // Règle de Raph : garde levée, deux coups, puis il la repousse d'un coup de bouclier vers le haut.
+  if(li.etat==='agit')bossSound('clang',.2)
+  else if(li.blocs>=2){li.blocs=0;liAttaquer('revers')}
   else{li.etat='blocage';liJouer('blocage');bossSound('clang',.3)}
   return
  }
  li.coups.push(li.horloge)
- // Trop lourd pour être tenu en respect : il flanche une fois, puis garde son aplomb. On ne gagne pas en restant collée à taper.
- if(li.horloge>li.aplomb&&['observe','marche','ronde','garde','blocage'].includes(li.etat)){li.etat='degats';liJouer('degats');li.aplomb=li.horloge+LI.aplomb}
+ // On ne l'enchaîne pas : deux coups reçus, et il lève sa garde. Ouvert par un revers évité, il en laisse passer trois.
+ if(li.etat==='bris'){if(li.coups.length>=3){const q=liSuite();while(li.k<q.length-1&&q[li.k][2]==='down'){li.k++;li.t=0}}}
+ else if(li.coups.length>=2&&li.etat==='tour')li.apres=liEnGarde
+ else if(li.coups.length>=2&&li.etat!=='recul'&&(li.etat!=='agit'||liRole()==='open')){li.coups=[];liVers()===li.face?liEnGarde():liTourner(liEnGarde)}
+ else if(li.horloge>li.aplomb&&['observe','marche','ronde','garde','blocage'].includes(li.etat)){li.etat='degats';liJouer('degats');li.aplomb=li.horloge+LI.aplomb}
 }
 function liDansArc(a,x,y){
  const dx=(x-li.x)*a.face-a.cx,dy=y-LI.sol-a.cy,r=Math.hypot(dx,dy)

@@ -1,4 +1,4 @@
-"""Peint le Bastion « Tôle de la ligne » : les douze gestes des trois planches de Raph (references/bastion-0*.png), à 32 px de haut.
+"""Peint le Bastion « Tôle de la ligne » : les gestes des trois planches de Raph (references/bastion-0*.png), à 32 px de haut.
 
     python chapitre/peindre_bastion.py           écrit peint/bastion.webp et peint/bastion.json
     python chapitre/peindre_bastion.py planche   écrit aussi /tmp/bastion-poses.png, pour relire les poses
@@ -213,6 +213,10 @@ GESTES = {
                (260, dict(th=32, dy=3, dx=1, e=1, o=2), 's', 'open'), (230, dict(th=48, dy=3, dx=0, o=2), 's', 'open'), (220, dict(th=48, dy=4, o=2), 's', 'open'), (150, dict(th=16, dy=1, lf=1), 's', ''), (130, {}, 's', '')),
     'poussee': G((60, dict(dy=1), 's', ''), (260, dict(dx=-4, dy=3, th=8, sx=-2, e=1), 'd', 'tell'), (140, dict(dx=-5, dy=4, th=8, sx=-3, e=1), 's', 'tell'),
                  (60, dict(dx=4, dy=2, th=16, lf=4, sx=5, e=2), 'a', 'hit'), (110, dict(dx=5, dy=2, th=20, lf=4, sx=5, e=2), 'd', 'hit'), (190, dict(dx=1, dy=1, th=8, lf=2, sx=1, e=1, o=1), 's', 'open'), (130, {}, 's', '')),
+    # Demande de Raph : sorti de sa garde, un coup de bouclier vers le haut. Il s'écrase, puis le bas du bouclier remonte devant lui.
+    'revers': G((130, {**GARDE, 'dx': -2, 'dy': 6, 'th': -8, 'e': 1}, 'd', 'tell'), (210, {**GARDE, 'dx': -5, 'dy': 7, 'th': -16, 'sx': -2, 'e': 2}, 's', 'tell'), (130, {**GARDE, 'dx': -6, 'dy': 7, 'th': -16, 'sx': -3, 'e': 2}, 's', 'tell'),
+                (70, dict(g=.4, dx=4, dy=-1, th=36, lf=12, sx=4, e=2), 'a', 'hit'), (130, dict(dx=4, dy=-3, th=52, lf=18, sx=3, e=1), 'd', 'hit'), (230, dict(dx=1, dy=1, th=28, lf=8, sx=1, e=1, o=1), 's', 'open'), (150, {}, 's', ''),
+                depart={**GARDE, 'dy': 5}),
     'charge': G((70, dict(dy=1), 's', ''), (310, dict(dy=5, th=28, dx=-3, e=1), 's', 'tell'), (260, dict(dy=5, th=28, lf=2, dx=-5, e=2), 's', 'tell'), (120, dict(dy=4, th=28, lf=3, dx=-6, e=2), 's', 'tell')),
     'ruee': G((264, {}, 'pas', 'dash'), depart=dict(dy=4, th=28, lf=3, dx=2, p=0, a=8)),
     'frein': G((60, dict(dy=6, th=12, dx=4, e=4), 'd', 'brake'), (220, dict(dy=5, th=16, dx=2, e=3), 's', 'brake'), (320, dict(dy=3, th=32, dx=0, e=1, o=2), 's', 'open'), (160, dict(dy=2, th=16, o=2), 's', 'open'), (140, {}, 's', ''),

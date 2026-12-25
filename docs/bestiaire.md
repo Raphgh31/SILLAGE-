@@ -227,12 +227,13 @@ Il fait 32 px de haut, comme l'héroïne. Page : `/?vallee&jeu&chapitre&peint&li
 
 **Barème de Raph, à l'essai** : l'héroïne a 7 points de vie et retire 1 par coup. Lui en a 13 ; sa charge retire 2, ses autres coups 1.
 
-Ajouté autour de ce barème :
-- la garde arrête tout ; cinq blocages la brisent ; la trappe allumée signale une ouverture, sans dégât doublé ;
-- il flanche une fois, puis tient quatre secondes sans broncher : sinon, taper sans s'arrêter l'empêchait de jouer ;
-- une poussée qui porte est suivie d'une charge, annoncée 0,76 s.
+Règles, d'après ses retours en jouant :
+- **la charge** ouvre le combat et revient toutes les 4,5 à 7,5 s, même si on reste collé à lui : il recule d'abord pour prendre son élan. Elle s'annonce 0,76 s et se saute ;
+- **on ne l'enchaîne pas** : après deux coups reçus, il lève sa garde. Encore deux coups dessus, et il soulève l'héroïne d'un coup de bouclier vers le haut (1 dégât, annoncé 0,47 s) ;
+- ce coup évité, sa garde s'ouvre : trois coups possibles avant qu'il se referme ;
+- son bouclier arrête aussi les coups de face pendant l'annonce de la charge et pendant sa course ; il ne flanche qu'une fois toutes les quatre secondes.
 
-Gestes, durées et préavis : ceux du Bastion. Poses : `work/chapitre/peindre_bastion.py`. Combat et câbles : `work/bastion_ligne.js`. Contrôle : `work/checkligne.py`.
+Autres gestes, durées et préavis : ceux du Bastion. Poses : `work/chapitre/peindre_bastion.py`. Combat et câbles : `work/bastion_ligne.js`. Contrôle : `work/checkligne.py`.
 
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 

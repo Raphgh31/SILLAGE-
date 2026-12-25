@@ -15,21 +15,33 @@ with sync_playwright() as pw:
     ouvrir('/?vallee&jeu&chapitre&peint&ligne&lieu=rive')
     # 1. Barème : ce que chaque geste retire vraiment, et le temps qu'il laisse pour réagir (0,45 s au moins, voir docs/bestiaire.md).
     r = p.evaluate('''()=>{tick(1/240);const R={pv:[hearts,li.vie]}
-      for(const nom of ['pilon','poussee','balayage','charge']){
+      for(const nom of ['pilon','poussee','balayage','revers','charge']){
         resetRoom();for(let i=0;i<60;i++)tick(1/240)
-        px=li.x-(nom==='charge'?200:nom==='poussee'?60:90);li.face=-1;li.etat='observe';liAttaquer(nom)
+        px=li.x-(nom==='charge'?200:nom==='poussee'||nom==='revers'?60:90);li.face=-1;li.etat='observe';liAttaquer(nom)
         let t=0,agit=null;const avant=hearts
         for(let i=0;i<240*3&&hearts===avant;i++){tick(1/240);t+=1/240;if(agit===null&&(liRole()==='hit'||li.geste==='ruee'))agit=t}
         R[nom]=[avant-hearts,agit>=.45]}
       return R}''')
-    assert r == {'pv': [7, 13], 'pilon': [1, True], 'poussee': [1, True], 'balayage': [1, True], 'charge': [2, True]}, r
-    # 2. Elle retire un point par coup, rien sur la garde ; cinq blocages brisent la garde ; le treizième coup l'abat.
+    assert r == {'pv': [7, 13], 'pilon': [1, True], 'poussee': [1, True], 'balayage': [1, True], 'revers': [1, True], 'charge': [2, True]}, r
+    # 2. Elle retire un point par coup, rien sur la garde ; deux coups sur la garde déclenchent le revers ; le treizième coup l'abat.
     r = p.evaluate('''()=>{const R=[],essai=(prepare)=>{resetRoom();for(let i=0;i<60;i++)tick(1/240);px=li.x-70;dir=1;li.face=-1;prepare();const v=li.vie
         action('attack');for(let i=0;i<60;i++){invuln=9;tick(1/240)}return v-li.vie}
       R.push(essai(()=>liObserver(9)),essai(()=>{liObserver(9);liPose;li.etat='garde';liJouer('gardeTiens');li.gardeFin=1e9}))
-      R.push(essai(()=>{li.etat='garde';liJouer('gardeTiens');li.gardeFin=1e9;li.blocs=4}),li.etat)
+      R.push(essai(()=>{li.etat='garde';liJouer('gardeTiens');li.gardeFin=1e9;li.blocs=1}),li.dernier)
       R.push(essai(()=>{liObserver(9);li.vie=1}),li.etat);return R}''')
-    assert r == [1, 0, 0, 'bris', 1, 'mort'], r
+    assert r == [1, 0, 0, 'revers', 1, 'mort'], r
+    # 2 bis. Défauts vus par Raph : la charge doit sortir même face à une joueuse collée à lui, et on ne l'enchaîne pas :
+    # deux coups, il se protège, deux coups encore, et son bouclier la soulève.
+    r = p.evaluate('''()=>{resetRoom();let t=0,at=0,charges=0,revers=0,haut=0,av='',suite=0,pire=0,v=li.vie
+      const ev=(t,k,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:k,bubbles:true}))
+      for(;t<20;t+=1/240){hearts=7;if(li.vie<5)li.vie=v=13;tick(1/240);at-=1/240;const d=Math.abs(px-li.x),s=Math.sign(li.x-px)||1
+        ev(0,'ArrowRight',d>78&&s>0);ev(0,'ArrowLeft',d>78&&s<0);if(d<=78&&at<0&&mode!=='attack'&&ground){dir=s;action('attack');at=.32}
+        if(li.geste!==av){if(li.geste==='ruee')charges++;if(li.geste==='revers')revers++;av=li.geste}
+        if(li.geste==='revers')haut=Math.max(haut,LI.sol-py)
+        if(liGarde())suite=0;if(li.vie<v)pire=Math.max(pire,++suite);v=li.vie}
+      ev(0,'ArrowRight',false);ev(0,'ArrowLeft',false);return {charges,revers,haut,pire}}''')
+    print('collée à lui, 20 s', r)
+    assert r['charges'] >= 3 and r['revers'] >= 2 and r['haut'] > 45 and r['pire'] <= 4, r
     # 3. Vaincue, elle reprend sur la rive avec toute sa vie, et lui aussi.
     r = p.evaluate('''()=>{resetRoom();hearts=1;li.vie=4;hurtPlayer(li.x,'Bastion','blessure');for(let i=0;i<240*1.3;i++)tick(1/240);return [hearts,li.vie,downTime<=0]}''')
     assert r == [7, 13, True], r
