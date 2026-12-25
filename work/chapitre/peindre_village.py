@@ -183,6 +183,31 @@ def mat(t, x, y, h, c=OMBRE, balise=False, bras=0):
         BALISES.append([x, y-h-1, len(BALISES)*1.7])
 
 
+def maconner(t, m, g, L=22, H=11, part=.55, ton=(OMBRE, JOUR), lim=None, pente=0.):
+    """Une maçonnerie géante : des assises inégales, des joints qu'on ne voit qu'à moitié, des blocs à peine plus clairs."""
+    r = alea(g); js, is_ = np.nonzero(m)
+    if not len(js):
+        return
+    y, y1, x0, x1 = js.min()+t.t, js.max()+t.t+1, is_.min()+t.l, is_.max()+t.l+1; i = 0; q = np.zeros_like(m)
+    while y < y1:
+        h = int(r.integers(max(3, H-3), H+4)); x = x0-int(r.integers(0, L)); q[:] = False
+        while x < x1:
+            l = int(r.integers(L*.6, L*1.5)); a, b, c, d = y-t.t, min(y+h, y1)-t.t, max(0, x-t.l), max(0, min(x+l, x1)-t.l)
+            if b > a and d > c:
+                k = m[a:b, c:d]; z = t.a[a:b, c:d]; f = r.random()+(0 if lim is None else (lim-(x+l/2))/max(1, x1-x0)*1.1)
+                z[k] = ton[1] if f > .42 else ton[0]
+                if r.random() < part:
+                    z[-1:][k[-1:]] = CREUX
+                if r.random() < part:
+                    z[:, -1:][k[:, -1:]] = CREUX
+                if f > .8 and r.random() < .5:
+                    n = int(r.integers(3, max(4, l-3))); z[:1, 1:n][k[:1, 1:n]] = REFLET
+                if r.random() < .06:                                       # un éclat a sauté
+                    u, w = int(r.integers(0, max(1, d-c-4))), int(r.integers(3, 8)); z[b-a-3:, u:u+w][k[b-a-3:, u:u+w]] = CREUX
+            x += l
+        y += h; i += 1
+
+
 # ---- Les plans du fond ----------------------------------------------------------------
 def nuages(t, x, y, w, h, g, c):
     """Des nuages bourgeonnants, à plat, comme ceux de l'anneau brisé."""
@@ -731,48 +756,104 @@ def arriere():
 
 
 # ---- La tour-relais -------------------------------------------------------------------
+def corniche(t, x0, x1, y, h, g, pas=9, neige=.6, clair=REFLET):
+    """Une ceinture de pierre : larmier, bandeau, modillons qui la portent, neige par plaques."""
+    r = alea(g); w = x1-x0; t.boite(CREUX, x0+3, y+h, w-6, 7); t.boite(OMBRE, x0, y, w, h); t.boite(JOUR, x0, y+1, w*.58, h-2); t.boite(CREUX, x0, y+h-1, w, 1); t.boite(clair, x0, y, w*.66, 1)
+    for x in range(round(x0)+4, round(x1)-6, pas):
+        c = JOUR if x < x0+w*.55 else OMBRE; t.boite(c, x, y+h, 5, 4); t.boite(c, x+1, y+h+4, 3, 2); t.boite(REFLET if c == JOUR else JOUR, x, y+h, 1, 4)
+    x = x0
+    while x < x1-3:
+        l = int(r.integers(6, 22)); l = min(l, x1-x)
+        if r.random() < neige:
+            t.boite(NEIGE, x, y-1, l, 1); t.boite(NEIGE_O, x+1, y, max(1, l-3), 1)
+        x += l+int(r.integers(1, 5))
+
+
+def arcade(t, cx, y, w, h, veilleur=False):
+    """Une arcature aveugle. y : son appui."""
+    gx, gy = t.grille(); R = w/2; u, v = gx+.5-cx, gy+.5-(y-h+R); d = lambda e: ((np.abs(u) < R+e) & (gy < y) & (v >= 0)) | ((np.hypot(u, v) < R+e) & (v < 0))
+    t.a[d(1.6) & (t.a != VIDE)] = REFLET; t.a[d(1.6) & (u > R*.4)] = OMBRE; t.a[d(0)] = CREUX; t.a[d(0) & (u > R-2)] = OMBRE; t.boite(REFLET, cx-R-2, y, w+2, 1); t.boite(CREUX, cx-R-2, y+1, w+4, 1)
+    if veilleur:                                                            # le même veilleur usé que sous la terrasse de l'Arche
+        t.forme(OMBRE, [(cx-3, y-1), (cx-3, y-h*.6), (cx-1, y-h*.72), (cx-1, y-h*.86), (cx+1, y-h*.86), (cx+1, y-h*.72), (cx+3, y-h*.6), (cx+3, y-1)]); t.boite(JOUR, cx-3, y-h*.6, 1, h*.5); t.boite(JOUR, cx-1, y-h*.86, 1, 3)
+
+
 def tour_relais():
-    """Elle ne tient pas dans l'image. Elle traverse le village et continue dessous, dans la brume."""
-    t = Toile(940, -500, 1150, 260); r = alea(8)
-    a, b, lim = 984, 1096, 1040
-    for y in range(-500, 260, 6):
-        lim = int(np.clip(lim+r.integers(-2, 3), 1034, 1052))
-        g, d = a+int(r.integers(0, 2)), b-int(r.integers(0, 2))
-        t.boite(JOUR, g, y, lim-g, 6); t.boite(OMBRE, lim, y, d-lim, 6)
-    # Grandes plaques : un ton d'écart, de rares arrêtes claires.
-    for x, y, w, h, c in ((984, -430, 30, 64, OMBRE), (1016, -350, 20, 90, OMBRE), (990, -262, 24, 40, OMBRE), (1010, -196, 28, 30, OMBRE), (1060, -400, 30, 80, CREUX),
-                          (1056, -290, 22, 56, CREUX), (1066, -206, 26, 64, CREUX), (992, -120, 20, 46, OMBRE), (1058, -104, 18, 40, CREUX), (996, 60, 26, 70, OMBRE), (1060, 40, 24, 90, CREUX)):
-        t.boite(c, x, y, w, h)
-        if r.random() < .7:
-            t.boite(REFLET, x, y, int(r.integers(5, 14)), 1)
-    t.boite(CREUX, 1036, -500, 7, 440); t.boite(OMBRE, 1036, -500, 2, 440)     # la fente du signal
-    for y in (-392, -286, -186):
-        for j in range(-15, 16):
-            w = round(3*(1-abs(j)/15)); t.boite(REFLET, 1039-w, y+j, 2*w+1, 1)
-    for y, d in ((-446, 16), (-322, 20), (-232, 14), (-150, 22)):              # ceintures : elles font l'échelle
-        t.boite(OMBRE, a-6, y, b-a+12, 4); t.boite(REFLET, a-6, y, 40, 1); t.boite(NEIGE, a-6, y-1, 22, 1); t.boite(NEIGE, a+40, y-1, 60, 1)
-        t.boite(CREUX, a, y+4, b-a, 2)
-        c = a-6-d if d > 15 else b+6
-        t.boite(OMBRE, c, y+1, d, 2); t.boite(NEIGE, c, y, d, 1)
-        for q in range(0, d, 4):
-            t.boite(OMBRE, c+q, y-5, 1, 5)
-        t.boite(OMBRE, c, y-5, d, 1)
-        t.trait(OMBRE, [(c+(3 if c < a else d-3), y+3), (a if c < a else b, y+3+d*.8)], 2)
-    for pts in (((978, -500), (978, -356), (984, -350)), ((1101, -500), (1101, -240), (1096, -234)), ((980, -140), (980, -40), (984, -36)), ((1099, -120), (1099, 260))):
-        t.trait(CREUX, pts, 3); t.trait(REFLET, [(x-1, y) for x, y in pts], 1)
-    for _ in range(34):                                                        # tirets de jour, serrés vers la gauche
-        x, y = int(985+abs(r.normal(0, 17))), int(r.integers(-490, 200)); t.boite(REFLET, x, y, int(r.integers(2, 7)), 1)
-    for y in range(-138, -30, 6):                                              # échelle des gens du village
-        t.boite(CREUX, 1078, y, 8, 1)
-    t.boite(CREUX, 1078, -142, 1, 114); t.boite(CREUX, 1085, -142, 1, 114)
-    fenetre(t, 1002, -92, 2, 5, 2, 3, .45, 10)
-    BALISES.append([1103, -232, 2.2]); BALISES.append([962, -324, 5.1])
-    # Porte scellée.
-    t.boite(CREUX, 1012, -60, 38, 32); t.boite(OMBRE, 1015, -57, 32, 29); t.boite(REFLET, 1010, -62, 42, 1); t.boite(NEIGE, 1010, -63, 30, 1)
-    t.boite(CREUX, 1030, -57, 2, 29)
-    for q in (-1, 1):
-        t.trait(CREUX, [(1013, -43-q*12), (1049, -43+q*12)], 3); t.trait(REFLET, [(1015, -44-q*11), (1034, -44+q*1)], 1)
-    for x, k in ((1007, 3), (1010, 5), (1052, 4), (1055, 2)):                  # bougies de ceux qui partent
+    """Elle ne tient pas dans l'image : un pied large comme trois maisons, une porte que personne n'a rouverte, et un fût qui sort du cadre.
+    Les anciens l'ont bâtie ; les gens du village n'y ont accroché qu'une échelle et la cabane du veilleur."""
+    t = Toile(900, -500, 1230, 260); gx, gy = t.grille(); r = alea(8); cx = 1064
+    n = np.minimum(0, 1.5*bruit(gy/7., 0*gx, 801)+.9*bruit(gy/2.3, gx*0, 802)); W = np.select([gy >= -44, gy >= -186, gy >= -340], [104, 88+(gy+186)*.05, 76], 86.); u = (gx+.5-cx)/W; m = np.abs(gx+.5-cx) < W+n
+    t.a[m] = OMBRE; maconner(t, m, 803, 26, 12, .42, (OMBRE, JOUR), cx-20)
+    k = u+.09*bruit(gy/9., 0*gx, 804); q = m & (t.a != REFLET); t.a[q & (k > .3) & (t.a == JOUR)] = OMBRE; t.a[q & (k > .9)] = CREUX; t.a[m & (np.roll(m, 1, 1) == False)] = REFLET
+    # Le socle, à trois ressauts, et les contreforts qui épaulent le pied.
+    for e, y, h in ((104, -40, 12), (100, -49, 9), (96, -56, 7)):
+        t.boite(OMBRE, cx-e, y, 2*e, h); t.boite(JOUR, cx-e, y+1, e*1.1, h-2); t.boite(CREUX, cx-e, y+h-1, 2*e, 1); t.boite(REFLET, cx-e, y, e*1.3, 1)
+        for x in range(cx-e+9+h, cx+e, 23):
+            t.boite(CREUX, x, y+1, 1, h-2)
+    for x, w, haut in ((cx-85, 20, -168), (cx-52, 13, -150), (cx+39, 13, -150), (cx+65, 20, -168)):
+        s = 1 if x < cx else 0; t.forme(CREUX, [(x-1, -57), (x-1, haut+8), (x+w*.5, haut-4), (x+w, haut+8), (x+w, -57)]); t.boite(JOUR if s else OMBRE, x, haut+9, w-1, -57-haut-9); t.forme(JOUR, [(x, haut+8), (x+w*.5, haut-3), (x+w-2, haut+8)])
+        t.boite(OMBRE if s else CREUX, x+w*.66, haut+9, w*.34, -57-haut-9); t.boite(REFLET, x, haut+9, 1, -66-haut); t.trait(REFLET, [(x, haut+8), (x+w*.5, haut-3)], 1); t.trait(NEIGE, [(x+1, haut+6), (x+w*.5, haut-4)], 1); t.boite(CREUX, x, haut+9, w, 1)
+        for y in range(haut+20, -60, 13):
+            t.boite(CREUX, x+int(r.integers(1, 4)), y, w-int(r.integers(3, 7)), 1)
+        for y in (haut+38,):
+            t.boite(CREUX, x-2, y+3, w+3, 1); t.boite(JOUR, x-2, y, w+3, 3); t.boite(REFLET, x-2, y, w*.6, 1)
+    # La grande porte : trois voussures rentrantes, deux vantaux scellés, le signe des anciens.
+    yc = -106; d = np.where(gy < yc, np.hypot(gx+.5-cx, gy+.5-yc), np.abs(gx+.5-cx)); a = np.degrees(np.arctan2(yc-gy-.5, gx+.5-cx)); p = gy < -28
+    for R, c, c2 in ((40, OMBRE, JOUR), (35, CREUX, OMBRE), (33, OMBRE, JOUR), (28, CREUX, CREUX)):
+        k = p & (d < R); t.a[k] = c; t.a[k & (((a % 24) < 12) if R == 40 else gx < cx) & (gx < cx+R*.6)] = c2
+    t.a[p & (d < 40) & (d >= 35) & (gy < yc) & ((a % 12) < 1.6)] = CREUX; t.a[p & (d < 40.5) & (d >= 39.3) & (gx < cx+10)] = REFLET; t.a[p & (d < 33) & (d >= 32) & (gx < cx)] = REFLET
+    k = p & (d < 26); t.a[k] = OMBRE; t.a[k & (np.abs(gx+.5-cx) < 1)] = CREUX; t.a[k & (gx == cx-26)] = JOUR
+    for y in (-122, -98, -74, -50):
+        for j in (0, 3):
+            t.a[k & (gy == y+j)] = CREUX
+        t.a[k & (gy == y+1) & (gx < cx+8)] = JOUR
+        for x in range(cx-23, cx+25, 7):
+            if k[y+1-t.t, x-t.l]:
+                t.boite(REFLET, x, y+1, 1, 1)
+    q = signe(gx, gy, cx+.5, -107, 11, 22); t.a[q] = CREUX; t.a[q & ~signe(gx, gy, cx+2, -106, 11, 22)] = REFLET; t.a[signe(gx, gy, cx+.5, -107, 3, 12)] = FEU_O; t.boite(FEU, cx, -112, 1, 11)
+    FEUX.append([cx+.5, -107, 26, .5])
+    for y0, y1 in ((-66, -44), (-44, -66)):                                       # les barres du village, clouées en travers
+        t.trait(CREUX, [(cx-34, y0), (cx+34, y1)], 4); t.trait(MAT['bois'][1], [(cx-34, y0), (cx+34, y1)], 2); t.trait(MAT['bois'][2], [(cx-34, y0-1), (cx-4, (y0*.56+y1*.44)-1)], 1)
+    t.forme(OMBRE, [(cx-6, -152), (cx+6, -152), (cx+4, -138), (cx-4, -138)]); t.forme(JOUR, [(cx-5, -151), (cx+1, -151), (cx, -139), (cx-3, -139)]); t.boite(REFLET, cx-6, -152, 9, 1)     # la clef
+    # Celle-ci passe à hauteur des toits où l'on marche : ni neige ni trait clair, pour ne pas la prendre pour un appui.
+    corniche(t, cx-96, cx+96, -194, 8, 805, 9, 0., OMBRE); corniche(t, cx-84, cx+84, -348, 9, 806); corniche(t, cx-80, cx+80, -272, 4, 807, 14, .4)
+    # Le fût : une frise de veilleurs, puis la fente du signal, ses losanges éteints sauf un.
+    for i, x in enumerate((-64, -46, -28, 28, 46, 64)):
+        arcade(t, cx+x, -204, 12, 38, i not in (1, 5))
+        if i in (0, 2, 3, 4):
+            arcade(t, cx+x, -286, 9, 30)
+    k = (np.abs(gx+.5-cx) < np.minimum(15, (gy+338)*.8)) & (gy < -206); t.a[k] = JOUR; k = (np.abs(gx+.5-cx) < np.minimum(12, (gy+333)*.8)) & (gy < -209); t.a[k] = CREUX; t.a[k & (gx > cx+8)] = OMBRE; t.boite(REFLET, cx-15, -207, 26, 1)
+    for i, y in enumerate((-312, -286, -260, -232)):
+        q = signe(gx, gy, cx+.5, y, 8, 11); t.a[q] = REFLET if i % 2 == 0 else JOUR; t.a[q & (gx > cx+1)] = OMBRE; t.boite(CREUX, cx-1, y-1, 3, 3); t.boite(JOUR, cx, y+12, 1, 4)
+        if i == 2:
+            t.a[signe(gx, gy, cx+.5, y, 4, 7)] = FEU; t.boite(FEU_C, cx, y-2, 1, 4); FEUX.append([cx+.5, y, 22, .8])
+    # Au-dessus, l'encorbellement et les bras de la ligne : on ne les voit que d'en haut.
+    for x in range(cx-74, cx+80, 21):
+        arcade(t, x, -372, 13, 46)
+    for s in (-1, 1):
+        for y, l in ((-300, 26), (-438, 34)):
+            x = cx+s*(76 if y > -340 else 86); t.trait(CREUX, [(x, y), (x+s*l, y-4)], 3); t.trait(REFLET, [(x, y-1), (x+s*l, y-5)], 1); t.trait(OMBRE, [(x, y+16), (x+s*l*.7, y-2)], 2)
+            for e in (.55, .95):
+                t.boite(OMBRE, x+s*l*e-1, y-9, 3, 6); t.boite(REFLET, x+s*l*e-1, y-9, 1, 5)
+        BALISES.append([cx+s*103, -308, 2.2+s])
+    # Le temps : des lézardes, des blocs tombés, des glaçons sous les ceintures.
+    for x, y, l in ((cx-70, -142, 9), (cx+58, -182, 8), (cx-20, -188, 6), (cx+34, -262, 7), (cx-58, -328, 8), (cx+12, -400, 9)):
+        pts = [(x, y)]
+        for _ in range(l):
+            x += r.uniform(-4, 4.4); y += r.uniform(2, 6); pts.append((x, y))
+        t.trait(CREUX, pts, 1)
+    for y, a, b in ((-179, -92, 92), (-332, -80, 80), (-262, -74, 74)):
+        for x in range(cx+a, cx+b, 3):
+            if r.random() < .2:
+                h = int(r.integers(2, 8)); t.boite(NEIGE_O, x, y, 1, h); t.boite(NEIGE, x, y, 1, h//2)
+    # La cabane du veilleur, posée sur deux consoles, son échelle, sa fenêtre allumée. Un corps humain, à côté de tout cela.
+    x, y = cx+56, -196; t.boite(CREUX, x-1, y-27, 32, 27); planches(t, x, y-25, 30, 25, 808, 'bois'); t.forme(CREUX, [(x-5, y-25), (x+13, y-37), (x+36, y-25)]); t.forme(MAT['ardoise'][0], [(x-3, y-26), (x+13, y-36), (x+33, y-26)])
+    t.trait(NEIGE, [(x-4, y-26), (x+13, y-37), (x+24, y-32)], 2); fenetre(t, x+5, y-17, 2, 5, 4, 6, .6, 16); t.boite(CREUX, x+20, y-18, 8, 18); t.boite(MAT['bois'][1], x+21, y-17, 6, 17); t.boite(CREUX, x+25, y-44, 4, 15); t.boite(MAT['cuivre'][1], x+26, y-43, 2, 13); t.boite(CREUX, x+24, y-45, 6, 2)
+    for y in range(-178, -28, 5):
+        t.boite(MAT['bois'][1], cx+91, y, 7, 1)
+    t.boite(CREUX, cx+90, -200, 2, 172); t.boite(MAT['bois'][1], cx+97, -200, 1, 172)
+    for y in (-160, -110, -70):
+        t.boite(CREUX, cx+86, y, 6, 2)
+    for x, k in ((1015, 3), (1019, 5), (1024, 2), (1029, 4)):                   # bougies de ceux qui partent
         t.boite(ECRU, x, -28-k, 1, k); t.boite(FEU_C, x, -29-k, 1, 1); FEUX.append([x+.5, -29-k, 7, .5])
     return t
 
@@ -1641,26 +1722,54 @@ def enseigne(t, x, y, m, signe):
         t.boite(ECRU, x+3+u, y+6+v, 1, 1)
 
 
+def beffroi(t, x, F):
+    """Le beffroi de la place : pierre claire, contreforts, une grande horloge arrêtée des anciens, une galerie, trois cloches sous un toit évasé."""
+    w, b = 56, -24; c = x+w//2; o, j, l = MAT['clair']; gx, gy = t.grille(); appareil(t, x, -148, w, 124, 'clair', 604, 6); t.boite(CREUX, x-1, -148, 1, 124); t.boite(CREUX, x+w, -148, 1, 124); assombrir(t, x+38, -148, 18, 124)
+    for u in (x-4, x+w-6):                                                    # contreforts, coiffés d'un glacis
+        t.forme(CREUX, [(u-1, b), (u-1, -86), (u+4, -96), (u+11, -86), (u+11, b)]); t.boite(j if u < c else o, u, -85, 10, 61); t.boite(l if u < c else j, u, -85, 2, 61); t.forme(l if u < c else j, [(u, -86), (u+4, -95), (u+9, -86)]); t.trait(NEIGE, [(u, -88), (u+4, -96)], 1)
+        for y in (-74, -62, -51, -39):
+            t.boite(CREUX, u+1, y, 7, 1)
+    for y in (-60, -98):
+        t.boite(CREUX, x-2, y+3, w+4, 2); t.boite(j, x-2, y, w+4, 3); t.boite(l, x-2, y, 32, 1); t.boite(NEIGE, x-2, y-1, 17, 1); t.boite(NEIGE, x+w-12, y-1, 12, 1)
+    # L'horloge, dans son cadre taillé.
+    y = -122; t.boite(CREUX, c-21, y-21, 42, 42); t.boite(j, c-20, y-20, 40, 40); t.boite(l, c-20, y-20, 40, 1); t.boite(l, c-20, y-20, 1, 40); d = np.hypot(gx+.5-c, gy+.5-y); a = np.degrees(np.arctan2(gy+.5-y, gx+.5-c)) % 30
+    for s in (-1, 1):
+        for v in (-1, 1):
+            t.boite(CREUX, c+s*16-1, y+v*16-1, 3, 3); t.boite(MAT['cuivre'][2], c+s*16, y+v*16, 1, 1)
+    t.a[d < 18] = CREUX; t.a[d < 17] = MAT['cuivre'][1]; t.a[(d < 17) & (d > 15.6) & (gx < c)] = MAT['cuivre'][2]; t.a[d < 14.6] = CREUX; t.a[d < 13.8] = MAT['chaux'][2]; t.a[(d < 13.8) & (gx > c+5)] = MAT['chaux'][1]; t.a[(d < 13) & (d > 10) & ((a < 4) | (a > 26))] = CREUX
+    q = signe(gx, gy, c, y, 5, 8); t.a[q] = MAT['azur'][1]; t.trait(CREUX, [(c, y), (c, y-10)], 2); t.trait(CREUX, [(c, y), (c-8, y+4)], 1); t.boite(ROUGE, c-1, y-1, 2, 2)
+    # Le corps de garde : deux baies jumelles allumées, une bannière, la porte.
+    for u in (c-15, c+6):
+        niche(t, u, -68, 9, 22, FEU_O); t.boite(FEU, u+1, -83, 6, 14); t.boite(CREUX, u+4, -90, 1, 22); t.boite(CREUX, u, -78, 9, 1); t.boite(l, u-2, -67, 13, 1); F.append([u+4, -78, 18, .6])
+    niche(t, c-9, b, 18, 28, OMBRE); planches(t, c-8, -43, 16, 19, 605, 'bois'); t.boite(l, c-12, -54, 4, 2); t.boite(j, c+8, -54, 4, 2)
+    # La galerie, sur ses corbeaux, et sa balustrade.
+    t.boite(CREUX, x-5, -152, w+10, 6); t.boite(j, x-5, -151, w+10, 3); t.boite(l, x-5, -152, 40, 1)
+    for u in range(x-4, x+w+3, 7):
+        t.boite(j if u < c+8 else o, u, -147, 4, 4); t.boite(o, u+1, -143, 2, 2); t.boite(CREUX, u+4, -147, 1, 4)
+    for u in range(x-4, x+w+4, 5):
+        t.boite(j if u < c+8 else o, u, -160, 2, 8)
+    t.boite(CREUX, x-5, -159, w+10, 1); t.boite(l, x-5, -161, w+10, 2); t.boite(NEIGE, x-5, -162, 26, 1); t.boite(NEIGE, x+w-20, -162, 22, 1)
+    # Les cloches.
+    t.boite(CREUX, x+7, -184, w-14, 23)
+    for u, h, k in ((c-13, 9, 3), (c, 13, 5), (c+13, 9, 3)):
+        t.forme(MAT['cuivre'][1], [(u-1, -181), (u+1, -181), (u+k, -181+h), (u-k, -181+h)]); t.boite(MAT['cuivre'][2], u-1, -180, 1, h-1); t.boite(CREUX, u, -180+h, 1, 2)
+    for u in (x+6, x+18, x+34, x+46):
+        t.boite(j if u < c else o, u, -184, 5, 24); t.boite(l, u, -184, 1, 22)
+    # Le toit : évasé au pied, une lucarne, deux pinacles, une girouette.
+    f = [(x-4, -183), (x+6, -194), (x+15, -204), (c-3, -228), (c+3, -228), (x+w-15, -204), (x+w-6, -194), (x+w+4, -183)]; t.forme(CREUX, [(u+(1 if u > c else -1), v-1) for u, v in f]); tuilage(t, t.masque(f), 'mousse', 606, 3); t.boite(CREUX, x-4, -183, w+8, 2)
+    t.trait(NEIGE, f[:4], 2); t.trait(NEIGE_O, f[4:], 1); t.forme(CREUX, [(c-6, -193), (c-6, -202), (c, -209), (c+6, -202), (c+6, -193)]); t.boite(l, c-4, -201, 8, 8); t.boite(FEU_O, c-2, -200, 4, 6); t.trait(NEIGE, [(c-6, -203), (c, -209), (c+5, -204)], 1)
+    for u in (x-5, x+w+1):
+        t.forme(CREUX, [(u-1, -160), (u-1, -170), (u+2, -182), (u+5, -170), (u+5, -160)]); t.boite(j, u, -169, 4, 9); t.boite(MAT['mousse'][1], u+1, -176, 2, 6); t.boite(l, u, -169, 1, 9)
+    mat(t, c, -226, 10, CREUX); t.boite(CREUX, c, -236, 9, 4); t.boite(MAT['tuile'][1], c+1, -235, 7, 2)
+
+
+
 def bourg():
     """Les façades du fond de la place : claires, serrées, aucune ne ressemble à sa voisine. Le beffroi se reconnaît de loin."""
     t = Toile(380, -240, 1140, 40); b = -24; F = FEUX_BOURG
     maison(t, 494, b, 40, 24, (24, 22), 'chaux', 'mousse', 602, 30, 1, 2, 'tuile', 'clair', F, True)
     maison(t, 548, b, 52, 22, (24, 22), 'rose', 'ardoise', 603, 24, 2, 3, 'chaux', 'pierre', F, False, ('moutarde', 554, 26), 38)
-    # Le beffroi : pierre claire, horloge arrêtée des anciens, toit de cuivre verdi.
-    x, w = 614, 36; appareil(t, x, -146, w, 122, 'clair', 604, 6); t.boite(CREUX, x-1, -146, 1, 122); t.boite(CREUX, x+w, -146, 1, 122); assombrir(t, x+24, -146, 12, 122)
-    for v in (-62, -98, -146):
-        t.boite(CREUX, x-3, v-1, w+6, 5); t.boite(MAT['clair'][1], x-2, v, w+4, 2); t.boite(MAT['clair'][2], x-2, v, 20, 1); t.boite(NEIGE, x-3, v-2, 12, 1); t.boite(NEIGE, x+w-6, v-2, 9, 1)
-    gx, gy = t.grille(); d = np.hypot(gx+.5-x-18, gy+.5+122)
-    t.a[d < 13] = CREUX; t.a[d < 12] = MAT['cuivre'][1]; t.a[d < 10] = CREUX; t.a[d < 9.3] = MAT['chaux'][2]; t.a[(d < 9.3) & (gx > x+22)] = MAT['chaux'][1]; a = np.degrees(np.arctan2(gy+.5+122, gx+.5-x-18)) % 30; t.a[(d < 9) & (d > 6.6) & ((a < 5) | (a > 25))] = CREUX
-    t.trait(CREUX, [(x+18, -122), (x+18, -129)], 1); t.trait(CREUX, [(x+18, -122), (x+13, -119)], 1); t.boite(ROUGE, x+17, -123, 2, 2)
-    for u in (x+7, x+22):
-        niche(t, u, -68, 8, 18, FEU_O); t.boite(FEU, u+1, -80, 5, 11); t.boite(CREUX, u+3, -84, 1, 16); F.append([u+4, -76, 18, .6])
-    niche(t, x+10, -24, 16, 26, OMBRE); planches(t, x+11, -42, 14, 18, 605, 'bois'); t.boite(CREUX, x+4, -172, 28, 26)
-    for u in (x+4, x+15, x+28):
-        t.boite(MAT['clair'][1], u, -172, 4, 26); t.boite(MAT['clair'][2], u, -172, 1, 20)
-    t.forme(MAT['cuivre'][1], [(x+20, -164), (x+24, -164), (x+26, -153), (x+18, -153)]); t.boite(MAT['cuivre'][2], x+20, -163, 1, 9); t.boite(CREUX, x+21, -152, 2, 2)      # la cloche
-    f = [(x-3, -171), (x+4, -182), (x+12, -190), (x+17, -208), (x+19, -208), (x+24, -190), (x+32, -182), (x+39, -171)]; t.forme(CREUX, [(u+(1 if u > x+18 else -1), v-1) for u, v in f]); tuilage(t, t.masque(f), 'mousse', 606, 3)
-    t.trait(NEIGE, f[:4], 2); t.trait(NEIGE_O, f[4:], 1); mat(t, x+18, -206, 14, CREUX); t.boite(CREUX, x+18, -219, 7, 4); t.boite(MAT['tuile'][1], x+19, -218, 5, 2)
+    beffroi(t, 604, F)
     maison(t, 664, b, 58, 24, (25,), 'miel', 'tuile', 607, 34, 3, 3, 'mousse', 'clair', F, True, ('sarcelle', 672, 24))
     # Une tour ronde de grenier, coiffée de chaume.
     x, w = 796, 34; enduit(t, x, -92, w, 68, 'rose', 609); t.boite(CREUX, x-1, -92, 1, 68); t.boite(CREUX, x+w, -92, 1, 68); appareil(t, x, -36, w, 12, 'clair', 610, 5); assombrir(t, x+25, -92, 9, 68)

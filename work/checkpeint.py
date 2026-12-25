@@ -28,6 +28,15 @@ village = json.loads((ICI/'peint'/'peint.json').read_text())['plans']; arche = j
 faux = appuis_nus(village, ('village', 'sol'), '01-village.json', 1, 1e9)+appuis_nus({**village, **arche}, ('village', 'sol', 'a_ruine', 'a_sol'), '02-arche.json', 0, 1e9)
 assert not faux, ('appui sans trait clair', faux[:5], len(faux))
 
+# La chaussée des anciens reste épaisse d'un bout à l'autre : pas de dalle mince qui flotte entre deux piles.
+u, v = arche['a_sol'][:2]; im = Image.open(ICI/'peint'/'a_sol.webp').convert('RGBA'); minces = []
+for s in json.loads((ICI/'lieux'/'02-arche.json').read_text())['sols']:
+    if s['nom'] in ('Pont des anciens', 'Première marche', "Rive de l'Arche", 'Terrasse', "Sol de l'Arche"):
+        for x in range(max(s['x'][0]//2+3260, 2122)-u+2, s['x'][1]//2+3260-u-2):
+            if any(im.getpixel((x, s['y'][0]//2-56-v+e))[3] == 0 for e in range(2, 14)):
+                minces.append((s['nom'], x+u))
+assert not minces, ('chaussée trop mince', minces[:5], len(minces))
+
 # Les contours ne sont pas noirs : ils prennent la teinte de ce qu'ils bordent (76 % de noir avant la correction).
 for nom in ('village', 'bourg'):
     im = Image.open(ICI/'peint'/f'{nom}.webp').convert('RGBA'); px = im.load(); bord = noirs = 0

@@ -35,18 +35,22 @@ Demandes de Raph : un peu plus grand et complexe, surtout plus chaleureux, toujo
 - **Pas de saturation** : mesurée sur la place, elle ne venait pas des couleurs (26 % de saturation, contre plus de 50 % dans les références de marchés)
   mais du **détail au même contraste à toutes les profondeurs**. Donc : seul le plan où l'on marche a le plein contraste ; les façades derrière gardent
   environ la moitié de leurs écarts (`bourg` dans `ecrire`) ; du ciel entre elles ; la foule par petits groupes ; la terre peu éclairée.
+- **La tour-relais** (`tour_relais`) : un pied large comme trois maisons, un portail scellé au signe des anciens, des contreforts, une frise de veilleurs. Les gens n'y ont accroché
+  qu'une échelle et la cabane du veilleur. Sa ceinture à hauteur des toits n'a ni neige ni trait clair. Le beffroi de la place (`beffroi`) reste pâle, un pas derrière les étals.
 - **L'arche est le monument du village** : vue en entier (cadrage « La porte, en entier »), elle encadre le géant. La draisine à voile du quai a remplacé la télécabine.
 - Le lointain reste pâle et froid : c'est lui qui fait paraître le village chaud. En passant la porte, on quitte cette chaleur.
 
 ## L'Arche : les premières ruines
 
-Première version, 25 décembre 2026 : « plutôt très bien ». Deuxième version le même jour, pas encore jugée : long pont, vrai vide. Demande : retrouver devant ces ruines la sensation des sept références, avec un rendu réfléchi, travaillé et cohérent.
+Première version, 25 décembre 2026 : « plutôt très bien ». Deuxième version le même jour, « très bien » : long pont, vrai vide. Finitions ensuite. Demande : retrouver devant ces ruines la sensation des sept références, avec un rendu réfléchi, travaillé et cohérent.
 
 - **Une idée** : une enfilade d'arches, chacune plus grande que la précédente, toutes tournées vers la Couronne. Elles glissent les unes sur les autres pendant la marche
   et **s'emboîtent à un seul endroit**, devant la terrasse (`AXE`). Là, le jour s'ouvre un peu.
 - **Une chaussée au-dessus de la brume** : lame sombre, courtes arcades, piles qui se perdent. On voit le vide sous les pieds (références 3 et 5).
 - **Une seule famille**, gris bleuté. Le presque noir est sous les pieds et au bord du cadre. L'ambre ne signale que ce que les anciens ont laissé allumé.
-- **Tout se tient** : la clef de l'Arche est tombée et pend à sa chaîne, c'est le linteau où l'on grimpe ; les claveaux du lointain pendent à leurs fers ; le Conduit est fretté et grillé.
+- **Tout se tient** : la clef de l'Arche est tombée et pend à sa chaîne, c'est le linteau où l'on grimpe ; les claveaux du lointain pendent à leurs fers ; le Conduit est un puits rond, nervuré, tenu par quatre haubans, grillé dessous.
+- **Un volume rond se dit par ses nervures**, resserrées vers les bords, et par ses cercles qui bombent (vus d'en dessous). Un grand aplat rectangulaire paraît inachevé.
+- **La chaussée ne s'amincit jamais** : chaque travée a son arc et ses piles (contrôlé par `checkpeint.py`).
 - **Un signe commun** : le losange de l'arche du Village revient sur les clefs, les piles, la frise de la terrasse et la lanterne de la machine.
 - **Le pont** (voulu par Raph) : 8 à 10 s en courant. Le Village et ses trois dernières maisons se perdent dans la brume, du plus loin au plus proche ; au milieu, tout est blanc,
   avec deux stèles pour seul repère ; vers les trois quarts, les ruines naissent, les plus proches d'abord (`MILIEU`, `NAIT`). On ne voit jamais les deux mondes à la fois.
