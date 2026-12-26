@@ -35,7 +35,7 @@ Le geste allonge la prise où il se joue. Ailleurs, l'écart des prises et le ry
 
 ## À bout : le bras qui pend (`escBrasMort`)
 
-Elle garde sa posture de grimpe, un peu relâchée : le buste s'écarte de la roche de deux pixels (demande de Raph) et le corps garde les formes des autres animations. Seul le bras droit quitte la roche, tombe un peu plié le long d'elle, se balance de moins en moins, puis une petite secousse détend la main. Tête basse, puis elle regarde vers le haut avant de dévaler.
+Elle garde sa posture de grimpe, un peu relâchée : le buste s'écarte de la roche de deux pixels (demande de Raph) et le corps garde les formes des autres animations. Le bras qui tient et la poitrine ont un rien de volume en plus, un pixel au plus (`ESC_MORT`, dosage comparé sur planche ; au-delà, elle devient carrée). Seul le bras droit quitte la roche, tombe un peu plié le long d'elle, se balance de moins en moins, puis une petite secousse détend la main. Tête basse, puis elle regarde vers le haut avant de dévaler.
 Refusé par Raph : une première version où elle s'écartait du mur, trop exagérée, au bras trop long et au corps trop plat et fin. **Rester simple, naturel et léger.**
 Elle s'arrête toujours sur une prise paire, où c'est la main gauche qui est en haut.
 
