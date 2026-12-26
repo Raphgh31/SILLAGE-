@@ -6413,11 +6413,20 @@ function bastionLigne(){
 // Une paroi donne : point(s), la surface à la longueur s depuis le pied du mur ; bord(y), la surface à la hauteur y ;
 // repere(s), la direction moyenne du mur autour de s ; S, l'écart entre deux prises ; L, sa longueur.
 const ESC_IMAGES=10                         // images par prise : assez pour être fluide, assez peu pour rester du pixel
-const ESC_BUSTE=9,ESC_BRAS=[6.1,6.5],ESC_JAMBE=[7,7],ESC_BAS=14 // ESC_BAS : du pied du mur au bassin de la première prise
-// Les deux têtes de la pose de suspension, que Raph préfère. La nuque est en (4, 7).
+const ESC_BUSTE=9.4,ESC_BRAS=[6.2,6.6],ESC_JAMBE=[7.4,7.4],ESC_BAS=14.6 // ESC_BAS : du pied du mur au bassin de la première prise
+// Les têtes, à la taille de celle de la course (la première version, plus grosse, lui rentrait le cou). La nuque est en (3, 6).
 const ESC_TETES={
- droit:['...AAAAA.','..AAAAAAA','..AAAAAAA','.AAAAAAIA','.AAAAAIIA','.AAAAHIFF','.AAAAAFFF','.HAAHFFF.'],
- leve:['..AAAA...','.AAAAAAA.','.AAAAAAAA','.AAAAAAIA','.AAAAAIIF','.AAAAAIFF','.AAAAHFFF','.HAAHFFF.']}
+ droit:['..AAAA..','.AAAAAA.','AAAAAAIA','AAAAAIIF','.AAAHFFF','..AHFFF.'],
+ leve:['..AAAA..','.AAAAAIA','AAAAAIIF','AAAAAFFF','.AAAHFF.','..AHF...'],
+ haut:['..AAAI..','.AAAIIF.','AAAAAFFF','AAAAHFF.','.AAAHF..','..AH....'],
+ bas:['..AAA...','.AAAAAA.','AAAAAAA.','AAAAAAIA','.AAAAIIF','..AHFFF.']}
+// Les postures à l'essai. Distances au mur en pixels, à la verticale puis à 120° : bassin (pendant la poussée, puis quand le genou passe) et épaules.
+// cambre : le creux des reins. cou : sa longueur. pied : jusqu'où la jambe reste en appui derrière elle. traine : la jambe libre s'attarde dans le vide.
+const ESC_POSTURES={
+ a:{nom:'Cambrée',bassin:[4.9,5.2],genou:1.8,epaule:[8.4,9.2],cambre:1.7,cou:2.7,pied:-14.1,traine:0,tasse:.7,meche:1},
+ b:{nom:'Danseuse',bassin:[5.3,5.6],genou:.3,epaule:[7.6,8],cambre:1,cou:3,pied:-14.3,traine:1,tasse:.4,meche:.62},
+ c:{nom:'Suspendue',bassin:[7.4,9.4],genou:.6,epaule:[10.4,11.4],cambre:1.2,cou:2.6,pied:-13.3,traine:.3,tasse:1.4,meche:.85}}
+let escPosture=ESC_POSTURES.a
 const escMel=(a,b,k)=>a+(b-a)*k
 const escLisse=(t,a=0,b=1)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)}
 const escBosse=(t,a,b)=>t>a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0
@@ -6427,6 +6436,15 @@ const escRaide=a=>clamp((a-50)/40,0,1),escDevers=a=>clamp((a-90)/30,0,1)
 // Hauteur du corps après q prises : il ne s'élève que pendant la poussée des jambes.
 const escAvance=q=>Math.floor(q)+escLisse(q-Math.floor(q),.26,.80)
 
+// Les gestes particuliers, là où la pente change : m.gestes[k] remplace le début de la prise k, avant que le mouvement reprenne.
+// elan : le dévers commence, ses pieds quittent la roche, les jambes se balancent dans le vide puis retrouvent le mur.
+// delie : le mur redevient facile, elle laisse tomber un bras, le secoue, puis le lance loin vers la prise suivante.
+const ESC_GESTES={elan:.56,delie:.42}       // part de la prise que prend le geste ; la prise dure d'autant plus longtemps
+function escPhase(m,q){
+ const k=Math.floor(q+1e-9),t=q-k,nom=m.gestes?.[k],part=nom?ESC_GESTES[nom]:0
+ return t<part?{q:k,nom,g:t/part}:{q:k+(t-part)/(1-part),nom,g:1}
+}
+const escAlea=(k,n)=>{const t=Math.sin(k*127.1+n*311.7)*43758.5453;return 2*(t-Math.floor(t))-1}
 // Un point à la distance n du mur, au bassin.
 const escEcart=(r,n)=>[r.p[0]+r.N[0]*n,r.p[1]+r.N[1]*n]
 function escPlier(m,a,b,[l1,l2],vers,mini){
@@ -6444,11 +6462,11 @@ function escPlier(m,a,b,[l1,l2],vers,mini){
 }
 function escArticuler(m,o){
  // Trop loin d'un appui, le corps s'en rapproche : un membre ne s'allonge pas.
- for(let i=0;i<3;i++)for(const c of ['pres','fond'])for(const [tenu,qui,max] of [[o[c].main,o.S,12.3],[o[c].cheville,o.H,13.6]]){
+ for(let i=0;i<3;i++)for(const c of ['pres','fond'])for(const [tenu,qui,max] of [[o[c].main,o.S,o[c].lache?99:12.5],[o[c].cheville,o.H,o[c].pend?99:14.5]]){
   const d=escLoin(tenu,qui),e=(d-max)/d
   if(e>0){qui[0]+=(tenu[0]-qui[0])*e;qui[1]+=(tenu[1]-qui[1])*e}
  }
- for(const [p,n] of [[o.H,4.2],[o.S,4.6]])if(p[1]>m.haut)p[0]=Math.min(p[0],m.bord(p[1])-n)
+ for(const [p,n] of [[o.H,3.9],[o.S,4.6]])if(p[1]>m.haut)p[0]=Math.min(p[0],m.bord(p[1])-n)
  const [hx,hy]=o.H,[sx,sy]=o.S,d=escLoin(o.H,o.S)||1,a=[(sx-hx)/d,(sy-hy)/d]
  o.axe=a;o.dehors=[a[1],-a[0]]
  for(const c of ['pres','fond']){
@@ -6456,20 +6474,24 @@ function escArticuler(m,o){
   j.epaule=[sx+a[0]*(e-.6)-o.dehors[0]*.35*e,sy+a[1]*(e-.6)-o.dehors[1]*.35*e]
   j.hanche=[hx-a[0]*.4*e,hy-a[1]*.4*e]
   j.coude=escPlier(m,j.epaule,j.main,ESC_BRAS,[.4,1],1.4)
-  j.genou=escPlier(m,j.hanche,j.cheville,ESC_JAMBE,[1,-1],2.2)
+  j.genou=escPlier(m,j.hanche,j.cheville,ESC_JAMBE,j.pend?[1,-.2]:[1,-1],2.2)
  }
- o.nuque=[sx+o.penche,sy-1.4]
+ const c=o.cou??2.5,b=o.cambre??.6
+ o.reins=[escMel(hx,sx,.45)-o.dehors[0]*b,escMel(hy,sy,.45)-o.dehors[1]*b]
+ // Le cou prolonge le dos : la tête ne rentre plus dans les épaules.
+ o.nuque=[sx+a[0]*c*.7+o.penche,sy+Math.min(a[1]*c,-c*.8)]
  return o
 }
 // Une main ou un pied pendant la prise q. Rend sa place sur le mur, et de combien il s'en écarte.
 function escAppui(m,q,cote,main){
- const [a,b,h,base]=main?[.47,.91,2.9,ESC_BUSTE+2.9]:[.08,.5,2.6,-12.7]
- const k=Math.floor(q),t=q-k,s=u=>ESC_BAS+base+m.S*u
+ const f=escPosture.traine,[a,b,h,base]=main?[.47,.91,2.9,ESC_BUSTE+3]:[.08,.5+.12*f,2.6+4*f,escPosture.pied]
+ // Des prises naturelles : jamais tout à fait à égale distance.
+ const k=Math.floor(q),t=q-k,s=j=>ESC_BAS+base+m.S*j+escAlea(j,main?1:2)*(main?.8:.6)
  if((k%2===0)!==(main?cote===0:cote===1))return {s:s(k+1),n:0,tenu:true}
  if(t<=a)return {s:s(k),n:0,tenu:true}
  if(t>=b)return {s:s(k+2),n:0,tenu:true}
- const z=escLisse(t,a,b)**.9
- return {s:s(k+2*z),n:h*Math.sin(Math.PI*z**.8),tenu:false}
+ const z=escLisse(t,a,b)**(.9+.7*(main?0:f))
+ return {s:escMel(s(k),s(k+2),z),n:h*Math.sin(Math.PI*z**(main?.8:escMel(.8,.55,f))),tenu:false}
 }
 const escMain=(m,s,n)=>{const p=m.point(s),{N}=m.repere(s,3);return [p[0]+N[0]*(n+.9),p[1]+N[1]*(n+.9)]}
 const escPied=(m,s,n)=>{
@@ -6478,19 +6500,33 @@ const escPied=(m,s,n)=>{
 }
 // La pose de grimpe à l'instant q (en prises). souffle : 0 à 1, l'attente.
 function escPose(m,q,souffle=0){
- const k=Math.floor(q),t=q-k
- const vu=m.repere(ESC_BAS+m.S*escAvance(q)+4,11),r=escRaide(vu.angle),d=escDevers(vu.angle)
- const tasse=(escMel(.35,.9,r)+.5*d)*(escBosse(t,.84,1.24)+escBosse(t+1,.84,1.24))+.9*souffle
- const u=ESC_BAS+m.S*escAvance(q)-tasse
- // Le genou passe, puis la poussée ramène le bassin. En dévers, le bassin pend et les bras restent tendus.
- const hn=escMel(8.2,7.4,r)+1.3*d+1.1*escBosse(t,.04,.6)-escMel(.4,1.1,r)*escBosse(t,.45,1)+.35*souffle
- const sn=escMel(9.4,8.2,r)-.3*d+escMel(.2,.9,r)*escBosse(t,0,.42)-.5*escBosse(t,.45,1)
- const H=escEcart(m.repere(u,9),hn),e=m.repere(u+Math.sqrt(ESC_BUSTE**2-(sn-hn)**2),9),S=escEcart(e,sn)
+ const {q:v,nom,g}=escPhase(m,q),P=escPosture
+ q=v
+ const k=Math.floor(q),t=q-k,elan=nom==='elan'&&g<1?escLisse(g,.02,.2)*(1-escLisse(g,.74,1)):0,delie=nom==='delie'?escLisse(g,.05,.4)*(1-escLisse(t,.25,.6)):0
+ const vu=m.repere(ESC_BAS+m.S*escAvance(q)+4,11),d=escDevers(vu.angle)
+ const tasse=P.tasse*((escBosse(t,.84,1.24)+escBosse(t+1,.84,1.24))+souffle)
+ const u=ESC_BAS+m.S*escAvance(q)-tasse-1.6*elan
+ // Le genou passe, puis la poussée ramène le bassin contre la roche : la jambe se tend, le buste s'ouvre.
+ const hn=escMel(...P.bassin,d)+P.genou*escBosse(t,.04,.6)-.5*escBosse(t,.45,1)+.3*souffle+2.6*elan
+ const sn=escMel(...P.epaule,d)+.5*escBosse(t,0,.42)-.9*escBosse(t,.45,1)+1.2*delie
+ const H=escEcart(m.repere(u,9),hn),e=m.repere(u+Math.sqrt(Math.max(1,ESC_BUSTE**2-(sn-hn)**2)),9),S=escEcart(e,sn)
  const l=escLoin(H,S);S[0]=H[0]+(S[0]-H[0])*ESC_BUSTE/l;S[1]=H[1]+(S[1]-H[1])*ESC_BUSTE/l
- const o={H,S,penche:escMel(1.6,-.6,r)-.6*d,regard:t>.3&&t<.95||d>.35?'leve':'droit'}
+ const o={H,S,penche:-.3*d,cou:P.cou,cambre:P.cambre*(1-.6*escBosse(t,.04,.6)),regard:delie>.3?'bas':d>.3?t>.12&&t<.97||elan>.2?'haut':'leve':t>.2&&t<.95?'leve':'droit'}
  ;['pres','fond'].forEach((c,i)=>{
-  const a=escAppui(m,q,i,true),b=escAppui(m,q,i,false)
-  o[c]={ouvre:1.3*(i===k%2?1:-1)*(escLisse(t,.3,.85)*2-1)*escMel(.6,1,r),main:escMain(m,a.s,a.n),...escPied(m,b.s,b.n)}
+  const a=escAppui(m,q,i,true),b=escAppui(m,q,i,false),j=o[c]={ouvre:1.1*(i===k%2?1:-1)*(escLisse(t,.3,.85)*2-1),main:escMain(m,a.s,a.n),...escPied(m,b.s,b.n)}
+  if(elan){
+   // Les jambes se balancent sous le bassin, l'une un peu après l'autre.
+   const f=(.62-.16*i)*Math.sin(clamp((g-.1-.05*i)/.62,0,1)*Math.PI*1.55)+.06,l=13.6-1.4*i
+   const x=[H[0]-Math.sin(f)*l,H[1]+Math.cos(f)*l]
+   for(let n=0;n<2;n++){j.cheville[n]=escMel(j.cheville[n],x[n],elan)}
+   j.bout=[escMel(j.bout[0],x[0]+.8,elan),escMel(j.bout[1],x[1]+1.8,elan)]
+   j.pend=elan>.05
+  }
+  if(delie&&i===k%2){
+   // Le bras tombe derrière elle et se secoue, deux fois.
+   const w=Math.sin(clamp((g-.35)/.65,0,1)*Math.PI*4)*1.5*(g<1),x=[S[0]-3.6+w,S[1]+11.2]
+   j.main=[escMel(j.main[0],x[0],delie)-2.5*Math.sin(Math.PI*delie),escMel(j.main[1],x[1],delie)];j.lache=true
+  }
  })
  return escArticuler(m,o)
 }
@@ -6508,7 +6544,7 @@ function escRelier(m,clefs,t){
   const tan=j=>j<=0||j>=clefs.length-1?0:(clefs[j+1][1][nom][n]-clefs[j-1][1][nom][n])/(clefs[j+1][0]-clefs[j-1][0])
   return (2*k**3-3*k*k+1)*a[nom][n]+(k**3-2*k*k+k)*d*tan(i)+(3*k*k-2*k**3)*b[nom][n]+(k**3-k*k)*d*tan(i+1)
  })
- const o={H:courbe('H'),S:courbe('S'),penche:escMel(a.penche,b.penche,e),regard:t<.4?'leve':'droit'}
+ const o={H:courbe('H'),S:courbe('S'),penche:escMel(a.penche,b.penche,e),cou:escPosture.cou,cambre:.5,regard:t<.4?'leve':'droit'}
  for(const c of ['pres','fond']){
   o[c]={ouvre:escMel(a[c].ouvre,b[c].ouvre,e)}
   for(const v of ['main','cheville','bout']){
@@ -6540,9 +6576,9 @@ function escSortie(m){
 // ---- Cape et cheveux ----
 // Deux chaînes attachées à l'épaule et à la nuque, soumises à la seule pesanteur : elles tombent droit vers le sol,
 // quelle que soit l'inclinaison du corps. Le dos les porte quand le mur est couché ; en dévers, elles pendent dans le vide.
-const ESC_ETOFFES={cape:{long:3.9,frein:.93,larg:[1.7,2.1,2.2,1.9,1]},meche:{long:2.7,frein:.91,larg:[2.3,1.9,1.7,1.3,.7]}}
+const ESC_ETOFFES={cape:{long:3.9,frein:.93,larg:[1.2,1.6,1.9,1.9,1]},meche:{long:2.8,frein:.91,larg:[1.5,1.5,1.4,1.1,.5]}}
 const ESC_POIDS=.2                           // pixels par pas au carré, soixante pas par seconde
-const escAttache=(o,nom)=>nom==='cape'?[o.S[0]+o.dehors[0]*1.2,o.S[1]+o.dehors[1]*1.2]:[o.nuque[0]-2.6,o.nuque[1]-1]
+const escAttache=(o,nom)=>nom==='cape'?[o.S[0]+o.dehors[0]*1.2,o.S[1]+o.dehors[1]*1.2]:[o.nuque[0]-1.3,o.nuque[1]-1.2]
 function escEtoffes(o,elan=0){
  const e={}
  for(const nom in ESC_ETOFFES){
@@ -6570,7 +6606,7 @@ function escPendre(e,o,temps){
    for(let j=1;j<5;j++){
     // Le dos, jusqu'aux hanches. Plus bas, rien ne la retient.
     const dx=p[j][0]-H[0],dy=p[j][1]-H[1],h=dx*a[0]+dy*a[1],n=dx*w[0]+dy*w[1]
-    const dos=(nom==='cape'?2:2.9)+Math.min(0,h)*.25
+    const dos=(nom==='cape'?1.7:2)+Math.min(0,h)*.25
     if(h>-6&&n<dos){p[j][0]+=(dos-n)*w[0];p[j][1]+=(dos-n)*w[1]}
    }
   }
@@ -6594,10 +6630,11 @@ function escPeindre(o,e){
  const jambe=(j,peau,botte)=>{os(j.hanche,j.genou,1.75,1.45,k=>k<.5?peau:botte);os(j.genou,j.cheville,1.45,1.05,botte);os(j.cheville,j.bout,1.05,.9,botte)}
  const bras=(j,peau,gant)=>{os(j.epaule,j.coude,1.2,1.05,k=>k<.45?peau:gant);os(j.coude,j.main,1.05,.95,gant);main(j.main,peau)}
  bras(o.fond,'I','G');jambe(o.fond,'I','B')
- os(o.S,o.H,2.3,1.9,k=>k<.14?'F':k<.62?'D':'J');os(o.H,o.H,1.8,1.8,'J')
+ os(o.S,o.nuque,.95,.95,'F')
+ os(o.reins,o.H,1.6,1.8,k=>k<.35?'D':'J');os(o.S,o.reins,1.9,1.6,k=>k<.12?'F':'D')
  jambe(o.pres,'F','C')
  for(const nom of ['cape','meche']){
-  const p=e[nom],l=ESC_ETOFFES[nom].larg
+  const p=e[nom],fin=nom==='meche'?escPosture.meche:1,l=ESC_ETOFFES[nom].larg.map(v=>v*fin)
   for(let j=0;j<4;j++){
    os(p[j],p[j+1],l[j],l[j+1],nom==='cape'?'D':'A')
    if(nom==='cape'&&j){
@@ -6606,11 +6643,13 @@ function escPeindre(o,e){
     os([p[j][0]+u,p[j][1]+v],[p[j+1][0]+u,p[j+1][1]+v],.6,.6,'E')
    }
   }
-  if(nom==='meche')os([p[1][0]+1.4,p[1][1]],[p[3][0]+1.2,p[3][1]],.6,.6,'H')
+  if(nom==='meche')os([p[1][0]+1.3*fin,p[1][1]],[p[3][0]+1.1*fin,p[3][1]],.55,.55,'H')
  }
- const tx=Math.round(o.nuque[0])-X0-4,ty=Math.round(o.nuque[1])-Y0-7
+ const tx=Math.round(o.nuque[0])-X0-3,ty=Math.round(o.nuque[1])-Y0-6
  ESC_TETES[o.regard].forEach((l,y)=>[...l].forEach((c,x)=>{if(c!=='.')pt(tx+x,ty+y,c)}))
+ // Le bras proche passe devant les cheveux, jamais devant le visage : c'est lui qui se lit en petit.
  bras(o.pres,'F','C')
+ ESC_TETES[o.regard].forEach((l,y)=>[...l].forEach((c,x)=>{if('IF'.includes(c))pt(tx+x,ty+y,c)}));main(o.pres.main,'F')
  // Un jour d'un seul point se ferme ; un éclat d'étoffe noyé dans la masse prend la couleur qui l'entoure.
  const croix=[1,-1,ESC_L,-ESC_L],coins=[ESC_L+1,-ESC_L-1,ESC_L-1,1-ESC_L]
  const surtout=v=>v.sort().reduce((m,c)=>v.filter(x=>x===c).length>v.filter(x=>x===m).length?c:m)
@@ -6633,18 +6672,34 @@ function escPeindre(o,e){
 // ---- Escalade · ?vallee&jeu&chapitre&escalade ----------------------------------------
 // Une montagne d'essai au relief tiré au hasard, avec des dévers. Inerte sans « escalade ».
 // Le corps et la cape : escalade_corps.js. Ici : le relief, les commandes et la montagne.
+// Trois postures à l'essai : &posture=a, b ou c, touches 1, 2, 3, ou les boutons en haut de la page.
 // &graine=12 redonne toujours la même montagne. N en tire une autre.
 const ESCALADE=CHAPITRE&&VQ.has('escalade')
 // Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
-const ESC_ALLURE=[[70,.44],[90,.58],[105,.74],[120,.95]]
-const ESC_PRISE=7                           // écart visé entre deux prises, en pixels
-const ESC_ENTREE=.30,ESC_SORTIE=.74,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
+const ESC_ALLURE=[[70,.34],[90,.45],[105,.58],[120,.74]]
+const ESC_PRISE=6.2                         // écart visé entre deux prises, en pixels
+const ESC_ENTREE=.26,ESC_SORTIE=.64,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
 const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,graine:1,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
 function escDuree(angle){
  const A=ESC_ALLURE;let i=0
  while(i<A.length-2&&angle>A[i+1][0])i++
  return escMel(A[i][1],A[i+1][1],clamp((angle-A[i][0])/(A[i+1][0]-A[i][0]),0,1))
+}
+// Un geste particulier allonge la prise où il se joue. Et aucune prise ne dure tout à fait autant que la précédente.
+const escDense=(p,q)=>1/(1-(ESC_GESTES[p.gestes[Math.floor(q+1e-9)]]||0))
+const escTemps=(p,q)=>escDuree(p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q)+4,12).angle)*escDense(p,q)*(1+.08*escAlea(Math.floor(q+1e-9),5))
+// Où le dévers commence, où il finit : un seul geste à chaque fois, jamais deux coup sur coup.
+function escGestes(p){
+ const g={},A=[];let dernier=-9,dur=false
+ for(let k=0;k<=p.n+2;k++)A.push(p.repere(ESC_BAS+p.S*k+4,12).angle)
+ for(let k=1;k<p.n;k++){
+  const nom=!dur&&A[k+1]>102?'elan':dur&&A[k]<97?'delie':''
+  if(!nom||k-dernier<3)continue
+  if(nom==='delie'&&k%2)continue        // le bras proche de nous, pour qu'on le voie
+  dur=nom==='elan';g[k]=nom;dernier=k
+ }
+ return g
 }
 // ---- Une paroi : une ligne brisée qui monte toujours, en pixels, du pied vers le haut ----
 function escParoi(points){
@@ -6671,7 +6726,9 @@ function escParoi(points){
   for(let i=-2;i<=2;i++){const p=point(s+i*w/2);x+=p[0]/5;y+=p[1]/5}
   return {p:[x,y],U,N:[U[1],-U[0]],angle:Math.atan2(-U[1],U[0])*180/Math.PI}
  }
- return {points,L,pied,haut,n:prises,S:L/(prises+5),point,bord,repere}
+ const p={points,L,pied,haut,n:prises,S:L/(prises+5),point,bord,repere}
+ p.gestes=escGestes(p)
+ return p
 }
 // La place libre la plus à droite, pour le corps du moteur à cette hauteur : il ne doit mordre sur aucun surplomb.
 function escLibre(p,y){
@@ -6681,7 +6738,7 @@ function escLibre(p,y){
 }
 // Le corps du moteur suit le bassin : la caméra et une chute éventuelle partent du bon endroit.
 function escSuivre(q,p=esc.p){
- const r=p.repere(ESC_BAS+p.S*escAvance(q),12),b=escEcart(r,7.6)
+ const r=p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q),12),b=escEcart(r,7.6)
  return [2*b[0],2*(b[1]+13.6)]
 }
 function escCorps(dt=0){
@@ -6743,7 +6800,7 @@ function escChercher(input){
 }
 function escMonter(dt,input){
  const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut,descend=bas&&!monte
- const d=escDuree(p.repere(ESC_BAS+p.S*escAvance(esc.q)+4,12).angle)
+ const d=escTemps(p,esc.q)
  if(jumpRequest>0&&esc.clip==='cycle'){escLacher(true);return}
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
  jumpRequest=0
@@ -6782,11 +6839,12 @@ function escMonter(dt,input){
  if(esc.reste>=1/60){esc.reste-=1/60;esc.pose=escViser();escPendre(esc.etoffes,esc.pose,esc.temps)}
 }
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
+const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+Math.floor(esc.q*ESC_IMAGES+1e-6):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
-  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,Math.floor(esc.q*ESC_IMAGES+1e-6)/ESC_IMAGES):escViser()
+  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()
   // L'étoffe est accrochée à la pose dessinée, au pixel.
   const e={}
   for(const nom in ESC_ETOFFES){const a=escAttache(o,nom),b=esc.etoffes[nom][0];e[nom]=esc.etoffes[nom].map(([x,y])=>[x+a[0]-b[0],y+a[1]-b[1]])}
@@ -6805,7 +6863,7 @@ function escFace(h,x,y,haut,dur){
   if(reste<=0){
    // Un dévers, un répit, un dévers : la roche alterne, sans mesure régulière.
    devers=!bas&&!devers&&h()<.35+.65*dur
-   reste=devers?26+h()*Math.min(60,haut*.4):10+h()*32
+   reste=devers?26+h()*Math.min(60,haut*.4):20+h()*28
    pan=bas?75+h()*13:devers?107+h()*(6+11*dur):72+h()*21
   }
   const a=clamp(pan+(h()-.5)*20,70,bas?90:bout?98:125)
@@ -6913,6 +6971,24 @@ function escNouvelle(graine){
  ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:2*m.r,t:2*m.t-400,b:700}]
  chRecommencer()
 }
+function escChoisir(nom){
+ if(!ESC_POSTURES[nom])return
+ escPosture=ESC_POSTURES[nom];esc.image=''
+ document.querySelectorAll('#escChoix [data-posture]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.posture===nom))
+}
+// De quoi comparer sans clavier : les postures, et une autre montagne.
+function escBoutons(){
+ const style=document.createElement('style'),d=document.createElement('div')
+ style.textContent=`#escChoix{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;font:600 14px system-ui,sans-serif}
+#escChoix button{min-height:40px;padding:0 12px;border:1px solid #4f5b6b;border-radius:3px;background:#f3f6f7;color:#273142;font:inherit;touch-action:manipulation}
+#escChoix [aria-pressed=true]{background:#17677a;border-color:#17677a;color:#fff}#escChoix .autre{background:#ccd5dc}`
+ d.id='escChoix'
+ const bouton=(texte,agir)=>{const b=document.createElement('button');b.type='button';b.textContent=texte;b.onclick=()=>{agir();b.blur()};d.append(b);return b}
+ for(const k in ESC_POSTURES)bouton(`${k.toUpperCase()} · ${ESC_POSTURES[k].nom}`,()=>escChoisir(k)).dataset.posture=k
+ bouton('Autre montagne',()=>escNouvelle(1+Math.floor(Math.random()*1e6))).className='autre'
+ document.head.append(style);document.body.append(d)
+ const bas=$('chAgir');if(bas){bas.textContent='↓';bas.setAttribute('aria-label','Descendre')}
+}
 function escaladeInit(){
  if(!ESCALADE)return
  document.title='S1LLAGE • Escalade, essai'
@@ -6953,6 +7029,7 @@ function escaladeInit(){
  window.addEventListener('keydown',e=>{
   if(HAUTS.includes(e.code)){esc.haut=true;if(esc.p){e.preventDefault();e.stopImmediatePropagation()}}
   if(BAS.includes(e.code))esc.bas=true
+  const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0){e.stopImmediatePropagation();escChoisir('abc'[n])}
   if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.stopImmediatePropagation();if(!e.repeat)escNouvelle(1+Math.floor(Math.random()*1e6))}
  },true)
  window.addEventListener('keyup',e=>{if(HAUTS.includes(e.code))esc.haut=false;if(BAS.includes(e.code))esc.bas=false},true)
@@ -6964,6 +7041,7 @@ function escaladeInit(){
   if(h||b||actif){esc.haut=!!h;esc.bas=!!b;actif=h||b}
  }
  vEveils.clear();escNouvelle(Number(VQ.get('graine'))||1+Math.floor(Math.random()*1e6))
+ escBoutons();escChoisir(VQ.get('posture')||'a')
  window.escalade=esc
 }
 let tab=0,frame=0,playing=false,elapsed=0,ids=[],active=-1,durations=[],starts=[]

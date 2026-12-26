@@ -1,4 +1,4 @@
-"""L'escalade (?escalade) : inerte sans son mot, relief raide avec dévers, prises immobiles, cape d'aplomb, montée, pause, descente, saut."""
+"""L'escalade (?escalade) : inerte sans son mot, relief raide avec dévers, prises immobiles, gestes, cape d'aplomb, montée, pause, descente, saut."""
 import os
 
 from playwright.sync_api import sync_playwright
@@ -15,30 +15,31 @@ with sync_playwright() as pw:
     assert p.evaluate('[ESCALADE,esc.parois.length,!!window.escalade]') == [False, 0, False]
     ouvrir('/?vallee&jeu&chapitre&escalade&graine=12')
 
-    # 1. Quarante montagnes : jamais de mur couché, toujours de vrais dévers, des membres à leur longueur, des appuis immobiles.
-    r = p.evaluate('''()=>{let mini=180,devers=180,bras=0,jambe=0,bouge=0,appuis=4,roche=0
-      for(let g=1;g<=40;g++){const m=escMontagne(g);let max=0
+    # 1. Quarante montagnes, les trois postures : jamais de mur couché, toujours de vrais dévers, des membres à leur longueur, des appuis immobiles.
+    r = p.evaluate('''()=>{let elans=0,delies=0,mini=180,devers=180,bras=0,jambe=0,bouge=0,appuis=4,roche=0
+      for(let g=1;g<=40;g++){const m=escMontagne(g);let max=0;escPosture=ESC_POSTURES['abc'[g%3]]
         for(const w of m.parois){
           for(let s=8;s<w.L-8;s+=2){const a=w.repere(s,12).angle;mini=Math.min(mini,a);max=Math.max(max,a)}
-          let avant=null
-          for(let i=0;i<=w.n*10;i++){const q=i/10,o=escPose(w,q),tenus=[]
+          let avant=null;for(const k in w.gestes)w.gestes[k]==='elan'?elans++:delies++
+          for(let i=0;i<=w.n*10;i++){const q=i/10,v=escPhase(w,q).q,o=escPose(w,q),tenus=[];let libre=false
             ;['pres','fond'].forEach((c,k)=>{const j=o[c]
-              bras=Math.max(bras,escLoin(j.epaule,j.main));jambe=Math.max(jambe,escLoin(j.hanche,j.cheville))
+              if(!j.lache)bras=Math.max(bras,escLoin(j.epaule,j.main));if(!j.pend)jambe=Math.max(jambe,escLoin(j.hanche,j.cheville));libre=libre||j.pend
               for(const v of [j.coude,j.genou])if(v[1]>w.haut)roche=Math.max(roche,v[0]-w.bord(v[1]))
-              tenus.push(escAppui(w,q,k,true).tenu&&j.main,escAppui(w,q,k,false).tenu&&j.cheville)})
+              tenus.push(!j.lache&&escAppui(w,v,k,true).tenu&&j.main,!j.pend&&escAppui(w,v,k,false).tenu&&j.cheville)})
             appuis=Math.min(appuis,tenus.filter(Boolean).length)
             if(avant)tenus.forEach((t,k)=>{if(t&&avant[k])bouge=Math.max(bouge,escLoin(t,avant[k]))})
             avant=tenus}}
         devers=Math.min(devers,max)}
-      return {mini,devers,bras,jambe,bouge,appuis,roche}}''')
+      escPosture=ESC_POSTURES.a;return {elans,delies,mini,devers,bras,jambe,bouge,appuis,roche}}''')
     print(r)
     assert r['mini'] > 68 and r['devers'] > 100, r
-    assert r['bras'] < 13.4 and r['jambe'] < 14.6 and r['bouge'] < 1e-6 and r['appuis'] >= 2 and r['roche'] <= 0, r
+    assert r['bras'] < 13.6 and r['jambe'] < 15.2 and r['bouge'] < 1e-6 and r['appuis'] >= 2 and r['roche'] <= 0, r
+    assert r['elans'] > 100 and r['delies'] > 40, r      # le geste où le dévers commence, et celui où il finit
     assert p.evaluate('[70,80,90,100,110,120].map(escDuree).every((v,i,a)=>!i||v>a[i-1])')
 
     # 2. En poussant seulement vers la droite, elle gravit toute la montagne, sans à-coup.
     for g in (12, 5, 77):
-        p.evaluate('g=>escNouvelle(g)', g); p.keyboard.down('ArrowRight')
+        p.evaluate('g=>{escNouvelle(g);escChoisir({12:"a",5:"b",77:"c"}[g])}', g); p.keyboard.down('ArrowRight')
         r = p.evaluate('''()=>{let saut=0,t=0;const f=esc.parois[esc.parois.length-1]
           for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){const a=[px,py],la=esc.p;tick(1/240)
             if(la)saut=Math.max(saut,Math.hypot(px-a[0],py-a[1]))}
@@ -48,13 +49,13 @@ with sync_playwright() as pw:
         assert r['t'] < 149 and r['saut'] < 5, (g, r)
 
     # 3. En plein dévers, immobile : la cape et les cheveux tombent d'aplomb, dans le vide.
-    r = p.evaluate('''()=>{escNouvelle(12);let m=[0]
+    r = p.evaluate('''()=>{escNouvelle(12);escChoisir('a');let m=[0]
       esc.parois.forEach(w=>{for(let q=0;q<=w.n;q++){const a=w.repere(ESC_BAS+w.S*q+4,12).angle;if(a>m[0])m=[a,w,q]}})
       const [x,y]=escSuivre(m[2],m[1]);px=x;py=y;escSaisir(m[1],'cycle',m[2]);return m[0]}''')
-    c = p.evaluate('''()=>{let pire=0;for(let i=0;i<240*6;i++){tick(1/240);if(i>240*3)for(const n of ['cape','meche']){const e=esc.etoffes[n],d=e[4]
-      pire=Math.max(pire,Math.abs(Math.atan2(d[0]-e[0][0],d[1]-e[0][1])*180/Math.PI))}}return pire}''')
+    c = p.evaluate('''()=>{const pire={cape:0,meche:0};for(let i=0;i<240*6;i++){tick(1/240);if(i>240*3)for(const n of ['cape','meche']){const e=esc.etoffes[n],d=e[4]
+      pire[n]=Math.max(pire[n],Math.abs(Math.atan2(d[0]-e[0][0],d[1]-e[0][1])*180/Math.PI))}}return pire}''')
     print('dévers', r, 'écart de la cape', c)
-    assert r > 105 and c < 8, (r, c)
+    assert r > 105 and c['cape'] < 8 and c['meche'] < 12, (r, c)   # les cheveux frôlent l'épaule
 
     # 4. Touche relâchée : elle finit son geste puis tient. Bas : elle redescend jusqu'au sol. Espace : elle quitte le mur.
     p.evaluate('resetRoom()'); p.keyboard.down('ArrowRight')
@@ -70,9 +71,9 @@ with sync_playwright() as pw:
     p.keyboard.up('Space')
 
     # 5. Depuis le haut, bas la fait repasser le rebord, dévers compris.
-    for i in (0, 1):
+    for i in (0, 1, 3):
         p.evaluate('i=>{resetRoom();const w=esc.parois[i];esc.p=null;valleePlace(2*w.point(w.L)[0]+16,2*w.haut,1,false)}', i); p.keyboard.down('ArrowDown')
-        r = p.evaluate('()=>{for(let i=0;i<360;i++)tick(1/240);return [!!esc.p,esc.clip,esc.q<esc.parois[1].n]}')
+        r = p.evaluate('()=>{for(let i=0;i<360;i++)tick(1/240);return [!!esc.p,esc.clip,esc.q]}')
         p.keyboard.up('ArrowDown')
         assert r[0] and r[1] == 'cycle', (i, r)
     assert not erreurs, erreurs

@@ -22,7 +22,7 @@ DESCRIPTION = ('Jeu de plateforme 2D en pixel art, à jouer au clavier ou à la 
                'puis des ruines géantes. On court, on saute, on glisse, on s’accroche, et l’on affronte le Bastion, une machine cuirassée. Première partie d’un monde en construction.')
 
 GRIMPE = ('Essai d’escalade en pixel art, au clavier ou à la manette : une montagne au relief naturel, différente à chaque ouverture, avec des dévers. '
-          'Pousser vers le mur pour grimper, bas pour redescendre, espace pour sauter, N pour une autre montagne.')
+          'Pousser vers le mur pour grimper, bas pour redescendre, espace pour sauter, trois postures à comparer.')
 
 
 def page(jeu, escalade=False):

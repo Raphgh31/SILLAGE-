@@ -1,18 +1,34 @@
 // ---- Escalade · ?vallee&jeu&chapitre&escalade ----------------------------------------
 // Une montagne d'essai au relief tiré au hasard, avec des dévers. Inerte sans « escalade ».
 // Le corps et la cape : escalade_corps.js. Ici : le relief, les commandes et la montagne.
+// Trois postures à l'essai : &posture=a, b ou c, touches 1, 2, 3, ou les boutons en haut de la page.
 // &graine=12 redonne toujours la même montagne. N en tire une autre.
 const ESCALADE=CHAPITRE&&VQ.has('escalade')
 // Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
-const ESC_ALLURE=[[70,.44],[90,.58],[105,.74],[120,.95]]
-const ESC_PRISE=7                           // écart visé entre deux prises, en pixels
-const ESC_ENTREE=.30,ESC_SORTIE=.74,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
+const ESC_ALLURE=[[70,.34],[90,.45],[105,.58],[120,.74]]
+const ESC_PRISE=6.2                         // écart visé entre deux prises, en pixels
+const ESC_ENTREE=.26,ESC_SORTIE=.64,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
 const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,graine:1,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
 function escDuree(angle){
  const A=ESC_ALLURE;let i=0
  while(i<A.length-2&&angle>A[i+1][0])i++
  return escMel(A[i][1],A[i+1][1],clamp((angle-A[i][0])/(A[i+1][0]-A[i][0]),0,1))
+}
+// Un geste particulier allonge la prise où il se joue. Et aucune prise ne dure tout à fait autant que la précédente.
+const escDense=(p,q)=>1/(1-(ESC_GESTES[p.gestes[Math.floor(q+1e-9)]]||0))
+const escTemps=(p,q)=>escDuree(p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q)+4,12).angle)*escDense(p,q)*(1+.08*escAlea(Math.floor(q+1e-9),5))
+// Où le dévers commence, où il finit : un seul geste à chaque fois, jamais deux coup sur coup.
+function escGestes(p){
+ const g={},A=[];let dernier=-9,dur=false
+ for(let k=0;k<=p.n+2;k++)A.push(p.repere(ESC_BAS+p.S*k+4,12).angle)
+ for(let k=1;k<p.n;k++){
+  const nom=!dur&&A[k+1]>102?'elan':dur&&A[k]<97?'delie':''
+  if(!nom||k-dernier<3)continue
+  if(nom==='delie'&&k%2)continue        // le bras proche de nous, pour qu'on le voie
+  dur=nom==='elan';g[k]=nom;dernier=k
+ }
+ return g
 }
 // ---- Une paroi : une ligne brisée qui monte toujours, en pixels, du pied vers le haut ----
 function escParoi(points){
@@ -39,7 +55,9 @@ function escParoi(points){
   for(let i=-2;i<=2;i++){const p=point(s+i*w/2);x+=p[0]/5;y+=p[1]/5}
   return {p:[x,y],U,N:[U[1],-U[0]],angle:Math.atan2(-U[1],U[0])*180/Math.PI}
  }
- return {points,L,pied,haut,n:prises,S:L/(prises+5),point,bord,repere}
+ const p={points,L,pied,haut,n:prises,S:L/(prises+5),point,bord,repere}
+ p.gestes=escGestes(p)
+ return p
 }
 // La place libre la plus à droite, pour le corps du moteur à cette hauteur : il ne doit mordre sur aucun surplomb.
 function escLibre(p,y){
@@ -49,7 +67,7 @@ function escLibre(p,y){
 }
 // Le corps du moteur suit le bassin : la caméra et une chute éventuelle partent du bon endroit.
 function escSuivre(q,p=esc.p){
- const r=p.repere(ESC_BAS+p.S*escAvance(q),12),b=escEcart(r,7.6)
+ const r=p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q),12),b=escEcart(r,7.6)
  return [2*b[0],2*(b[1]+13.6)]
 }
 function escCorps(dt=0){
@@ -111,7 +129,7 @@ function escChercher(input){
 }
 function escMonter(dt,input){
  const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut,descend=bas&&!monte
- const d=escDuree(p.repere(ESC_BAS+p.S*escAvance(esc.q)+4,12).angle)
+ const d=escTemps(p,esc.q)
  if(jumpRequest>0&&esc.clip==='cycle'){escLacher(true);return}
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
  jumpRequest=0
@@ -150,11 +168,12 @@ function escMonter(dt,input){
  if(esc.reste>=1/60){esc.reste-=1/60;esc.pose=escViser();escPendre(esc.etoffes,esc.pose,esc.temps)}
 }
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
+const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+Math.floor(esc.q*ESC_IMAGES+1e-6):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
-  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,Math.floor(esc.q*ESC_IMAGES+1e-6)/ESC_IMAGES):escViser()
+  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()
   // L'étoffe est accrochée à la pose dessinée, au pixel.
   const e={}
   for(const nom in ESC_ETOFFES){const a=escAttache(o,nom),b=esc.etoffes[nom][0];e[nom]=esc.etoffes[nom].map(([x,y])=>[x+a[0]-b[0],y+a[1]-b[1]])}
@@ -173,7 +192,7 @@ function escFace(h,x,y,haut,dur){
   if(reste<=0){
    // Un dévers, un répit, un dévers : la roche alterne, sans mesure régulière.
    devers=!bas&&!devers&&h()<.35+.65*dur
-   reste=devers?26+h()*Math.min(60,haut*.4):10+h()*32
+   reste=devers?26+h()*Math.min(60,haut*.4):20+h()*28
    pan=bas?75+h()*13:devers?107+h()*(6+11*dur):72+h()*21
   }
   const a=clamp(pan+(h()-.5)*20,70,bas?90:bout?98:125)
@@ -281,6 +300,24 @@ function escNouvelle(graine){
  ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:2*m.r,t:2*m.t-400,b:700}]
  chRecommencer()
 }
+function escChoisir(nom){
+ if(!ESC_POSTURES[nom])return
+ escPosture=ESC_POSTURES[nom];esc.image=''
+ document.querySelectorAll('#escChoix [data-posture]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.posture===nom))
+}
+// De quoi comparer sans clavier : les postures, et une autre montagne.
+function escBoutons(){
+ const style=document.createElement('style'),d=document.createElement('div')
+ style.textContent=`#escChoix{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;font:600 14px system-ui,sans-serif}
+#escChoix button{min-height:40px;padding:0 12px;border:1px solid #4f5b6b;border-radius:3px;background:#f3f6f7;color:#273142;font:inherit;touch-action:manipulation}
+#escChoix [aria-pressed=true]{background:#17677a;border-color:#17677a;color:#fff}#escChoix .autre{background:#ccd5dc}`
+ d.id='escChoix'
+ const bouton=(texte,agir)=>{const b=document.createElement('button');b.type='button';b.textContent=texte;b.onclick=()=>{agir();b.blur()};d.append(b);return b}
+ for(const k in ESC_POSTURES)bouton(`${k.toUpperCase()} · ${ESC_POSTURES[k].nom}`,()=>escChoisir(k)).dataset.posture=k
+ bouton('Autre montagne',()=>escNouvelle(1+Math.floor(Math.random()*1e6))).className='autre'
+ document.head.append(style);document.body.append(d)
+ const bas=$('chAgir');if(bas){bas.textContent='↓';bas.setAttribute('aria-label','Descendre')}
+}
 function escaladeInit(){
  if(!ESCALADE)return
  document.title='S1LLAGE • Escalade, essai'
@@ -321,6 +358,7 @@ function escaladeInit(){
  window.addEventListener('keydown',e=>{
   if(HAUTS.includes(e.code)){esc.haut=true;if(esc.p){e.preventDefault();e.stopImmediatePropagation()}}
   if(BAS.includes(e.code))esc.bas=true
+  const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0){e.stopImmediatePropagation();escChoisir('abc'[n])}
   if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.stopImmediatePropagation();if(!e.repeat)escNouvelle(1+Math.floor(Math.random()*1e6))}
  },true)
  window.addEventListener('keyup',e=>{if(HAUTS.includes(e.code))esc.haut=false;if(BAS.includes(e.code))esc.bas=false},true)
@@ -332,5 +370,6 @@ function escaladeInit(){
   if(h||b||actif){esc.haut=!!h;esc.bas=!!b;actif=h||b}
  }
  vEveils.clear();escNouvelle(Number(VQ.get('graine'))||1+Math.floor(Math.random()*1e6))
+ escBoutons();escChoisir(VQ.get('posture')||'a')
  window.escalade=esc
 }
