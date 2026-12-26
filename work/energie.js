@@ -50,7 +50,7 @@ for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){
 }
 function enDessiner(){
  if(en.vu<=0)return
- const m=esc.p?escLisse(esc.mort):0,x=Math.round(px/2+en.cote*(13+9*m)),y=Math.round(py/2-32-2*m) // bras pendant, elle s'écarte du mur : l'anneau aussi
+ const m=esc.p?escLisse(esc.mort):0,x=Math.round(px/2+en.cote*(13+3*m)),y=Math.round(py/2-32) // bras pendant, elle s'écarte du mur : l'anneau aussi
  brutCadre(B().plans.jeu)
  g.globalAlpha=en.vu
  // À bout : l'anneau entier, à peine visible, pour ne pas confondre vide et plein.

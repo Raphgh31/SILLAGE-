@@ -35,8 +35,9 @@ Le geste allonge la prise où il se joue. Ailleurs, l'écart des prises et le ry
 
 ## À bout : le bras qui pend (`escBrasMort`)
 
-Trois secondes, une idée par temps : le bras tombe et se balance (0 à 1 s), deux secousses (1 et 1,85 s), puis elle relève la tête et sa main gauche glisse d'un pixel, deux fois, avant de dévaler.
-Pour que cela se lise à 31 pixels : elle s'écarte du mur au bout du bras gauche tendu, la cape glisse derrière l'épaule, et le bras droit, sombre, pend ainsi devant le ciel. Elle s'arrête toujours sur une prise paire, où c'est la main gauche qui est en haut.
+Elle garde sa posture de grimpe, un peu relâchée : le buste s'écarte de la roche de deux pixels (demande de Raph) et le corps garde les formes des autres animations. Seul le bras droit quitte la roche, tombe un peu plié le long d'elle, se balance de moins en moins, puis une petite secousse détend la main. Tête basse, puis elle regarde vers le haut avant de dévaler.
+Refusé par Raph : une première version où elle s'écartait du mur, trop exagérée, au bras trop long et au corps trop plat et fin. **Rester simple, naturel et léger.**
+Elle s'arrête toujours sur une prise paire, où c'est la main gauche qui est en haut.
 
 ## Saut (`escSaut`, `escBondir`)
 

@@ -63,7 +63,7 @@ function escArticuler(m,o){
   const j=o[c],e=j.ouvre
   j.epaule=[sx+a[0]*(e-.6)-o.dehors[0]*.35*e,sy+a[1]*(e-.6)-o.dehors[1]*.35*e]
   j.hanche=[hx-a[0]*.4*e,hy-a[1]*.4*e]
-  j.coude=escPlier(m,j.epaule,j.main,ESC_BRAS,j.mort?[-1,.2]:[.4,1],1.4)
+  j.coude=escPlier(m,j.epaule,j.main,ESC_BRAS,j.mort?[-.3,1]:[.4,1],1.4)
   j.genou=escPlier(m,j.hanche,j.cheville,ESC_JAMBE,[1,-1+.8*(j.air??(j.pend?1:0))],2.2)
  }
  const c=o.cou??2.5,b=o.cambre??.6
@@ -168,27 +168,21 @@ function escSaut(m,j,T){
  })
  return escArticuler(m,o)
 }
-// ---- À bout : un bras tendu tient tout, l'autre pend ----
-// Le repos des grimpeurs. Elle s'éloigne du mur au bout de son bras gauche tendu, genoux pliés ; le bras droit, celui qui est
-// proche de nous, tombe et se balance, puis elle le secoue deux fois. Tête basse, puis elle regarde la prise qui lui échappe.
+// ---- À bout : un bras tient, l'autre pend ----
+// La posture de grimpe, à peine relâchée : le corps garde son volume, seul le bras droit, proche de nous, quitte la roche.
+// Il tombe, souple et un peu plié, se balance de moins en moins, et une petite secousse détend la main. Rien de plus.
 // w : la part de cette pose (0 à 1) sur la pose de grimpe ; t : le temps écoulé depuis qu'elle ne bouge plus.
-const escSecoue=t=>t<0?0:Math.sin(t*2*Math.PI*3.4)*Math.exp(-t*3.6)
 function escBrasMort(m,q,t,w){
- const o=escPose(m,q),P=ESC_POSTURE,cede=.9*escLisse(t,2.5,2.6)+1.1*escLisse(t,2.78,2.88)
- const v=escPhase(m,q).q,M=escAppui(m,v,1,true),main=escMain(m,M.s-cede,0)
- // L'épaule est au bout du bras tendu : c'est lui qui place tout le corps.
- const loin=.35*Math.sin(t*2.1)+.5*escSecoue(t-1)+.4*escSecoue(t-1.85),sn=11.4+loin*.4,hn=5.3+loin
- const s=M.s-cede-Math.sqrt(12.3**2-(sn-.9)**2),S=escEcart(m.repere(s,5),sn),H=escEcart(m.repere(s-Math.sqrt(ESC_BUSTE**2-(sn-hn)**2),9),hn)
- const l=escLoin(S,H);H[0]=S[0]+(H[0]-S[0])*ESC_BUSTE/l;H[1]=S[1]+(H[1]-S[1])*ESC_BUSTE/l
- // Le bras tombe d'un coup, se balance de moins en moins, puis deux secousses.
- const c=t-.12,f=.05+(c>0?.8*Math.exp(-c*2.3)*Math.cos(c*2*Math.PI*1.05):.8)+.8*escSecoue(t-1)+.7*escSecoue(t-1.85),L=12.6
- const X=[S[0]+(H[0]-S[0])*.13+Math.sin(f)*L,S[1]+(H[1]-S[1])*.13+Math.cos(f)*L]
- const r={H:[],S:[],penche:escMel(o.penche,-.1,w),cou:P.cou,cambre:escMel(o.cambre,.5,w),regard:w<.5?o.regard:t<1.75?'bas':t<2.5?'leve':'haut'}
- for(let n=0;n<2;n++){r.H[n]=escMel(o.H[n],H[n],w);r.S[n]=escMel(o.S[n],S[n],w)}
- r.fond={...o.fond,ouvre:escMel(o.fond.ouvre,1,w),main:[0,1].map(n=>escMel(o.fond.main[n],main[n],w))}
- r.pres={...o.pres,ouvre:escMel(o.pres.ouvre,-.6,w),main:[0,1].map(n=>escMel(o.pres.main[n],X[n],w)),lache:w>.05||o.pres.lache}
- // La cape glisse derrière l'épaule : le bras pend dans le vide, entre elle et les jambes, et se voit de loin.
- r.drape=w;r.pres.mort=w>.5
+ const o=escPose(m,q),{N}=m.repere(ESC_BAS+m.S*q,9),souffle=.5-.5*Math.cos(t*2.6)
+ const r={penche:o.penche,cou:o.cou,cambre:o.cambre,regard:w>.5&&t<2.3?'bas':w>.5?'leve':o.regard}
+ r.H=[o.H[0]+N[0]*.9*w,o.H[1]+(N[1]*.9+1.3)*w]
+ r.S=[o.S[0]+N[0]*(2.1+.3*souffle)*w,o.S[1]+(N[1]*2.1+1.4+.3*souffle)*w]
+ const l=escMel(1,escLoin(o.H,o.S)/escLoin(r.H,r.S),w);for(let n=0;n<2;n++)r.H[n]=r.S[n]+(r.H[n]-r.S[n])*l // le buste garde sa longueur
+ r.fond={...o.fond}
+ const c=Math.max(0,t-.2),d=escDevers(m.repere(ESC_BAS+m.S*q+4,11).angle),f=.17-.1*d+.3*Math.exp(-c*2)*Math.cos(c*6.2)+(t>1.5?.16*Math.sin((t-1.5)*17)*Math.exp(-(t-1.5)*4):0)
+ r.pres={...o.pres,ouvre:escMel(o.pres.ouvre,0,w),lache:w>.05||o.pres.lache,mort:w>.5}
+ r.pres.main=[escMel(o.pres.main[0],r.S[0]+.5+Math.sin(f)*11,w),escMel(o.pres.main[1],r.S[1]+Math.cos(f)*11,w)]
+ r.drape=(.45+.3*d)*w;r.ample=.35*w                   // sans le bras devant lui, le buste paraîtrait plus fin que dans les autres poses
  return escArticuler(m,r)
 }
 // ---- Dévaler : à bout de forces, ses mains cèdent ----
@@ -317,10 +311,10 @@ function escPeindre(o,e){
  }
  const main=(p,c)=>{const x=Math.round(p[0]-1)-X0,y=Math.round(p[1]-1)-Y0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]])pt(x+i,y+j,c)}
  const jambe=(j,peau,botte)=>{os(j.hanche,j.genou,1.75,1.45,k=>k<.5?peau:botte);os(j.genou,j.cheville,1.45,1.05,botte);os(j.cheville,j.bout,1.05,.9,botte)}
- const bras=(j,peau,gant)=>{os(j.epaule,j.coude,1.2,1.05,k=>k<(j.mort?.2:.45)?peau:gant);os(j.coude,j.main,1.05,.95,gant);main(j.main,peau)}
+ const bras=(j,peau,gant)=>{os(j.epaule,j.coude,1.2,1.05,k=>k<.45?peau:gant);os(j.coude,j.main,1.05,.95,gant);main(j.main,peau)}
  bras(o.fond,'I','G');jambe(o.fond,'I','B')
  os(o.S,o.nuque,.95,.95,'F')
- os(o.reins,o.H,1.6,1.8,k=>k<.35?'D':'J');os(o.S,o.reins,1.9,1.6,k=>k<.12?'F':'D')
+ os(o.reins,o.H,1.6,1.8,k=>k<.35?'D':'J');os(o.S,o.reins,1.9+(o.ample??0),1.6+(o.ample??0),k=>k<.12?'F':'D')
  jambe(o.pres,'F','C')
  for(const nom of ['cape','meche']){
   const p=e[nom],l=ESC_ETOFFES[nom].larg
