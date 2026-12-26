@@ -168,6 +168,34 @@ function escSaut(m,j,T){
  })
  return escArticuler(m,o)
 }
+// ---- Dévaler : à bout de forces, ses mains cèdent ----
+// Elle file d'un coup le long du mur, bras tendus au-dessus d'elle, un pied qui freine loin dessous, l'autre genou plié,
+// puis ralentit jusqu'à se rattraper. Cape et cheveux se soulèvent d'eux-mêmes.
+const ESC_DERAPE=1.35,escFile=t=>{const x=clamp(t/ESC_DERAPE,0,1);return 1-(1+4.5*x)*(1-x)**4.5} // part de rien, file aussitôt, ralentit longtemps
+const escChute=(m,q,but)=>({but,de:ESC_BAS+m.S*q,a:ESC_BAS+m.S*but,A:escPose(m,q),B:escPose(m,but)})
+function escDevale(m,j,t){
+ const {A,B:Z}=j,P=ESC_POSTURE,u=escMel(j.de,j.a,escFile(t))
+ const e0=1-escLisse(t,0,.16),e1=escLisse(t,ESC_DERAPE-.42,ESC_DERAPE),file=(1-e0)*(1-e1)
+ const d=escDevers(m.repere(u+4,11).angle),pend=d>.35
+ const hn=escMel(...P.bassin,d)+1.7,sn=escMel(...P.epaule,d)+.3
+ const H=escEcart(m.repere(u,9),hn),S=escEcart(m.repere(u+Math.sqrt(Math.max(1,ESC_BUSTE**2-(sn-hn)**2)),9),sn)
+ for(const [p,x,y] of [[H,A.H,Z.H],[S,A.S,Z.S]])for(let n=0;n<2;n++)p[n]=escMel(escMel(p[n],x[n],e0),y[n],e1)
+ const o={H,S,penche:escMel(escMel(-.3*d,A.penche,e0),Z.penche,e1),cou:P.cou,cambre:escMel(A.cambre,Z.cambre,e1)-.5*file,regard:e1>.7?Z.regard:'haut'}
+ ;['pres','fond'].forEach((n,i)=>{
+  const F=Z[n],k={ouvre:escMel(escMel(i?-.8:.8,A[n].ouvre,e0),F.ouvre,e1)}
+  // Les mains frottent, l'une plus haut que l'autre ; elles tressautent un peu, sans mesure régulière.
+  const v=.5*Math.sin(u*.55+i*2),s=u+ESC_BUSTE+(i?6.2:9.4)+v,M=escMain(m,s,0)
+  k.main=[0,1].map(z=>escMel(escMel(M[z],A[n].main[z],e0),F.main[z],e1));k.lache=e1<1
+  const l=u-(i?7.6:12.6),Q=pend?{cheville:[H[0]-Math.sin(.16-.3*i)*(13.6-2*i),H[1]+Math.cos(.16-.3*i)*(13.6-2*i)]}:escPied(m,l,.2)
+  if(pend)Q.bout=[Q.cheville[0]+.6,Q.cheville[1]+1.8]
+  for(const c of ['cheville','bout'])k[c]=[0,1].map(z=>escMel(escMel(Q[c][z],A[n][c][z],e0),F[c][z],e1))
+  k.pend=e1<1;k.air=pend?.6*(1-e1):0
+  const q=escLoin(k.cheville,H)/14.6
+  if(q>1&&e1<1)for(const c of [k.cheville,k.bout])for(let z=0;z<2;z++)c[z]=H[z]+(c[z]-H[z])/q
+  o[n]=k
+ })
+ return escArticuler(m,o)
+}
 // ---- Saisir le mur, passer le rebord : quelques poses choisies, reliées en douceur ----
 function escDebout(x,y){
  return {H:[x,y-14.8],S:[x,y-23.4],penche:-.2,

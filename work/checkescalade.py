@@ -132,11 +132,21 @@ with sync_playwright() as pw:
           return {t:t/240,vide:vide/240,premier,suite}}''')
         p.keyboard.up('ArrowRight'); print(m, r)
         assert r['t'] < 149 and (not r['premier'] or r['premier'] > 20), (m, r)
-    # À bout de souffle : sur un mur sans dévers elle tient et repart ; dans un dévers elle finit par lâcher ; au sol, l'arrêt la remplit en 4 s.
-    r = p.evaluate('''()=>{escNouvelle(12);const R=[];const place=test=>{for(const w of esc.parois)for(let q=3;q<w.n-3;q++)if(test(w.repere(ESC_BAS+w.S*q+4,12).angle)){const [x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);return}}
-      const lance=(test,s)=>{place(test);en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*s;i++)tick(1/240);return [!!esc.p,en.vide]}
-      R.push(lance(a=>a<88,3),lance(a=>a>108,1),lance(a=>a>108,1.6)[0]);resetRoom();en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*4;i++)tick(1/240);R.push(en.e);return R}''')
-    assert r == [[True, False], [True, True], False, 100], r
+    # Raph : à bout sur un mur, trois secondes sans bouger et elle dévale de trois à quatre fois sa taille, sans à-coup, puis reprend haleine. Au sol, l'arrêt la remplit en 4 s.
+    r = p.evaluate('''()=>{const R=[];for(const mode_ of ['souffle','rebord'])for(const g of [12,5,77])for(const part of [.05,.5,.8]){escNouvelle(g);en.mode=mode_
+        const w=esc.parois.at(-1),q=Math.round(w.n*part),[x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);enDepense(200,true)
+        let t=0,pas=0,bras=0,vmax=0,tard=0;for(;t<240*2.9;t++)tick(1/240)
+        const tient=esc.q===q&&en.e===0;for(;t<240*3.3&&esc.clip!=='derape';t++)tick(1/240)
+        const d=esc.clip==='derape',but=esc.elan?.but
+        while(esc.clip==='derape'){const a=[px,py];tick(1/240);const v=Math.hypot(px-a[0],py-a[1]);pas=Math.max(pas,v);if(esc.t<ESC_DERAPE*.4)vmax=Math.max(vmax,v);if(esc.t>ESC_DERAPE*.8)tard=Math.max(tard,v)}
+        for(let i=0;i<240*2;i++)tick(1/240)
+        R.push({tient,d,sol:!esc.p&&ground,tailles:+((q-but)*w.S/31).toFixed(2),but,pas:+pas.toFixed(2),rendu:Math.round(en.e),frein:tard<vmax*.25})}
+      resetRoom();en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*4;i++)tick(1/240);R.push(en.e);return R}''')
+    print(*r, sep='\n')
+    assert r.pop() == 100
+    for d in r:
+        assert d['tient'] and d['d'] and d['frein'] and d['pas'] < 4 and d['rendu'] > 5, d
+        assert d['sol'] if not d['but'] else 2.8 < d['tailles'] < 4.2, d
     assert not erreurs, erreurs
     nav.close()
-print('Escalade : relief raide et dévers, prises tenues, cape d\'aplomb, montée, pause, descente, sauts, énergie.')
+print('Escalade : relief raide et dévers, prises tenues, cape d\'aplomb, montée, pause, descente, sauts, énergie, dévale à bout.')

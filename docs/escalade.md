@@ -56,7 +56,7 @@ Une première version coûtait deux fois moins : « on peut juste l'ignorer » (
 
 Le dernier mur de la montagne fait onze fois sa taille : jauge pleine au pied, elle arrive en haut avec 5 à 9 % ; en sautant, elle est à bout vers sept à neuf fois sa taille.
 
-Descendre et se tenir ne coûtent rien. À bout : au sol, elle court un peu moins vite, rien d'autre. Sur un mur sans dévers, elle s'arrête, tient et reprend haleine en deux secondes. Dans un dévers, elle lâche après 1,3 s, et se rattrape plus bas si elle peut.
+Descendre et se tenir ne coûtent rien. À bout au sol, elle court un peu moins vite, rien d'autre. À bout sur un mur, elle ne peut plus monter et rien ne revient : **après trois secondes sans bouger, elle dévale trois à quatre fois sa taille** (demande de Raph), puis se rattrape, hors d'un dévers si possible, ou au sol s'il est plus près (`escDevaler`, `escDevale`). Elle reprend alors haleine deux fois plus vite et regrimpe à partir de 55 %, en quatre secondes au plus. En trois secondes, on peut encore descendre ou lâcher.
 
 S'arrêter au sol remplit la jauge en trois secondes. Pour ne pas couper le rythme, trois façons de la retrouver en mouvement, **à choisir par Raph** avec les boutons de la page :
 
@@ -64,7 +64,7 @@ S'arrêter au sol remplit la jauge en trois secondes. Pour ne pas couper le ryth
 - **Rebords** : passer le haut d'un mur rend 40 % d'un coup.
 - **Glissade** : glisser fait reprendre haleine, environ 17 % par glissade.
 
-Mesuré sur une montagne entière sans jamais s'arrêter d'elle-même : elle est à bout sur le dernier mur avec le second souffle, y arrive de justesse avec les rebords, et bien plus tôt si elle ne glisse jamais. Après avoir lâché prise, elle attend 60 % avant de regrimper.
+Mesuré sur une montagne entière sans jamais s'arrêter d'elle-même : elle est à bout sur le dernier mur avec le second souffle, y arrive de justesse avec les rebords, et bien plus tôt si elle ne glisse jamais.
 Autres pistes, non faites : saut lancé pile quand la main touche, moins cher ; niches dans les longs murs ; sources de chaleur du monde (Grand Poêle, bouches tièdes) qui remplissent au passage.
 
 ## Réglages

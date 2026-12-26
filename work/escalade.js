@@ -20,7 +20,7 @@ function escTable(A,angle){
 }
 const escDuree=angle=>escTable(ESC_ALLURE,angle)
 // L'angle du mur là où elle est.
-const escAngle=()=>esc.p.repere(ESC_BAS+esc.p.S*esc.q+4,12).angle
+const escAngle=(q=esc.q)=>esc.p.repere(ESC_BAS+esc.p.S*q+4,12).angle
 // Un geste particulier allonge la prise où il se joue. Et aucune prise ne dure tout à fait autant que la précédente.
 const escDense=(p,q)=>1/(1-(ESC_GESTES[p.gestes[Math.floor(q+1e-9)]]||0))
 const escTemps=(p,q)=>escDuree(p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q)+4,12).angle)*escDense(p,q)*(1+.08*escAlea(Math.floor(q+1e-9),5))
@@ -82,12 +82,13 @@ function escCorps(dt=0){
  let [x,y]=escSuivre(esc.q)
  if(esc.clip==='entree'){const k=escLisse(esc.t),[u]=p.point(0);x=escMel(2*u-HALF,x,k);y=escMel(2*p.pied,y,k)}
  if(esc.clip==='saut'){const {de,a}=esc.elan,k=escFuse(esc.t-ESC_ELAN*.7,.5*ESC_AMPLE,2.6)*escLisse(esc.t,ESC_ELAN*.7,ESC_ELAN+.1),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
+ if(esc.clip==='derape'){const {de,a}=esc.elan,b=escEcart(p.repere(escMel(de,a,escFile(esc.t)),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
  if(esc.clip==='sortie'){const k=escLisse(Math.min(1,esc.t/.9)),[u]=p.point(p.L);x=escMel(x,2*u+15,k);y=escMel(y,2*p.haut,k)}
  // Prise au vol : le corps rejoint le mur en un instant, sans à-coup de caméra.
  esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
  px=x+esc.glisse[0];py=y+esc.glisse[1];vx=vy=0
 }
-const escViser=()=>esc.clip==='saut'?escSaut(esc.p,esc.elan,esc.t):esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
+const escViser=()=>esc.clip==='derape'?escDevale(esc.p,esc.elan,esc.t):esc.clip==='saut'?escSaut(esc.p,esc.elan,esc.t):esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
 function escSaisir(p,clip,q=0,t=0){
  const x=px,y=py,elan=clamp(Math.abs(vx||runSpeed||0)/330,0,.85)
  Object.assign(esc,{p,clip,q,t,repos:0,sens:1,image:'',glisse:[0,0],clefs:clip==='entree'?escEntree(p):clip==='sortie'?escSortie(p):null})
@@ -108,6 +109,16 @@ function escBondir(){
  enDepense(escTable(EN.bond,angle),true)
  Object.assign(esc,{elan:escElan(p,escVue(),but),clip:'saut',t:0,repos:0,sens:1,parti:false,tenu:false,image:''})
  fx('touch',.3)
+}
+// Où elle se rattrape : entre trois et quatre fois sa taille plus bas, de préférence hors d'un dévers, ou au sol.
+function escDevaler(){
+ const p=esc.p,q=Math.round(esc.q),n=k=>Math.round(k*EN.taille/p.S)
+ let but=q-n(3.5)
+ for(let d=0;d<=n(.5);d++){const k=[but-d,but+d].find(k=>k>0&&escAngle(k)<=EN.tient);if(k){but=k;break}}
+ en.seuil=EN.rechute
+ but=but<3?0:but
+ Object.assign(esc,{elan:escChute(p,q,but),clip:'derape',t:0,repos:0,sens:1,image:''})
+ fx('slide',.5)
 }
 // Quelques éclats de roche, là où les pieds poussent et où la main se referme.
 function escEclater([x,y],n){for(let i=0;i<n;i++)esc.eclats.push({x:x+Math.random()*2-1,y:y+Math.random()*2-1,vx:-8-Math.random()*22,vy:-26*Math.random(),t:0,c:i%3?'#8d98a7':'#dfe6ea'})}
@@ -158,9 +169,8 @@ function escMonter(dt,input){
  esc.voeu=jumpRequest>0?.22:Math.max(0,esc.voeu-dt)
  if(esc.voeu>0&&esc.clip==='cycle'){esc.voeu=jumpRequest=0;if(input<0){escLacher(true);return}escBondir()}
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
- // À bout de souffle en plein dévers : ses mains glissent. Ailleurs, elle tient et reprend haleine.
- en.peine=en.vide&&!monte&&esc.clip==='cycle'&&escAngle()>EN.tient?en.peine+dt:0
- if(en.peine>EN.lache){en.seuil=EN.rechute;escLacher(false);return}
+ // Raph : à bout, trois secondes sans bouger et elle dévale le mur, de trois à quatre fois sa taille.
+ if(en.vide&&!en.libre&&esc.clip==='cycle'&&esc.repos>EN.lache)escDevaler()
  jumpRequest=0
  if(esc.clip==='saut'){
   esc.t+=dt
@@ -168,6 +178,17 @@ function escMonter(dt,input){
   if(!esc.parti&&b>0){esc.parti=true;const o=esc.elan.A;escEclater(o.pres.bout,3);escEclater(o.fond.bout,2);fx('jump',.6)}
   if(!esc.tenu&&b>=ESC_PRIS){esc.tenu=true;escEclater(esc.elan.B.pres.main,4);fx('touch',.9)}
   if(esc.t>=ESC_SAUTE)Object.assign(esc,{clip:'cycle',q:esc.elan.but,t:0,elan:null})
+ }else if(esc.clip==='derape'){
+  const avant=esc.t;esc.t+=dt
+  // Des éclats sous les mains et les pieds, plus nombreux tant qu'elle va vite.
+  if(esc.t<ESC_DERAPE*.75&&Math.floor(avant*18)!==Math.floor(esc.t*18)){const o=esc.pose;escEclater(o.pres.main,1);if(!o.pres.pend||Math.random()<.4)escEclater(o.pres.bout,2)}
+  if(Math.floor(avant*7)!==Math.floor(esc.t*7)&&esc.t<ESC_DERAPE*.7)fx('touch',.5)
+  if(esc.t>=ESC_DERAPE){
+   fx('touch',.9);en.libre=true
+   Object.assign(esc,{clip:'cycle',q:esc.elan.but,t:0,repos:.01,elan:null})
+   // Le sol était plus près : elle y pose les pieds.
+   if(!esc.q)Object.assign(esc,{clip:'entree',t:1,sens:-1,clefs:escEntree(p)})
+  }
  }else if(esc.clip!=='cycle'){
   if(descend)esc.sens=-1;else if(monte)esc.sens=1
   esc.t=clamp(esc.t+esc.sens*dt/(esc.clip==='entree'?ESC_ENTREE:ESC_SORTIE),0,1)
@@ -205,7 +226,7 @@ function escMonter(dt,input){
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
 const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip==='saut'?'s'+Math.floor(esc.t*60):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():['saut','derape'].includes(esc.clip)?'s'+Math.floor(esc.t*60):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
   const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()
