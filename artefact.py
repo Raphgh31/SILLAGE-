@@ -1,7 +1,7 @@
 """Prépare la page à jouer du premier monde peint, pour un artefact claude.ai : le jeu seul, bord à bord, et léger.
 
     python reconstruire.py && python artefact.py     # écrit artefact/index.html
-    python artefact.py escalade                       # écrit artefact/escalade.html : les quatre parois d'essai
+    python artefact.py escalade                       # écrit artefact/escalade.html : la montagne d'essai
 
 Le jeu est identique. On retire de la page ce que ce monde n'utilise pas (planches à télécharger, anciennes
 images, ennemis de la salle grise) et l'habillage : ni en-tête, ni commandes. Sur un écran tactile, les boutons
@@ -21,8 +21,8 @@ INUTILES = ('boss', 'meteors', 'scar', 'fauche', 'bastion')       # la salle gri
 DESCRIPTION = ('Jeu de plateforme 2D en pixel art, à jouer au clavier ou à la manette : un village enneigé, un long pont dans la brume, '
                'puis des ruines géantes. On court, on saute, on glisse, on s’accroche, et l’on affronte le Bastion, une machine cuirassée. Première partie d’un monde en construction.')
 
-GRIMPE = ('Essai d’escalade en pixel art, au clavier ou à la manette : quatre parois, de plus en plus raides. '
-          'Pousser vers le mur pour grimper, bas pour redescendre, espace pour sauter.')
+GRIMPE = ('Essai d’escalade en pixel art, au clavier ou à la manette : une montagne au relief naturel, différente à chaque ouverture, avec des dévers. '
+          'Pousser vers le mur pour grimper, bas pour redescendre, espace pour sauter, N pour une autre montagne.')
 
 
 def page(jeu, escalade=False):
@@ -32,9 +32,9 @@ def page(jeu, escalade=False):
     titre, description = ('S1LLAGE, l’escalade', GRIMPE) if escalade else ('S1LLAGE', DESCRIPTION)
     jeu = jeu.replace(TITRE, f'<title>{titre}</title>\n<meta name="claude:search" content="{description}">\n'
                       f"<script>const ADRESSE='?vallee&jeu&chapitre&ample'+{depart}</script>")
-    # « p: » : le monde peint ; « x: » : l'escalade. Chaque page ne garde que les siennes.
-    jeu = re.sub(rf'"{"p" if escalade else "x"}:\w+": ?"{IMAGE}"(, ?)?', '', jeu)
-    # Les autres images sont celles de la Vallée et du menu.
+    # Les images du monde peint portent « p: » : l'essai d'escalade s'en passe. Les autres sont celles de la Vallée et du menu.
+    if escalade:
+        jeu = re.sub(rf'"p:\w+": ?"{IMAGE}"(, ?)?', '', jeu)
     jeu, n = re.subn(rf'"(?!p:)(?:[ade]:\w+|ciel|loin|chaine|vestiges|coteau|jeu|avant|lisiere)": ?"{IMAGE}"(, ?)?', '', jeu)
     assert n > 20, n
     jeu = re.sub(rf'(, ?)(}})(?=[,}}])', r'\2', jeu)

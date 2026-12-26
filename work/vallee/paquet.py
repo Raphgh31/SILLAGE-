@@ -40,9 +40,6 @@ def paquet():
     # Le Bastion de la rive (?ligne).
     data['peint']['bastion'] = json.loads((v / 'bastion.json').read_text())
     data['images']['p:bastion'] = 'data:image/webp;base64,' + base64.b64encode((v / 'bastion.webp').read_bytes()).decode()
-    # L'escalade (?escalade) : une planche par pente.
-    data['escalade'] = json.loads((ICI / 'escalade.json').read_text())
-    data['images']['x:escalade'] = 'data:image/png;base64,' + base64.b64encode((ICI / 'escalade.png').read_bytes()).decode()
     # Menu : les plans de l'aube, animés par aube.js, et la police Fil.
     a = ICI / 'aube'
     data['aube'] = json.loads((a / 'aube.json').read_text())

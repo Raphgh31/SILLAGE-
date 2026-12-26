@@ -1,39 +1,72 @@
 // ---- Escalade · ?vallee&jeu&chapitre&escalade ----------------------------------------
-// Une petite montagne d'essai : quatre parois, de plus en plus raides. Inerte sans « escalade ».
-// Images : vallee/escalade.py. Elles sont peintes par rapport aux prises du mur : tant qu'une main ou un pied
-// tient, l'image ne bouge pas, et rien ne peut glisser.
-//
-// Une paroi : { x, y } son pied en unités, `pente` son rang dans ESC_ALLURE, `n` son nombre de prises (pair).
+// Une montagne d'essai au relief tiré au hasard, avec des dévers. Inerte sans « escalade ».
+// Le corps et la cape : escalade_corps.js. Ici : le relief, les commandes et la montagne.
+// &graine=12 redonne toujours la même montagne. N en tire une autre.
 const ESCALADE=CHAPITRE&&VQ.has('escalade')
-// Durée d'une prise à l'autre, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
-const ESC_ALLURE=[.32,.40,.48,.58]          // 50°, 63°, 74°, 90°
+// Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
+const ESC_ALLURE=[[70,.44],[90,.58],[105,.74],[120,.95]]
+const ESC_PRISE=7                           // écart visé entre deux prises, en pixels
 const ESC_ENTREE=.30,ESC_SORTIE=.74,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
-const ESC_CORPS=13                          // des pieds les plus bas à l'ancre, en pixels le long du mur
-const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,vu:-1}
-const escD=()=>VDATA.escalade
-function escParoi(x,y,pente,n){
- const [dx,dy]=escD().pas[pente],S=Math.hypot(dx,dy)
- // Deux pas sous la première prise, trois au-dessus de la dernière.
- return {x,y,pente,n,dx,dy,S,hx:x+2*dx*(n+5),hy:y-2*dy*(n+5)}
+const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,graine:1,
+ pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
+function escDuree(angle){
+ const A=ESC_ALLURE;let i=0
+ while(i<A.length-2&&angle>A[i+1][0])i++
+ return escMel(A[i][1],A[i+1][1],clamp((angle-A[i][0])/(A[i+1][0]-A[i][0]),0,1))
 }
-// Le bord de la paroi à une hauteur donnée, en unités.
-const escBord=(p,y)=>p.x+(p.y-y)*p.dx/p.dy
-function escAvance(q){
- const a=escD().avance,k=Math.floor(q),t=(q-k)*(a.length-1),i=Math.min(a.length-2,Math.floor(t))
- return k+a[i]+(a[i+1]-a[i])*(t-i)
+// ---- Une paroi : une ligne brisée qui monte toujours, en pixels, du pied vers le haut ----
+function escParoi(points){
+ const S=[0],n=points.length
+ for(let i=1;i<n;i++)S.push(S[i-1]+escLoin(points[i-1],points[i]))
+ const L=S[n-1],pied=points[0][1],haut=points[n-1][1],prises=Math.round(L/ESC_PRISE)-5
+ const point=s=>{
+  let i=0
+  while(i<n-2&&s>S[i+1])i++
+  const k=(s-S[i])/(S[i+1]-S[i]),[a,b]=[points[i],points[i+1]]     // au-delà des bouts, la ligne continue
+  return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]
+ }
+ const bord=y=>{
+  y=clamp(y,haut,pied)
+  let i=0
+  while(i<n-2&&y<points[i+1][1])i++
+  const [a,b]=[points[i],points[i+1]]
+  return a[0]+(b[0]-a[0])*(a[1]-y)/(a[1]-b[1])
+ }
+ // Place et direction moyennes autour de s : le corps ne suit pas chaque aspérité, seulement les mains et les pieds.
+ const repere=(s,w)=>{
+  const a=point(s-w),b=point(s+w),d=escLoin(a,b),U=[(b[0]-a[0])/d,(b[1]-a[1])/d]
+  let x=0,y=0
+  for(let i=-2;i<=2;i++){const p=point(s+i*w/2);x+=p[0]/5;y+=p[1]/5}
+  return {p:[x,y],U,N:[U[1],-U[0]],angle:Math.atan2(-U[1],U[0])*180/Math.PI}
+ }
+ return {points,L,pied,haut,n:prises,S:L/(prises+5),point,bord,repere}
 }
-// Le corps du moteur suit l'image : la caméra et une chute éventuelle partent du bon endroit.
-function escCorps(){
- const p=esc.p,doux=v=>v*v*(3-2*v),pied=(2*p.S-ESC_CORPS)/p.S
- let h=pied+escAvance(esc.q),x,y
- if(esc.clip==='entree')h*=doux(esc.t)
- y=p.y-2*p.dy*h
- x=escBord(p,y)-HALF
- if(esc.clip==='sortie'){const k=doux(Math.min(1,esc.t/.9));x+=(p.hx+15-x)*k;y+=(p.hy-y)*k}
- px=x;py=y;vx=vy=0
+// La place libre la plus à droite, pour le corps du moteur à cette hauteur : il ne doit mordre sur aucun surplomb.
+function escLibre(p,y){
+ let x=Infinity
+ for(let v=0;v<=BODY/2;v+=2)x=Math.min(x,y/2-v>p.haut-1?p.bord(y/2-v):Infinity)
+ return 2*x-HALF
 }
+// Le corps du moteur suit le bassin : la caméra et une chute éventuelle partent du bon endroit.
+function escSuivre(q,p=esc.p){
+ const r=p.repere(ESC_BAS+p.S*escAvance(q),12),b=escEcart(r,7.6)
+ return [2*b[0],2*(b[1]+13.6)]
+}
+function escCorps(dt=0){
+ const p=esc.p
+ let [x,y]=escSuivre(esc.q)
+ if(esc.clip==='entree'){const k=escLisse(esc.t),[u]=p.point(0);x=escMel(2*u-HALF,x,k);y=escMel(2*p.pied,y,k)}
+ if(esc.clip==='sortie'){const k=escLisse(Math.min(1,esc.t/.9)),[u]=p.point(p.L);x=escMel(x,2*u+15,k);y=escMel(y,2*p.haut,k)}
+ // Prise au vol : le corps rejoint le mur en un instant, sans à-coup de caméra.
+ esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
+ px=x+esc.glisse[0];py=y+esc.glisse[1];vx=vy=0
+}
+const escViser=()=>esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
 function escSaisir(p,clip,q=0,t=0){
- Object.assign(esc,{p,clip,q,t,repos:0,vu:-1,sens:1})
+ const x=px,y=py,elan=clamp(Math.abs(vx||runSpeed||0)/330,0,.85)
+ Object.assign(esc,{p,clip,q,t,repos:0,sens:1,image:'',glisse:[0,0],clefs:clip==='entree'?escEntree(p):clip==='sortie'?escSortie(p):null})
+ escCorps();esc.glisse=[x-px,y-py];escCorps()
+ esc.pose=escViser();esc.etoffes=escEtoffes(esc.pose,elan)
  mode='air';age=0;ground=false;dir=1;wall=lastWall=spentWall=wallGrace=jumpRequest=entryLeft=landing=launchRise=runSpeed=0
  impulse=null;vault=null;spin=null;flipping=runningJump=false;queued='';releasedFace=null
  fx('touch',.7)
@@ -41,40 +74,50 @@ function escSaisir(p,clip,q=0,t=0){
 function escLacher(saut){
  const p=esc.p
  esc.p=null;esc.refus=.3
- px=escBord(p,py)-HALF-1;vx=vy=0;mode='air';age=0;pose=95
+ px=Math.min(px,escLibre(p,py)-1);vx=vy=0;mode='air';age=0;pose=95
  if(saut)startJump(1,direction())
 }
 function escPoser(bas){
  const p=esc.p
  esc.p=null;esc.refus=bas?.35:0
- if(bas){px=p.x-HALF;py=p.y}else{px=p.hx+15;py=p.hy}
+ if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{px=2*p.point(p.L)[0]+15;py=2*p.haut}
  mode='idle';ground=true;groundLevel=py;age=0;entryLeft=.16;pose=4;grace=COYOTE;vx=vy=0
  const input=Math.sign(direction())
  if(input){dir=input;mode='run';age=.16;pose=30;runSpeed=0}
  fx('land',.4)
 }
-// Au contact d'une paroi : pousser vers elle suffit, au sol comme en l'air.
+// Au contact de la roche : pousser vers elle suffit, au sol comme en l'air.
 function escChercher(input){
  for(const p of esc.parois){
-  if(ground&&esc.bas&&Math.abs(py-p.hy)<1&&px-p.hx>-4&&px-p.hx<44){escSaisir(p,'sortie',p.n,1);esc.sens=-1;return true}
-  if(input<=0||py>p.y+1||py<p.hy+40||mode==='attack')continue
-  const d=escBord(p,py)-HALF-px
-  if(d>(ground?1.6:5)||d<-26)continue
-  if(ground&&Math.abs(py-p.y)<1){escSaisir(p,'entree');return true}
-  if(ground||vy<-420)continue
-  // En l'air, elle prend la prise la plus proche.
-  escSaisir(p,'cycle',clamp(Math.round((p.y-py)/2/p.dy-(2*p.S-ESC_CORPS)/p.S),0,p.n));return true
+  const haut=2*p.haut,pied=2*p.pied,[ex]=p.point(p.L)
+  if(ground&&(esc.bas||ch.bas)&&Math.abs(py-haut)<1&&px-2*ex>-4&&px-2*ex<44){escSaisir(p,'sortie',p.n,1);esc.sens=-1;return true}
+  if(py>pied+1||py<haut+30||mode==='attack')continue
+  // Posée par mégarde sur une aspérité, elle s'y accroche.
+  const perchee=ground&&py<pied-1&&px>escLibre(p,pied)-60&&px<2*p.bord(py/2)+HALF
+  if(input<=0&&!perchee)continue
+  if(ground&&Math.abs(py-pied)<1){
+   const d=escLibre(p,py)-px
+   if(d>1.6||d<-26)continue
+   escSaisir(p,'entree');return true
+  }
+  if(!perchee&&(ground||vy<-420))continue
+  // En l'air, elle prend la prise la plus proche de son bassin.
+  let mieux=null,dm=perchee?60:19
+  for(let q=0;q<=p.n;q++){const [x,y]=escSuivre(q,p),d=Math.hypot(x-px,y-py);if(d<dm){dm=d;mieux=q}}
+  if(mieux===null)continue
+  escSaisir(p,'cycle',mieux);return true
  }
  return false
 }
 function escMonter(dt,input){
- const p=esc.p,d=ESC_ALLURE[p.pente],monte=input>0||esc.haut,descend=esc.bas&&!monte
- if(jumpRequest>0&&esc.clip==='cycle'){escCorps();escLacher(true);return}
- if(input<0&&esc.clip==='cycle'){escCorps();escLacher(false);return}
+ const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut,descend=bas&&!monte
+ const d=escDuree(p.repere(ESC_BAS+p.S*escAvance(esc.q)+4,12).angle)
+ if(jumpRequest>0&&esc.clip==='cycle'){escLacher(true);return}
+ if(input<0&&esc.clip==='cycle'){escLacher(false);return}
  jumpRequest=0
  if(esc.clip!=='cycle'){
   if(descend)esc.sens=-1;else if(monte)esc.sens=1
-  esc.t+=esc.sens*dt/(esc.clip==='entree'?ESC_ENTREE:ESC_SORTIE)
+  esc.t=clamp(esc.t+esc.sens*dt/(esc.clip==='entree'?ESC_ENTREE:ESC_SORTIE),0,1)
   if(esc.clip==='entree'){
    if(esc.t<=0){escPoser(true);return}
    if(esc.t>=1)Object.assign(esc,{clip:'cycle',q:0,t:0})
@@ -83,119 +126,202 @@ function escMonter(dt,input){
    if(esc.t>=(input>0?.9:1)){escPoser(false);return}
    if(esc.t<=0)Object.assign(esc,{clip:'cycle',q:p.n,t:0})
   }
-  escCorps();return
+ }else{
+  const avant=esc.q,k=Math.floor(esc.q+1e-9),r=esc.q-k
+  if(monte||descend){
+   esc.sens=monte?1:-1;esc.repos=0
+   if(monte&&esc.q>=p.n)Object.assign(esc,{clip:'sortie',t:0,clefs:escSortie(p)})
+   else if(descend&&esc.q<=0)Object.assign(esc,{clip:'entree',t:1,clefs:escEntree(p)})
+   else esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)
+  }else if(r>1e-6){
+   // Touche relâchée : elle finit son geste, ou repose le pied si elle n'avait pas encore poussé.
+   const but=r<.26||esc.sens<0&&r<.6?k:k+1
+   esc.q+=Math.sign(but-esc.q)*Math.min(Math.abs(but-esc.q),dt/d*ESC_FIN)
+  }else{esc.q=k;esc.repos+=dt}
+  const a=avant-Math.floor(avant),b=esc.q-Math.floor(esc.q)
+  if(esc.sens>0&&Math.floor(avant)===Math.floor(esc.q)){
+   if(a<.5&&b>=.5)fx('touch',.22)            // le pied
+   if(a<.9&&b>=.9)fx('touch',.5)             // la main
+  }
  }
- const avant=esc.q,k=Math.floor(esc.q+1e-9),r=esc.q-k
- if(monte||descend){
-  esc.sens=monte?1:-1;esc.repos=0
-  if(monte&&esc.q>=p.n){Object.assign(esc,{clip:'sortie',t:0});escCorps();return}
-  if(descend&&esc.q<=0){Object.assign(esc,{clip:'entree',t:1});escCorps();return}
-  esc.q+=esc.sens*dt/d*(descend?ESC_DESCENTE:1)
- }else if(r>1e-6){
-  // Touche relâchée : elle finit son geste, ou repose le pied si elle n'avait pas encore poussé.
-  const but=r<.26||esc.sens<0&&r<.6?k:k+1
-  esc.q+=Math.sign(but-esc.q)*Math.min(Math.abs(but-esc.q),dt/d*ESC_FIN)
- }else{esc.q=k;esc.repos+=dt}
- esc.q=clamp(esc.q,0,p.n)
- const a=avant-Math.floor(avant),b=esc.q-Math.floor(esc.q)
- if(esc.sens>0&&Math.floor(avant)===Math.floor(esc.q)){
-  if(a<.5&&b>=.5)fx('touch',.22)            // le pied
-  if(a<.9&&b>=.9)fx('touch',.5)             // la main
- }
- escCorps()
+ escCorps(dt)
+ // La pesanteur ne dépend pas de l'allure : soixante pas par seconde, toujours.
+ esc.temps+=dt;esc.reste+=dt
+ if(esc.reste>=1/60){esc.reste-=1/60;esc.pose=escViser();escPendre(esc.etoffes,esc.pose,esc.temps)}
 }
-// L'image à montrer et sa prise d'ancrage, en pixels du monde.
-function escImage(){
- const {clips:c,demi,ancre}=escD(),p=esc.p
- let i,cyc=Math.floor(esc.q/2+1e-9)
- if(esc.clip==='cycle'){
-  const k=Math.floor(esc.q+1e-9),r=esc.q-k
-  i=r<1e-6&&esc.repos>0?c.attente[0]+k%2*c.attente[1]/2+Math.floor(esc.repos/ESC_SOUFFLE*c.attente[1]/2)%(c.attente[1]/2)
-   :c.cycle[0]+k%2*demi+Math.min(demi-1,Math.floor(r*demi+1e-6))
- }else i=c[esc.clip][0]+Math.round(clamp(esc.t,0,1)*(c[esc.clip][1]-1))
- return {i,x:p.x/2+p.dx*(2+2*cyc)-ancre[0],y:p.y/2-p.dy*(2+2*cyc)-ancre[1]}
-}
+// Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
 function escHeroine(){
- const {l,h}=escD(),e=escImage()
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+Math.floor(esc.q*ESC_IMAGES+1e-6):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ if(cle!==esc.image){
+  esc.image=cle
+  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,Math.floor(esc.q*ESC_IMAGES+1e-6)/ESC_IMAGES):escViser()
+  // L'étoffe est accrochée à la pose dessinée, au pixel.
+  const e={}
+  for(const nom in ESC_ETOFFES){const a=escAttache(o,nom),b=esc.etoffes[nom][0];e[nom]=esc.etoffes[nom].map(([x,y])=>[x+a[0]-b[0],y+a[1]-b[1]])}
+  esc.origine=escPeindre(o,e)
+ }
  brutCadre(B().plans.jeu)
- g.drawImage(vImages['x:escalade'],e.i*l,esc.p.pente*h,l,h,e.x,e.y,l,h)
+ g.drawImage(escToile,...esc.origine)
 }
-// ---- La montagne d'essai ----
-function escScene(){
- const boites=[],P=[]
+// ---- Le relief ----
+const escHasard=graine=>()=>{graine=graine+0x6D2B79F5|0;let t=Math.imul(graine^graine>>>15,1|graine);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
+// Une face : de grands pans qui s'enchaînent, chacun brisé en facettes. Les dévers au milieu, jamais au pied ni au bord.
+function escFace(h,x,y,haut,dur){
+ const pts=[[x,y]];let X=x,Y=y,pan=82,reste=0,devers=h()<.5
+ while(y-Y<haut-3){
+  const fait=y-Y,bas=fait<38,bout=haut-fait<14
+  if(reste<=0){
+   // Un dévers, un répit, un dévers : la roche alterne, sans mesure régulière.
+   devers=!bas&&!devers&&h()<.35+.65*dur
+   reste=devers?26+h()*Math.min(60,haut*.4):10+h()*32
+   pan=bas?75+h()*13:devers?107+h()*(6+11*dur):72+h()*21
+  }
+  const a=clamp(pan+(h()-.5)*20,70,bas?90:bout?98:125)
+  const l=Math.min(3+h()*8,(haut-fait)/Math.sin(a*Math.PI/180))
+  X+=l*Math.cos(a*Math.PI/180);Y-=l*Math.sin(a*Math.PI/180);reste-=l
+  pts.push([X,Y])
+ }
+ pts[pts.length-1]=[Math.round(X),Math.round(y-haut)]
+ return pts
+}
+// Hauteurs des faces, en pixels : ni égales, ni rangées. La première est courte, pour prendre la main.
+const ESC_FACES=[[70,20],[100,30],[55,25],[150,50],[45,20],[110,60],[170,50]]
+function escMontagne(graine){
+ const h=escHasard(graine),blocs=[],bloc=(l,r,t,b,m='roc')=>blocs.push({l:Math.round(l),r:Math.round(r),t:Math.round(t),b:Math.round(b),m})
+ const parois=[],replats=[]
  let x=0,y=0
- const blocs=(l,r,t,b)=>boites.push({l,r,t,b,m:'roc'})
- blocs(-700,-520,-500,600);blocs(-520,x,0,600)
- for(const [pente,n,palier] of [[0,8,230],[1,8,230],[2,8,230],[3,10,420]]){
-  const p=escParoi(x,y,pente,n);P.push(p)
-  for(let v=p.y-2;v>=p.hy;v-=2)blocs(Math.round(escBord(p,v+1)),p.hx+(v>p.hy?0:.01),v,v+2)
-  if(p.hx>p.x)blocs(p.x,p.hx,p.y,600)
-  blocs(p.hx,p.hx+palier,p.hy,600)
-  x=p.hx+palier;y=p.hy
- }
- blocs(x,x+180,y-300,600)
- esc.parois=P
- return boites
+ bloc(-700,-520,-500,600);bloc(-520,0,0,600)
+ ESC_FACES.forEach(([a,b],i)=>{
+  const fin=i===ESC_FACES.length-1,p=escParoi(escFace(h,x,y,Math.round(a+h()*b),[0,.6,.8][i]??.4+h()*.6));parois.push(p)
+  // Une rangée par pixel de haut : le corps du moteur sent le vrai relief.
+  for(let v=p.pied-1;v>=p.haut;v--){const l=Math.round(p.bord(v+.5))*2;bloc(l,l+60,2*v,2*v+2,'face')}
+  // Un replat en pente douce, montant ou descendant, bosselé : de basses marches que l'on passe en marchant.
+  const [ex]=p.point(p.L),creux=Math.ceil(Math.max(...p.points.map(q=>q[0]))),plein=creux+30,large=Math.round(plein-ex+(fin?170:36+h()*h()*190)),marches=[[ex,p.haut]]
+  let u=plein,e=0
+  const pente=fin?0:(h()-.38)*.5
+  while(u<ex+large-42){marches.push([Math.round(u),p.haut-Math.round(e)]);const l=5+h()*13;u+=l;e+=clamp(l*pente+(h()-.5)*2,-3,3)}
+  const sol=marches[marches.length-1][1]
+  marches.push([ex+large,sol]);replats.push({marches,plein:creux,haut:p.haut})
+  for(let j=0;j+1<marches.length;j++)bloc(2*marches[j][0],2*marches[j+1][0],2*marches[j][1],2*Math.max(p.haut,marches[j][1])+40)
+  x=ex+large;y=sol
+ })
+ bloc(2*x,2*x+180,2*y-300,2*y+40)
+ return {blocs,parois,replats,l:-40,r:x+90,t:y-150,b:0,fin:[x,y]}
 }
-function escMur(P){
- // Le mur en gris, sa tranche claire, et une entaille à chaque prise : les mains se posent quelque part.
- const roc='#737d8c',ombre='#656f7e',clair='#eef1f4',pli='#5a6371'
- brutCadre(B().plans.jeu)
- for(const b of blocks)if(b.b-b.t>2)brutRect(b.l/2,b.t/2,(b.r-b.l)/2,(b.b-b.t)/2,roc)
- for(const p of P){
-  const H=(p.y-p.hy)/2
-  for(let j=1;j<=H;j++){
-   const x=Math.round(p.x/2+(j-.5)*p.dx/p.dy)
-   brutRect(x,p.y/2-j,p.hx/2-x,1,roc);brutRect(x,p.y/2-j,1,1,clair)
-   if(j%14<1)brutRect(x+5+j*7%9,p.y/2-j,14+j*5%23,1,ombre)
+// La roche, peinte une fois. Des éclats penchés près du bord, un ton calme au cœur ; clairs vers le ciel, sombres sous les dévers.
+function escRoche(m){
+ const L=Math.round(m.r-m.l),H=Math.round(m.b-m.t),a=chToile(L,H),c=a.getContext('2d'),im=c.createImageData(L,H)
+ const plein=new Uint8Array(L*H),col=(X,a,b)=>{const x=X-m.l;if(x>=0&&x<L)for(let y=Math.max(0,a-m.t);y<Math.min(H,b-m.t);y++)plein[y*L+x]=1}
+ for(const p of m.parois)for(let v=p.haut;v<p.pied;v++){
+  const g0=Math.round(p.bord(v+.5)),d=Math.max(...p.points.map(q=>q[0]))
+  for(let X=g0;X<d;X++)plein[(v-m.t)*L+X-m.l]=1
+ }
+ for(const {marches,plein:k,haut} of m.replats)for(let j=0;j+1<marches.length;j++)for(let X=marches[j][0];X<marches[j+1][0];X++)col(X,marches[j][1],X<k?haut+1:0)
+ for(let X=m.fin[0];X<m.r;X++)col(X,m.t,0)
+ // Sous une face couchée, la roche continue jusqu'en bas.
+ for(const p of m.parois)for(let X=Math.floor(p.point(0)[0])-1;X<=Math.max(...p.points.map(q=>q[0]));X++)col(X,p.pied,0)
+ // Distance à l'air, en deux passes : le détail reste au contour.
+ const D=new Float32Array(L*H)
+ for(let y=0;y<H;y++)for(let x=0;x<L;x++){const i=y*L+x;D[i]=plein[i]?Math.min(x?D[i-1]+1:99,y?D[i-L]+1:99,x&&y?D[i-L-1]+1.4:99,y&&x<L-1?D[i-L+1]+1.4:99):0}
+ for(let y=H-1;y>=0;y--)for(let x=L-1;x>=0;x--){const i=y*L+x;if(plein[i])D[i]=Math.min(D[i],x<L-1?D[i+1]+1:99,y<H-1?D[i+L]+1:99,x<L-1&&y<H-1?D[i+L+1]+1.4:99,x&&y<H-1?D[i+L-1]+1.4:99)}
+ const G=esc.graine*31+7,brut=(i,j,k)=>{let t=Math.imul(i*374761393+j*668265263+k*974711+G|0,1274126177);t=Math.imul(t^t>>>13,1103515245);return ((t^t>>>16)>>>0)/4294967296}
+ // Éclats : chaque point appartient au centre le plus proche, dans un repère penché. Son ton suit l'orientation de l'éclat.
+ const eclat=(X,Y,l,h,k)=>{
+  const u=(X+Y*.35)/l,v=(Y-X*.22)/h,i0=Math.floor(u),j0=Math.floor(v);let a=9,b=9,ton=0,du=0,dv=0
+  for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){
+   const x=i+brut(i,j,k)-u,y=j+brut(i,j,k+1)-v,d=Math.abs(x)*.8+Math.abs(y)+.25*Math.hypot(x,y)
+   if(d<a){b=a;a=d;ton=brut(i,j,k+2);du=x;dv=y}else if(d<b)b=d
   }
-  for(let k=1;k<p.n+5;k++){
-   const X=Math.round(p.x/2+p.dx*k),Y=p.y/2-p.dy*k
-   brutRect(X+1,Y+1,3,1,pli);brutRect(X+1,Y,2,1,ombre)
+  return {ton,bord:b-a,du,dv}
+ }
+ const rvb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
+ const TONS=['#4f596a','#586274','#626d7f','#6d788a','#7b8697','#8d98a7'].map(rvb),CLAIR=rvb('#b9c3ce'),BORD=rvb('#8a95a4'),SOUS=rvb('#39424f'),NEIGE=rvb('#f4f7f9'),NEIGE2=rvb('#cfd8e0')
+ const met=(x,y,t)=>{if(x>=0&&x<L&&y>=0&&y<H)im.data.set([...t,255],(y*L+x)*4)}
+ for(let y=0;y<H;y++){
+  const Y=y+m.t
+  for(let x=0;x<L;x++){
+   const i=y*L+x
+   if(!plein[i])continue
+   const d=D[i],X=x+m.l,grand=eclat(X,Y,30,19,1),petit=d<26?eclat(X,Y,11,8,5):null
+   let n=2+(grand.ton-.5)*2.4*clamp(1.25-d/70,.18,1)
+   if(petit)n+=(petit.ton-.5)*1.7*clamp(1.2-d/26,0,1)
+   if(grand.bord<.055&&d<60)n-=1                               // fente entre deux grands éclats
+   else if(grand.bord<.13&&grand.dv>0&&d<44)n+=.9              // arête éclairée
+   n-=clamp((d-30)/60,0,1)*1.1
+   // Ce qui surplombe le vide est à l'ombre ; ce qui regarde le ciel prend la lumière.
+   const vide=(dx,dy)=>{const q=(y+dy)*L+x+dx;return x+dx>=0&&y+dy>=0&&x+dx<L&&y+dy<H&&!plein[q]}
+   let sous=0,ciel=0
+   for(let k=1;k<=7;k++){if(vide(-Math.ceil(k*.4),k))sous=sous||8-k;if(vide(-Math.ceil(k*.5),-k))ciel=ciel||8-k}
+   if(sous>ciel)n-=sous*.32;else if(ciel>sous&&d<6)n+=ciel*.16
+   let t=TONS[clamp(Math.round(n),0,5)]
+   if(d<=1)t=sous>ciel?SOUS:ciel>4?CLAIR:BORD
+   met(x,y,t)
   }
  }
- for(const b of blocks)if(b.b-b.t>2&&!P.some(p=>p.x===b.l&&p.y===b.t&&p.hx===b.r))brutRect(b.l/2,b.t/2,(b.r-b.l)/2,1,clair)
+ for(const {marches:r} of m.replats)for(let j=0;j+1<r.length;j++)for(let X=r[j][0];X<r[j+1][0];X++){
+  const y=r[j][1],e=2+Math.round(1.6*brut(X>>2,y,9))
+  for(let v=y;v<y+e;v++)met(X-m.l,v-m.t,v<y+e-1?NEIGE:NEIGE2)
+ }
+ c.putImageData(im,0,0)
+ return a
+}
+function escDecor(){
+ const m=esc.montagne
+ brutCadre(B().plans.jeu)
+ const [ox,oy]=[-brutX,-brutY],sx=clamp(Math.floor(ox-m.l),0,esc.roche.width-1),sy=clamp(Math.floor(oy-m.t),0,esc.roche.height-1)
+ const w=Math.min(brutL+2,esc.roche.width-sx),h=Math.min(brutH+2,esc.roche.height-sy)
+ g.drawImage(esc.roche,sx,sy,w,h,m.l+sx,m.t+sy,w,h)
+ brutRect(-900,0,m.r+900,300,'#4f596a');brutRect(-900,0,900,2,'#f4f7f9');brutRect(-900,2,900,1,'#cfd8e0')
+ brutRect(-900,-250,640,250,'#4f596a');brutRect(m.r-1,m.t,400,-m.t,'#4f596a')
+}
+function escNouvelle(graine){
+ esc.graine=graine;esc.p=null
+ const m=esc.montagne=escMontagne(graine)
+ esc.parois=m.parois;esc.roche=escRoche(m);ch.sols=m.blocs
+ ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:2*m.r,t:2*m.t-400,b:700}]
+ chRecommencer()
 }
 function escaladeInit(){
  if(!ESCALADE)return
  document.title='S1LLAGE • Escalade, essai'
- const sols=escScene()
  for(const k of ['decors','elements','ennemis','vides','cadrages','combats','portes'])ch[k]=[]
- ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:4000,t:-2000,b:700}]
- ch.sols=sols;ch.depart=[-150,0]
+ ch.depart=[-150,0]
  Object.assign(VDATA.lieu,{vides:[],eau:5000,filet:900})
- // Plus d'air autour d'une paroi : le moteur doit voir tout le mur.
  valleeCull=x=>{blocks.length=0;for(const b of vTous)if(b.r>x-520&&b.l<x+520&&b.b>py-420&&b.t<py+700)blocks.push(b)}
  const suite=tick
  tick=dt=>{
   esc.refus=Math.max(0,esc.refus-dt)
-  const input=Math.sign(direction())
-  if(!esc.p&&!esc.refus&&!vault&&mode!=='dash'&&mode!=='dodge')escChercher(input)
-  if(!esc.p){suite(dt);if(esc.p||vault||!ground||input<=0)return;escChercher(input);return}
+  const input=Math.sign(direction()),libre=()=>!esc.p&&!esc.refus&&!vault&&mode!=='dash'&&mode!=='dodge'
+  if(libre())escChercher(input)
+  if(!esc.p){suite(dt);if(libre()&&ground&&input>0)escChercher(input);return}
   vTemps+=dt;ch.t+=dt;t+=dt
   escMonter(dt,input)
   if(esc.p||ground){valleeCull(px);chCamera(dt)}
  }
  const cadre=chCamera
- // Sur la paroi, la caméra suit le corps en douceur et montre surtout ce qui vient.
+ // Sur la roche, la caméra suit le corps en douceur et montre surtout ce qui vient. Le bord droit du monde recule.
  chCamera=dt=>{
-  if(!esc.p||dt===undefined)return cadre(dt)
-  const g0=ground;ground=false;wall=1;cadre(dt);wall=0;ground=g0
+  const g0=ground
+  if(esc.p&&dt!==undefined){ground=false;wall=1}
+  cadre(dt)
+  if(esc.p&&dt!==undefined){wall=0;ground=g0}
+  cam=px
  }
  render=()=>{
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
-  chFond();escMur(esc.parois)
+  chFond();escDecor()
   if(esc.p)escHeroine();else brutHeroine()
   g.setTransform(1,0,0,1,0,0);renderHints()
  }
  const reprise=chReprendre
  resetRoom=()=>{esc.p=null;reprise()}
  $('reset').onclick=()=>{resetRoom();$('reset').blur()}
- // Sur la paroi, ↑ grimpe au lieu de sauter. Espace saute toujours.
+ // Sur la roche, ↑ grimpe au lieu de sauter. Espace saute toujours.
  const HAUTS=['ArrowUp','KeyW','KeyZ'],BAS=['ArrowDown','KeyS']
  window.addEventListener('keydown',e=>{
   if(HAUTS.includes(e.code)){esc.haut=true;if(esc.p){e.preventDefault();e.stopImmediatePropagation()}}
   if(BAS.includes(e.code))esc.bas=true
+  if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.stopImmediatePropagation();if(!e.repeat)escNouvelle(1+Math.floor(Math.random()*1e6))}
  },true)
  window.addEventListener('keyup',e=>{if(HAUTS.includes(e.code))esc.haut=false;if(BAS.includes(e.code))esc.bas=false},true)
  window.addEventListener('blur',()=>{esc.haut=esc.bas=false})
@@ -205,6 +331,6 @@ function escaladeInit(){
   const v=gp.axes[1]||0,h=v<-.45||gp.buttons[12]?.pressed,b=v>.45||gp.buttons[13]?.pressed
   if(h||b||actif){esc.haut=!!h;esc.bas=!!b;actif=h||b}
  }
- vEveils.clear();chRecommencer()
+ vEveils.clear();escNouvelle(Number(VQ.get('graine'))||1+Math.floor(Math.random()*1e6))
  window.escalade=esc
 }
