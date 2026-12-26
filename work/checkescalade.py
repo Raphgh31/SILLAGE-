@@ -81,14 +81,20 @@ with sync_playwright() as pw:
       for(let g=1;g<=6;g++)for(const w of escMontagne(g).parois)for(let i=0;i<w.n*4;i+=3){const q=i/4
         for(const d of [4,6]){const but=Math.min(w.n,Math.floor(q)+d);if(!(but%2)||but-q<1.8)continue
           const e=escElan(w,q,but);let av=null;n++
-          for(let T=0;T<=ESC_SAUTE+1e-9;T+=1/60){const o=escSaut(w,e,T),[,b]=escTemps3(T)
+          for(let T=0;T<=ESC_SAUTE+1e-9;T+=1/60){const o=escSaut(w,e,T)
             for(const c of ['pres','fond']){if(!o[c].lache)bras=Math.max(bras,escLoin(o[c].epaule,o[c].main));jambe=Math.max(jambe,escLoin(o[c].hanche,o[c].cheville))}
             if(av)pas=Math.max(pas,escLoin(o.S,av.S));else raccord=Math.max(raccord,escLoin(o.S,e.A.S),escLoin(o.H,e.A.H))
             av=o}
           av=escSaut(w,e,ESC_SAUTE);raccord=Math.max(raccord,escLoin(av.S,e.B.S),escLoin(av.H,e.B.H),escLoin(av.fond.main,e.B.fond.main))}}
       return {n,bras,jambe,pas,raccord}}''')
     print('saut', r)
-    assert r['n'] > 300 and r['bras'] < 14.5 and r['jambe'] < 15.6 and r['pas'] < 6 and r['raccord'] < .8, r
+    assert r['n'] > 300 and r['bras'] < 14.5 and r['jambe'] < 15.6 and r['pas'] < 9 and r['raccord'] < .8, r
+    # Une détente qui ne fait que ralentir : jamais de vitesse constante, et les trois quarts du trajet dans le premier tiers.
+    r = p.evaluate('''()=>{const w=escParoi([[0,0],[0,-200]]);w.gestes={};const e=escElan(w,6,11),V=[];let av=escSaut(w,e,ESC_ELAN)
+      const de=av.H[1];for(let T=ESC_ELAN+1/60;T<=ESC_SAUTE;T+=1/60){const o=escSaut(w,e,T);V.push(av.H[1]-o.H[1]);av=o}
+      return {V:V.map(v=>+v.toFixed(2)),part:(de-escSaut(w,e,ESC_ELAN+ESC_POSE/3).H[1])/(de-av.H[1])}}''')
+    print('détente', r)
+    assert r['part'] > .75 and all(b < a+.02 for a, b in zip(r['V'][:18], r['V'][1:18])), r
     # En jeu : la portée diminue quand le mur se couche sur elle, et sauter sans cesse mène au sommet plus vite que grimper.
     p.evaluate('escNouvelle(4)'); p.keyboard.down('ArrowRight')
     r = p.evaluate('''()=>{const f=esc.parois[esc.parois.length-1];let t=0,sauts=0,avant='',grand=0

@@ -6556,7 +6556,7 @@ function escArticuler(m,o){
   j.epaule=[sx+a[0]*(e-.6)-o.dehors[0]*.35*e,sy+a[1]*(e-.6)-o.dehors[1]*.35*e]
   j.hanche=[hx-a[0]*.4*e,hy-a[1]*.4*e]
   j.coude=escPlier(m,j.epaule,j.main,ESC_BRAS,[.4,1],1.4)
-  j.genou=escPlier(m,j.hanche,j.cheville,ESC_JAMBE,j.pend?[1,-.2]:[1,-1],2.2)
+  j.genou=escPlier(m,j.hanche,j.cheville,ESC_JAMBE,[1,-1+.8*(j.air??(j.pend?1:0))],2.2)
  }
  const c=o.cou??2.5,b=o.cambre??.6
  o.reins=[escMel(hx,sx,.45)-o.dehors[0]*b,escMel(hy,sy,.45)-o.dehors[1]*b]
@@ -6615,47 +6615,46 @@ function escPose(m,q,souffle=0){
 // ---- Le saut : l'élan, la détente, la prise ----
 // Elle se tasse bras tendus, pousse des deux jambes, file le long du mur un bras lancé en avant, attrape la prise du bout
 // de ce bras, se balance dessous, puis ramène les pieds et l'autre main. Le bras de tête est toujours celui qui est proche de nous.
-const ESC_SAUT=[.15,.33,.36]                // durée de chaque temps, en secondes
-const ESC_SAUTE=ESC_SAUT[0]+ESC_SAUT[1]+ESC_SAUT[2]
+// Rien n'y va à vitesse constante : la détente part d'un coup et ne fait que ralentir. Les pieds n'ont qu'un seul mouvement,
+// ils traînent derrière, reviennent sur leur lancée et se posent, sans jamais s'arrêter en l'air.
+const ESC_ELAN=.14,ESC_PRIS=.31,ESC_POSE=.55 // l'élan ; puis, depuis la détente : la main touche, tout est posé (secondes)
+const ESC_SAUTE=ESC_ELAN+ESC_POSE
+const escFuse=(t,d,n)=>1-(1-clamp(t/d,0,1))**n   // très vite, puis de plus en plus lentement
+const escVague=(t,p)=>t<=0?0:(t/p)**2*Math.exp(2-2*t/p) // monte jusqu'à p, redescend en douceur
 // Tout ce qui ne change pas pendant le saut : d'où elle part, où elle arrive.
 const escElan=(m,q,but)=>({but,q,de:ESC_BAS+m.S*escAvance(escPhase(m,q).q),a:ESC_BAS+m.S*but,A:escPose(m,q),B:escPose(m,but)})
-const escTemps3=T=>[clamp(T/ESC_SAUT[0],0,1),clamp((T-ESC_SAUT[0])/ESC_SAUT[1],0,1),clamp((T-ESC_SAUT[0]-ESC_SAUT[1])/ESC_SAUT[2],0,1)]
-const ESC_PRIS=.8                           // moment de la détente où la main touche sa prise
 function escSaut(m,j,T){
- const [a,b,c]=escTemps3(T),{A,B:Z,de,a:vers}=j,P=ESC_POSTURE
- // Le corps part vite et ralentit en montant : quand la main touche, le bras est tout juste tendu. Alors il se balance dessous.
- const elan=escLisse(a),vol=1-(1-Math.min(1,b/ESC_PRIS))**1.8,pris=b>=ESC_PRIS,balance=c<=0?0:Math.sin(Math.PI*Math.min(1,c*1.25))*(1-.35*c)
- const u=escMel(de-3.6*elan,vers,vol)-.8*balance
- const d=escDevers(m.repere(u+4,11).angle),pose=escLisse(c,.45,1),arc=Math.sin(Math.PI*Math.min(1,b*.92))
- const hn=escMel(escMel(...P.bassin,d)+2.8*elan*(1-escLisse(b,0,.45))+2.4*arc+1.6*balance,escMel(...P.bassin,d),pose)
- const sn=escMel(escMel(...P.epaule,d)+1.6*elan*(1-escLisse(b,0,.4))+1.1*arc,escMel(...P.epaule,d),pose)
+ const t=Math.max(0,T-ESC_ELAN),{A,B:Z,de,a:vers}=j,P=ESC_POSTURE
+ const tasse=escLisse(T,0,ESC_ELAN),elan=tasse*(1-escLisse(t,0,.14)),arc=escVague(t,.13),pris=t>=ESC_PRIS
+ const u=escMel(de-3.6*tasse,vers,escFuse(t,.42,3.2))-.7*escVague(t-ESC_PRIS+.04,.1)
+ const d=escDevers(m.repere(u+4,11).angle)
+ const hn=escMel(...P.bassin,d)+2.8*elan+2.5*arc,sn=escMel(...P.epaule,d)+1.6*elan+1.1*arc
  const H=escEcart(m.repere(u,9),hn),S=escEcart(m.repere(u+Math.sqrt(Math.max(1,ESC_BUSTE**2-(sn-hn)**2)),9),sn)
  // Raccord exact avec la pose de départ, puis avec celle d'arrivée.
- const e0=1-escLisse(a,0,.8),e1=escLisse(c,.6,1)
+ const e0=1-escLisse(T,0,ESC_ELAN*.8),e1=escLisse(t,.26,ESC_POSE)
  for(const [p,x,y] of [[H,A.H,Z.H],[S,A.S,Z.S]])for(let n=0;n<2;n++)p[n]=escMel(escMel(p[n],x[n],e0),y[n],e1)
  const l=escMel(1,ESC_BUSTE/escLoin(H,S),(1-e0)*(1-e1));S[0]=H[0]+(S[0]-H[0])*l;S[1]=H[1]+(S[1]-H[1])*l
- const o={H,S,penche:escMel(-.3*d,Z.penche,e1),cou:P.cou,cambre:escMel(P.cambre*(1-1.1*elan*(1-escLisse(b,0,.4)))+.9*arc,Z.cambre,e1),regard:e1>.7?Z.regard:b>0||a>.4?'haut':A.regard}
+ const o={H,S,penche:escMel(-.3*d,Z.penche,e1),cou:P.cou,cambre:escMel(P.cambre*(1-1.1*elan)+.9*arc,Z.cambre,e1),regard:e1>.7?Z.regard:T>.06?'haut':A.regard}
  const but=Z.pres.main
  ;['pres','fond'].forEach((n,i)=>{
-  const D=A[n],F=Z[n],k={ouvre:escMel(escMel(D.ouvre,i?-1.2:1.4,escLisse(b,0,.5)),F.ouvre,escLisse(c,.5,1))}
+  const D=A[n],F=Z[n],k={ouvre:escMel(escMel(D.ouvre,i?-1.2:1.4,escLisse(t,0,.16)),F.ouvre,e1)}
   // La main de tête vise la prise, bras tendu ; l'autre pousse vers le bas, traîne, puis rejoint le mur.
   if(i===0){
-   const x=escLoin(S,but),q=Math.min(1,12.7/x),t=[S[0]+(but[0]-S[0])*q-1.2*arc*(1-escLisse(b,.5,ESC_PRIS)),S[1]+(but[1]-S[1])*q],w=escLisse(b,0,.3)
-   k.main=pris?[...but]:[escMel(D.main[0],t[0],w)-2*Math.sin(Math.PI*w),escMel(D.main[1],t[1],w)];k.lache=!pris
+   const q=Math.min(1,12.7/escLoin(S,but)),x=[S[0]+(but[0]-S[0])*q-.8*arc,S[1]+(but[1]-S[1])*q],w=escLisse(t,0,.1)
+   k.main=pris?[...but]:[escMel(D.main[0],x[0],w)-2*Math.sin(Math.PI*w),escMel(D.main[1],x[1],w)];k.lache=!pris
   }else{
-   const w=escLisse(b,.1,.5),v=escLisse(c,.38,.86),t=[S[0]-2.8-2*balance,S[1]+11.6-2*balance]
-   k.main=[0,1].map(z=>escMel(escMel(D.main[z],t[z],w),F.main[z],v));k.main[0]-=2.4*Math.sin(Math.PI*v);k.lache=b>0?v<1:D.lache
+   const w=escLisse(t,.03,.18),v=escLisse(t,.27,.52),x=[S[0]-2.8-1.6*arc,S[1]+11.6-1.4*arc]
+   k.main=[0,1].map(z=>escMel(escMel(D.main[z],x[z],w),F.main[z],v));k.main[0]-=2.4*Math.sin(Math.PI*v);k.lache=t>0?v<1:D.lache
   }
-  // Les pieds poussent jusqu'au bout, puis pendent : une jambe longue, l'autre à demi pliée.
-  const w=escLisse(b,.14+.08*i,.42+.08*i),v=escLisse(c,.42+.1*i,.84+.1*i)
-  const f=(i?-.2:.42)*arc+.5*Math.sin(Math.PI*1.5*clamp(c*1.15-.06*i,0,1))*(1-.4*c)+.05,L=i?escMel(9.6,13.4,c):14.7
-  const x=[H[0]-Math.sin(f)*L,H[1]+Math.cos(f)*L]
-  k.cheville=[0,1].map(z=>escMel(escMel(D.cheville[z],x[z],w),F.cheville[z],v));k.cheville[0]-=2*Math.sin(Math.PI*v)
-  k.bout=[0,1].map(z=>escMel(escMel(D.bout[z],x[z]+(z?1.9:.5),w),F.bout[z],v));k.bout[0]-=2*Math.sin(Math.PI*v)
-  k.pend=b>0?v<1:D.pend
+  // Une jambe longue qui traîne, l'autre dont le genou monte ; elles se posent l'une après l'autre.
+  const w=escLisse(t,.02-.02*i,.17-.03*i),v=escLisse(t,.17+.05*i,.44+.08*i),vague=escVague(t,.2)
+  const f=(i?-.12:.62)*vague,L=i?escMel(14.2,10.4,vague):14.6,x=[H[0]-Math.sin(f)*L,H[1]+Math.cos(f)*L]
+  k.cheville=[0,1].map(z=>escMel(escMel(D.cheville[z],x[z],w),F.cheville[z],v));k.cheville[0]-=1.4*Math.sin(Math.PI*v)
+  k.bout=[0,1].map(z=>escMel(escMel(D.bout[z],x[z]+(z?1.9:.5),w),F.bout[z],v));k.bout[0]-=1.4*Math.sin(Math.PI*v)
+  k.pend=t>0?v<1:D.pend;k.air=w*(1-v)
   // Une jambe ne s'allonge pas : le pied décolle quand elle est tendue.
-  const z=escLoin(k.cheville,H)/14.7
-  if(b>0&&z>1)for(const q of [k.cheville,k.bout])for(let n=0;n<2;n++)q[n]=H[n]+(q[n]-H[n])/z
+  const z=escLoin(k.cheville,H)/14.6
+  if(t>0&&z>1)for(const q of [k.cheville,k.bout])for(let n=0;n<2;n++)q[n]=H[n]+(q[n]-H[n])/z
   o[n]=k
  })
  return escArticuler(m,o)
@@ -6877,7 +6876,7 @@ function escCorps(dt=0){
  const p=esc.p
  let [x,y]=escSuivre(esc.q)
  if(esc.clip==='entree'){const k=escLisse(esc.t),[u]=p.point(0);x=escMel(2*u-HALF,x,k);y=escMel(2*p.pied,y,k)}
- if(esc.clip==='saut'){const {de,a}=esc.elan,k=escLisse(esc.t,ESC_SAUT[0]*.6,ESC_SAUTE*.8),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
+ if(esc.clip==='saut'){const {de,a}=esc.elan,k=escFuse(esc.t-ESC_ELAN*.7,.5,2.6)*escLisse(esc.t,ESC_ELAN*.7,ESC_ELAN+.1),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
  if(esc.clip==='sortie'){const k=escLisse(Math.min(1,esc.t/.9)),[u]=p.point(p.L);x=escMel(x,2*u+15,k);y=escMel(y,2*p.haut,k)}
  // Prise au vol : le corps rejoint le mur en un instant, sans à-coup de caméra.
  esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
@@ -6953,7 +6952,7 @@ function escMonter(dt,input){
  jumpRequest=0
  if(esc.clip==='saut'){
   esc.t+=dt
-  const [,b]=escTemps3(esc.t)
+  const b=esc.t-ESC_ELAN
   if(!esc.parti&&b>0){esc.parti=true;const o=esc.elan.A;escEclater(o.pres.bout,3);escEclater(o.fond.bout,2);fx('jump',.6)}
   if(!esc.tenu&&b>=ESC_PRIS){esc.tenu=true;escEclater(esc.elan.B.pres.main,4);fx('touch',.9)}
   if(esc.t>=ESC_SAUTE)Object.assign(esc,{clip:'cycle',q:esc.elan.but,t:0,elan:null})
@@ -6994,7 +6993,7 @@ function escMonter(dt,input){
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
 const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip==='saut'?'s'+Math.floor(esc.t*30):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip==='saut'?'s'+Math.floor(esc.t*60):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
   const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()

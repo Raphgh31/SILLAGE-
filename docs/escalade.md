@@ -35,7 +35,9 @@ Le geste allonge la prise où il se joue. Ailleurs, l'écart des prises et le ry
 
 ## Saut (`escSaut`, `escBondir`)
 
-Trois temps, 0,84 s en tout (`ESC_SAUT`) : elle se tasse bras tendus ; elle pousse des deux jambes, un bras lancé en avant ; ce bras attrape la prise, elle se balance dessous, puis ramène l'autre main et les pieds.
+Trois temps, 0,69 s en tout (`ESC_ELAN`, `ESC_PRIS`, `ESC_POSE`) : elle se tasse bras tendus ; elle pousse des deux jambes, un bras lancé en avant ; ce bras attrape la prise, elle se balance dessous, puis ramène l'autre main et les pieds.
+Première version jugée très bien pour l'animation, mais artificielle : vitesse presque constante, pieds qui s'arrêtaient en l'air puis repartaient, une demi-seconde sans rien d'autre. Désormais la détente part d'un coup et ne fait que ralentir (`escFuse`), la caméra aussi,
+et les pieds n'ont qu'un mouvement : ils traînent, reviennent sur leur lancée et se posent l'un après l'autre.
 Le bras lancé est toujours celui qui est proche de nous. Portée (`ESC_PORTEE`) : jusqu'à 6 prises sur un mur raide, 5 puis 4 quand le dévers s'accentue ; une de moins si la parité l'exige.
 Si le rebord est à portée, elle l'attrape. Trop près de lui pour sauter, elle finit la montée d'elle-même. Un appui pendant un geste attend au plus 0,22 s.
 Tout en sautant, une montagne prend environ deux fois moins de temps : c'est ce que l'énergie devra équilibrer.
