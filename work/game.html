@@ -5669,25 +5669,6 @@ function scenePeinteArche(o){
   }
   g.globalAlpha=1
  }
- // La machine de la rive : elle fait encore sa ronde, une lanterne basse, de la neige sur le dos.
- function machine(){
-  const t=temps(),[u0,v0]=B.plans.a_bete,im=vImages['p:a_bete']
-  for(const e of ch.ennemis){
-   if(e.lieu!=='arche')continue
-   const large=e.r-e.l,T=2*large/34,u=((ch.t+e.l)%T)/T,k=u<.5?2*u:2-2*u,sens=u<.5?1:-1,x=(e.l+large*k)/2,y=e.y/2
-   if(!brutVu(x,50))continue
-   const [bx,by]=[brutX,brutY],pas=large*k/2/9,saut=sin(pas*2*PI)>.4?1:0
-   brutPoser(bx+round(x),by+y);g.scale(sens,1)
-   for(const [px,d,c] of [[-13,.5,'#1b272f'],[-3,.0,'#1b272f'],[8,.5,'#1b272f'],[-10,0,'#2f414c'],[1,.5,'#2f414c'],[11,0,'#2f414c']]){ // six pattes à deux segments
-    const q=(((pas*sens+d)%1)+1)%1,av=q<.6?3-q*10:-3+(q-.6)*15,lv=q<.6?0:round(3*sin((q-.6)/.4*PI)),fx=round(px+av),gy=-9-saut
-    for(let j=0;j<5;j++)brutRect(round(px+(px>0?1:-1)*j*.6),gy+j,2,1,c)
-    const gx=round(px+(px>0?3:-3)),n=max(2,4-lv);for(let j=0;j<=n;j++)brutRect(round(gx+(fx-gx)*j/n),-4+j,j===n?2:1,1,c)
-   }
-   g.drawImage(im,u0,v0-saut)
-   g.globalAlpha=1;brutPoser(bx,by)
-   const oy=y-19-saut,f=.75+.25*sin(t*2.1);lueur(x+sens*21,oy+2,20,'#e8a552',.34*f,'screen');lueur(x+sens*25,y-2,15,'#ffcf8a',.2*f,'screen')
-  }
- }
  // Le pont, de 2124 à 3540 : le Village s'efface du plus loin au plus proche, le milieu est blanc, et vers les trois quarts
  // les ruines naissent, les plus proches d'abord. On ne voit jamais les deux mondes à la fois.
  const MILIEU=2832,NAIT=3050
@@ -5715,7 +5696,7 @@ function scenePeinteArche(o){
  return {
   loin:()=>milieu()>=MILIEU,oubli:i=>voile(perdre(...oublis[i])),perdues(){plan('a_perdues')},pres,la:()=>milieu()>1900,lointains,nuage,
   derriere(){plan('a_ruine');lueurs('a_ruine');brume(4,1,1,-190,130,7,.34)},
-  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();if(!liMachine(lueur))machine()},
+  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();liMachine(lueur)},
   voute(){plan('a_voute')},
  }
 }
@@ -5977,12 +5958,12 @@ function chapitrePeint(){
  }
  window.peint={set t(v){t=v},get t(){return t}}
 }
-// ---- Le Bastion « Tôle de la ligne » · ?vallee&jeu&chapitre&peint&ligne ----------------------
-// Inerte sans « ligne ». Il remplace alors la machine à lanterne de l'Arche, et se bat.
+// ---- Le Bastion « Tôle de la ligne » · ?vallee&jeu&chapitre&peint ----------------------------
+// Il garde la rive de l'Arche dans le monde peint. Absent des blocs gris. « &lieu=rive » commence devant lui.
 // Poses : chapitre/peindre_bastion.py, d'après les trois planches de Raph. Gestes et durées : ceux de bastion.js (V68),
 // agrandis de 14 %, car il fait maintenant la hauteur de l'héroïne. Les câbles, eux, ne sont pas dessinés d'avance :
 // ce sont des chaînes de points qui pèsent, frottent dans la neige, se tendent, fouettent et prennent le vent.
-const LIGNE=PEINT&&VQ.has('ligne')
+const LIGNE=PEINT
 // Barème de Raph (25 décembre 2026, à l'essai) : elle a 7 points de vie et retire 1 par coup ; il en a 13, retire 2 avec sa charge et 1 sinon.
 const LI={vie:13,aplomb:4,coeurs:7,degats:{charge:2},marche:108,ronde:40,ruee:460,course:470,elan:170,rappel:[5,8],loin:.66,pas:1.14,zone:null,sol:0,depart:0}
 const LI_REPOS={pilon:2.8,poussee:2.1,charge:4.8,balayage:2.4}
@@ -6152,7 +6133,7 @@ function liTic(dt){
   if(li.attente>0){if(li.geste!=='repos')liJouer('repos');li.attente-=dt}
   else if(!liMarcher(LI.ronde,dt)||(li.x-LI.ronder[li.face>0?1:0])*li.face>=0){liTourner(()=>{li.etat='ronde';li.attente=0});}
   else if(Math.random()<dt*.12)li.attente=liHasard(.8,1.8)
-  if(li.etat==='ronde'&&pres_&&d<(li.alerte?800:340)){bossSound('growl',.45);li.alerte=li.horloge;const f=()=>liObserver(.8);liVers()!==li.face?liTourner(f):f()}
+  if(li.etat==='ronde'&&pres_&&d<(li.alerte?800:340)){bossSound('growl',.45);li.entree=li.alerte?li.entree:Math.sign(px-li.x);li.alerte=li.horloge;const f=()=>liObserver(.8);liVers()!==li.face?liTourner(f):f()}
  }else if(li.etat==='observe'){
   if(liVers()!==li.face){if((li.tourne+=dt)>.24){li.tourne=0;const r=li.attente;liTourner(()=>liObserver(Math.max(.15,r-.4)))}}
   else{
@@ -6180,8 +6161,7 @@ function liTic(dt){
  else if(li.etat==='mort'){
   if(avant!==li.k&&li.k===Math.floor(s.length*.62)){liEclats(12);liNeige(li.x,14,0);bossSound('slam',.6)}
   if(!fini&&Math.random()<dt*9)liEtincelles(li.x+liHasard(-26,10),LI.sol-liHasard(6,30),3)
-  // Sa carcasse reste. Il est de nouveau debout quand on revient de loin.
-  if(d>1100)liRecommencer()
+  // Sa carcasse reste : vaincu, il le demeure jusqu'à une nouvelle partie.
   return
  }
  // Coups portés, une seule fois par attaque.
@@ -6378,8 +6358,8 @@ function liCoeurs(){
  g.globalAlpha=1
  if(downTime>0){g.globalAlpha=clamp(1.15-downTime/1.1,0,1);brutRect(0,0,brutL,brutH,'#1b272c');g.globalAlpha=1}
 }
-// Crochets appelés par chapitre_arche.js et chapitre_peint.js. Sans « ligne », ils rendent la main aussitôt.
-function liMachine(lueur){if(LIGNE)liDessiner(lueur);return LIGNE}
+// Crochets appelés par chapitre_arche.js et chapitre_peint.js. Dans les blocs gris, ils rendent la main aussitôt.
+function liMachine(lueur){if(LIGNE)liDessiner(lueur)}
 function liApres(){if(LIGNE)liDevant()}
 function liVoile(){
  if(!LIGNE)return
@@ -6405,14 +6385,18 @@ function bastionLigne(){
  const heroine=brutHeroine;brutHeroine=()=>liRougir(heroine)
  const placer=valleePlace
  valleePlace=(...a)=>{const h=hearts;placer(...a);hearts=h}
+ const village=ch.combats.length&&ch.lieux.find(l=>l.id==='arche').origine[0]-2360
  const suite=tick
  tick=dt=>{
   if(downTime>0){
    downTime-=dt;vTemps+=dt;liVivre(dt)
-   if(downTime<=0){hearts=LI.coeurs;valleePlace(z.l+70,e.y,1,false);chCamera();invuln=1;liRecommencer()}
+   // Vaincue, elle reprend du côté par où elle était entrée.
+   if(downTime<=0){const g_=li.entree!==1;hearts=LI.coeurs;valleePlace(g_?z.l+70:z.r-60,e.y,g_?1:-1,false);chCamera();invuln=1;liRecommencer()}
    return
   }
   suite(dt);if(Math.abs(px-li.x)<1600)liVivre(dt)
+  // En attendant le médecin : rentrée au Village, elle retrouve ses forces. S'il est encore debout, lui aussi.
+  if(px<village&&hearts<LI.coeurs){hearts=LI.coeurs;if(li.etat!=='mort')liRecommencer()}
  }
  const reprendre=resetRoom
  resetRoom=()=>{reprendre();hearts=LI.coeurs;downTime=0;liRecommencer()}

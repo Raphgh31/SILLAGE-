@@ -1,4 +1,4 @@
-"""Le Bastion « Tôle de la ligne » (?ligne) : inerte sans son mot, barème de Raph, préavis, câbles attachés et calmes au repos."""
+"""Le Bastion « Tôle de la ligne » (monde peint) : absent des blocs gris, barème de Raph, préavis, câbles attachés et calmes au repos."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -10,9 +10,9 @@ with sync_playwright() as pw:
 
     def ouvrir(q):
         p.goto(url+q); p.wait_for_function('window.vallee&&vallee.pret()'); p.evaluate('loop=()=>{}')
-    ouvrir('/?vallee&jeu&chapitre&peint')
+    ouvrir('/?vallee&jeu&chapitre')
     assert p.evaluate('[LIGNE,li.etat,liCables.length,!!window.ligne]') == [False, 'non', 0, False]
-    ouvrir('/?vallee&jeu&chapitre&peint&ligne&lieu=rive')
+    ouvrir('/?vallee&jeu&chapitre&peint&lieu=rive')
     # 1. Barème : ce que chaque geste retire vraiment, et le temps qu'il laisse pour réagir (0,45 s au moins, voir docs/bestiaire.md).
     r = p.evaluate('''()=>{tick(1/240);const R={pv:[hearts,li.vie]}
       for(const nom of ['pilon','poussee','balayage','revers','charge']){
@@ -67,6 +67,13 @@ with sync_playwright() as pw:
       return {trou,etire,sous,bouge}}''')
     print('câbles', r)
     assert r['trou'] < .01 and r['etire'] < 1.25 and r['sous'] <= .1 and r['bouge'] <= 3, r
+    # 5. Dans le jeu complet : il est là en partant du Village, garde sa défaite, et rentrer au Village rend ses forces à l'héroïne.
+    ouvrir('/?vallee&jeu&chapitre&peint')
+    r = p.evaluate('''()=>{const R=[LIGNE,hearts,li.etat,px<3000];const aller=x=>{valleePlace(x,LI.sol,1,false);chCamera()}
+      aller(li.x-250);for(let i=0;i<240;i++){invuln=9;tick(1/240)}R.push(li.alerte>0)
+      li.vie=1;liObserver(9);px=li.x-70;dir=1;li.face=-1;action('attack');for(let i=0;i<240;i++){invuln=9;tick(1/240)}R.push(li.etat)
+      hearts=2;aller(5200);for(let i=0;i<30;i++)tick(1/240);R.push(hearts);valleePlace(3700,-112,-1,false);for(let i=0;i<30;i++)tick(1/240);R.push(hearts);aller(LI.zone.l+70);for(let i=0;i<240;i++)tick(1/240);R.push(li.etat);return R}''')
+    assert r == [True, 7, 'ronde', True, True, 'mort', 2, 7, 'mort'], r
     assert not erreurs, erreurs
     n.close()
-print('inerte sans son mot, barème, préavis, garde, reprise et câbles')
+print('absent des blocs gris, barème, préavis, garde, reprise et câbles')

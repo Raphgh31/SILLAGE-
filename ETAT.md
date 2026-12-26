@@ -1,6 +1,6 @@
 # État de Sillage
 
-Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
+Dernière mise à jour : 26 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
 
 ## Où on en est
 
@@ -12,12 +12,12 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
   puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Finitions demandées ensuite : chaussée continue, Conduit, clef pendue, tour-relais et beffroi refaits, **pas encore jugées**. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
-- **Bastion « Tôle de la ligne »** (`/?vallee&jeu&chapitre&peint&ligne&lieu=rive`) : à l'essai sur la rive de l'Arche, treize gestes, câbles animés, vrai combat.
+- **Bastion « Tôle de la ligne »** (`/?vallee&jeu&chapitre&peint`, `&lieu=rive` pour commencer devant lui) : **dans le jeu** à la demande de Raph (26 décembre), sur la rive de l'Arche, à la place de la machine provisoire. Treize gestes, câbles animés, vrai combat.
   Raph l'a choisi parmi six palettes. Barème à juger par lui : elle 7 points de vie, lui 13, charge 2, autres coups 1. À sa demande : charge dès qu'on s'éloigne trop, garde après deux coups, puis coup de bouclier vers le haut. Détail dans `docs/bestiaire.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont), refait avec `artefact.py`.
+- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont, `#bastion` devant le Bastion), refait avec `artefact.py`.
 - **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 

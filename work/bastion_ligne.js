@@ -1,9 +1,9 @@
-// ---- Le Bastion « Tôle de la ligne » · ?vallee&jeu&chapitre&peint&ligne ----------------------
-// Inerte sans « ligne ». Il remplace alors la machine à lanterne de l'Arche, et se bat.
+// ---- Le Bastion « Tôle de la ligne » · ?vallee&jeu&chapitre&peint ----------------------------
+// Il garde la rive de l'Arche dans le monde peint. Absent des blocs gris. « &lieu=rive » commence devant lui.
 // Poses : chapitre/peindre_bastion.py, d'après les trois planches de Raph. Gestes et durées : ceux de bastion.js (V68),
 // agrandis de 14 %, car il fait maintenant la hauteur de l'héroïne. Les câbles, eux, ne sont pas dessinés d'avance :
 // ce sont des chaînes de points qui pèsent, frottent dans la neige, se tendent, fouettent et prennent le vent.
-const LIGNE=PEINT&&VQ.has('ligne')
+const LIGNE=PEINT
 // Barème de Raph (25 décembre 2026, à l'essai) : elle a 7 points de vie et retire 1 par coup ; il en a 13, retire 2 avec sa charge et 1 sinon.
 const LI={vie:13,aplomb:4,coeurs:7,degats:{charge:2},marche:108,ronde:40,ruee:460,course:470,elan:170,rappel:[5,8],loin:.66,pas:1.14,zone:null,sol:0,depart:0}
 const LI_REPOS={pilon:2.8,poussee:2.1,charge:4.8,balayage:2.4}
@@ -173,7 +173,7 @@ function liTic(dt){
   if(li.attente>0){if(li.geste!=='repos')liJouer('repos');li.attente-=dt}
   else if(!liMarcher(LI.ronde,dt)||(li.x-LI.ronder[li.face>0?1:0])*li.face>=0){liTourner(()=>{li.etat='ronde';li.attente=0});}
   else if(Math.random()<dt*.12)li.attente=liHasard(.8,1.8)
-  if(li.etat==='ronde'&&pres_&&d<(li.alerte?800:340)){bossSound('growl',.45);li.alerte=li.horloge;const f=()=>liObserver(.8);liVers()!==li.face?liTourner(f):f()}
+  if(li.etat==='ronde'&&pres_&&d<(li.alerte?800:340)){bossSound('growl',.45);li.entree=li.alerte?li.entree:Math.sign(px-li.x);li.alerte=li.horloge;const f=()=>liObserver(.8);liVers()!==li.face?liTourner(f):f()}
  }else if(li.etat==='observe'){
   if(liVers()!==li.face){if((li.tourne+=dt)>.24){li.tourne=0;const r=li.attente;liTourner(()=>liObserver(Math.max(.15,r-.4)))}}
   else{
@@ -201,8 +201,7 @@ function liTic(dt){
  else if(li.etat==='mort'){
   if(avant!==li.k&&li.k===Math.floor(s.length*.62)){liEclats(12);liNeige(li.x,14,0);bossSound('slam',.6)}
   if(!fini&&Math.random()<dt*9)liEtincelles(li.x+liHasard(-26,10),LI.sol-liHasard(6,30),3)
-  // Sa carcasse reste. Il est de nouveau debout quand on revient de loin.
-  if(d>1100)liRecommencer()
+  // Sa carcasse reste : vaincu, il le demeure jusqu'à une nouvelle partie.
   return
  }
  // Coups portés, une seule fois par attaque.
@@ -399,8 +398,8 @@ function liCoeurs(){
  g.globalAlpha=1
  if(downTime>0){g.globalAlpha=clamp(1.15-downTime/1.1,0,1);brutRect(0,0,brutL,brutH,'#1b272c');g.globalAlpha=1}
 }
-// Crochets appelés par chapitre_arche.js et chapitre_peint.js. Sans « ligne », ils rendent la main aussitôt.
-function liMachine(lueur){if(LIGNE)liDessiner(lueur);return LIGNE}
+// Crochets appelés par chapitre_arche.js et chapitre_peint.js. Dans les blocs gris, ils rendent la main aussitôt.
+function liMachine(lueur){if(LIGNE)liDessiner(lueur)}
 function liApres(){if(LIGNE)liDevant()}
 function liVoile(){
  if(!LIGNE)return
@@ -426,14 +425,18 @@ function bastionLigne(){
  const heroine=brutHeroine;brutHeroine=()=>liRougir(heroine)
  const placer=valleePlace
  valleePlace=(...a)=>{const h=hearts;placer(...a);hearts=h}
+ const village=ch.combats.length&&ch.lieux.find(l=>l.id==='arche').origine[0]-2360
  const suite=tick
  tick=dt=>{
   if(downTime>0){
    downTime-=dt;vTemps+=dt;liVivre(dt)
-   if(downTime<=0){hearts=LI.coeurs;valleePlace(z.l+70,e.y,1,false);chCamera();invuln=1;liRecommencer()}
+   // Vaincue, elle reprend du côté par où elle était entrée.
+   if(downTime<=0){const g_=li.entree!==1;hearts=LI.coeurs;valleePlace(g_?z.l+70:z.r-60,e.y,g_?1:-1,false);chCamera();invuln=1;liRecommencer()}
    return
   }
   suite(dt);if(Math.abs(px-li.x)<1600)liVivre(dt)
+  // En attendant le médecin : rentrée au Village, elle retrouve ses forces. S'il est encore debout, lui aussi.
+  if(px<village&&hearts<LI.coeurs){hearts=LI.coeurs;if(li.etat!=='mort')liRecommencer()}
  }
  const reprendre=resetRoom
  resetRoom=()=>{reprendre();hearts=LI.coeurs;downTime=0;liRecommencer()}
