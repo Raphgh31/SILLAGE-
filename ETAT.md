@@ -1,6 +1,6 @@
 # État de Sillage
 
-Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
+Dernière mise à jour : 26 décembre 2026. Ce fichier décrit le présent. L'histoire est dans Git et dans `docs/archives/`.
 
 ## Où on en est
 
@@ -12,10 +12,12 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
   avec retour, raccourcis et quinze butins à atteindre. Image de 384 × 216, adaptée à l'écran. Plan, carte et touches : `docs/chapitre-1.md`.
 - **Décor du premier monde** (`/?vallee&jeu&chapitre&peint`) : le Village est peint et animé d'après les sept références de Raph,
   puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Finitions demandées ensuite : chaussée continue, Conduit, clef pendue, tour-relais et beffroi refaits, **pas encore jugées**. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
+- **Bastion « Tôle de la ligne »** (`/?vallee&jeu&chapitre&peint`, `&lieu=rive` pour commencer devant lui) : **dans le jeu** à la demande de Raph (26 décembre), sur la rive de l'Arche, à la place de la machine provisoire. Treize gestes, câbles animés, vrai combat.
+  Raph l'a choisi parmi six palettes. Barème à juger par lui : elle 7 points de vie, lui 13, charge 2, autres coups 1. À sa demande : charge dès qu'on s'éloigne trop, garde après deux coups, puis coup de bouclier vers le haut. Détail dans `docs/bestiaire.md`.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC.
 - **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
-- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont), refait avec `artefact.py`.
+- **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont, `#bastion` devant le Bastion), refait avec `artefact.py`.
 - **Site en ligne** : `raphgh31.github.io/SILLAGE-/` ouvre le jeu actuel (menu « aube » avec le titre « S1LLAGE », puis Vallée V18, publiés le 23 décembre 2026), `?salle` la salle grise.
   L'ancienne page V73 est à `v73.html`. Mise à jour à la main avec `lien.py`, à la demande de Raph.
 
@@ -60,8 +62,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
   Raph veut d'abord construire le monde. Pas urgent à juger.
 - **Nom du jeu** : « Sillage » est déjà pris (BD de Delcourt, petit jeu Steam). Raph a fait publier « S1LLAGE » (menu et onglet) ;
   les documents, la salle grise et la version PC disent encore « Sillage ». Marques (INPI, EUIPO) non vérifiées.
-- **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
-- **Avis de Raph, en jouant**, sur le défilement stable et la lévitation corrigée.
+- Avis de Raph, en jouant, sur le défilement stable et la lévitation corrigée. **Paysages Lagon, Dormeur et Arche** : retirés du menu, fichiers gardés (`lagon.js`, `menu320`). Raph n'a pas dit s'il faut les supprimer.
 - **Description du jeu** : première version de Raph reçue, dans `docs/jeu.md`. Exploration de ruines, butin revendu au village, monde unique,
   environ 10 h. Fin « Ce qu'elle a vendu » retenue **provisoirement**. Reste à définir par lui : le prix de la mort, la téléportation, l'histoire ancienne.
 - **Moteur** : on garde le moteur actuel. Les essais de Raph avec Godot et ses connecteurs l'ont déçu. La question reste ouverte ;
@@ -71,8 +72,7 @@ Dernière mise à jour : 25 décembre 2026. Ce fichier décrit le présent. L'hi
 
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
-0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : finir l'héroïne, puis peindre le Lagon,
-   un lieu à la fois, selon `docs/direction-decors.md`.
+0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : finir l'héroïne, puis peindre le Lagon, un lieu à la fois, selon `docs/direction-decors.md`.
 1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
@@ -86,5 +86,5 @@ Détail dans `docs/feuille-de-route.md`.
 - Village peint : trois fois plus lourd à dessiner que les blocs gris sans carte graphique. Habitants encore sans rôle.
 - Menu : jamais essayé sur un vrai téléphone ni avec une vraie manette (manette simulée seulement).
 - Hors repos, les poses de l'héroïne sont réduites puis nettoyées automatiquement depuis l'ancien sprite, pas redessinées une à une.
-- Taille des ennemis pas encore adaptée au nouveau format.
+- Bastion de la ligne : jamais essayé à la manette ni au téléphone, sans son propre. Les trois autres ennemis gardent l'ancienne taille.
 - Performances mesurées sans carte graphique seulement, jamais sur le PC de Raph.

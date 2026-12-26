@@ -4,7 +4,8 @@
 
 Le jeu est identique. On retire de la page ce que ce monde n'utilise pas (planches à télécharger, anciennes
 images, ennemis de la salle grise) et l'habillage : ni en-tête, ni commandes. Sur un écran tactile, les boutons
-restent, sans eux on ne pourrait pas jouer. Avec #pont à la fin de l'adresse, on commence au début du pont.
+restent, sans eux on ne pourrait pas jouer. Avec #pont à la fin de l'adresse, on commence au début du pont ;
+avec #bastion, sur la rive de l'Arche, face au Bastion.
 """
 from pathlib import Path
 import re
@@ -16,14 +17,14 @@ IMAGE = r'data:[a-z]+/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+'
 VIDE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 INUTILES = ('boss', 'meteors', 'scar', 'fauche', 'bastion')       # la salle grise les charge ; ici, une image vide suffit
 DESCRIPTION = ('Jeu de plateforme 2D en pixel art, à jouer au clavier ou à la manette : un village enneigé, un long pont dans la brume, '
-               'puis des ruines géantes. On court, on saute, on glisse, on s’accroche. Première partie d’un monde en construction.')
+               'puis des ruines géantes. On court, on saute, on glisse, on s’accroche, et l’on affronte le Bastion, une machine cuirassée. Première partie d’un monde en construction.')
 
 
 def page(jeu):
     assert jeu.count(TITRE) == 1 and jeu.count(LECTURE) == jeu.count('location.search'), 'page inattendue'
     jeu = jeu.replace(LECTURE, 'new URLSearchParams(ADRESSE)')
     jeu = jeu.replace(TITRE, f'<title>S1LLAGE</title>\n<meta name="claude:search" content="{DESCRIPTION}">\n'
-                      "<script>const ADRESSE='?vallee&jeu&chapitre&peint&ample'+(location.hash==='#pont'?'&lieu=arche':'')</script>")
+                      f"<script>const ADRESSE='?vallee&jeu&chapitre&peint&ample'+({{'#pont':'&lieu=arche','#bastion':'&lieu=rive'}}[location.hash]||'')</script>")
     # Les images du monde peint portent « p: » ; les autres sont celles de la Vallée et du menu.
     jeu, n = re.subn(rf'"(?!p:)(?:[ade]:\w+|ciel|loin|chaine|vestiges|coteau|jeu|avant|lisiere)": ?"{IMAGE}"(, ?)?', '', jeu)
     assert n > 20, n

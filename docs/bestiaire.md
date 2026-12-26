@@ -219,6 +219,28 @@ Fichiers :
 - `work/filmbastion.py` : films ;
 - `work/echelles.py bastion` : planche de tailles.
 
+### Le Bastion « Tôle de la ligne » · premier monde
+
+*Le Bastion ci-dessus, adapté à l'univers à la demande de Raph (25 décembre 2026) : tôle émaillée verte et bande rouge des voitures de la ligne, isolateurs,
+trappe ouverte à la place du noyau de feu, câbles arrachés. Trop gros et trop travaillé pour une machine de passage, a jugé Raph : c'est un adversaire à part.
+Il fait 32 px de haut, comme l'héroïne. Il garde la rive de l'Arche, à la place de la machine à lanterne provisoire (26 décembre 2026) : `/?vallee&jeu&chapitre&peint&lieu=rive`.*
+
+**Barème de Raph, à l'essai** : l'héroïne a 7 points de vie et retire 1 par coup. Lui en a 13 ; sa charge retire 2, ses autres coups 1.
+
+Règles, d'après ses retours en jouant :
+- **la charge** ouvre le combat, part dès qu'on s'éloigne de plus des deux tiers de la zone (un peu moins des trois quarts, demande de Raph), et revient de toute façon après 5 à 8 s,
+  même si on reste collé à lui : il recule d'abord pour prendre son élan. Elle s'annonce 0,76 s et se saute ;
+- **on ne l'enchaîne pas** : après deux coups reçus, il lève sa garde. Encore deux coups dessus, et il soulève l'héroïne d'un coup de bouclier vers le haut (1 dégât, annoncé 0,47 s) ;
+- ce coup évité, sa garde s'ouvre : trois coups possibles avant qu'il se referme ;
+- son bouclier arrête aussi les coups de face pendant l'annonce de la charge et pendant sa course ; il ne flanche qu'une fois toutes les quatre secondes.
+- **un coup reçu se comprend sans regarder les cœurs** : arrêt de l'image (0,13 s, 0,2 s pour la charge), décor assombri, héroïne rouge, secousse, bords rouges, cœurs qui tombent ;
+- **sa vie** : un trait d'un pixel, sans cadre, qui paraît quand on le touche et s'efface après trois secondes.
+
+Vaincu, il le reste jusqu'à une nouvelle partie. Vaincue, elle reprend sur la rive, du côté par où elle est entrée. En attendant le médecin, rentrer au Village lui rend ses sept points de vie ;
+s'il est encore debout, il retrouve aussi les siens.
+
+Autres gestes, durées et préavis : ceux du Bastion. Poses : `work/chapitre/peindre_bastion.py`. Combat et câbles : `work/bastion_ligne.js`. Contrôle : `work/checkligne.py`.
+
 ### Le Scarabraise · rang I, Brise · 5 sur 24 (6 quand deux sont en vue)
 
 *Ennemi de base du monde du feu, prototype V61, redessiné plus petit et plus net en V62. Planche du joueur (`references/scarabraise.png`) remise sur une grille de 4,2 points : corps de 29 × 19 pixels, affiché à ×1,5 (44 × 29 px), sous la hanche de l'héroïne (43 % de sa hauteur, contre 53 × 35 px en V61). Palette de 11 couleurs, teintes stabilisées d'une image à l'autre pour qu'aucun pixel ne clignote. Quatre sur la route de l'arène du Gardien ; `/?scarabees` pour les voir en test automatique.*

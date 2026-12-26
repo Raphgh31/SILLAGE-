@@ -247,12 +247,12 @@ function chapitrePeint(){
   arche.nuage();if(arche.la())arche.derriere()
   plan('village');fumees('village',1,1,'#d9c6b8',.55);repere(1,1);etoffes();habitants();chat(110,-9)
   plan('sol');if(arche.la())arche.devant();repere(1,1);passants();vapeurs();lumieres();butins()
-  brutHeroine();repere(1,1);brutEclaboussure();neige(1);if(arche.la())arche.pres()
+  brutHeroine();repere(1,1);liApres();brutEclaboussure();neige(1);if(arche.la())arche.pres()
   if(arche.loin())arche.voute();else plan('voute')
   neige(2)
   if(ch.noms){repere(1,1);chNoms()}
   ecran();if(ch.voyage){g.globalAlpha=max(0,1-Math.abs(ch.voyage.t-.45)/.45);brutRect(0,0,brutL,brutH,'#f6e8d6');g.globalAlpha=1}
-  g.setTransform(1,0,0,1,0,0);renderHints()
+  liVoile();g.setTransform(1,0,0,1,0,0);renderHints()
  }
  window.peint={set t(v){t=v},get t(){return t}}
 }

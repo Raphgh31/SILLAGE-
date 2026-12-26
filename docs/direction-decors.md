@@ -51,11 +51,11 @@ Première version, 25 décembre 2026 : « plutôt très bien ». Deuxième versi
 - **Tout se tient** : la clef de l'Arche est tombée et pend à sa chaîne, c'est le linteau où l'on grimpe ; les claveaux du lointain pendent à leurs fers ; le Conduit est un puits rond, nervuré, tenu par quatre haubans, grillé dessous.
 - **Un volume rond se dit par ses nervures**, resserrées vers les bords, et par ses cercles qui bombent (vus d'en dessous). Un grand aplat rectangulaire paraît inachevé.
 - **La chaussée ne s'amincit jamais** : chaque travée a son arc et ses piles (contrôlé par `checkpeint.py`).
-- **Un signe commun** : le losange de l'arche du Village revient sur les clefs, les piles, la frise de la terrasse et la lanterne de la machine.
+- **Un signe commun** : le losange de l'arche du Village revient sur les clefs, les piles et la frise de la terrasse.
 - **Le pont** (voulu par Raph) : 8 à 10 s en courant. Le Village et ses trois dernières maisons se perdent dans la brume, du plus loin au plus proche ; au milieu, tout est blanc,
   avec deux stèles pour seul repère ; vers les trois quarts, les ruines naissent, les plus proches d'abord (`MILIEU`, `NAIT`). On ne voit jamais les deux mondes à la fois.
 - **Rien ne rattrape une chute** : la brèche est un vrai vide, court et lisible. Pas de sol de secours, il gâchait l'ambiance.
-- **Presque rien ne bouge** : herbes couchées, neige arrachée au bord, grains qui tombent encore de l'Arche, oiseaux, la ronde de la machine.
+- **Presque rien ne bouge** : herbes couchées, neige arrachée au bord, grains qui tombent encore de l'Arche, oiseaux, la ronde du Bastion.
 
 ## Ce que montrent les références
 
@@ -90,6 +90,6 @@ Adresse : `/?vallee&jeu&chapitre&peint`. Sans `peint`, le chapitre reste en bloc
 
 ## Limites
 
-- Le Village et l'Arche sont peints : la promenade s'arrête sous le Conduit, avant le Lagon. La machine de l'Arche fait sa ronde, sans combat.
+- Le Village et l'Arche sont peints : la promenade s'arrête sous le Conduit, avant le Lagon. Le Bastion y garde la rive (`docs/bestiaire.md`).
 - Les habitants sont des silhouettes sobres, sans rôle ; chacun a deux ou trois détails à lui (`gens`).
 - Sans carte graphique, une image en 1080p demandait environ 33 ms (quatrième version ; la sixième n'est pas plus lente), contre 11 en blocs gris. Jamais mesuré sur le PC de Raph.
