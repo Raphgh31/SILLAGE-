@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     p=browser.new_page()
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
-    p.goto(os.environ.get('SILLAGE_URL','http://localhost:3000/'))
+    p.goto(os.environ.get('SILLAGE_URL','http://localhost:3000')+'/?avecdash')
     p.wait_for_function('last>0',timeout=7000)
     p.keyboard.press('ArrowRight')
     p.wait_for_function("ctx?.state==='running'",timeout=3500)

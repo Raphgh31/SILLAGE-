@@ -9,11 +9,11 @@ with sync_playwright() as pw:
     p.add_init_script("""window.gp={connected:true,mapping:'standard',id:'DualSense',axes:[0],buttons:[]}
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.gp]})""")
     url=os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/'
-    p.goto(url+'?furies')
+    p.goto(url+'?furies&avecdash')
     p.wait_for_selector('#looks canvas',timeout=4000)
     assert p.locator('#looks a').count()==4
     for v in range(1,4):
-        p.goto(url+'?fury='+str(v))
+        p.goto(url+'?avecdash&fury='+str(v))
         p.wait_for_function('last>0')
         p.evaluate("""variant=>{
           const check=(v,s)=>{if(!v)throw Error(s+' '+[mode,px,py,pose,wall,vy])}

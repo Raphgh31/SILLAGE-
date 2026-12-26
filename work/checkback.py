@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p=browser.new_page()
     p.add_init_script("""window.pad={connected:true,mapping:'standard',axes:[0],buttons:[]}
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})""")
-    p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000'))
+    p.goto(os.environ.get('SILLAGE_URL','http://127.0.0.1:3000')+'/?avecdash')
     p.wait_for_timeout(350)
     p.evaluate("""()=>{
       function check(ok,label){if(!ok)throw Error(label+' '+[mode,age,px,py,pose])}

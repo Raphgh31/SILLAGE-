@@ -1,5 +1,7 @@
 # Sillage · Le dash
 
+**Retiré du jeu à la demande de Raph le 26 décembre 2026, à confirmer par lui.** Rien n'est effacé : `?avecdash` le rend (constante `DASH` dans `work/room.js`). Le Col des câbles a été resserré pour se passer de lui.
+
 ## V73 · Freinage plus visible
 
 [Jouer](https://raphgh31.github.io/SILLAGE-/?v=73) · [Atelier](https://raphgh31.github.io/SILLAGE-/?dash&v=73) · [Comparatif V72 et V73](https://raphgh31.github.io/SILLAGE-/dash-v73.mp4)

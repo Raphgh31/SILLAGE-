@@ -18,13 +18,13 @@ window.joueur=(()=>{
  const solEn=(x,y)=>blocks.some(b=>x>=b.l&&x<b.r&&Math.abs(b.t-y)<=9)
  // Un point à atteindre : [x, y, geste]. Rend null si tout va bien, sinon la raison.
  function*vers([X,Y,g],j){
-  const debut=horloge;let vise=false,dashe=false,x0=px,y0=py,sauts=0,cote=0,dos=0
+  const debut=horloge;let vise=false,x0=px,y0=py,sauts=0,cote=0,dos=0
   if(g==='agir'){aller(0);for(let i=0;i<40;i++)yield pas();taper('ArrowDown');for(let i=0;i<60;i++)yield pas();return null}
   while(horloge-debut<(g==='mur'?16:9)){
    const s=Math.sign(X-px),loin=Math.abs(X-px)
    if(ground&&mode!=='vault'&&loin<14&&Math.abs(py-Y)<=9&&horloge>debut+.01){tenir('Space',false);tenir('KeyK',false);return null}
    if(ground&&mode!=='vault'){
-    vise=false;dashe=false;tenir('Space',false)
+    vise=false;tenir('Space',false)
     aller(loin>5?s:0)
     const face=blocks.find(b=>{const d=s>0?b.l-px-HALF:px-HALF-b.r;return d>-1&&d<(b.b>py-BODY&&b.b<=py-34&&b.t<py-60?46:15)&&b.t<py-9&&b.b>py-BODY&&!(b.b>=py-2&&py-b.t<=9+Math.max(0,d))})
     if(face&&face.b<=py-34&&face.b<py-2&&loin>5&&mode!=='slide'&&mode!=='low'&&(face.t<py-170||g!=='saut')&&!(Y<py-9&&face.t<=Y+9&&face.t>py-170)){tenir('KeyK',false);tenir('KeyK',true)}
@@ -47,7 +47,6 @@ window.joueur=(()=>{
      if(wall&&wallTime>.05){if(!(wall===s&&py-Y<34)){cote=-wall;sauter()}}
     }else{
      aller(loin>5?s:0)
-     if(g==='dash'&&!dashe&&!spentAir&&vy>-40&&loin>60){taper('KeyI');dashe=true}
      if(wall&&wallTime>.25)aller(-wall)
     }
    }
