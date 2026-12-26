@@ -132,9 +132,19 @@ with sync_playwright() as pw:
           return {t:t/240,vide:vide/240,premier,suite}}''')
         p.keyboard.up('ArrowRight'); print(m, r)
         assert r['t'] < 149 and (not r['premier'] or r['premier'] > 20), (m, r)
+    # À bout, le bras droit pend : l'autre reste tendu, rien ne s'allonge, le raccord avec la grimpe et la glissade est exact, même interrompu.
+    r = p.evaluate('''()=>{const R={bras:0,tendu:99,pas:0,impair:0,reprise:0};for(const g of [12,5,77,4])for(const part of [.3,.6,.9]){escNouvelle(g);const w=esc.parois.at(-1),q0=2*Math.round(w.n*part/2)-1,[x,y]=escSuivre(q0,w)
+        px=x;py=y;escSaisir(w,'cycle',q0);enDepense(200,true);let av=null
+        for(let i=0;i<240*3.6;i++){tick(1/240);if(i%4)continue;const o=esc.pose;for(const c of ['pres','fond'])if(!o[c].lache)R.bras=Math.max(R.bras,escLoin(o[c].epaule,o[c].main))
+          if(esc.mort===1&&esc.mortT<2.4&&esc.clip==='cycle')R.tendu=Math.min(R.tendu,escLoin(o.fond.epaule,o.fond.main));if(av&&esc.clip==='cycle')R.pas=Math.max(R.pas,escLoin(o.S,av.S),escLoin(o.H,av.H));av=o}
+        // Elle redescend au milieu du geste.
+        escSaisir(w,'cycle',q0+1);en.vide=true;en.libre=false;en.e=en.plafond=0;for(let i=0;i<240*1.2;i++)tick(1/240);R.impair+=esc.q%2;esc.bas=true;av=esc.pose
+        for(let i=0;i<120;i++){tick(1/240);if(i%4===3){R.reprise=Math.max(R.reprise,escLoin(esc.pose.S,av.S));av=esc.pose}}esc.bas=false}return R}''')
+    print('bras qui pend', r)
+    assert r['bras'] < 13.9 and r['tendu'] > 10.8 and r['pas'] < 1.6 and r['impair'] == 0 and r['reprise'] < 2.2, r
     # Raph : à bout sur un mur, trois secondes sans bouger et elle dévale de trois à quatre fois sa taille, sans à-coup, puis reprend haleine. Au sol, l'arrêt la remplit en 4 s.
     r = p.evaluate('''()=>{const R=[];for(const mode_ of ['souffle','rebord'])for(const g of [12,5,77])for(const part of [.05,.5,.8]){escNouvelle(g);en.mode=mode_
-        const w=esc.parois.at(-1),q=Math.round(w.n*part),[x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);enDepense(200,true)
+        const w=esc.parois.at(-1),q=2*Math.round(w.n*part/2),[x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);enDepense(200,true)
         let t=0,pas=0,bras=0,vmax=0,tard=0;for(;t<240*2.9;t++)tick(1/240)
         const tient=esc.q===q&&en.e===0;for(;t<240*3.3&&esc.clip!=='derape';t++)tick(1/240)
         const d=esc.clip==='derape',but=esc.elan?.but

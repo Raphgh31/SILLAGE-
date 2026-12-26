@@ -33,6 +33,11 @@ Ce qui la rendait bossue avant : tête plus grosse que celle de la course, pas d
 
 Le geste allonge la prise où il se joue. Ailleurs, l'écart des prises et le rythme varient un peu.
 
+## À bout : le bras qui pend (`escBrasMort`)
+
+Trois secondes, une idée par temps : le bras tombe et se balance (0 à 1 s), deux secousses (1 et 1,85 s), puis elle relève la tête et sa main gauche glisse d'un pixel, deux fois, avant de dévaler.
+Pour que cela se lise à 31 pixels : elle s'écarte du mur au bout du bras gauche tendu, la cape glisse derrière l'épaule, et le bras droit, sombre, pend ainsi devant le ciel. Elle s'arrête toujours sur une prise paire, où c'est la main gauche qui est en haut.
+
 ## Saut (`escSaut`, `escBondir`)
 
 Trois temps, 0,78 s en tout (`ESC_ELAN`, `ESC_PRIS`, `ESC_POSE`) : elle se tasse bras tendus ; elle pousse des deux jambes, un bras lancé en avant ; ce bras attrape la prise, elle se balance dessous, puis ramène l'autre main et les pieds.
@@ -56,7 +61,7 @@ Une première version coûtait deux fois moins : « on peut juste l'ignorer » (
 
 Le dernier mur de la montagne fait onze fois sa taille : jauge pleine au pied, elle arrive en haut avec 5 à 9 % ; en sautant, elle est à bout vers sept à neuf fois sa taille.
 
-Descendre et se tenir ne coûtent rien. À bout au sol, elle court un peu moins vite, rien d'autre. À bout sur un mur, elle ne peut plus monter et rien ne revient : **après trois secondes sans bouger, elle dévale trois à quatre fois sa taille** (demande de Raph), puis se rattrape, hors d'un dévers si possible, ou au sol s'il est plus près (`escDevaler`, `escDevale`). Elle reprend alors haleine deux fois plus vite et regrimpe à partir de 55 %, en quatre secondes au plus. En trois secondes, on peut encore descendre ou lâcher.
+Descendre et se tenir ne coûtent rien. À bout au sol, elle court un peu moins vite, rien d'autre. À bout sur un mur, elle ne peut plus monter et rien ne revient : son bras droit pend et se secoue, comme le font les grimpeurs, l'autre bras tendu à la roche (`escBrasMort`) ; **après trois secondes sans bouger, elle dévale trois à quatre fois sa taille** (demande de Raph), puis se rattrape, hors d'un dévers si possible, ou au sol s'il est plus près (`escDevaler`, `escDevale`). Elle reprend alors haleine deux fois plus vite et regrimpe à partir de 55 %, en quatre secondes au plus. En trois secondes, on peut encore descendre ou lâcher.
 
 S'arrêter au sol remplit la jauge en trois secondes. Pour ne pas couper le rythme, trois façons de la retrouver en mouvement, **à choisir par Raph** avec les boutons de la page :
 

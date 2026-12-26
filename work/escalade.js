@@ -10,7 +10,7 @@ const ESC_PRISE=6.2                         // écart visé entre deux prises, e
 // En dévers il porte un peu moins, sans que l'écart se sente trop.
 const ESC_PORTEE=[[95,9],[108,8],[180,7]]
 const ESC_ENTREE=.24,ESC_SORTIE=.58,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
-const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,ecart:0,
+const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,ecart:0,mort:0,mortT:0,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
 // Une valeur lue entre deux lignes d'une table [angle, valeur].
 function escTable(A,angle){
@@ -88,10 +88,12 @@ function escCorps(dt=0){
  esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
  px=x+esc.glisse[0];py=y+esc.glisse[1];vx=vy=0
 }
-const escViser=()=>esc.clip==='derape'?escDevale(esc.p,esc.elan,esc.t):esc.clip==='saut'?escSaut(esc.p,esc.elan,esc.t):esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
+// La pose de grimpe, ou le bras qui pend quand elle est à bout. L'une passe à l'autre sans à-coup, même interrompue.
+const escTenir=(q,souffle=0)=>esc.mort>0?escBrasMort(esc.p,q,esc.mortT,escLisse(esc.mort)):escPose(esc.p,q,souffle)
+const escViser=()=>esc.clip==='derape'?escDevale(esc.p,esc.elan,esc.t):esc.clip==='saut'?escSaut(esc.p,esc.elan,esc.t):esc.clip==='cycle'?escTenir(esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
 function escSaisir(p,clip,q=0,t=0){
  const x=px,y=py,elan=clamp(Math.abs(vx||runSpeed||0)/330,0,.85)
- Object.assign(esc,{p,clip,q,t,repos:0,sens:1,image:'',glisse:[0,0],clefs:clip==='entree'?escEntree(p):clip==='sortie'?escSortie(p):null})
+ Object.assign(esc,{p,clip,q,t,repos:0,mort:0,sens:1,image:'',glisse:[0,0],clefs:clip==='entree'?escEntree(p):clip==='sortie'?escSortie(p):null})
  escCorps();esc.glisse=[x-px,y-py];escCorps()
  esc.pose=escViser();esc.etoffes=escEtoffes(esc.pose,elan)
  mode='air';age=0;ground=false;dir=1;wall=lastWall=spentWall=wallGrace=jumpRequest=entryLeft=landing=launchRise=runSpeed=0
@@ -116,8 +118,9 @@ function escDevaler(){
  let but=q-n(3.5)
  for(let d=0;d<=n(.5);d++){const k=[but-d,but+d].find(k=>k>0&&escAngle(k)<=EN.tient);if(k){but=k;break}}
  en.seuil=EN.rechute
+ esc.pose=escViser()
  but=but<3?0:but
- Object.assign(esc,{elan:escChute(p,q,but),clip:'derape',t:0,repos:0,sens:1,image:''})
+ Object.assign(esc,{elan:escChute(p,q,but,esc.pose),clip:'derape',t:0,repos:0,sens:1,image:''})
  fx('slide',.5)
 }
 // Quelques éclats de roche, là où les pieds poussent et où la main se referme.
@@ -163,8 +166,13 @@ function escChercher(input){
  return false
 }
 function escMonter(dt,input){
- const p=esc.p,bas=esc.bas||ch.bas,force=!en.vide||esc.q>p.n-2||esc.seule,monte=(input>0||esc.haut||esc.seule)&&force,descend=bas&&!monte
+ const p=esc.p,bas=esc.bas||ch.bas,aBout=en.vide&&!en.libre&&esc.clip==='cycle'&&!bas,force=!en.vide||esc.q>p.n-2||esc.seule,
+  // À bout, elle s'arrête sur une prise paire : la main gauche est alors en haut, et la droite peut lâcher.
+  paire=2*Math.ceil((esc.q-1e-6)/2),impaire=aBout&&paire<p.n&&paire-esc.q>1e-6,monte=(input>0||esc.haut||esc.seule)&&force||impaire,descend=bas&&!monte
  const d=escTemps(p,esc.q)
+ // À bout, son bras droit pend. Dès qu'elle bouge, il revient à la roche.
+ const pend=en.vide&&!en.libre&&esc.clip==='cycle'&&esc.repos>0
+ if(pend){if(esc.mort<=0)esc.mortT=0;esc.mortT+=dt;esc.mort=Math.min(1,esc.mort+dt/.42)}else esc.mort=Math.max(0,esc.mort-dt/.2)
  // Un appui pendant un geste en cours attend un instant, puis part.
  esc.voeu=jumpRequest>0?.22:Math.max(0,esc.voeu-dt)
  if(esc.voeu>0&&esc.clip==='cycle'){esc.voeu=jumpRequest=0;if(input<0){escLacher(true);return}escBondir()}
@@ -206,7 +214,7 @@ function escMonter(dt,input){
    esc.sens=monte?1:-1;esc.repos=0
    if(monte&&esc.q>=p.n)Object.assign(esc,{clip:'sortie',t:0,clefs:escSortie(p)})
    else if(descend&&esc.q<=0)Object.assign(esc,{clip:'entree',t:1,clefs:escEntree(p)})
-   else{if(monte)enDepense(enPente(p.S*Math.min(dt/d,p.n-esc.q),escAngle()),true);esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)}
+   else{if(monte)enDepense(enPente(p.S*Math.min(dt/d,p.n-esc.q),escAngle()),true);esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,impaire?paire:p.n)}
   }else if(r>1e-6){
    // Touche relâchée : elle finit son geste, ou repose le pied si elle n'avait pas encore poussé.
    const but=r<.26||esc.sens<0&&r<.6?k:k+1
@@ -226,10 +234,10 @@ function escMonter(dt,input){
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
 const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():['saut','derape'].includes(esc.clip)?'s'+Math.floor(esc.t*60):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.mort>0?'m'+Math.floor(esc.temps*24):esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():['saut','derape'].includes(esc.clip)?'s'+Math.floor(esc.t*60):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
-  const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()
+  const o=esc.clip==='cycle'&&!esc.repos?escTenir(escVue()):escViser()
   // L'étoffe est accrochée à la pose dessinée, au pixel.
   const e={}
   for(const nom in ESC_ETOFFES){const a=escAttache(o,nom),b=esc.etoffes[nom][0];e[nom]=esc.etoffes[nom].map(([x,y])=>[x+a[0]-b[0],y+a[1]-b[1]])}
