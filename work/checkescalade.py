@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     # 6. Le saut : depuis chaque moment de la montée, des membres à leur longueur, un corps qui ne saute pas d'une image à l'autre.
     r = p.evaluate('''()=>{let bras=0,jambe=0,pas=0,raccord=0,n=0,loin=[99,0]
       for(let g=1;g<=6;g++)for(const w of escMontagne(g).parois)for(let i=0;i<w.n*4;i+=3){const q=i/4
-        for(const d of [4,6]){const but=Math.min(w.n,Math.floor(q)+d);if(!(but%2)||but-q<1.8)continue
+        for(const d of [6,9]){const but=Math.min(w.n,Math.floor(q)+d);if(!(but%2)||but-q<1.8)continue
           const e=escElan(w,q,but);let av=null;n++
           for(let T=0;T<=ESC_SAUTE+1e-9;T+=1/60){const o=escSaut(w,e,T)
             for(const c of ['pres','fond']){if(!o[c].lache)bras=Math.max(bras,escLoin(o[c].epaule,o[c].main));jambe=Math.max(jambe,escLoin(o[c].hanche,o[c].cheville))}
@@ -88,23 +88,50 @@ with sync_playwright() as pw:
           av=escSaut(w,e,ESC_SAUTE);raccord=Math.max(raccord,escLoin(av.S,e.B.S),escLoin(av.H,e.B.H),escLoin(av.fond.main,e.B.fond.main))}}
       return {n,bras,jambe,pas,raccord}}''')
     print('saut', r)
-    assert r['n'] > 300 and r['bras'] < 14.5 and r['jambe'] < 15.6 and r['pas'] < 9 and r['raccord'] < .8, r
+    assert r['n'] > 300 and r['bras'] < 14.5 and r['jambe'] < 15.6 and r['pas'] < 13 and r['raccord'] < .8, r
     # Une détente qui ne fait que ralentir : jamais de vitesse constante, et les trois quarts du trajet dans le premier tiers.
-    r = p.evaluate('''()=>{const w=escParoi([[0,0],[0,-200]]);w.gestes={};const e=escElan(w,6,11),V=[];let av=escSaut(w,e,ESC_ELAN)
+    r = p.evaluate('''()=>{const w=escParoi([[0,0],[0,-200]]);w.gestes={};const e=escElan(w,6,15),V=[];let av=escSaut(w,e,ESC_ELAN)
       const de=av.H[1];for(let T=ESC_ELAN+1/60;T<=ESC_SAUTE;T+=1/60){const o=escSaut(w,e,T);V.push(av.H[1]-o.H[1]);av=o}
       return {V:V.map(v=>+v.toFixed(2)),part:(de-escSaut(w,e,ESC_ELAN+ESC_POSE/3).H[1])/(de-av.H[1])}}''')
     print('détente', r)
     assert r['part'] > .75 and all(b < a+.02 for a, b in zip(r['V'][:18], r['V'][1:18])), r
+    # Raph : une fois et demie plus loin partout, un peu plus en dévers, et un écart plus petit entre les deux (avant : 6, 5 et 4).
+    assert p.evaluate('[90,105,120].map(a=>ESC_PORTEE.find(([m])=>a<=m)[1])') == [9, 8, 7]
     # En jeu : la portée diminue quand le mur se couche sur elle, et sauter sans cesse mène au sommet plus vite que grimper.
     p.evaluate('escNouvelle(4)'); p.keyboard.down('ArrowRight')
     r = p.evaluate('''()=>{const f=esc.parois[esc.parois.length-1];let t=0,sauts=0,avant='',grand=0
-      for(;t<60*240&&!(!esc.p&&ground&&py===2*f.haut);t++){if(esc.p&&esc.clip==='cycle')jumpRequest=.1
+      for(;t<60*240&&!(!esc.p&&ground&&py===2*f.haut);t++){en.e=en.plafond=100;if(esc.p&&esc.clip==='cycle')jumpRequest=.1
         const a=[px,py],la=esc.p;tick(1/240);if(la)grand=Math.max(grand,Math.hypot(px-a[0],py-a[1]))
         if(esc.clip==='saut'&&avant!=='saut')sauts++;avant=esc.p?esc.clip:''}
       return {t:t/240,sauts,grand}}''')
     p.keyboard.up('ArrowRight')
     print('en sautant', r)
-    assert r['t'] < 45 and r['sauts'] > 10 and r['grand'] < 5, r
+    assert r['t'] < 40 and r['sauts'] > 10 and r['grand'] < 6.5, r
+
+    # 7. L'énergie, d'après les consignes de Raph : une minute trente de course, vingt sauts, l'escalade plus chère, son saut plus encore.
+    r = p.evaluate('''()=>{const R={};enPlein();let n=0;while(!en.vide){ground=true;mode='run';enTic(1/240);n++}R.course=n/240
+      enPlein();n=0;while(!en.vide){startJump(0,0);n++}R.sauts=n
+      R.pentes=[70,90,105,120].map(a=>100/escTable(EN.grimpe,a));R.bonds=[70,90,105,120].map(a=>100/escTable(EN.bond,a))
+      // Un saut coûte plus que la même distance grimpée.
+      R.rapport=[80,90,105,120].map(a=>escTable(EN.bond,a)/(ESC_PORTEE.find(([m])=>a<=m)[1]*escDuree(a)*escTable(EN.grimpe,a)));resetRoom();return R}''')
+    print('énergie', r)
+    assert 85 < r['course'] < 95 and r['sauts'] == 20, r
+    assert all(b < a for a, b in zip(r['pentes'], r['pentes'][1:])) and all(b < a for a, b in zip(r['bonds'], r['bonds'][1:])), r
+    assert r['pentes'][-1] > 30 and min(r['rapport']) > 1.25, r
+    # Toute la montagne se gravit sans un arrêt, dans les trois modes : la jauge ne pèse pas. Et l'effort se voit.
+    for m in ('souffle', 'rebord', 'glissade'):
+        p.evaluate('m=>{escNouvelle(5);en.mode=m;enPlein()}', m); p.keyboard.down('ArrowRight')
+        r = p.evaluate('''()=>{const f=esc.parois[esc.parois.length-1];let t=0,mini=100,vide=0,suite=[]
+          for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){tick(1/240);mini=Math.min(mini,en.e);vide+=en.vide;if(t%1200===0)suite.push(Math.round(en.e))}
+          return {t:t/240,mini,vide:vide/240,suite}}''')
+        p.keyboard.up('ArrowRight'); print(m, r)
+        assert r['t'] < 149 and r['mini'] < 85, (m, r)
+        if m != 'glissade': assert r['vide'] == 0, (m, r)
+    # À bout de souffle : sur un mur sans dévers elle tient et repart ; dans un dévers elle finit par lâcher ; au sol, l'arrêt la remplit en 4 s.
+    r = p.evaluate('''()=>{escNouvelle(12);const R=[];const place=test=>{for(const w of esc.parois)for(let q=3;q<w.n-3;q++)if(test(w.repere(ESC_BAS+w.S*q+4,12).angle)){const [x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);return}}
+      const lance=(test,s)=>{place(test);en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*s;i++)tick(1/240);return [!!esc.p,en.vide]}
+      R.push(lance(a=>a<88,3),lance(a=>a>108,1),lance(a=>a>108,1.6)[0]);resetRoom();en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*4;i++)tick(1/240);R.push(en.e);return R}''')
+    assert r == [[True, False], [True, True], False, 100], r
     assert not erreurs, erreurs
     nav.close()
-print('Escalade : relief raide et dévers, prises tenues, cape d\'aplomb, montée, pause, descente, sauts.')
+print('Escalade : relief raide et dévers, prises tenues, cape d\'aplomb, montée, pause, descente, sauts, énergie.')

@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     p=br.new_page(viewport={'width':1180,'height':928})
     p.add_init_script("""window.gp={connected:true,mapping:'standard',id:'DualSense',axes:[0],buttons:[]}
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.gp]})""")
-    p.goto(os.getenv('SILLAGE_URL','http://127.0.0.1:3000')+'/?reveil')
+    p.goto(os.getenv('SILLAGE_URL','http://127.0.0.1:3000')+'/?reveil&avecdash')
     p.wait_for_function('last>0')
     p.evaluate("""()=>{
      window.step=n=>{for(let i=0;i<n;i++)tick(1/240)}

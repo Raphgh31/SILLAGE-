@@ -125,24 +125,25 @@ function escPose(m,q,souffle=0){
 // de ce bras, se balance dessous, puis ramène les pieds et l'autre main. Le bras de tête est toujours celui qui est proche de nous.
 // Rien n'y va à vitesse constante : la détente part d'un coup et ne fait que ralentir. Les pieds n'ont qu'un seul mouvement,
 // ils traînent derrière, reviennent sur leur lancée et se posent, sans jamais s'arrêter en l'air.
-const ESC_ELAN=.14,ESC_PRIS=.31,ESC_POSE=.55 // l'élan ; puis, depuis la détente : la main touche, tout est posé (secondes)
+// Plus il porte loin, plus il dure : ESC_AMPLE étire tout le vol, sans en changer le rythme.
+const ESC_AMPLE=1.14,ESC_ELAN=.15,ESC_PRIS=.31*ESC_AMPLE,ESC_POSE=.55*ESC_AMPLE // l'élan ; puis, depuis la détente : la main touche, tout est posé (secondes)
 const ESC_SAUTE=ESC_ELAN+ESC_POSE
 const escFuse=(t,d,n)=>1-(1-clamp(t/d,0,1))**n   // très vite, puis de plus en plus lentement
 const escVague=(t,p)=>t<=0?0:(t/p)**2*Math.exp(2-2*t/p) // monte jusqu'à p, redescend en douceur
 // Tout ce qui ne change pas pendant le saut : d'où elle part, où elle arrive.
 const escElan=(m,q,but)=>({but,q,de:ESC_BAS+m.S*escAvance(escPhase(m,q).q),a:ESC_BAS+m.S*but,A:escPose(m,q),B:escPose(m,but)})
 function escSaut(m,j,T){
- const t=Math.max(0,T-ESC_ELAN),{A,B:Z,de,a:vers}=j,P=ESC_POSTURE
- const tasse=escLisse(T,0,ESC_ELAN),elan=tasse*(1-escLisse(t,0,.14)),arc=escVague(t,.13),pris=t>=ESC_PRIS
- const u=escMel(de-3.6*tasse,vers,escFuse(t,.42,3.2))-.7*escVague(t-ESC_PRIS+.04,.1)
+ const t=Math.max(0,T-ESC_ELAN)/ESC_AMPLE,{A,B:Z,de,a:vers}=j,P=ESC_POSTURE
+ const tasse=escLisse(T,0,ESC_ELAN),elan=tasse*(1-escLisse(t,0,.14)),arc=escVague(t,.13),pris=T-ESC_ELAN>=ESC_PRIS-1e-9
+ const u=escMel(de-4.6*tasse,vers,escFuse(t,.42,3.2))-.7*escVague(t-.27,.1)
  const d=escDevers(m.repere(u+4,11).angle)
- const hn=escMel(...P.bassin,d)+2.8*elan+2.5*arc,sn=escMel(...P.epaule,d)+1.6*elan+1.1*arc
+ const hn=escMel(...P.bassin,d)+3.3*elan+2.2*arc,sn=escMel(...P.epaule,d)+1.6*elan+1.1*arc
  const H=escEcart(m.repere(u,9),hn),S=escEcart(m.repere(u+Math.sqrt(Math.max(1,ESC_BUSTE**2-(sn-hn)**2)),9),sn)
  // Raccord exact avec la pose de départ, puis avec celle d'arrivée.
- const e0=1-escLisse(T,0,ESC_ELAN*.8),e1=escLisse(t,.26,ESC_POSE)
+ const e0=1-escLisse(T,0,ESC_ELAN*.8),e1=escLisse(t,.26,.55)
  for(const [p,x,y] of [[H,A.H,Z.H],[S,A.S,Z.S]])for(let n=0;n<2;n++)p[n]=escMel(escMel(p[n],x[n],e0),y[n],e1)
  const l=escMel(1,ESC_BUSTE/escLoin(H,S),(1-e0)*(1-e1));S[0]=H[0]+(S[0]-H[0])*l;S[1]=H[1]+(S[1]-H[1])*l
- const o={H,S,penche:escMel(-.3*d,Z.penche,e1),cou:P.cou,cambre:escMel(P.cambre*(1-1.1*elan)+.9*arc,Z.cambre,e1),regard:e1>.7?Z.regard:T>.06?'haut':A.regard}
+ const o={H,S,penche:escMel(-.3*d,Z.penche,e1),cou:P.cou,cambre:escMel(P.cambre*(1-1.7*elan)+1.5*arc,Z.cambre,e1),regard:e1>.7?Z.regard:T>.06?'haut':A.regard}
  const but=Z.pres.main
  ;['pres','fond'].forEach((n,i)=>{
   const D=A[n],F=Z[n],k={ouvre:escMel(escMel(D.ouvre,i?-1.2:1.4,escLisse(t,0,.16)),F.ouvre,e1)}

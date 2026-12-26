@@ -47,7 +47,7 @@ Village ────────────────────────
 | Balcon (`balcon`) | sortir à l'air devant un visage immense | marcher, regarder | une machine, tout au bout | monter à hauteur de paupière | les Dormeurs, une trappe à la nuque |
 | Atelier (`atelier`) | le seul lieu couvert, où tout se décide | combat avec corniches, glissade puis saut | une machine de rang II | le pont roulant, la cave du laminoir | le levier du Conduit |
 | Conduit (`conduit`) | le raccourci vers l'Arche | descendre ou remonter de rebord en rebord | aucun | une cabine de guet | les allers-retours |
-| Col (`col`) | le vide, le vent, voler un peu | sauter puis dasher | le grand vide, deux machines | la cabine haute | la tour, enfin entière |
+| Col (`col`) | le vide, le vent, voler un peu | sauter loin | le grand vide, deux machines | la cabine haute | la tour, enfin entière |
 | Tour-relais (`tour`) | l'épreuve : tout ce qu'on a appris, à la verticale | glisser, rebondir, s'accrocher | retomber d'un étage | une bobine intacte | la gaine de service |
 | Station (`station`) | une gare froide qu'on rallume seule | marcher, rallumer | aucun | la chaleur, la reprise, le retour | la Ville, au bout du quai |
 | Seuil (`seuil`) | voir la suite sans y entrer | monter les gradins | le froid, plus tard | un dernier recoin | la Ville en gradins |

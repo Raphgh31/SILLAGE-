@@ -18,9 +18,9 @@ def pret(p, q):
     p.wait_for_timeout(100)
 
 
-def portee(monte, dash):
+def portee(monte):
     """Plus long saut mesuré dans le moteur, de centre à centre, selon la hauteur à gagner."""
-    pts = [(-100, 508), (0, 475), (80, 436), (180, 300)] if dash else [(-100, 305), (0, 261), (80, 213), (132, 165), (180, 130)]
+    pts = [(-100, 305), (0, 261), (80, 213), (132, 165), (180, 130)]
     if monte <= pts[0][0]:
         return pts[0][1]
     for (a, u), (b, v) in zip(pts, pts[1:]):
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
         if monte < -120 or not vide:
             assert monte <= 168, ('trop haut', s)
             continue
-        k = (vide+12)/portee(monte, s['g'] == 'dash')
+        k = (vide+12)/portee(monte)
         limite = .75 if s['l'] in ('village', 'arche', 'lagon') else .86
         trop += [(s['l'], round(k, 2), limite, s['g'], a, b)] if k > limite else []
         pire, n_sauts = max(pire, k), n_sauts+1
@@ -136,16 +136,15 @@ with sync_playwright() as pw:
        const cle=()=>{const b=blocks.filter(b=>px+6>b.l&&px-6<b.r&&Math.abs(b.t-py)<1)[0];return b?[b.lieu??'',b.l,b.t].join():null}
        const tops=new Map(vTous.map(b=>[[b.l,b.t].join(),b]))
        const ici=()=>{const b=blocks.find(b=>px+6>b.l&&px-6<b.r&&Math.abs(b.t-py)<1);return b&&[b.l,b.t].join()}
-       const gestes=[];for(const s of [1,-1])for(const g of ['court','saut','retenu','dash','glisse','mur'])gestes.push([g,s])
+       const gestes=[];for(const s of [1,-1])for(const g of ['court','saut','retenu','glisse','mur'])gestes.push([g,s])
        const jouer=(g,s)=>{
         axis=0;keys.clear();const vus=[];let u=0
-        if(g==='saut'||g==='retenu'||g==='mur'||g==='dash'){keys.add('Space');jumpPress()}
+        if(g==='saut'||g==='retenu'||g==='mur'){keys.add('Space');jumpPress()}
         if(g==='glisse'){axis=s;keys.add('KeyK');action('slide')}
         let c=-s,x0=px,sol=0
         for(let i=0;i<(g==='mur'?2400:700);i++){
          if(g==='court'||g==='saut'||g==='glisse')axis=s
          if(g==='retenu')axis=i>70?s:0
-         if(g==='dash'){axis=s;if(i===90)action('dodge')}
          if(g==='mur'){axis=launchLock>.02?-lastWall:c;if(wall&&wallTime>.05){c=-wall;jumpPress()}}
          const ax=px,ay=py;tick(1/240)
          if(Math.abs(px-ax)>30||Math.abs(py-ay)>30)break

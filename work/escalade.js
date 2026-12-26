@@ -3,19 +3,24 @@
 // Le corps et la cape : escalade_corps.js. Ici : le relief, les commandes et la montagne.
 // &graine=12 redonne toujours la même montagne. N en tire une autre.
 const ESCALADE=CHAPITRE&&VQ.has('escalade')
-// Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
+// Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie : energie.js.
 const ESC_ALLURE=[[70,.31],[90,.41],[105,.505],[120,.64]]
 const ESC_PRISE=6.2                         // écart visé entre deux prises, en pixels
-// Le saut : combien de prises il avale selon l'angle. Plus c'est raide, moins il porte.
-const ESC_PORTEE=[[95,6],[108,5],[180,4]]
+// Le saut : combien de prises il avale selon l'angle, ou une de moins pour finir sur le bras proche de nous.
+// En dévers il porte un peu moins, sans que l'écart se sente trop.
+const ESC_PORTEE=[[95,9],[108,8],[180,7]]
 const ESC_ENTREE=.24,ESC_SORTIE=.58,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
 const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
-function escDuree(angle){
- const A=ESC_ALLURE;let i=0
+// Une valeur lue entre deux lignes d'une table [angle, valeur].
+function escTable(A,angle){
+ let i=0
  while(i<A.length-2&&angle>A[i+1][0])i++
  return escMel(A[i][1],A[i+1][1],clamp((angle-A[i][0])/(A[i+1][0]-A[i][0]),0,1))
 }
+const escDuree=angle=>escTable(ESC_ALLURE,angle)
+// L'angle du mur là où elle est.
+const escAngle=()=>esc.p.repere(ESC_BAS+esc.p.S*esc.q+4,12).angle
 // Un geste particulier allonge la prise où il se joue. Et aucune prise ne dure tout à fait autant que la précédente.
 const escDense=(p,q)=>1/(1-(ESC_GESTES[p.gestes[Math.floor(q+1e-9)]]||0))
 const escTemps=(p,q)=>escDuree(p.repere(ESC_BAS+p.S*escAvance(escPhase(p,q).q)+4,12).angle)*escDense(p,q)*(1+.08*escAlea(Math.floor(q+1e-9),5))
@@ -76,7 +81,7 @@ function escCorps(dt=0){
  const p=esc.p
  let [x,y]=escSuivre(esc.q)
  if(esc.clip==='entree'){const k=escLisse(esc.t),[u]=p.point(0);x=escMel(2*u-HALF,x,k);y=escMel(2*p.pied,y,k)}
- if(esc.clip==='saut'){const {de,a}=esc.elan,k=escFuse(esc.t-ESC_ELAN*.7,.5,2.6)*escLisse(esc.t,ESC_ELAN*.7,ESC_ELAN+.1),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
+ if(esc.clip==='saut'){const {de,a}=esc.elan,k=escFuse(esc.t-ESC_ELAN*.7,.5*ESC_AMPLE,2.6)*escLisse(esc.t,ESC_ELAN*.7,ESC_ELAN+.1),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
  if(esc.clip==='sortie'){const k=escLisse(Math.min(1,esc.t/.9)),[u]=p.point(p.L);x=escMel(x,2*u+15,k);y=escMel(y,2*p.haut,k)}
  // Prise au vol : le corps rejoint le mur en un instant, sans à-coup de caméra.
  esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
@@ -94,11 +99,13 @@ function escSaisir(p,clip,q=0,t=0){
 }
 // Le saut part de n'importe quel moment de la montée et vise la prise la plus haute à sa portée, ou le rebord.
 function escBondir(){
+ if(en.vide){en.eclat=.12;return}
  const p=esc.p,q=escPhase(p,esc.q).q,angle=p.repere(ESC_BAS+p.S*(q+3),16).angle
  let but=Math.floor(q+1e-6)+ESC_PORTEE.find(([a])=>angle<=a)[1]
  but=but>=p.n-1?p.n:but-(but%2?0:1)
  // Trop près du bord pour sauter : elle finit d'elle-même.
  if(but-q<1.8){esc.seule=true;return}
+ enDepense(escTable(EN.bond,angle),true)
  Object.assign(esc,{elan:escElan(p,escVue(),but),clip:'saut',t:0,repos:0,sens:1,parti:false,tenu:false,image:''})
  fx('touch',.3)
 }
@@ -113,7 +120,7 @@ function escLacher(saut){
 function escPoser(bas){
  const p=esc.p
  esc.p=null;esc.seule=false;esc.refus=bas?.35:0
- if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{px=2*p.point(p.L)[0]+15;py=2*p.haut}
+ if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{if(en.mode==='rebord'){en.don=EN_REBORD;en.eclat=.12};px=2*p.point(p.L)[0]+15;py=2*p.haut}
  mode='idle';ground=true;groundLevel=py;age=0;entryLeft=.16;pose=4;grace=COYOTE;vx=vy=0
  const input=Math.sign(direction())
  if(input){dir=input;mode='run';age=.16;pose=30;runSpeed=0}
@@ -136,19 +143,23 @@ function escChercher(input){
   if(!perchee&&(ground||vy<-420))continue
   // En l'air, elle prend la prise la plus proche de son bassin.
   let mieux=null,dm=perchee?60:19
-  for(let q=0;q<=p.n;q++){const [x,y]=escSuivre(q,p),d=Math.hypot(x-px,y-py);if(d<dm){dm=d;mieux=q}}
+  // À bout de souffle, elle ne se rattrape pas dans un dévers, seulement plus bas.
+  for(let q=0;q<=p.n;q++){if(en.vide&&p.repere(ESC_BAS+p.S*q+4,12).angle>EN.tient)continue;const [x,y]=escSuivre(q,p),d=Math.hypot(x-px,y-py);if(d<dm){dm=d;mieux=q}}
   if(mieux===null)continue
   escSaisir(p,'cycle',mieux);return true
  }
  return false
 }
 function escMonter(dt,input){
- const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut||esc.seule,descend=bas&&!monte
+ const p=esc.p,bas=esc.bas||ch.bas,force=!en.vide||esc.q>p.n-2||esc.seule,monte=(input>0||esc.haut||esc.seule)&&force,descend=bas&&!monte
  const d=escTemps(p,esc.q)
  // Un appui pendant un geste en cours attend un instant, puis part.
  esc.voeu=jumpRequest>0?.22:Math.max(0,esc.voeu-dt)
  if(esc.voeu>0&&esc.clip==='cycle'){esc.voeu=jumpRequest=0;if(input<0){escLacher(true);return}escBondir()}
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
+ // À bout de souffle en plein dévers : ses mains glissent. Ailleurs, elle tient et reprend haleine.
+ en.peine=en.vide&&!monte&&esc.clip==='cycle'&&escAngle()>EN.tient?en.peine+dt:0
+ if(en.peine>EN.lache){escLacher(false);return}
  jumpRequest=0
  if(esc.clip==='saut'){
   esc.t+=dt
@@ -173,7 +184,7 @@ function escMonter(dt,input){
    esc.sens=monte?1:-1;esc.repos=0
    if(monte&&esc.q>=p.n)Object.assign(esc,{clip:'sortie',t:0,clefs:escSortie(p)})
    else if(descend&&esc.q<=0)Object.assign(esc,{clip:'entree',t:1,clefs:escEntree(p)})
-   else esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)
+   else{if(monte)enDepense(escTable(EN.grimpe,escAngle())*dt,true);esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)}
   }else if(r>1e-6){
    // Touche relâchée : elle finit son geste, ou repose le pied si elle n'avait pas encore poussé.
    const but=r<.26||esc.sens<0&&r<.6?k:k+1
@@ -232,7 +243,7 @@ function escMontagne(graine){
  const h=escHasard(graine),blocs=[],bloc=(l,r,t,b,m='roc')=>blocs.push({l:Math.round(l),r:Math.round(r),t:Math.round(t),b:Math.round(b),m})
  const parois=[],replats=[]
  let x=0,y=0
- bloc(-700,-520,-500,600);bloc(-520,0,0,600)
+ bloc(-1700,-1520,-500,600);bloc(-1520,0,0,600)
  ESC_FACES.forEach(([a,b],i)=>{
   const fin=i===ESC_FACES.length-1,p=escParoi(escFace(h,x,y,Math.round(a+h()*b),[0,.6,.8][i]??.4+h()*.6));parois.push(p)
   // Une rangée par pixel de haut : le corps du moteur sent le vrai relief.
@@ -314,24 +325,28 @@ function escDecor(){
  const w=Math.min(brutL+2,esc.roche.width-sx),h=Math.min(brutH+2,esc.roche.height-sy)
  g.drawImage(esc.roche,sx,sy,w,h,m.l+sx,m.t+sy,w,h)
  brutRect(-900,0,m.r+900,300,'#4f596a');brutRect(-900,0,900,2,'#f4f7f9');brutRect(-900,2,900,1,'#cfd8e0')
- brutRect(-900,-250,640,250,'#4f596a');brutRect(m.r-1,m.t,400,-m.t,'#4f596a')
+ brutRect(-900,-250,140,250,'#4f596a');brutRect(m.r-1,m.t,400,-m.t,'#4f596a')
 }
 function escNouvelle(graine){
  esc.graine=graine;esc.p=null
  const m=esc.montagne=escMontagne(graine)
  esc.parois=m.parois;esc.roche=escRoche(m);ch.sols=m.blocs
- ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:2*m.r,t:2*m.t-400,b:700}]
- chRecommencer()
+ ch.lieux=[{id:'essai',nom:'Escalade',l:-1800,r:2*m.r,t:2*m.t-400,b:700}]
+ enPlein();chRecommencer()
 }
-// Changer de montagne sans clavier.
+// Changer de montagne, et de façon de reprendre son souffle, sans clavier.
 function escBoutons(){
  const style=document.createElement('style'),d=document.createElement('div')
  style.textContent=`#escChoix{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;font:600 14px system-ui,sans-serif}
 #escChoix button{min-height:40px;padding:0 12px;border:1px solid #4f5b6b;border-radius:3px;background:#f3f6f7;color:#273142;font:inherit;touch-action:manipulation}
+#escChoix button[aria-pressed=true]{background:#273142;color:#f3f6f7}
 `
  d.id='escChoix'
  const bouton=(texte,agir)=>{const b=document.createElement('button');b.type='button';b.textContent=texte;b.onclick=()=>{agir();b.blur()};d.append(b);return b}
  bouton('Autre montagne',()=>escNouvelle(1+Math.floor(Math.random()*1e6)))
+ const choix=Object.entries(EN_MODES).map(([m,nom])=>[m,bouton(nom,()=>choisir(m))])
+ const choisir=m=>{en.mode=m;enPlein();for(const [n,b] of choix)b.setAttribute('aria-pressed',n===m)}
+ choisir(en.mode)
  document.head.append(style);document.body.append(d)
  const bas=$('chAgir');if(bas){bas.textContent='↓';bas.setAttribute('aria-label','Descendre')}
 }
@@ -344,7 +359,7 @@ function escaladeInit(){
  valleeCull=x=>{blocks.length=0;for(const b of vTous)if(b.r>x-520&&b.l<x+520&&b.b>py-420&&b.t<py+700)blocks.push(b)}
  const suite=tick
  tick=dt=>{
-  esc.refus=Math.max(0,esc.refus-dt)
+  esc.refus=Math.max(0,esc.refus-dt);enTic(dt)
   for(const e of esc.eclats){e.t+=dt;e.vy+=260*dt;e.x+=e.vx*dt;e.y+=e.vy*dt}
   if(esc.eclats.length)esc.eclats=esc.eclats.filter(e=>e.t<.8)
   const input=Math.sign(direction()),libre=()=>!esc.p&&!esc.refus&&!vault&&mode!=='dash'&&mode!=='dodge'
@@ -368,10 +383,11 @@ function escaladeInit(){
   chFond();escDecor()
   if(esc.eclats.length){brutCadre(B().plans.jeu);for(const e of esc.eclats)brutRect(e.x,e.y,1,1,e.c)}
   if(esc.p)escHeroine();else brutHeroine()
+  enDessiner()
   g.setTransform(1,0,0,1,0,0);renderHints()
  }
  const reprise=chReprendre
- resetRoom=()=>{esc.p=null;reprise()}
+ resetRoom=()=>{esc.p=null;enPlein();reprise()}
  $('reset').onclick=()=>{resetRoom();$('reset').blur()}
  // Sur la roche, ↑ grimpe au lieu de sauter. Espace saute toujours.
  const HAUTS=['ArrowUp','KeyW','KeyZ'],BAS=['ArrowDown','KeyS']
@@ -389,6 +405,6 @@ function escaladeInit(){
   if(h||b||actif){esc.haut=!!h;esc.bas=!!b;actif=h||b}
  }
  vEveils.clear();escNouvelle(Number(VQ.get('graine'))||1+Math.floor(Math.random()*1e6))
- escBoutons()
+ enInit();escBoutons()
  window.escalade=esc
 }

@@ -141,6 +141,7 @@ s=s.replace(" c.drawImage(imgs.atlas,i%7*160,Math.floor(i/7)*112,160,112,0,0,160
 s=s.replace("function loop(now){",Path("looks.js").read_text()+Path('dash.js').read_text()+"\nfunction loop(now){")
 s=s.replace("then(()=>requestAnimationFrame(loop))","then(()=>paletteQuery.has('dash')?dashLab():paletteQuery.has('nuancier')?showLooks():requestAnimationFrame(loop))")
 s=s.replace("kind==='step'?", "kind==='wind'?[.19,2400,190,.23]:kind==='plant'?[.115,560,76,.32]:kind==='step'?")
+s=s.replace('</style>','.sansdash :is(#airHint,#touch button[data-act=air]){display:none}\n</style>',1)
 s=s.replace('<div class="hint" id="attackHint">','<div class="hint" id="airHint"><div class="pair"><kbd>I</kbd><b class="pad">L2</b></div>Dash</div><div class="hint" id="attackHint">')
 s=s.replace('<button data-act="jump"', '<button data-act="air" aria-label="Dash au sol ou en vol">»</button><button data-act="jump"').replace("pointers.set(e.pointerId,b.dataset.act);","pointers.set(e.pointerId,b.dataset.act);if(b.dataset.act==='air')action('dodge');")
 s=s.replace('if(i>=331){','if(i>=331&&i<AIR_FIRST){')
@@ -202,7 +203,7 @@ s=s.replace("function action(m){", """function action(m){
 assert s.count("Promise.all(Object.entries(assets).map")==1
 s=s.replace("Promise.all(Object.entries(assets).map","valleeInit()\nPromise.all(Object.entries(assets).map")
 # Inséré en dernier : les remplacements ci-dessus ne touchent pas le code du prototype.
-s=s.replace('/*@vallee.js@*/',Path('vallee.js').read_text()+Path('brut.js').read_text()+Path('essai_combat.js').read_text()+Path('chapitre.js').read_text()+Path('chapitre_dessin.js').read_text()+Path('chapitre_arche.js').read_text()+Path('chapitre_peint.js').read_text()+Path('bastion_ligne.js').read_text()+Path('escalade_corps.js').read_text()+Path('escalade.js').read_text())
+s=s.replace('/*@vallee.js@*/',Path('vallee.js').read_text()+Path('brut.js').read_text()+Path('essai_combat.js').read_text()+Path('chapitre.js').read_text()+Path('chapitre_dessin.js').read_text()+Path('chapitre_arche.js').read_text()+Path('chapitre_peint.js').read_text()+Path('bastion_ligne.js').read_text()+Path('escalade_corps.js').read_text()+Path('energie.js').read_text()+Path('escalade.js').read_text())
 s=s.replace(' gamepad();impactFrame(dt);render()', ' if(!vAccueil?.(dt)){gamepad();impactFrame(dt);render()}')
 s=s.replace('valleeInit()\nPromise.all', Path('aube.js').read_text()+Path('accueil.js').read_text()+'\nvalleeInit()\nessaiCombat()\nchapitreInit()\nchapitrePeint()\nbastionLigne()\nescaladeInit()\nvAccueil=accueilInit()\nPromise.all')
 Path('game.html').write_text(s)

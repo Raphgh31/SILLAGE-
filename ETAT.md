@@ -4,7 +4,7 @@ Dernière mise à jour : 26 décembre 2026. Ce fichier décrit le présent. L'hi
 
 ## Où on en est
 
-- **Salle grise (V73)** : l'héroïne court, saute, glisse, dashe, attaque, grimpe et dispose de Fury. Quatre ennemis : Scarabraise,
+- **Salle grise (V73)** : l'héroïne court, saute, glisse, attaque, grimpe et dispose de Fury. Quatre ennemis : Scarabraise,
   Bastion, Fauche-Astre, Gardien des météores.
 - **Vallée des Dormeurs (V18)** : première zone, une traversée d'environ 20 secondes, sans ennemi. Pause et réglages.
   Image de 320 × 180, décor peint au pixel, défilement stable.
@@ -14,7 +14,7 @@ Dernière mise à jour : 26 décembre 2026. Ce fichier décrit le présent. L'hi
   puis agrandi, réchauffé et posé au sol à sa demande. **Neuvième version acceptée** (« parfait », 25 décembre 2026). **L'Arche** : deuxième version (pont de 9 s dans la brume, vrai vide) « très bien ». Finitions demandées ensuite : chaussée continue, Conduit, clef pendue, tour-relais et beffroi refaits, **pas encore jugées**. Les dix autres lieux restent gris. Règles : `docs/direction-decors.md`.
 - **Bastion « Tôle de la ligne »** (`/?vallee&jeu&chapitre&peint`, `&lieu=rive` pour commencer devant lui) : **dans le jeu** à la demande de Raph (26 décembre), sur la rive de l'Arche, à la place de la machine provisoire. Treize gestes, câbles animés, vrai combat.
   Raph l'a choisi parmi six palettes. Barème à juger par lui : elle 7 points de vie, lui 13, charge 2, autres coups 1. À sa demande : charge dès qu'on s'éloigne trop, garde après deux coups, puis coup de bouclier vers le haut. Détail dans `docs/bestiaire.md`.
-- **Escalade** (`/?vallee&jeu&chapitre&escalade`) : posture « Cambrée » **choisie par Raph**. Montagne tirée au hasard, 70° à 120°, plus lente quand c'est raide, un geste quand la pente change. **Saut vers la prise la plus haute : à juger.** Ensuite : l'énergie. Détail : `docs/escalade.md`.
+- **Escalade** (`/?vallee&jeu&chapitre&escalade`) : posture « Cambrée » et saut **validés**. **À juger : saut 1,5 fois plus long, cercle d'énergie, et trois façons de récupérer (Second souffle, Rebords, Glissade), à choisir.** Détail : `docs/escalade.md`. **Dash retiré** à sa demande, à confirmer par lui : `?avecdash` le rend. Le Col des câbles est resserré pour passer sans.
 - **Menu « aube »** : provisoirement terminé, animé, avec un seul choix à la fois entre deux losanges. `/?vallee&chapitre` l'ouvre devant le chapitre. Détail dans `work/vallee/RELAIS.md`.
 - **PC** : le dernier paquet Windows assemblé est la V14, jamais essayé sur un vrai PC. **Pas encore fait** : sauvegarde de partie, passage d'une zone à l'autre, éditeur de niveaux.
 - **Pour juger** : Raph ne veut plus de fichier à télécharger. Artefact « S1LLAGE », jeu seul bord à bord : `claude.ai/artifact/C6P2i5xoKqdNV9k59DMLjn` (`#pont` pour partir du pont, `#bastion` devant le Bastion), refait avec `artefact.py`.
@@ -73,7 +73,7 @@ Dernière mise à jour : 26 décembre 2026. Ce fichier décrit le présent. L'hi
 **Plan du monde accueilli par « parfait »** le 23 décembre 2026 (`docs/monde.md`). Rappel de Raph : le jeu est **uniquement en 2D**.
 
 0. **Décors du premier monde**, lancés par Raph le 24 décembre 2026 : finir l'héroïne, puis peindre le Lagon, un lieu à la fois, selon `docs/direction-decors.md`.
-1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, dashs du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
+1. Retours de Raph en jouant, lieu par lieu : rebonds du Puits, grands sauts du Col, levier de l'Atelier. On corrige dans `work/chapitre/lieux/`.
 2. Lien public du chapitre, s'il le demande.
 3. Rangement du code en modules, jeu identique. Puis la boucle : butin, marchands, argent, médecin, combat, sauvegarde.
 4. Éditeur de niveaux.
