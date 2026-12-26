@@ -6584,7 +6584,7 @@ function escSaut(m,j,T){
 // La posture de grimpe, à peine relâchée : le corps garde son volume, seul le bras droit, proche de nous, quitte la roche.
 // Il tombe, souple et un peu plié, se balance de moins en moins, et une petite secousse détend la main. Rien de plus.
 // w : la part de cette pose (0 à 1) sur la pose de grimpe ; t : le temps écoulé depuis qu'elle ne bouge plus.
-const ESC_MORT=[.42,1.3]                      // un rien de largeur en plus au bras qui tient, un rien de galbe à la poitrine
+const ESC_MORT=[.8,1.3]                       // un rien de largeur en plus au bras qui tient, un rien de galbe à la poitrine
 function escBrasMort(m,q,t,w){
  const o=escPose(m,q),{N}=m.repere(ESC_BAS+m.S*q,9),souffle=.5-.5*Math.cos(t*2.6)
  const r={penche:o.penche,cou:o.cou,cambre:o.cambre,regard:w>.5&&t<2.3?'bas':w>.5?'leve':o.regard}
@@ -6724,7 +6724,10 @@ function escPeindre(o,e){
  }
  const main=(p,c)=>{const x=Math.round(p[0]-1)-X0,y=Math.round(p[1]-1)-Y0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]])pt(x+i,y+j,c)}
  const jambe=(j,peau,botte)=>{os(j.hanche,j.genou,1.75,1.45,k=>k<.5?peau:botte);os(j.genou,j.cheville,1.45,1.05,botte);os(j.cheville,j.bout,1.05,.9,botte)}
- const bras=(j,peau,gant)=>{const e=j.ample??0;os(j.epaule,j.coude,1.2+e,1.05+e,k=>k<.45?peau:gant);os(j.coude,j.main,1.05+e,.95+e*.6,gant);main(j.main,peau)}
+ const bras=(j,peau,gant)=>{os(j.epaule,j.coude,1.2,1.05,k=>k<.45?peau:gant);os(j.coude,j.main,1.05,.95,gant)
+  // Un second trait, décalé d'une fraction de pixel : le bras s'élargit d'un pixel, toujours du même, et s'affine vers la main.
+  if(j.ample){const v=[j.coude[0]-j.ample,j.coude[1]];os([j.epaule[0]-j.ample,j.epaule[1]],v,1.2,1.05,k=>k<.45?peau:gant);os(v,[escMel(v[0],j.main[0],.8),escMel(v[1],j.main[1],.8)],1.05,.8,gant)}
+  main(j.main,peau)}
  bras(o.fond,'I','G');jambe(o.fond,'I','B')
  os(o.S,o.nuque,.95,.95,'F')
  os(o.reins,o.H,1.6,1.8,k=>k<.35?'D':'J');os(o.S,o.reins,1.9+(o.ample??0),1.6+(o.ample??0),k=>k<.12?'F':'D')
