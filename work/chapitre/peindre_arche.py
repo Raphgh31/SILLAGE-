@@ -36,13 +36,12 @@ TONS = {
     'a_proche': ['#263842', '#314550', '#3d525d', '#617782', '#c4d2d2', '#80959c'],
     'a_ruine':  ['#1c2a32', '#2e414b', '#40555f', '#768e95', '#dde7e5', '#8fa4aa'],
     'a_sol':    ['#111a21', '#1b2830', '#283841', '#536a73', '#e6eeeb', '#9db1b6'],
-    'a_bete':   ['#1b272f', '#2f414c', '#435863', '#8aa2a9', '#e2eae8', '#9db1b6'],
     'a_voute':  ['#0b1217', '#101920', '#17232a', '#263740', '#6f858c', '#33454d'],
 }
 V.PLANS['a_perdues'], V.TONS['a_perdues'] = V.PLANS['arriere'], V.TONS['arriere']
 # Glissement, et hauteurs d'écran entre lesquelles le pied du plan se fond dans la brume.
 PLANS = {'a_perdues': V.PLANS['arriere'][:3], 'a_couronne': (.06, .02, (118, 176)), 'a_loin': (.1, .04, (70, 150)), 'a_cite': (.2, .08, (96, 168)), 'a_trois': (.17, .07, (92, 176)), 'a_deux': (.3, .13, (104, 198)),
-         'a_une': (.5, .28, (120, 226)), 'a_proche': (.75, .6, (138, 236)), 'a_ruine': (1, 1, (190, 290)), 'a_sol': (1, 1, (190, 290)), 'a_voute': (1.35, .12, None), 'a_bete': (1, 1, None)}
+         'a_une': (.5, .28, (120, 226)), 'a_proche': (.75, .6, (138, 236)), 'a_ruine': (1, 1, (190, 290)), 'a_sol': (1, 1, (190, 290)), 'a_voute': (1.35, .12, None)}
 FEUX, HERBES, FILS = [], [], []
 
 
@@ -54,8 +53,6 @@ def vue(nom, l, r, h=-90, b=300):
 
 def placer(nom, t):
     fx, fy, _ = PLANS[nom]
-    if nom == 'a_bete':
-        return
     if nom in ('a_ruine', 'a_sol'):
         t.l += OX; t.t += OY
     else:
@@ -581,23 +578,6 @@ def a_voute():
                 pendre(t, v, c.max()+t.t, int(r.integers(5, 40)), 500+40*g+i, CREUX)
         for a, b, c, e in ((-.7, .35, 26, 2), (-.3, .5, 13, 1)):
             corde(t, CREUX, (x+d*a*w, -6+h*.4), (x+d*b*w, -6+h*.6), c, e)
-    return t
-
-
-def a_bete():
-    """La machine de la rive, tournée vers la droite, posée en (0, 0) : une carapace à plaques, un cou, une lanterne en losange."""
-    t = Toile(-26, -34, 34, 4)
-    t.forme(CREUX, [(-19, -8), (-20, -14), (-15, -21), (-5, -25), (6, -24), (14, -18), (16, -11), (13, -7)]); t.forme(OMBRE, [(-18, -9), (-19, -14), (-14, -20), (-5, -24), (5, -23), (13, -17), (14, -11), (12, -8)])
-    t.forme(JOUR, [(-10, -12), (-9, -21), (-5, -23), (5, -22), (12, -16), (13, -13), (4, -14)]); t.trait(REFLET, [(-4, -23), (5, -22), (12, -16)], 1)
-    for a, b in (((-10, -22), (-12, -8)), ((-2, -23), (-2, -8)), ((6, -21), (8, -8))):
-        t.trait(CREUX, [a, b], 1)
-    for x in (-15, -7, 2, 10):
-        t.boite(REFLET, x, -11, 1, 1)
-    t.boite(CREUX, -18, -8, 31, 2); t.trait(CREUX, [(12, -16), (17, -21), (21, -21)], 3); t.trait(JOUR, [(13, -17), (17, -21)], 1)
-    t.forme(CREUX, [(21, -24), (26, -18), (21, -11), (16, -18)]); t.forme(AMBRE_O, [(21, -21), (24, -18), (21, -14), (18, -18)]); t.boite(AMBRE, 20, -19, 3, 3); t.boite(AMBRE_C, 21, -19, 1, 2)
-    for x, y, w in ((-15, -21, 4), (-12, -23, 7), (-6, -26, 10), (4, -24, 4)):
-        t.boite(NEIGE, x, y, w, 2)
-    t.boite(JOUR, -5, -24, 10, 1); t.boite(NEIGE_O, -13, -21, 9, 1); t.trait(CREUX, [(-19, -13), (-23, -17), (-25, -24)], 1); t.boite(REFLET, -25, -25, 1, 2)
     return t
 
 

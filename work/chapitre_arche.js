@@ -58,25 +58,6 @@ function scenePeinteArche(o){
   }
   g.globalAlpha=1
  }
- // La machine de la rive : elle fait encore sa ronde, une lanterne basse, de la neige sur le dos.
- function machine(){
-  const t=temps(),[u0,v0]=B.plans.a_bete,im=vImages['p:a_bete']
-  for(const e of ch.ennemis){
-   if(e.lieu!=='arche')continue
-   const large=e.r-e.l,T=2*large/34,u=((ch.t+e.l)%T)/T,k=u<.5?2*u:2-2*u,sens=u<.5?1:-1,x=(e.l+large*k)/2,y=e.y/2
-   if(!brutVu(x,50))continue
-   const [bx,by]=[brutX,brutY],pas=large*k/2/9,saut=sin(pas*2*PI)>.4?1:0
-   brutPoser(bx+round(x),by+y);g.scale(sens,1)
-   for(const [px,d,c] of [[-13,.5,'#1b272f'],[-3,.0,'#1b272f'],[8,.5,'#1b272f'],[-10,0,'#2f414c'],[1,.5,'#2f414c'],[11,0,'#2f414c']]){ // six pattes à deux segments
-    const q=(((pas*sens+d)%1)+1)%1,av=q<.6?3-q*10:-3+(q-.6)*15,lv=q<.6?0:round(3*sin((q-.6)/.4*PI)),fx=round(px+av),gy=-9-saut
-    for(let j=0;j<5;j++)brutRect(round(px+(px>0?1:-1)*j*.6),gy+j,2,1,c)
-    const gx=round(px+(px>0?3:-3)),n=max(2,4-lv);for(let j=0;j<=n;j++)brutRect(round(gx+(fx-gx)*j/n),-4+j,j===n?2:1,1,c)
-   }
-   g.drawImage(im,u0,v0-saut)
-   g.globalAlpha=1;brutPoser(bx,by)
-   const oy=y-19-saut,f=.75+.25*sin(t*2.1);lueur(x+sens*21,oy+2,20,'#e8a552',.34*f,'screen');lueur(x+sens*25,y-2,15,'#ffcf8a',.2*f,'screen')
-  }
- }
  // Le pont, de 2124 à 3540 : le Village s'efface du plus loin au plus proche, le milieu est blanc, et vers les trois quarts
  // les ruines naissent, les plus proches d'abord. On ne voit jamais les deux mondes à la fois.
  const MILIEU=2832,NAIT=3050
@@ -104,7 +85,7 @@ function scenePeinteArche(o){
  return {
   loin:()=>milieu()>=MILIEU,oubli:i=>voile(perdre(...oublis[i])),perdues(){plan('a_perdues')},pres,la:()=>milieu()>1900,lointains,nuage,
   derriere(){plan('a_ruine');lueurs('a_ruine');brume(4,1,1,-190,130,7,.34)},
-  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();if(!liMachine(lueur))machine()},
+  devant(){plan('a_sol');lueurs('a_sol');repere(1,1);herbes();poudrerie();poussiere();liMachine(lueur)},
   voute(){plan('a_voute')},
  }
 }
