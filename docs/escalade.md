@@ -1,8 +1,8 @@
 # Escalade
 
-À l'essai depuis le 26 décembre 2026. Première version, sur quatre pentes lisses : « très bien ». Deuxième, à juger par Raph, d'après ses demandes : dévers, plus de murs doux, cape qui tombe droit, relief naturel tiré au hasard. Troisième, à juger : plus rapide, trois postures moins « bossues » au choix, un geste quand la pente change.
-**Y jouer** : `/?vallee&jeu&chapitre&escalade`. Une montagne différente à chaque ouverture ; `N` en tire une autre, `&graine=12` redonne toujours la même. Postures : boutons en haut de la page, touches `1` `2` `3`, ou `&posture=a`.
-Pousser vers le mur ou ↑ : grimper · ↓ : redescendre, ou repasser le rebord depuis le haut · Espace : sauter du mur · direction opposée : lâcher.
+À l'essai depuis le 26 décembre 2026. Première version, sur quatre pentes lisses : « très bien ». Deuxième, à juger par Raph, d'après ses demandes : dévers, plus de murs doux, cape qui tombe droit, relief naturel tiré au hasard. Troisième : trois postures comparées, **« Cambrée est la meilleure »**. Quatrième, à juger : plus rapide encore, et le saut.
+**Y jouer** : `/?vallee&jeu&chapitre&escalade`. Une montagne différente à chaque ouverture ; `N` en tire une autre, `&graine=12` redonne toujours la même.
+Pousser vers le mur ou ↑ : grimper · ↓ : redescendre, ou repasser le rebord depuis le haut · **Espace (bouton ↑ au téléphone) : sauter vers la prise la plus haute à sa portée** · direction opposée : lâcher, avec Espace pour s'élancer loin du mur.
 
 Concept de Raph : **plus le mur est pentu, plus l'escalade est lente et coûte de l'énergie**, et grimper doit être agréable, comme dans *Breath of the Wild*.
 La jauge d'énergie viendra plus tard ; rien ne la simule.
@@ -21,16 +21,10 @@ La jauge d'énergie viendra plus tard ; rien ne la simule.
 
 Limite : les sites de planches d'animation étaient bloqués. L'analyse vient de textes et de principes connus, pas d'images relevées dans ces jeux.
 
-## Postures à l'essai (`ESC_POSTURES`)
+## Posture (`ESC_POSTURE`)
 
-Raph a trouvé la deuxième version un peu bossue. Causes : tête plus grosse que celle de la course, pas de cou, cheveux et cape en paquet sur le dos, jambes toujours pliées.
-Pour les trois : tête à la taille de la course, cou visible, visage jamais caché par le bras, jambe d'appui tendue, étoffes plus fines.
-
-| | Idée |
-|---|---|
-| A · Cambrée | bassin contre la roche, reins creusés, buste ouvert, regard vers le haut |
-| B · Danseuse | corps le plus droit, jambe libre qui s'attarde dans le vide, mèche fine qui dégage la nuque |
-| C · Suspendue | à distance du mur, pendue au bout des bras, plus de poids |
+« Cambrée », choisie par Raph devant « Danseuse » et « Suspendue » (gardées dans Git) : bassin contre la roche, reins creusés, buste ouvert, regard vers le haut.
+Ce qui la rendait bossue avant : tête plus grosse que celle de la course, pas de cou, cheveux et cape en paquet sur le dos, jambes toujours pliées. Ne pas y revenir.
 
 ## Gestes quand la pente change (`ESC_GESTES`)
 
@@ -39,16 +33,23 @@ Pour les trois : tête à la taille de la course, cou visible, visage jamais cac
 
 Le geste allonge la prise où il se joue. Ailleurs, l'écart des prises et le rythme varient un peu.
 
+## Saut (`escSaut`, `escBondir`)
+
+Trois temps, 0,84 s en tout (`ESC_SAUT`) : elle se tasse bras tendus ; elle pousse des deux jambes, un bras lancé en avant ; ce bras attrape la prise, elle se balance dessous, puis ramène l'autre main et les pieds.
+Le bras lancé est toujours celui qui est proche de nous. Portée (`ESC_PORTEE`) : jusqu'à 6 prises sur un mur raide, 5 puis 4 quand le dévers s'accentue ; une de moins si la parité l'exige.
+Si le rebord est à portée, elle l'attrape. Trop près de lui pour sauter, elle finit la montée d'elle-même. Un appui pendant un geste attend au plus 0,22 s.
+Tout en sautant, une montagne prend environ deux fois moins de temps : c'est ce que l'énergie devra équilibrer.
+
 ## Réglages
 
 | Angle du mur | Une prise à l'autre (`ESC_ALLURE`) |
 |---|---|
-| 70° | 0,34 s |
-| 90°, vertical | 0,45 s |
-| 105° | 0,58 s |
-| 120°, dévers | 0,74 s |
+| 70° | 0,31 s |
+| 90°, vertical | 0,41 s |
+| 105° | 0,505 s |
+| 120°, dévers | 0,64 s |
 
-Environ 14 % plus rapide que la deuxième version, à toutes les pentes. Entre deux lignes, la durée suit l'angle réel, prise après prise, à quelques centièmes près au hasard. Une montagne entière prend une minute environ.
+Quatrième version, demande de Raph : 10 % plus rapide partout, 15 % en dévers. Entre deux lignes, la durée suit l'angle réel, prise après prise, à quelques centièmes près au hasard. Une montagne entière prend une minute environ.
 
 - **Corps et cape** : `work/escalade_corps.js`. Plus de planche d'images : l'héroïne est dessinée sur place, au pixel, dix images par prise, d'après le relief exact.
   Une main ou un pied posé ne bouge pas d'un pixel. Sa tête reste celle que Raph préfère.
@@ -57,6 +58,6 @@ Environ 14 % plus rapide que la deuxième version, à toutes les pentes. Entre d
 
 ## Pas encore fait
 
-**Ensuite, dans cet ordre (Raph)** : le saut pendant l'escalade, un bras en avant vers la prise la plus haute possible ; puis l'énergie, qu'il consommera davantage.
+**Ensuite (Raph)** : l'énergie, dès que le saut est validé. Plus c'est raide, plus grimper en coûte ; le saut en consomme davantage.
 
 Mur à gauche, énergie, vraies parois dans le chapitre. Les murs gris du chapitre gardent l'accroche et le rebond actuels. Jamais essayé à la manette.

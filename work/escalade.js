@@ -1,14 +1,15 @@
 // ---- Escalade · ?vallee&jeu&chapitre&escalade ----------------------------------------
 // Une montagne d'essai au relief tiré au hasard, avec des dévers. Inerte sans « escalade ».
 // Le corps et la cape : escalade_corps.js. Ici : le relief, les commandes et la montagne.
-// Trois postures à l'essai : &posture=a, b ou c, touches 1, 2, 3, ou les boutons en haut de la page.
 // &graine=12 redonne toujours la même montagne. N en tire une autre.
 const ESCALADE=CHAPITRE&&VQ.has('escalade')
 // Durée d'une prise à l'autre selon l'angle du mur, en secondes. Plus c'est raide, plus c'est lent. L'énergie viendra plus tard.
-const ESC_ALLURE=[[70,.34],[90,.45],[105,.58],[120,.74]]
+const ESC_ALLURE=[[70,.31],[90,.41],[105,.505],[120,.64]]
 const ESC_PRISE=6.2                         // écart visé entre deux prises, en pixels
-const ESC_ENTREE=.26,ESC_SORTIE=.64,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
-const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,graine:1,
+// Le saut : combien de prises il avale selon l'angle. Plus c'est raide, moins il porte.
+const ESC_PORTEE=[[95,6],[108,5],[180,4]]
+const ESC_ENTREE=.24,ESC_SORTIE=.58,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
+const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
 function escDuree(angle){
  const A=ESC_ALLURE;let i=0
@@ -31,10 +32,11 @@ function escGestes(p){
  return g
 }
 // ---- Une paroi : une ligne brisée qui monte toujours, en pixels, du pied vers le haut ----
+// Toujours un nombre impair de prises : au bout d'un saut, le rebord se saisit avec le bras proche de nous.
 function escParoi(points){
  const S=[0],n=points.length
  for(let i=1;i<n;i++)S.push(S[i-1]+escLoin(points[i-1],points[i]))
- const L=S[n-1],pied=points[0][1],haut=points[n-1][1],prises=Math.round(L/ESC_PRISE)-5
+ const L=S[n-1],pied=points[0][1],haut=points[n-1][1],prises=2*Math.round((L/ESC_PRISE-6)/2)+1
  const point=s=>{
   let i=0
   while(i<n-2&&s>S[i+1])i++
@@ -74,12 +76,13 @@ function escCorps(dt=0){
  const p=esc.p
  let [x,y]=escSuivre(esc.q)
  if(esc.clip==='entree'){const k=escLisse(esc.t),[u]=p.point(0);x=escMel(2*u-HALF,x,k);y=escMel(2*p.pied,y,k)}
+ if(esc.clip==='saut'){const {de,a}=esc.elan,k=escLisse(esc.t,ESC_SAUT[0]*.6,ESC_SAUTE*.8),b=escEcart(p.repere(escMel(de,a,k),12),7.6);x=2*b[0];y=2*(b[1]+13.6)}
  if(esc.clip==='sortie'){const k=escLisse(Math.min(1,esc.t/.9)),[u]=p.point(p.L);x=escMel(x,2*u+15,k);y=escMel(y,2*p.haut,k)}
  // Prise au vol : le corps rejoint le mur en un instant, sans à-coup de caméra.
  esc.glisse=esc.glisse.map(v=>v*Math.exp(-dt*14))
  px=x+esc.glisse[0];py=y+esc.glisse[1];vx=vy=0
 }
-const escViser=()=>esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
+const escViser=()=>esc.clip==='saut'?escSaut(esc.p,esc.elan,esc.t):esc.clip==='cycle'?escPose(esc.p,esc.q,esc.repos?.5-.5*Math.cos(esc.repos/ESC_SOUFFLE*2*Math.PI):0):escRelier(esc.p,esc.clefs,esc.t)
 function escSaisir(p,clip,q=0,t=0){
  const x=px,y=py,elan=clamp(Math.abs(vx||runSpeed||0)/330,0,.85)
  Object.assign(esc,{p,clip,q,t,repos:0,sens:1,image:'',glisse:[0,0],clefs:clip==='entree'?escEntree(p):clip==='sortie'?escSortie(p):null})
@@ -89,15 +92,27 @@ function escSaisir(p,clip,q=0,t=0){
  impulse=null;vault=null;spin=null;flipping=runningJump=false;queued='';releasedFace=null
  fx('touch',.7)
 }
+// Le saut part de n'importe quel moment de la montée et vise la prise la plus haute à sa portée, ou le rebord.
+function escBondir(){
+ const p=esc.p,q=escPhase(p,esc.q).q,angle=p.repere(ESC_BAS+p.S*(q+3),16).angle
+ let but=Math.floor(q+1e-6)+ESC_PORTEE.find(([a])=>angle<=a)[1]
+ but=but>=p.n-1?p.n:but-(but%2?0:1)
+ // Trop près du bord pour sauter : elle finit d'elle-même.
+ if(but-q<1.8){esc.seule=true;return}
+ Object.assign(esc,{elan:escElan(p,escVue(),but),clip:'saut',t:0,repos:0,sens:1,parti:false,tenu:false,image:''})
+ fx('touch',.3)
+}
+// Quelques éclats de roche, là où les pieds poussent et où la main se referme.
+function escEclater([x,y],n){for(let i=0;i<n;i++)esc.eclats.push({x:x+Math.random()*2-1,y:y+Math.random()*2-1,vx:-8-Math.random()*22,vy:-26*Math.random(),t:0,c:i%3?'#8d98a7':'#dfe6ea'})}
 function escLacher(saut){
  const p=esc.p
- esc.p=null;esc.refus=.3
+ esc.p=null;esc.seule=false;esc.refus=.3
  px=Math.min(px,escLibre(p,py)-1);vx=vy=0;mode='air';age=0;pose=95
  if(saut)startJump(1,direction())
 }
 function escPoser(bas){
  const p=esc.p
- esc.p=null;esc.refus=bas?.35:0
+ esc.p=null;esc.seule=false;esc.refus=bas?.35:0
  if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{px=2*p.point(p.L)[0]+15;py=2*p.haut}
  mode='idle';ground=true;groundLevel=py;age=0;entryLeft=.16;pose=4;grace=COYOTE;vx=vy=0
  const input=Math.sign(direction())
@@ -128,12 +143,20 @@ function escChercher(input){
  return false
 }
 function escMonter(dt,input){
- const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut,descend=bas&&!monte
+ const p=esc.p,bas=esc.bas||ch.bas,monte=input>0||esc.haut||esc.seule,descend=bas&&!monte
  const d=escTemps(p,esc.q)
- if(jumpRequest>0&&esc.clip==='cycle'){escLacher(true);return}
+ // Un appui pendant un geste en cours attend un instant, puis part.
+ esc.voeu=jumpRequest>0?.22:Math.max(0,esc.voeu-dt)
+ if(esc.voeu>0&&esc.clip==='cycle'){esc.voeu=jumpRequest=0;if(input<0){escLacher(true);return}escBondir()}
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
  jumpRequest=0
- if(esc.clip!=='cycle'){
+ if(esc.clip==='saut'){
+  esc.t+=dt
+  const [,b]=escTemps3(esc.t)
+  if(!esc.parti&&b>0){esc.parti=true;const o=esc.elan.A;escEclater(o.pres.bout,3);escEclater(o.fond.bout,2);fx('jump',.6)}
+  if(!esc.tenu&&b>=ESC_PRIS){esc.tenu=true;escEclater(esc.elan.B.pres.main,4);fx('touch',.9)}
+  if(esc.t>=ESC_SAUTE)Object.assign(esc,{clip:'cycle',q:esc.elan.but,t:0,elan:null})
+ }else if(esc.clip!=='cycle'){
   if(descend)esc.sens=-1;else if(monte)esc.sens=1
   esc.t=clamp(esc.t+esc.sens*dt/(esc.clip==='entree'?ESC_ENTREE:ESC_SORTIE),0,1)
   if(esc.clip==='entree'){
@@ -170,7 +193,7 @@ function escMonter(dt,input){
 // Elle n'est redessinée que d'une image à la suivante, comme une planche : dix par prise, huit par seconde à l'attente.
 const escVue=()=>{const k=Math.floor(esc.q+1e-9),n=Math.round(ESC_IMAGES*escDense(esc.p,esc.q));return k+Math.floor((esc.q-k)*n+1e-6)/n}
 function escHeroine(){
- const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
+ const cle=esc.clip==='cycle'?esc.repos?'r'+Math.floor(esc.temps*8):'q'+escVue():esc.clip==='saut'?'s'+Math.floor(esc.t*30):esc.clip+Math.round(esc.t*(esc.clip==='entree'?6:17))
  if(cle!==esc.image){
   esc.image=cle
   const o=esc.clip==='cycle'&&!esc.repos?escPose(esc.p,escVue()):escViser()
@@ -300,21 +323,15 @@ function escNouvelle(graine){
  ch.lieux=[{id:'essai',nom:'Escalade',l:-800,r:2*m.r,t:2*m.t-400,b:700}]
  chRecommencer()
 }
-function escChoisir(nom){
- if(!ESC_POSTURES[nom])return
- escPosture=ESC_POSTURES[nom];esc.image=''
- document.querySelectorAll('#escChoix [data-posture]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.posture===nom))
-}
-// De quoi comparer sans clavier : les postures, et une autre montagne.
+// Changer de montagne sans clavier.
 function escBoutons(){
  const style=document.createElement('style'),d=document.createElement('div')
  style.textContent=`#escChoix{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;font:600 14px system-ui,sans-serif}
 #escChoix button{min-height:40px;padding:0 12px;border:1px solid #4f5b6b;border-radius:3px;background:#f3f6f7;color:#273142;font:inherit;touch-action:manipulation}
-#escChoix [aria-pressed=true]{background:#17677a;border-color:#17677a;color:#fff}#escChoix .autre{background:#ccd5dc}`
+`
  d.id='escChoix'
  const bouton=(texte,agir)=>{const b=document.createElement('button');b.type='button';b.textContent=texte;b.onclick=()=>{agir();b.blur()};d.append(b);return b}
- for(const k in ESC_POSTURES)bouton(`${k.toUpperCase()} · ${ESC_POSTURES[k].nom}`,()=>escChoisir(k)).dataset.posture=k
- bouton('Autre montagne',()=>escNouvelle(1+Math.floor(Math.random()*1e6))).className='autre'
+ bouton('Autre montagne',()=>escNouvelle(1+Math.floor(Math.random()*1e6)))
  document.head.append(style);document.body.append(d)
  const bas=$('chAgir');if(bas){bas.textContent='↓';bas.setAttribute('aria-label','Descendre')}
 }
@@ -328,6 +345,8 @@ function escaladeInit(){
  const suite=tick
  tick=dt=>{
   esc.refus=Math.max(0,esc.refus-dt)
+  for(const e of esc.eclats){e.t+=dt;e.vy+=260*dt;e.x+=e.vx*dt;e.y+=e.vy*dt}
+  if(esc.eclats.length)esc.eclats=esc.eclats.filter(e=>e.t<.8)
   const input=Math.sign(direction()),libre=()=>!esc.p&&!esc.refus&&!vault&&mode!=='dash'&&mode!=='dodge'
   if(libre())escChercher(input)
   if(!esc.p){suite(dt);if(libre()&&ground&&input>0)escChercher(input);return}
@@ -347,6 +366,7 @@ function escaladeInit(){
  render=()=>{
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
   chFond();escDecor()
+  if(esc.eclats.length){brutCadre(B().plans.jeu);for(const e of esc.eclats)brutRect(e.x,e.y,1,1,e.c)}
   if(esc.p)escHeroine();else brutHeroine()
   g.setTransform(1,0,0,1,0,0);renderHints()
  }
@@ -358,7 +378,6 @@ function escaladeInit(){
  window.addEventListener('keydown',e=>{
   if(HAUTS.includes(e.code)){esc.haut=true;if(esc.p){e.preventDefault();e.stopImmediatePropagation()}}
   if(BAS.includes(e.code))esc.bas=true
-  const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0){e.stopImmediatePropagation();escChoisir('abc'[n])}
   if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.stopImmediatePropagation();if(!e.repeat)escNouvelle(1+Math.floor(Math.random()*1e6))}
  },true)
  window.addEventListener('keyup',e=>{if(HAUTS.includes(e.code))esc.haut=false;if(BAS.includes(e.code))esc.bas=false},true)
@@ -370,6 +389,6 @@ function escaladeInit(){
   if(h||b||actif){esc.haut=!!h;esc.bas=!!b;actif=h||b}
  }
  vEveils.clear();escNouvelle(Number(VQ.get('graine'))||1+Math.floor(Math.random()*1e6))
- escBoutons();escChoisir(VQ.get('posture')||'a')
+ escBoutons()
  window.escalade=esc
 }

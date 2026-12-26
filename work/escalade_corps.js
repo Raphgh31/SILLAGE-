@@ -14,13 +14,9 @@ const ESC_TETES={
  leve:['..AAAA..','.AAAAAIA','AAAAAIIF','AAAAAFFF','.AAAHFF.','..AHF...'],
  haut:['..AAAI..','.AAAIIF.','AAAAAFFF','AAAAHFF.','.AAAHF..','..AH....'],
  bas:['..AAA...','.AAAAAA.','AAAAAAA.','AAAAAAIA','.AAAAIIF','..AHFFF.']}
-// Les postures à l'essai. Distances au mur en pixels, à la verticale puis à 120° : bassin (pendant la poussée, puis quand le genou passe) et épaules.
-// cambre : le creux des reins. cou : sa longueur. pied : jusqu'où la jambe reste en appui derrière elle. traine : la jambe libre s'attarde dans le vide.
-const ESC_POSTURES={
- a:{nom:'Cambrée',bassin:[4.9,5.2],genou:1.8,epaule:[8.4,9.2],cambre:1.7,cou:2.7,pied:-14.1,traine:0,tasse:.7,meche:1},
- b:{nom:'Danseuse',bassin:[5.3,5.6],genou:.3,epaule:[7.6,8],cambre:1,cou:3,pied:-14.3,traine:1,tasse:.4,meche:.62},
- c:{nom:'Suspendue',bassin:[7.4,9.4],genou:.6,epaule:[10.4,11.4],cambre:1.2,cou:2.6,pied:-13.3,traine:.3,tasse:1.4,meche:.85}}
-let escPosture=ESC_POSTURES.a
+// La posture « Cambrée », choisie par Raph parmi trois : bassin contre la roche, reins creusés, buste ouvert.
+// Distances au mur en pixels, à la verticale puis à 120° : bassin et épaules. genou : ce dont le bassin s'écarte quand le genou passe.
+const ESC_POSTURE={bassin:[4.9,5.2],genou:1.8,epaule:[8.4,9.2],cambre:1.7,cou:2.7,pied:-14.1,tasse:.7}
 const escMel=(a,b,k)=>a+(b-a)*k
 const escLisse=(t,a=0,b=1)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)}
 const escBosse=(t,a,b)=>t>a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0
@@ -78,14 +74,14 @@ function escArticuler(m,o){
 }
 // Une main ou un pied pendant la prise q. Rend sa place sur le mur, et de combien il s'en écarte.
 function escAppui(m,q,cote,main){
- const f=escPosture.traine,[a,b,h,base]=main?[.47,.91,2.9,ESC_BUSTE+3]:[.08,.5+.12*f,2.6+4*f,escPosture.pied]
+ const [a,b,h,base]=main?[.47,.91,2.9,ESC_BUSTE+3]:[.08,.5,2.6,ESC_POSTURE.pied]
  // Des prises naturelles : jamais tout à fait à égale distance.
  const k=Math.floor(q),t=q-k,s=j=>ESC_BAS+base+m.S*j+escAlea(j,main?1:2)*(main?.8:.6)
  if((k%2===0)!==(main?cote===0:cote===1))return {s:s(k+1),n:0,tenu:true}
  if(t<=a)return {s:s(k),n:0,tenu:true}
  if(t>=b)return {s:s(k+2),n:0,tenu:true}
- const z=escLisse(t,a,b)**(.9+.7*(main?0:f))
- return {s:escMel(s(k),s(k+2),z),n:h*Math.sin(Math.PI*z**(main?.8:escMel(.8,.55,f))),tenu:false}
+ const z=escLisse(t,a,b)**.9
+ return {s:escMel(s(k),s(k+2),z),n:h*Math.sin(Math.PI*z**.8),tenu:false}
 }
 const escMain=(m,s,n)=>{const p=m.point(s),{N}=m.repere(s,3);return [p[0]+N[0]*(n+.9),p[1]+N[1]*(n+.9)]}
 const escPied=(m,s,n)=>{
@@ -94,7 +90,7 @@ const escPied=(m,s,n)=>{
 }
 // La pose de grimpe à l'instant q (en prises). souffle : 0 à 1, l'attente.
 function escPose(m,q,souffle=0){
- const {q:v,nom,g}=escPhase(m,q),P=escPosture
+ const {q:v,nom,g}=escPhase(m,q),P=ESC_POSTURE
  q=v
  const k=Math.floor(q),t=q-k,elan=nom==='elan'&&g<1?escLisse(g,.02,.2)*(1-escLisse(g,.74,1)):0,delie=nom==='delie'?escLisse(g,.05,.4)*(1-escLisse(t,.25,.6)):0
  const vu=m.repere(ESC_BAS+m.S*escAvance(q)+4,11),d=escDevers(vu.angle)
@@ -124,6 +120,54 @@ function escPose(m,q,souffle=0){
  })
  return escArticuler(m,o)
 }
+// ---- Le saut : l'élan, la détente, la prise ----
+// Elle se tasse bras tendus, pousse des deux jambes, file le long du mur un bras lancé en avant, attrape la prise du bout
+// de ce bras, se balance dessous, puis ramène les pieds et l'autre main. Le bras de tête est toujours celui qui est proche de nous.
+const ESC_SAUT=[.15,.33,.36]                // durée de chaque temps, en secondes
+const ESC_SAUTE=ESC_SAUT[0]+ESC_SAUT[1]+ESC_SAUT[2]
+// Tout ce qui ne change pas pendant le saut : d'où elle part, où elle arrive.
+const escElan=(m,q,but)=>({but,q,de:ESC_BAS+m.S*escAvance(escPhase(m,q).q),a:ESC_BAS+m.S*but,A:escPose(m,q),B:escPose(m,but)})
+const escTemps3=T=>[clamp(T/ESC_SAUT[0],0,1),clamp((T-ESC_SAUT[0])/ESC_SAUT[1],0,1),clamp((T-ESC_SAUT[0]-ESC_SAUT[1])/ESC_SAUT[2],0,1)]
+const ESC_PRIS=.8                           // moment de la détente où la main touche sa prise
+function escSaut(m,j,T){
+ const [a,b,c]=escTemps3(T),{A,B:Z,de,a:vers}=j,P=ESC_POSTURE
+ // Le corps part vite et ralentit en montant : quand la main touche, le bras est tout juste tendu. Alors il se balance dessous.
+ const elan=escLisse(a),vol=1-(1-Math.min(1,b/ESC_PRIS))**1.8,pris=b>=ESC_PRIS,balance=c<=0?0:Math.sin(Math.PI*Math.min(1,c*1.25))*(1-.35*c)
+ const u=escMel(de-3.6*elan,vers,vol)-.8*balance
+ const d=escDevers(m.repere(u+4,11).angle),pose=escLisse(c,.45,1),arc=Math.sin(Math.PI*Math.min(1,b*.92))
+ const hn=escMel(escMel(...P.bassin,d)+2.8*elan*(1-escLisse(b,0,.45))+2.4*arc+1.6*balance,escMel(...P.bassin,d),pose)
+ const sn=escMel(escMel(...P.epaule,d)+1.6*elan*(1-escLisse(b,0,.4))+1.1*arc,escMel(...P.epaule,d),pose)
+ const H=escEcart(m.repere(u,9),hn),S=escEcart(m.repere(u+Math.sqrt(Math.max(1,ESC_BUSTE**2-(sn-hn)**2)),9),sn)
+ // Raccord exact avec la pose de départ, puis avec celle d'arrivée.
+ const e0=1-escLisse(a,0,.8),e1=escLisse(c,.6,1)
+ for(const [p,x,y] of [[H,A.H,Z.H],[S,A.S,Z.S]])for(let n=0;n<2;n++)p[n]=escMel(escMel(p[n],x[n],e0),y[n],e1)
+ const l=escMel(1,ESC_BUSTE/escLoin(H,S),(1-e0)*(1-e1));S[0]=H[0]+(S[0]-H[0])*l;S[1]=H[1]+(S[1]-H[1])*l
+ const o={H,S,penche:escMel(-.3*d,Z.penche,e1),cou:P.cou,cambre:escMel(P.cambre*(1-1.1*elan*(1-escLisse(b,0,.4)))+.9*arc,Z.cambre,e1),regard:e1>.7?Z.regard:b>0||a>.4?'haut':A.regard}
+ const but=Z.pres.main
+ ;['pres','fond'].forEach((n,i)=>{
+  const D=A[n],F=Z[n],k={ouvre:escMel(escMel(D.ouvre,i?-1.2:1.4,escLisse(b,0,.5)),F.ouvre,escLisse(c,.5,1))}
+  // La main de tête vise la prise, bras tendu ; l'autre pousse vers le bas, traîne, puis rejoint le mur.
+  if(i===0){
+   const x=escLoin(S,but),q=Math.min(1,12.7/x),t=[S[0]+(but[0]-S[0])*q-1.2*arc*(1-escLisse(b,.5,ESC_PRIS)),S[1]+(but[1]-S[1])*q],w=escLisse(b,0,.3)
+   k.main=pris?[...but]:[escMel(D.main[0],t[0],w)-2*Math.sin(Math.PI*w),escMel(D.main[1],t[1],w)];k.lache=!pris
+  }else{
+   const w=escLisse(b,.1,.5),v=escLisse(c,.38,.86),t=[S[0]-2.8-2*balance,S[1]+11.6-2*balance]
+   k.main=[0,1].map(z=>escMel(escMel(D.main[z],t[z],w),F.main[z],v));k.main[0]-=2.4*Math.sin(Math.PI*v);k.lache=b>0?v<1:D.lache
+  }
+  // Les pieds poussent jusqu'au bout, puis pendent : une jambe longue, l'autre à demi pliée.
+  const w=escLisse(b,.14+.08*i,.42+.08*i),v=escLisse(c,.42+.1*i,.84+.1*i)
+  const f=(i?-.2:.42)*arc+.5*Math.sin(Math.PI*1.5*clamp(c*1.15-.06*i,0,1))*(1-.4*c)+.05,L=i?escMel(9.6,13.4,c):14.7
+  const x=[H[0]-Math.sin(f)*L,H[1]+Math.cos(f)*L]
+  k.cheville=[0,1].map(z=>escMel(escMel(D.cheville[z],x[z],w),F.cheville[z],v));k.cheville[0]-=2*Math.sin(Math.PI*v)
+  k.bout=[0,1].map(z=>escMel(escMel(D.bout[z],x[z]+(z?1.9:.5),w),F.bout[z],v));k.bout[0]-=2*Math.sin(Math.PI*v)
+  k.pend=b>0?v<1:D.pend
+  // Une jambe ne s'allonge pas : le pied décolle quand elle est tendue.
+  const z=escLoin(k.cheville,H)/14.7
+  if(b>0&&z>1)for(const q of [k.cheville,k.bout])for(let n=0;n<2;n++)q[n]=H[n]+(q[n]-H[n])/z
+  o[n]=k
+ })
+ return escArticuler(m,o)
+}
 // ---- Saisir le mur, passer le rebord : quelques poses choisies, reliées en douceur ----
 function escDebout(x,y){
  return {H:[x,y-14.8],S:[x,y-23.4],penche:-.2,
@@ -138,7 +182,7 @@ function escRelier(m,clefs,t){
   const tan=j=>j<=0||j>=clefs.length-1?0:(clefs[j+1][1][nom][n]-clefs[j-1][1][nom][n])/(clefs[j+1][0]-clefs[j-1][0])
   return (2*k**3-3*k*k+1)*a[nom][n]+(k**3-2*k*k+k)*d*tan(i)+(3*k*k-2*k**3)*b[nom][n]+(k**3-k*k)*d*tan(i+1)
  })
- const o={H:courbe('H'),S:courbe('S'),penche:escMel(a.penche,b.penche,e),cou:escPosture.cou,cambre:.5,regard:t<.4?'leve':'droit'}
+ const o={H:courbe('H'),S:courbe('S'),penche:escMel(a.penche,b.penche,e),cou:ESC_POSTURE.cou,cambre:.5,regard:t<.4?'leve':'droit'}
  for(const c of ['pres','fond']){
   o[c]={ouvre:escMel(a[c].ouvre,b[c].ouvre,e)}
   for(const v of ['main','cheville','bout']){
@@ -228,7 +272,7 @@ function escPeindre(o,e){
  os(o.reins,o.H,1.6,1.8,k=>k<.35?'D':'J');os(o.S,o.reins,1.9,1.6,k=>k<.12?'F':'D')
  jambe(o.pres,'F','C')
  for(const nom of ['cape','meche']){
-  const p=e[nom],fin=nom==='meche'?escPosture.meche:1,l=ESC_ETOFFES[nom].larg.map(v=>v*fin)
+  const p=e[nom],l=ESC_ETOFFES[nom].larg
   for(let j=0;j<4;j++){
    os(p[j],p[j+1],l[j],l[j+1],nom==='cape'?'D':'A')
    if(nom==='cape'&&j){
@@ -237,7 +281,7 @@ function escPeindre(o,e){
     os([p[j][0]+u,p[j][1]+v],[p[j+1][0]+u,p[j+1][1]+v],.6,.6,'E')
    }
   }
-  if(nom==='meche')os([p[1][0]+1.3*fin,p[1][1]],[p[3][0]+1.1*fin,p[3][1]],.55,.55,'H')
+  if(nom==='meche')os([p[1][0]+1.3,p[1][1]],[p[3][0]+1.1,p[3][1]],.55,.55,'H')
  }
  const tx=Math.round(o.nuque[0])-X0-3,ty=Math.round(o.nuque[1])-Y0-6
  ESC_TETES[o.regard].forEach((l,y)=>[...l].forEach((c,x)=>{if(c!=='.')pt(tx+x,ty+y,c)}))
