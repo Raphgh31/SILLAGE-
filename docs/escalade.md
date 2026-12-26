@@ -1,6 +1,6 @@
 # Escalade
 
-À l'essai depuis le 26 décembre 2026. Première version, sur quatre pentes lisses : « très bien ». Deuxième, à juger par Raph, d'après ses demandes : dévers, plus de murs doux, cape qui tombe droit, relief naturel tiré au hasard. Troisième : trois postures comparées, **« Cambrée est la meilleure »**. Quatrième : plus rapide encore, et le saut, « très bien pour la vitesse et l'animation ». Cinquième, à juger : saut plus long, cercle d'énergie, trois façons de la retrouver.
+À l'essai depuis le 26 décembre 2026. Première version, sur quatre pentes lisses : « très bien ». Deuxième, à juger par Raph, d'après ses demandes : dévers, plus de murs doux, cape qui tombe droit, relief naturel tiré au hasard. Troisième : trois postures comparées, **« Cambrée est la meilleure »**. Quatrième : plus rapide encore, et le saut, « très bien pour la vitesse et l'animation ». Cinquième : saut plus long et trois façons de retrouver l'énergie, « très bien ». Sixième, à juger : énergie deux fois plus vite dépensée, petit anneau vert.
 **Y jouer** : `/?vallee&jeu&chapitre&escalade`. Une montagne différente à chaque ouverture ; `N` en tire une autre, `&graine=12` redonne toujours la même.
 Pousser vers le mur ou ↑ : grimper · ↓ : redescendre, ou repasser le rebord depuis le haut · **Espace (bouton ↑ au téléphone) : sauter vers la prise la plus haute à sa portée** · direction opposée : lâcher, avec Espace pour s'élancer loin du mur.
 
@@ -44,24 +44,27 @@ Tout en sautant, une montagne prendrait deux fois et demie moins de temps ; l'é
 
 ## Énergie (`work/energie.js`)
 
-Dans l'essai d'escalade seulement. Un cercle de treize pixels derrière son épaule, absent quand tout est plein, orange quand il en reste peu.
+Dans l'essai d'escalade seulement. Un petit anneau vert uni de neuf pixels derrière son épaule, qui se consume ; absent quand tout est plein, à peine visible quand il est vide.
+Une première version coûtait deux fois moins : « on peut juste l'ignorer » (Raph, 26 décembre 2026). Son repère : **une jauge pleine suffit tout juste pour un mur de dix à douze fois sa taille, et pas si elle saute**. L'escalade se compte donc en distance.
 
 | Geste | Une jauge pleine permet |
 |---|---|
-| Courir | 1 min 30 |
+| Courir | 45 s |
 | Sauter | 20 sauts |
-| Grimper à 70° / 90° / 105° / 120° | 74 / 59 / 45 / 36 s |
-| Sauter en escalade, mêmes angles | 12 / 10 / 7 / 5 sauts |
+| Grimper à 70° / 90° / 105° / 120° | 17,5 / 13,5 / 10,5 / 7,5 fois sa taille |
+| Sauter en escalade, mêmes angles | 6 / 5 / 4 / 3 sauts : une fois et demie le prix de la même distance grimpée |
+
+Le dernier mur de la montagne fait onze fois sa taille : jauge pleine au pied, elle arrive en haut avec 5 à 9 % ; en sautant, elle est à bout vers sept à neuf fois sa taille.
 
 Descendre et se tenir ne coûtent rien. À bout : au sol, elle court un peu moins vite, rien d'autre. Sur un mur sans dévers, elle s'arrête, tient et reprend haleine en deux secondes. Dans un dévers, elle lâche après 1,3 s, et se rattrape plus bas si elle peut.
 
 S'arrêter au sol remplit la jauge en trois secondes. Pour ne pas couper le rythme, trois façons de la retrouver en mouvement, **à choisir par Raph** avec les boutons de la page :
 
-- **Second souffle** (recommandé) : 65 % de ce que coûte l'escalade revient tout seul, en courant, dès que l'effort cesse. L'arc plus sombre montre ce qui va revenir. Le reste ne revient qu'à l'arrêt : une vraie fatigue, lente.
+- **Second souffle** (recommandé) : 65 % de ce que coûte l'escalade revient tout seul, en courant, dès que l'effort cesse. Le reste ne revient qu'à l'arrêt : une vraie fatigue, lente.
 - **Rebords** : passer le haut d'un mur rend 40 % d'un coup.
 - **Glissade** : glisser fait reprendre haleine, environ 17 % par glissade.
 
-Mesuré sur une montagne entière grimpée sans un seul arrêt : il reste au plus bas 43 %, 65 % et, sans jamais glisser, 9 %.
+Mesuré sur une montagne entière sans jamais s'arrêter d'elle-même : elle est à bout sur le dernier mur avec le second souffle, y arrive de justesse avec les rebords, et bien plus tôt si elle ne glisse jamais. Après avoir lâché prise, elle attend 60 % avant de regrimper.
 Autres pistes, non faites : saut lancé pile quand la main touche, moins cher ; niches dans les longs murs ; sources de chaleur du monde (Grand Poêle, bouches tièdes) qui remplissent au passage.
 
 ## Réglages

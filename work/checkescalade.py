@@ -37,11 +37,11 @@ with sync_playwright() as pw:
     assert r['elans'] > 100 and r['delies'] > 40, r      # le geste où le dévers commence, et celui où il finit
     assert p.evaluate('[70,80,90,100,110,120].map(escDuree).every((v,i,a)=>!i||v>a[i-1])')
 
-    # 2. En poussant seulement vers la droite, elle gravit toute la montagne, sans à-coup.
+    # 2. L'énergie mise de côté, en poussant seulement vers la droite, elle gravit toute la montagne, sans à-coup.
     for g in (12, 5, 77):
         p.evaluate('g=>escNouvelle(g)', g); p.keyboard.down('ArrowRight')
         r = p.evaluate('''()=>{let saut=0,t=0;const f=esc.parois[esc.parois.length-1]
-          for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){const a=[px,py],la=esc.p;tick(1/240)
+          for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){const a=[px,py],la=esc.p;en.e=en.plafond=100;tick(1/240)
             if(la)saut=Math.max(saut,Math.hypot(px-a[0],py-a[1]))}
           return {saut,t:t/240,p:esc.parois.indexOf(esc.p),q:esc.q,px,py,mode}}''')
         p.keyboard.up('ArrowRight')
@@ -108,25 +108,30 @@ with sync_playwright() as pw:
     print('en sautant', r)
     assert r['t'] < 40 and r['sauts'] > 10 and r['grand'] < 6.5, r
 
-    # 7. L'énergie, d'après les consignes de Raph : une minute trente de course, vingt sauts, l'escalade plus chère, son saut plus encore.
+    # 7. L'énergie, d'après les consignes de Raph : 45 s de course, vingt sauts, un mur de onze fois sa taille tout juste, pas s'il se fait en sautant.
     r = p.evaluate('''()=>{const R={};enPlein();let n=0;while(!en.vide){ground=true;mode='run';enTic(1/240);n++}R.course=n/240
       enPlein();n=0;while(!en.vide){startJump(0,0);n++}R.sauts=n
-      R.pentes=[70,90,105,120].map(a=>100/escTable(EN.grimpe,a));R.bonds=[70,90,105,120].map(a=>100/escTable(EN.bond,a))
       // Un saut coûte plus que la même distance grimpée.
-      R.rapport=[80,90,105,120].map(a=>escTable(EN.bond,a)/(ESC_PORTEE.find(([m])=>a<=m)[1]*escDuree(a)*escTable(EN.grimpe,a)));resetRoom();return R}''')
-    print('énergie', r)
-    assert 85 < r['course'] < 95 and r['sauts'] == 20, r
-    assert all(b < a for a, b in zip(r['pentes'], r['pentes'][1:])) and all(b < a for a, b in zip(r['bonds'], r['bonds'][1:])), r
-    assert r['pentes'][-1] > 30 and min(r['rapport']) > 1.25, r
-    # Toute la montagne se gravit sans un arrêt, dans les trois modes : la jauge ne pèse pas. Et l'effort se voit.
+      R.rapport=[70,90,105,120].map(a=>escTable(EN.bond,a)/enPente((ESC_PORTEE.find(([m])=>a<=m)[1]-.5)*ESC_PRISE,a))
+      R.murs=[];for(let g=1;g<=40;g++){const w=escMontagne(g).parois.at(-1);R.murs.push([(w.pied-w.haut)/31,escEffort(w)])};resetRoom();return R}''')
+    print('énergie', {**r, 'murs': r['murs'][:6]})
+    assert 43 < r['course'] < 47 and r['sauts'] == 20 and min(r['rapport']) > 1.35, r
+    assert all(10 < h < 12 and 88 < c < 99 for h, c in r['murs']), r['murs']
+    # En jeu, sur ce grand mur, jauge pleine au pied : en grimpant elle arrive tout juste en haut ; en sautant elle est à bout avant.
+    for g in (12, 5, 77, 4):
+        r = p.evaluate('''g=>[0,1].map(saute=>{escNouvelle(g);const w=esc.parois.at(-1);valleePlace(2*w.point(0)[0]-60,2*w.pied,1,false);keys.add('ArrowRight')
+          let t=0;for(;t<240*60&&!en.vide&&!(!esc.p&&ground&&py===2*w.haut);t++){if(saute&&esc.p&&esc.clip==='cycle')jumpRequest=.1;tick(1/240)}
+          keys.delete('ArrowRight');return [!en.vide,Math.round(en.e),+((w.pied-py/2)/31).toFixed(1)]})''', g)
+        print('grand mur', g, r)
+        assert r[0][0] and r[0][1] < 20 and not r[1][0], (g, r)
+    # Toute la montagne, sans jamais s'arrêter : elle finit par se trouver à bout, mais pas avant plusieurs murs.
     for m in ('souffle', 'rebord', 'glissade'):
         p.evaluate('m=>{escNouvelle(5);en.mode=m;enPlein()}', m); p.keyboard.down('ArrowRight')
-        r = p.evaluate('''()=>{const f=esc.parois[esc.parois.length-1];let t=0,mini=100,vide=0,suite=[]
-          for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){tick(1/240);mini=Math.min(mini,en.e);vide+=en.vide;if(t%1200===0)suite.push(Math.round(en.e))}
-          return {t:t/240,mini,vide:vide/240,suite}}''')
+        r = p.evaluate('''()=>{const f=esc.parois[esc.parois.length-1];let t=0,vide=0,premier=0,suite=[]
+          for(;t<150*240&&!(!esc.p&&ground&&py===2*f.haut);t++){tick(1/240);vide+=en.vide;if(en.vide&&!premier)premier=t/240;if(t%1200===0)suite.push(Math.round(en.e))}
+          return {t:t/240,vide:vide/240,premier,suite}}''')
         p.keyboard.up('ArrowRight'); print(m, r)
-        assert r['t'] < 149 and r['mini'] < 85, (m, r)
-        if m != 'glissade': assert r['vide'] == 0, (m, r)
+        assert r['t'] < 149 and (not r['premier'] or r['premier'] > 20), (m, r)
     # À bout de souffle : sur un mur sans dévers elle tient et repart ; dans un dévers elle finit par lâcher ; au sol, l'arrêt la remplit en 4 s.
     r = p.evaluate('''()=>{escNouvelle(12);const R=[];const place=test=>{for(const w of esc.parois)for(let q=3;q<w.n-3;q++)if(test(w.repere(ESC_BAS+w.S*q+4,12).angle)){const [x,y]=escSuivre(q,w);px=x;py=y;escSaisir(w,'cycle',q);return}}
       const lance=(test,s)=>{place(test);en.e=en.plafond=0;en.vide=true;for(let i=0;i<240*s;i++)tick(1/240);return [!!esc.p,en.vide]}

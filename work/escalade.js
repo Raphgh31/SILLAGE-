@@ -10,7 +10,7 @@ const ESC_PRISE=6.2                         // écart visé entre deux prises, e
 // En dévers il porte un peu moins, sans que l'écart se sente trop.
 const ESC_PORTEE=[[95,9],[108,8],[180,7]]
 const ESC_ENTREE=.24,ESC_SORTIE=.58,ESC_DESCENTE=1.15,ESC_FIN=1.5,ESC_SOUFFLE=2.4
-const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,
+const esc={parois:[],p:null,clip:'cycle',q:0,t:0,sens:1,repos:0,haut:false,bas:false,refus:0,voeu:0,seule:false,elan:null,eclats:[],graine:1,ecart:0,
  pose:null,etoffes:null,image:'',origine:[0,0],reste:0,temps:0,roche:null}
 // Une valeur lue entre deux lignes d'une table [angle, valeur].
 function escTable(A,angle){
@@ -99,7 +99,7 @@ function escSaisir(p,clip,q=0,t=0){
 }
 // Le saut part de n'importe quel moment de la montée et vise la prise la plus haute à sa portée, ou le rebord.
 function escBondir(){
- if(en.vide){en.eclat=.12;return}
+ if(en.vide)return
  const p=esc.p,q=escPhase(p,esc.q).q,angle=p.repere(ESC_BAS+p.S*(q+3),16).angle
  let but=Math.floor(q+1e-6)+ESC_PORTEE.find(([a])=>angle<=a)[1]
  but=but>=p.n-1?p.n:but-(but%2?0:1)
@@ -114,13 +114,14 @@ function escEclater([x,y],n){for(let i=0;i<n;i++)esc.eclats.push({x:x+Math.rando
 function escLacher(saut){
  const p=esc.p
  esc.p=null;esc.seule=false;esc.refus=.3
- px=Math.min(px,escLibre(p,py)-1);vx=vy=0;mode='air';age=0;pose=95
+ // Le corps du moteur s'écarte du surplomb d'un coup ; à l'image, elle le rejoint en douceur.
+ const x=px;px=Math.min(px,escLibre(p,py)-1);esc.ecart=x-px;vx=vy=0;mode='air';age=0;pose=95
  if(saut)startJump(1,direction())
 }
 function escPoser(bas){
  const p=esc.p
  esc.p=null;esc.seule=false;esc.refus=bas?.35:0
- if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{if(en.mode==='rebord'){en.don=EN_REBORD;en.eclat=.12};px=2*p.point(p.L)[0]+15;py=2*p.haut}
+ if(bas){px=escLibre(p,2*p.pied);py=2*p.pied}else{if(en.mode==='rebord')en.don=EN_REBORD;px=2*p.point(p.L)[0]+15;py=2*p.haut}
  mode='idle';ground=true;groundLevel=py;age=0;entryLeft=.16;pose=4;grace=COYOTE;vx=vy=0
  const input=Math.sign(direction())
  if(input){dir=input;mode='run';age=.16;pose=30;runSpeed=0}
@@ -159,7 +160,7 @@ function escMonter(dt,input){
  if(input<0&&esc.clip==='cycle'){escLacher(false);return}
  // À bout de souffle en plein dévers : ses mains glissent. Ailleurs, elle tient et reprend haleine.
  en.peine=en.vide&&!monte&&esc.clip==='cycle'&&escAngle()>EN.tient?en.peine+dt:0
- if(en.peine>EN.lache){escLacher(false);return}
+ if(en.peine>EN.lache){en.seuil=EN.rechute;escLacher(false);return}
  jumpRequest=0
  if(esc.clip==='saut'){
   esc.t+=dt
@@ -184,7 +185,7 @@ function escMonter(dt,input){
    esc.sens=monte?1:-1;esc.repos=0
    if(monte&&esc.q>=p.n)Object.assign(esc,{clip:'sortie',t:0,clefs:escSortie(p)})
    else if(descend&&esc.q<=0)Object.assign(esc,{clip:'entree',t:1,clefs:escEntree(p)})
-   else{if(monte)enDepense(escTable(EN.grimpe,escAngle())*dt,true);esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)}
+   else{if(monte)enDepense(enPente(p.S*Math.min(dt/d,p.n-esc.q),escAngle()),true);esc.q=clamp(esc.q+esc.sens*dt/d*(descend?ESC_DESCENTE:1),0,p.n)}
   }else if(r>1e-6){
    // Touche relâchée : elle finit son geste, ou repose le pied si elle n'avait pas encore poussé.
    const but=r<.26||esc.sens<0&&r<.6?k:k+1
@@ -238,14 +239,19 @@ function escFace(h,x,y,haut,dur){
  return pts
 }
 // Hauteurs des faces, en pixels : ni égales, ni rangées. La première est courte, pour prendre la main.
-const ESC_FACES=[[70,20],[100,30],[55,25],[150,50],[45,20],[110,60],[170,50]]
+// La dernière est le grand mur de Raph : onze fois sa taille, tout juste ce que permet une jauge pleine.
+const ESC_FACES=[[70,20],[100,30],[55,25],[150,50],[45,20],[110,60],[336,16]]
+const escEffort=p=>{let c=0;for(let q=0;q<p.n;q+=.5)c+=enPente(p.S/2,p.repere(ESC_BAS+p.S*q+4,12).angle);return c}
 function escMontagne(graine){
  const h=escHasard(graine),blocs=[],bloc=(l,r,t,b,m='roc')=>blocs.push({l:Math.round(l),r:Math.round(r),t:Math.round(t),b:Math.round(b),m})
  const parois=[],replats=[]
  let x=0,y=0
  bloc(-1700,-1520,-500,600);bloc(-1520,0,0,600)
  ESC_FACES.forEach(([a,b],i)=>{
-  const fin=i===ESC_FACES.length-1,p=escParoi(escFace(h,x,y,Math.round(a+h()*b),[0,.6,.8][i]??.4+h()*.6));parois.push(p)
+  const fin=i===ESC_FACES.length-1,tire=()=>escParoi(escFace(h,x,y,Math.round(a+h()*b),[0,.6,.8][i]??.4+h()*.6))
+  let p=tire()
+  if(fin)for(let n=0;n<60&&Math.abs(escEffort(p)-94)>4;n++)p=tire()
+  parois.push(p)
   // Une rangée par pixel de haut : le corps du moteur sent le vrai relief.
   for(let v=p.pied-1;v>=p.haut;v--){const l=Math.round(p.bord(v+.5))*2;bloc(l,l+60,2*v,2*v+2,'face')}
   // Un replat en pente douce, montant ou descendant, bosselé : de basses marches que l'on passe en marchant.
@@ -359,7 +365,7 @@ function escaladeInit(){
  valleeCull=x=>{blocks.length=0;for(const b of vTous)if(b.r>x-520&&b.l<x+520&&b.b>py-420&&b.t<py+700)blocks.push(b)}
  const suite=tick
  tick=dt=>{
-  esc.refus=Math.max(0,esc.refus-dt);enTic(dt)
+  esc.refus=Math.max(0,esc.refus-dt);enTic(dt);esc.ecart=esc.p?0:esc.ecart*Math.exp(-dt*9)
   for(const e of esc.eclats){e.t+=dt;e.vy+=260*dt;e.x+=e.vx*dt;e.y+=e.vy*dt}
   if(esc.eclats.length)esc.eclats=esc.eclats.filter(e=>e.t<.8)
   const input=Math.sign(direction()),libre=()=>!esc.p&&!esc.refus&&!vault&&mode!=='dash'&&mode!=='dodge'
@@ -376,14 +382,14 @@ function escaladeInit(){
   if(esc.p&&dt!==undefined){ground=false;wall=1}
   cadre(dt)
   if(esc.p&&dt!==undefined){wall=0;ground=g0}
-  cam=px
+  cam=px+esc.ecart
  }
  render=()=>{
   renderHud();g.globalAlpha=1;g.imageSmoothingEnabled=false
   chFond();escDecor()
   if(esc.eclats.length){brutCadre(B().plans.jeu);for(const e of esc.eclats)brutRect(e.x,e.y,1,1,e.c)}
-  if(esc.p)escHeroine();else brutHeroine()
-  enDessiner()
+  px+=esc.ecart;if(esc.p)escHeroine();else brutHeroine()
+  enDessiner();px-=esc.ecart
   g.setTransform(1,0,0,1,0,0);renderHints()
  }
  const reprise=chReprendre
