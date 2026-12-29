@@ -1,6 +1,7 @@
 """Prépare la page à jouer du premier monde peint, pour un artefact claude.ai : le jeu seul, bord à bord, et léger.
 
     python reconstruire.py && python artefact.py     # écrit artefact/index.html
+    python artefact.py escalade                       # écrit artefact/escalade.html : la montagne d'essai
 
 Le jeu est identique. On retire de la page ce que ce monde n'utilise pas (planches à télécharger, anciennes
 images, ennemis de la salle grise) et l'habillage : ni en-tête, ni commandes. Sur un écran tactile, les boutons
@@ -9,6 +10,7 @@ avec #bastion, sur la rive de l'Arche, face au Bastion.
 """
 from pathlib import Path
 import re
+import sys
 
 from lien import LECTURE, TITRE
 
@@ -19,13 +21,20 @@ INUTILES = ('boss', 'meteors', 'scar', 'fauche', 'bastion')       # la salle gri
 DESCRIPTION = ('Jeu de plateforme 2D en pixel art, à jouer au clavier ou à la manette : un village enneigé, un long pont dans la brume, '
                'puis des ruines géantes. On court, on saute, on glisse, on s’accroche, et l’on affronte le Bastion, une machine cuirassée. Première partie d’un monde en construction.')
 
+GRIMPE = ('Essai d’escalade en pixel art, au clavier ou à la manette : une montagne au relief naturel, différente à chaque ouverture, avec des dévers. '
+          'Pousser vers le mur pour grimper, bas pour redescendre, espace pour sauter vers une prise plus haute. Un cercle montre l’énergie ; trois boutons changent la façon de la retrouver.')
 
-def page(jeu):
+
+def page(jeu, escalade=False):
     assert jeu.count(TITRE) == 1 and jeu.count(LECTURE) == jeu.count('location.search'), 'page inattendue'
     jeu = jeu.replace(LECTURE, 'new URLSearchParams(ADRESSE)')
-    jeu = jeu.replace(TITRE, f'<title>S1LLAGE</title>\n<meta name="claude:search" content="{DESCRIPTION}">\n'
-                      f"<script>const ADRESSE='?vallee&jeu&chapitre&peint&ample'+({{'#pont':'&lieu=arche','#bastion':'&lieu=rive'}}[location.hash]||'')</script>")
-    # Les images du monde peint portent « p: » ; les autres sont celles de la Vallée et du menu.
+    depart = "'&escalade'" if escalade else "'&peint'+({'#pont':'&lieu=arche','#bastion':'&lieu=rive'}[location.hash]||'')"
+    titre, description = ('S1LLAGE, l’escalade', GRIMPE) if escalade else ('S1LLAGE', DESCRIPTION)
+    jeu = jeu.replace(TITRE, f'<title>{titre}</title>\n<meta name="claude:search" content="{description}">\n'
+                      f"<script>const ADRESSE='?vallee&jeu&chapitre&ample'+{depart}</script>")
+    # Les images du monde peint portent « p: » : l'essai d'escalade s'en passe. Les autres sont celles de la Vallée et du menu.
+    if escalade:
+        jeu = re.sub(rf'"p:\w+": ?"{IMAGE}"(, ?)?', '', jeu)
     jeu, n = re.subn(rf'"(?!p:)(?:[ade]:\w+|ciel|loin|chaine|vestiges|coteau|jeu|avant|lisiere)": ?"{IMAGE}"(, ?)?', '', jeu)
     assert n > 20, n
     jeu = re.sub(rf'(, ?)(}})(?=[,}}])', r'\2', jeu)
@@ -41,7 +50,8 @@ def page(jeu):
 
 
 if __name__ == '__main__':
-    sortie = root/'artefact'/'index.html'
+    escalade = 'escalade' in sys.argv
+    sortie = root/'artefact'/('escalade.html' if escalade else 'index.html')
     sortie.parent.mkdir(exist_ok=True)
-    sortie.write_text(page((root/'output'/'index.html').read_text(encoding='utf-8')), encoding='utf-8')
+    sortie.write_text(page((root/'output'/'index.html').read_text(encoding='utf-8'), escalade), encoding='utf-8')
     print(sortie, f'{sortie.stat().st_size/1e6:.1f} Mo')

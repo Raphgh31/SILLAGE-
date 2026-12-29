@@ -470,7 +470,12 @@ function stepGroundDash(dt,input){
   }
  }
 }
+// Dash retiré du jeu à la demande de Raph (26 décembre 2026), en attendant sa décision. Tout son code reste en place :
+// « ?avecdash » le rend, et l'atelier « ?dash » aussi.
+const DASH=['avecdash','dash'].some(m=>new URLSearchParams(location.search).has(m))
+if(!DASH)document.documentElement.classList.add('sansdash')
 function pressAir(){
+ if(!DASH)return
  if(ground){startGroundDash(Math.sign(direction())||dir);return}
  if(mode!=='air'||wall||wallGrace>0||spentAir||launchLock>.33)return
  const side=Math.sign(direction())||dir

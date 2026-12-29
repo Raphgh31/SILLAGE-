@@ -46,7 +46,7 @@ Les portées sont données de centre à centre, en partant du tout dernier bord 
 | Rebord atteint en un saut, en s'y accrochant | 180 |
 | Saut en longueur, arrivée au même niveau | 261 (326 sous Fury) |
 | Saut en longueur, arrivée 80 plus haut / 100 plus bas | 213 / 305 |
-| Saut puis dash en vol, même niveau | 475 |
+| Saut puis dash en vol, même niveau (dash retiré le 26 décembre 2026) | 475 |
 | Saut puis dash, arrivée 80 plus haut / 100 plus bas | 436 / 508 |
 | Monter entre deux murs par rebonds | écart de 60 à 260 ; limite vers 300 ; impossible à 340 |
 | Passage debout / en glissade | 78 de haut / 34 de haut |

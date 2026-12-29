@@ -43,6 +43,7 @@ checks = [
     ["checkchapitre.py"],
     ["checkpeint.py"],
     ["checkligne.py"],
+    ["checkescalade.py"],
     ["checklien.py"],
     ["checkjump.py", "../versions/salle-validee/index.html", "../versions/salle-validee/atlas.png"],
 ]
