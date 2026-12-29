@@ -32,6 +32,7 @@ Répondre en français, simplement. Commits et documents en français.
 | Vallée : technique, réglages, touches | `work/vallee/RELAIS.md` |
 | Vallée : univers, « La ligne muette » | `work/vallee/DIRECTION.md`, `work/vallee/CONCEPTION.md` |
 | Ennemis et barème | `docs/bestiaire.md` |
+| Dragon | `docs/dragon.md` |
 | Dash · Impacts | `docs/dash.md` · `docs/impacts.md` |
 | Version de bureau (Electron) | `bureau/README.md` |
 | Sons et crédits | `work/audio/credits.md` |
