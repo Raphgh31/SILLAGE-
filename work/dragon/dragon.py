@@ -56,9 +56,8 @@ CORPS=[(345,632),(372,602),(420,572),(500,548),(580,538),(660,548),(730,570),(77
 def _p(q,ax,ay,bx,by,k=.355): return [(bx+(p[0]-ax)*k,by+(p[1]-ay)*k,*p[2:]) for p in q]
 AR=lambda q:_p(q,70,265,370,660); AV=lambda q:_p(q,810,430,656,694)
 CUISSE=AR([(70,250),(76,400),(145,535),(228,608),(300,636),(352,612),(384,520),(388,300),(345,140),(200,60)])
-PIED=AR([(350,520),(430,522),(500,570),(545,640),(548,700),(505,738),(425,735),(345,708),(296,655),(310,590)])
+PIED=AR([(330,495),(392,520),(445,572),(494,628),(522,676),(518,716),(484,736),(436,728),(385,702),(335,664),(296,620),(296,555)])   # fin, dans la continuité de la cuisse
 CUISSE2=AR([(370,240),(540,235),(527,380),(490,480),(452,530),(385,532)])
-ORTEIL=AR([(512,668),(512,712)])
 EPAULE=AV([(1100,120),(960,215),(868,322),(806,432),(836,530),(868,612),(900,700),(940,770),(1000,790),(1052,745),(1062,660),(1040,560),(1022,476),(1062,410),(1100,320),(1130,220)])
 # la patte avant du fond, d'un seul morceau : son haut est caché dans le poitrail et le cou, aucun vide ne peut s'ouvrir au-dessus d'elle
 PATTE2=[(690,640),(684,740),(668,772),(644,797),(617,820),(613,839),(629,852),(652,849),(681,834),(712,806),(740,770),(768,744),(800,722),(822,690),(810,640)]
@@ -204,7 +203,7 @@ def dos(g,x0=325,x1=880,s=46):
     o=g.copy(); yy=np.arange(g.shape[0])[:,None]
     o[:,a:b]=(g[:,a:b]|(yy<l+K))&(yy>=y); return o
 def dessiner(nom,t=0,repos=True,oeil='givre'):
-    p=PAL[nom]; D=Dessin(p); c=p['c']; SE=(.22,.52,.84); SEP=(.16,.50,.90); SEA=(.25,.44,.90); GAL=1.35   # les pattes, minces, sont un peu plus galbées que le tronc
+    p=PAL[nom]; D=Dessin(p); c=p['c']; SE=(.22,.52,.84); SEP=(.16,.50,.90); SEPI=(.10,.62,.90); SEA=(.25,.44,.90); GAL=1.35   # les pattes, minces, sont un peu plus galbées que le tronc
     hb,hp,ht=sq.corps(t,repos); ent=lambda v:int(round(v*S))
     def dy(x):
         """Le dos ondule d'une seule courbe, du bassin à la nuque : jamais d'angle à l'épaule."""
@@ -232,11 +231,13 @@ def dessiner(nom,t=0,repos=True,oeil='givre'):
         u=np.clip((Y-(y0+h-Y0)*S)/((y1-y0)*S),0,1); u=u*u*(3-2*u); R_=tronc
         for q in morceaux:
             f=grand(tourne(q,o,a,h)); k=net(petit(f)); r=bombe(f); R_=np.where(f,np.maximum(R_*(1-u),r*GAL*u+R_*(1-u)),R_)
-            z=np.clip(eclaire(np.where(f,R_,0) if q is PIED else R_,SEA if q is EPAULE else SEP),0,3); ici=k&(yy>=(y0+h-Y0)*S)
+            z=np.clip(eclaire(R_,SEA if q is EPAULE else SEPI if q is PIED else SEP),0,2 if q is PIED else 3); ici=k&(yy>=(y0+h-Y0)*S)
             l,n=nd.label((z>=2)&k,np.ones((3,3))); t_=np.bincount(l.ravel()); z=np.where((l>0)&(t_[l]<14),0,z)   # pas d'éclat isolé
+            for n in range(3):   # ni de point sombre ou clair perdu, qui clignoterait d'une image à l'autre
+                l,_=nd.label((z==n)&k); t_=np.bincount(l.ravel()); e=(l>0)&(t_[l]<6); z=np.where(e,nd.median_filter(np.where(e,1,z),5),z)
             for n in range(4): D.met(ici&(z==n),c[n])
-            D.met(bord(k)&(yy>=(y0+.95*(y1-y0)+h-Y0)*S),p['t'])
-    D.met(trait(tourne(ORTEIL,HANCHE,ar,hb),droit=True),p['t'])
+            b_=bord(k)&(yy>=(y0+.95*(y1-y0)+h-Y0)*S); D.met(b_&~cuisse if q is PIED else b_,p['t'])
+            cuisse=nd.binary_erosion(k) if q is CUISSE else np.zeros_like(k)
     # 4. la tête, puis l'aile proche
     pose_sur(D,V,ent(ht)); peindre_aile(D,sq.aile(t,1,repos),False,hp)
     # propreté : pas de miette isolée, pas de petit trou entre l'aile et le ventre

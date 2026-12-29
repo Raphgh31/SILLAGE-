@@ -16,4 +16,5 @@ Dessiné par Raph, transposé en pixels puis animé (29 décembre 2026). Pas enc
 - Garder les formes et les proportions du dessin de Raph, jamais un dragon « classique ».
 - Pas de trait noir : un contour est la matière qu'il borde, à peine plus sombre dessous, un peu plus claire dessus.
 - La patte avant du fond reste collée sous le cou ; les pattes proches sont éclairées avec le tronc, d'un seul relief.
+- Le pied arrière proche est fin, dans la continuité de la cuisse, sans reflet clair ni cerne entre les deux.
 - Au plus haut du battement, l'aile frôle le bord de l'écran : relever un peu la caméra quand il est là.
